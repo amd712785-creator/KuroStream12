@@ -1074,3 +1074,167 @@ body.kuro-immersive-fullscreen {
   overscroll-behavior: none !important;
 }
 
+/* KuroStream Premium Cinematic Video Player (iOS 26 Liquid Glass + GPU-only transitions) */
+@keyframes kuroBufferSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes kuroSeekFlash {
+  0% {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  22% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  75% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+@keyframes kuroPlayIconPop {
+  0% {
+    transform: scale(0.82);
+  }
+  65% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.kuro-player-shell {
+  background: #000000;
+  box-shadow:
+    0 24px 60px -18px rgba(0, 0, 0, 0.9),
+    0 0 42px -18px rgba(139, 92, 246, 0.38),
+    0 0 28px -20px rgba(236, 72, 153, 0.25);
+}
+
+.kuro-player-panel {
+  background: linear-gradient(180deg, rgba(16, 17, 29, 0.92) 0%, rgba(8, 9, 16, 0.97) 100%);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.kuro-player-orb-btn {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(16, 18, 30, 0.72) 100%);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 10px 24px -8px rgba(0, 0, 0, 0.72);
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), border-color 140ms ease, background 140ms ease;
+}
+
+.kuro-player-orb-btn:hover:not(:disabled) {
+  border-color: rgba(192, 132, 252, 0.65);
+  background: linear-gradient(180deg, rgba(168, 85, 247, 0.34) 0%, rgba(20, 16, 36, 0.8) 100%);
+}
+
+.kuro-player-orb-btn:active:not(:disabled) {
+  transform: scale(0.9);
+}
+
+.kuro-player-play-orb {
+  background: linear-gradient(145deg, rgba(139, 92, 246, 0.95) 0%, rgba(168, 85, 247, 0.92) 52%, rgba(236, 72, 153, 0.9) 100%);
+  border: 1px solid rgba(245, 208, 254, 0.55);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.45),
+    0 0 28px -2px rgba(168, 85, 247, 0.7),
+    0 8px 24px -6px rgba(236, 72, 153, 0.5);
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), filter 150ms ease;
+}
+
+.kuro-player-play-orb:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: scale(1.05);
+}
+
+.kuro-player-play-orb:active:not(:disabled) {
+  transform: scale(0.91);
+}
+
+.kuro-player-play-icon-pop {
+  animation: kuroPlayIconPop 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.kuro-player-control-chip {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), border-color 140ms ease, background 140ms ease;
+}
+
+.kuro-player-control-chip:hover,
+.kuro-player-control-chip:focus-within {
+  border-color: rgba(192, 132, 252, 0.55);
+  background: linear-gradient(180deg, rgba(139, 92, 246, 0.16) 0%, rgba(236, 72, 153, 0.08) 100%);
+}
+
+.kuro-player-control-chip:active {
+  transform: scale(0.97);
+}
+
+.kuro-player-seekbar-fill {
+  background: linear-gradient(90deg, #7c3aed 0%, #a855f7 56%, #ec4899 100%);
+  box-shadow:
+    0 0 12px rgba(168, 85, 247, 0.72),
+    0 0 6px rgba(236, 72, 153, 0.48);
+}
+
+.kuro-player-seekbar-thumb {
+  background: #ffffff;
+  border: 2px solid #e879f9;
+  box-shadow:
+    0 0 12px rgba(168, 85, 247, 0.85),
+    0 0 5px rgba(236, 72, 153, 0.65);
+}
+
+.kuro-player-buffer-ring {
+  will-change: transform;
+  animation: kuroBufferSpin 780ms linear infinite;
+}
+
+.kuro-player-seek-flash {
+  will-change: transform, opacity;
+  animation: kuroSeekFlash 560ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (max-width: 768px) {
+  .kuro-player-panel,
+  .kuro-player-orb-btn {
+    backdrop-filter: blur(12px) saturate(130%);
+    -webkit-backdrop-filter: blur(12px) saturate(130%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kuro-player-buffer-ring,
+  .kuro-player-seek-flash,
+  .kuro-player-play-icon-pop {
+    animation: none;
+  }
+
+  .kuro-player-orb-btn,
+  .kuro-player-play-orb,
+  .kuro-player-control-chip {
+    transition: none;
+  }
+}
+
+

@@ -413,17 +413,17 @@ export const AnimeWorldWatchPage: React.FC = () => {
       className={
         appFullscreen
           ? 'w-full p-0'
-          : 'mx-auto max-w-7xl px-2.5 pt-2 pb-4 sm:px-6 sm:pt-3 sm:pb-6'
+          : 'mx-auto max-w-7xl px-2.5 pt-0 pb-4 sm:px-6 sm:pt-2 sm:pb-6'
       }
     >
       {!appFullscreen && (
-        <div className="mb-2 sm:mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="mb-2.5 hidden sm:flex flex-wrap items-center justify-between gap-2">
           <Link
             to={backTarget}
-            className="kuro-btn-glass inline-flex min-h-[34px] sm:min-h-[38px] items-center gap-1.5 rounded-xl px-2.5 sm:px-3.5 py-1 text-xs sm:text-sm font-semibold"
+            className="kuro-btn-glass inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 py-1 text-sm font-semibold"
           >
-            <ArrowLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-            <span className="truncate max-w-[200px] sm:max-w-md">
+            <ArrowLeft className="h-4 w-4" />
+            <span className="truncate max-w-md">
               {seriesTitle || 'AnimeWorld India'}
             </span>
           </Link>
@@ -450,12 +450,15 @@ export const AnimeWorldWatchPage: React.FC = () => {
       >
         {/* Main Player Column */}
         <div className={appFullscreen ? 'w-full' : 'space-y-3 sm:space-y-4 min-w-0'}>
+          <div className={appFullscreen ? 'w-full' : '-mx-2.5 sm:mx-0'}>
           <VideoPlayer
             streamData={streamData}
             streamError={streamError}
             loading={loadingStream}
             loadingArtwork={rawStreamMeta?.poster || seriesPoster || null}
             episodeKey={`aw:${decodedContentId}:${requestedLang}`}
+            animeTitle={titleText}
+            episodeSubtitle={displayEpLabel}
             episodeTitle={`${titleText} — ${displayEpLabel}`}
             initialTime={initialTime}
             autoNext={autoNext}
@@ -463,6 +466,7 @@ export const AnimeWorldWatchPage: React.FC = () => {
             audioMode={requestedLang}
             onSelectAudioMode={handleSelectLanguage}
             servers={[{ name: 'animeworld-india' }]}
+            activeServerLabel="AnimeWorld India"
             onNextEpisode={nextEpisode ? () => goToEpisode(nextEpisode, currentEpIndex + 1) : undefined}
             onPreviousEpisode={prevEpisode ? () => goToEpisode(prevEpisode, currentEpIndex - 1) : undefined}
             onProgress={(progressSeconds, durationSeconds) => {
@@ -504,6 +508,23 @@ export const AnimeWorldWatchPage: React.FC = () => {
             downloadStatusLabel={downloadLabel}
             isDownloading={currentDownload?.status === 'downloading'}
           />
+          </div>
+
+          {!appFullscreen && (
+            <div className="flex sm:hidden items-center justify-between gap-2 pt-0.5">
+              <Link
+                to={backTarget}
+                className="kuro-btn-glass inline-flex min-h-[38px] min-w-0 items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-semibold"
+              >
+                <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{seriesTitle || 'AnimeWorld India'}</span>
+              </Link>
+              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-amber-400/30 bg-amber-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-amber-200">
+                <Server className="h-3.5 w-3.5" />
+                <span>AnimeWorld India</span>
+              </span>
+            </div>
+          )}
 
           {/* Facebook Community Banner */}
           <div className="kuro-fb-banner relative overflow-hidden rounded-2xl px-4 py-3.5 sm:px-5 sm:py-4">

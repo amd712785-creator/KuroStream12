@@ -45,6 +45,7 @@ import {
   setStreamingApiOverride,
 } from '@/src/config/env';
 import { LOADING_STYLE_DEFINITIONS } from '@/src/services/dynamicLoadingService';
+import { useAutoServerSwitch } from '@/src/services/serverFailover';
 import { useAuth } from '@/src/context/AuthContext';
 import { CURRENT_CLIENT_VERSION_CODE } from '@/src/services/updateService';
 import {
@@ -98,6 +99,7 @@ export const SettingsPage: React.FC = () => {
   const [endpointSaved, setEndpointSaved] = useState(false);
   const [showDownloadManager, setShowDownloadManager] = useState(false);
   const [offlinePlayerItem, setOfflinePlayerItem] = useState<DownloadItem | null>(null);
+  const [autoServerSwitch, setAutoServerSwitch] = useAutoServerSwitch();
 
   useEffect(() => {
     const sync = () => setDownloads(getStoredDownloads());
@@ -286,7 +288,7 @@ export const SettingsPage: React.FC = () => {
               <SettingsCard
                 icon={Settings2}
                 title="Playback & Audio"
-                subtitle={`Audio: ${preferences.preferredAudio.toUpperCase()} · Auto Next: ${preferences.autoNext ? 'On' : 'Off'}`}
+                subtitle={`Audio: ${preferences.preferredAudio.toUpperCase()} · Auto Next: ${preferences.autoNext ? 'On' : 'Off'} · Auto Switch: ${autoServerSwitch ? 'On' : 'Off'}`}
                 onClick={() => setSection('general-settings')}
               />
               <SettingsCard
@@ -855,17 +857,39 @@ export const SettingsPage: React.FC = () => {
               </button>
             </div>
 
-            <div className="border-t border-white/[0.08] pt-5 space-y-3">
-              <h3 className="text-base font-bold text-white">Auto Next Episode</h3>
-              <button
-                type="button"
-                onClick={() => updatePreferences({ autoNext: !preferences.autoNext })}
-                className={`rounded-xl px-4 py-2.5 text-xs font-semibold ${
-                  preferences.autoNext ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-300'
-                }`}
-              >
-                Auto Play Next Episode: {preferences.autoNext ? 'Enabled' : 'Disabled'}
-              </button>
+            <div className="border-t border-white/[0.08] pt-5 grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div className="space-y-2.5">
+                <h3 className="text-base font-bold text-white">Auto Next Episode</h3>
+                <p className="text-xs text-slate-400">
+                  Automatically advance to the next episode after playback finishes.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => updatePreferences({ autoNext: !preferences.autoNext })}
+                  className={`rounded-xl px-4 py-2.5 text-xs font-semibold ${
+                    preferences.autoNext ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-300'
+                  }`}
+                >
+                  Auto Play Next Episode: {preferences.autoNext ? 'Enabled' : 'Disabled'}
+                </button>
+              </div>
+
+              <div className="space-y-2.5">
+                <h3 className="text-base font-bold text-white">Automatic Server Switching</h3>
+                <p className="text-xs text-slate-400">
+                  Automatically switch from KuroStream Global to AnimeWorld India if playback fails.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setAutoServerSwitch(!autoServerSwitch)}
+                  aria-pressed={autoServerSwitch}
+                  className={`rounded-xl px-4 py-2.5 text-xs font-semibold ${
+                    autoServerSwitch ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-300'
+                  }`}
+                >
+                  Auto Switch to Fallback: {autoServerSwitch ? 'Enabled' : 'Disabled'}
+                </button>
+              </div>
             </div>
           </section>
 

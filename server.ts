@@ -6482,8 +6482,11 @@ export function createExpressApp() {
         return;
       }
 
+      const isBinaryMediaExt =
+        /\.(ts|m4s|mp4|webm|mkv|aac|mp3|vtt|srt|jpg|jpeg|png|webp|woff2?)$/i.test(lowerPath);
       const maybePlaylist =
         lowerCt.includes('mpegurl') ||
+        (lowerCt.includes('text/plain') && !isBinaryMediaExt) ||
         lowerPath.endsWith('.m3u8') ||
         lowerPath.endsWith('.m3u') ||
         lowerPath.endsWith('.txt');

@@ -136,6 +136,9 @@ export interface ParsedStreamResult {
   audioLanguages?: string[];
   requestedLanguage?: 'sub' | 'dub' | 'hindi';
   providerSource?: string;
+  matchedAnimeTitle?: string;
+  matchedEpisodeNumber?: number;
+  matchedSeasonName?: string;
   rawResponse?: unknown;
 }
 

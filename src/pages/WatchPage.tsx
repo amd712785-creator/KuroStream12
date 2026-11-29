@@ -50,6 +50,23 @@ import {
 import { getAnimeDetails, getDisplayTitle } from '@/src/services/anilistApi';
 import { resolveAnimeWorldStreamForAnime } from '@/src/services/animeWorldApi';
 import {
+  createInitialFailoverState,
+  executeFailoverToAnimeWorld,
+  FAILOVER_PLAYING_NOTICE,
+  FAILOVER_SWITCHING_NOTICE,
+  FALLBACK_ANIMEWORLD_SERVER,
+  formatActiveServerLabel,
+  isAnimeWorldServer,
+  isKuroStreamGlobalServer,
+  logFailoverDiagnostic,
+  PRIMARY_GLOBAL_SERVER,
+  shouldExecuteWatchStreamLoad,
+  shouldTriggerAutoFailover,
+  useAutoServerSwitch,
+  type FailoverSessionState,
+  type WatchStreamLoadRecord,
+} from '@/src/services/serverFailover';
+import {
   fetchAniSkipTimestamps,
   fetchExtensionsCatalog,
   getEnabledExtensionIds,
@@ -136,31 +153,54 @@ export const WatchPage: React.FC = () => {
   );
   const [audioMode, setAudioMode] = useState<'sub' | 'dub' | 'hindi'>(preferences.preferredAudio);
   const [autoNext, setAutoNext] = useState<boolean>(preferences.autoNext);
+  const [autoServerSwitch, setAutoServerSwitch] = useAutoServerSwitch();
+  const [failoverState, setFailoverState] = useState<FailoverSessionState>(() =>
+    createInitialFailoverState()
+  );
+  const [failoverResumeRequest, setFailoverResumeRequest] = useState<{
+    nonce: number;
+    time: number;
+    shouldPlay: boolean;
+  } | null>(null);
+
+  const failoverStateRef = useRef(failoverState);
+  failoverStateRef.current = failoverState;
+  const autoServerSwitchRef = useRef(autoServerSwitch);
+  autoServerSwitchRef.current = autoServerSwitch;
+  const selectedServerRef = useRef(selectedServer);
+  selectedServerRef.current = selectedServer;
+  const livePlaybackTimeRef = useRef(0);
+  const failoverInFlightRef = useRef(false);
+  const failoverBannerTimerRef = useRef<number | null>(null);
+  const fallbackPlayableNotifiedRef = useRef(false);
+  const pendingPrimaryServerResetRef = useRef<string | null>(null);
+  const lastLoadRecordRef = useRef<WatchStreamLoadRecord | null>(null);
+  const lastScrolledEpRef = useRef<string>('');
+  const skipNextLoadKeyRef = useRef<string | null>(null);
+  const loggedPrimarySessionRef = useRef<string>('');
+  const preloadedFailoverStreamRef = useRef<{
+    server: string;
+    episodeId: string;
+    audioMode: string;
+    data: ParsedStreamResult;
+  } | null>(null);
 
   // Keep KuroStream Global (vidstreaming) prioritized on WatchPage for SUB/DUB playback;
   // AnimeWorld India is used only when user prefers Hindi or activates fallback playback.
   useEffect(() => {
     if (audioMode === 'hindi') {
       setServers(HINDI_FALLBACK_SERVERS);
-      setSelectedServer('animeworld-india');
+      setSelectedServer(FALLBACK_ANIMEWORLD_SERVER);
     } else {
       setServers((prev) => {
         const filtered = prev.filter((s) => !s.name.toLowerCase().includes('animeworld'));
         return filtered.length > 0 ? filtered : SUB_DUB_FALLBACK_SERVERS;
       });
       setSelectedServer((prev) =>
-        prev.toLowerCase().includes('animeworld') ? 'vidstreaming' : prev
+        prev.toLowerCase().includes('animeworld') ? PRIMARY_GLOBAL_SERVER : prev
       );
     }
   }, [audioMode]);
-
-  useEffect(() => {
-    if (audioMode !== 'hindi') {
-      setSelectedServer((prev) =>
-        prev.toLowerCase().includes('animeworld') ? 'vidstreaming' : prev
-      );
-    }
-  }, [animeId]);
 
   const [streamData, setStreamData] = useState<ParsedStreamResult | null>(null);
   const [streamError, setStreamError] = useState<StreamFetchError | null>(null);
@@ -303,7 +343,12 @@ export const WatchPage: React.FC = () => {
     };
   }, [animeId, effectiveMalId, resolvedEpNumber, anime]);
 
-  const episodeKey = `${animeId}:${effectiveEpisodeId || decodedEpisodeId}:${selectedServer}:${audioMode}`;
+  const episodeSessionKey = `${animeId}:${decodedEpisodeId}:${audioMode}`;
+  const episodeSessionKeyRef = useRef(episodeSessionKey);
+  episodeSessionKeyRef.current = episodeSessionKey;
+  const logicalEpisodeKey = episodeSessionKey;
+  // Keep player episodeKey immune to async episodes-directory ID remapping once playback starts
+  const episodeKey = `${animeId}:${decodedEpisodeId}:${selectedServer}:${audioMode}`;
   const streamRequestIdRef = useRef(0);
   const fetchedServersEpRef = useRef('');
 
@@ -312,29 +357,372 @@ export const WatchPage: React.FC = () => {
   const animeFormat = anime?.format;
   const animeSeasonYear = anime?.seasonYear;
   const hasAnimeMeta = Boolean(anime);
+  const dubEpisodeId = audioMode === 'dub' ? currentEpisode?.dubId || '' : '';
 
-  const loadStream = useCallback(async () => {
-    const epIdToUse = effectiveEpisodeId || decodedEpisodeId;
+  const historyForAnime = getHistoryForAnime(animeId);
+  const initialTime =
+    historyForAnime && historyForAnime.episodeNumber === resolvedEpNumber
+      ? historyForAnime.progressSeconds
+      : 0;
+
+  // Store asynchronously updated metadata & history values in refs so they never interrupt active playback
+  const animeRef = useRef(anime);
+  animeRef.current = anime;
+  const animeLoadErrorRef = useRef(animeLoadError);
+  animeLoadErrorRef.current = animeLoadError;
+  const loadingEpisodesRef = useRef(loadingEpisodes);
+  loadingEpisodesRef.current = loadingEpisodes;
+  const currentEpisodeRef = useRef(currentEpisode);
+  currentEpisodeRef.current = currentEpisode;
+  const resolvedEpNumberRef = useRef(resolvedEpNumber);
+  resolvedEpNumberRef.current = resolvedEpNumber;
+  const effectiveEpisodeIdRef = useRef(effectiveEpisodeId);
+  effectiveEpisodeIdRef.current = effectiveEpisodeId;
+  const initialTimeRef = useRef(initialTime);
+  initialTimeRef.current = initialTime;
+  const animeTitleRef = useRef(animeTitle);
+  animeTitleRef.current = animeTitle;
+  const animeRomajiTitleRef = useRef(animeRomajiTitle);
+  animeRomajiTitleRef.current = animeRomajiTitle;
+  const animeFormatRef = useRef(animeFormat);
+  animeFormatRef.current = animeFormat;
+  const animeSeasonYearRef = useRef(animeSeasonYear);
+  animeSeasonYearRef.current = animeSeasonYear;
+
+  // Reset failover state and restore primary KuroStream Global priority whenever user starts a different episode
+  useEffect(() => {
+    if (failoverBannerTimerRef.current) {
+      window.clearTimeout(failoverBannerTimerRef.current);
+      failoverBannerTimerRef.current = null;
+    }
+    failoverInFlightRef.current = false;
+    fallbackPlayableNotifiedRef.current = false;
+    skipNextLoadKeyRef.current = null;
+    preloadedFailoverStreamRef.current = null;
+    lastLoadRecordRef.current = null;
+    livePlaybackTimeRef.current = initialTimeRef.current;
+    setFailoverResumeRequest(null);
+    setFailoverState(createInitialFailoverState(episodeSessionKey));
+    if (audioMode !== 'hindi' && selectedServerRef.current !== PRIMARY_GLOBAL_SERVER) {
+      pendingPrimaryServerResetRef.current = episodeSessionKey;
+      setSelectedServer(PRIMARY_GLOBAL_SERVER);
+    } else {
+      pendingPrimaryServerResetRef.current = null;
+    }
+    return () => {
+      if (failoverBannerTimerRef.current) {
+        window.clearTimeout(failoverBannerTimerRef.current);
+        failoverBannerTimerRef.current = null;
+      }
+    };
+  }, [episodeSessionKey, audioMode]);
+
+  useEffect(() => {
+    if (
+      audioMode !== 'hindi' &&
+      isKuroStreamGlobalServer(selectedServer) &&
+      failoverState.status === 'idle' &&
+      !failoverState.manualServerLocked &&
+      loggedPrimarySessionRef.current !== episodeSessionKey
+    ) {
+      loggedPrimarySessionRef.current = episodeSessionKey;
+      logFailoverDiagnostic('Primary server selected', {
+        server: selectedServer || PRIMARY_GLOBAL_SERVER,
+        animeId,
+        episodeId: effectiveEpisodeIdRef.current || decodedEpisodeId,
+        episodeNumber: resolvedEpNumberRef.current,
+        audioMode,
+      });
+    }
+  }, [
+    animeId,
+    audioMode,
+    decodedEpisodeId,
+    episodeSessionKey,
+    failoverState.manualServerLocked,
+    failoverState.status,
+    selectedServer,
+  ]);
+
+  const attemptAutoFailover = useCallback(
+    async (
+      failedServer: string,
+      failureReason: string,
+      reportedTime = 0,
+      errorType = 'playback-error'
+    ): Promise<boolean> => {
+      const guard = shouldTriggerAutoFailover({
+        state: failoverStateRef.current,
+        autoSwitchEnabled: autoServerSwitchRef.current,
+        audioMode,
+        selectedServer: failedServer,
+      });
+      if (!guard.allowed || failoverInFlightRef.current) {
+        return false;
+      }
+
+      const targetSessionKey = episodeSessionKeyRef.current;
+      const epIdToUse = effectiveEpisodeIdRef.current || decodedEpisodeId;
+      let targetEpNumber = resolvedEpNumberRef.current;
+      const savedPosition = Math.max(
+        Number.isFinite(reportedTime) ? reportedTime : 0,
+        livePlaybackTimeRef.current || 0,
+        initialTimeRef.current || 0,
+        0
+      );
+
+      logFailoverDiagnostic('Failover function triggered', {
+        animeId,
+        episodeId: epIdToUse,
+        episodeNumber: targetEpNumber,
+        failedServer,
+        failureReason,
+        errorType,
+        playbackPosition: savedPosition,
+      });
+
+      failoverInFlightRef.current = true;
+      fallbackPlayableNotifiedRef.current = false;
+      if (failoverBannerTimerRef.current) {
+        window.clearTimeout(failoverBannerTimerRef.current);
+        failoverBannerTimerRef.current = null;
+      }
+
+      setLoadingStream(true);
+      setStreamError(null);
+      setFailoverState((prev) => ({
+        ...prev,
+        episodeSessionKey: targetSessionKey,
+        status: 'switching',
+        attempted: true,
+        bannerMessage: FAILOVER_SWITCHING_NOTICE,
+        errorDetail: null,
+        savedSnapshot: {
+          animeId,
+          episodeId: epIdToUse,
+          episodeNumber: targetEpNumber,
+          playbackPosition: savedPosition,
+          audioMode,
+          failedServer,
+          failureReason,
+        },
+      }));
+
+      try {
+        let meta = animeRef.current;
+        if (!meta && Number.isFinite(animeId) && animeId > 0) {
+          try {
+            meta = await getAnimeDetails(animeId);
+          } catch {
+            meta = null;
+          }
+        }
+
+        if (episodeSessionKeyRef.current !== targetSessionKey) {
+          return false;
+        }
+
+        if (
+          !currentEpisodeRef.current &&
+          !(epParam > 0) &&
+          meta &&
+          Number.isFinite(animeId) &&
+          animeId > 0
+        ) {
+          try {
+            const epRes = await fetchAnimeEpisodes(animeId, meta, audioMode);
+            if (episodeSessionKeyRef.current !== targetSessionKey) {
+              return false;
+            }
+            const matchedEp = epRes.episodes.find(
+              (ep) =>
+                ep.id === epIdToUse ||
+                ep.dubId === epIdToUse ||
+                ep.id === decodedEpisodeId ||
+                ep.dubId === decodedEpisodeId
+            );
+            if (matchedEp?.number) {
+              targetEpNumber = matchedEp.number;
+            }
+          } catch {
+            // keep fallback resolvedEpNumber if episodes lookup fails
+          }
+        }
+
+        const titleCandidate = meta ? meta.title.english || meta.title.romaji : animeTitleRef.current;
+        const romajiCandidate = meta?.title.romaji || animeRomajiTitleRef.current;
+
+        const outcome = await executeFailoverToAnimeWorld({
+          currentState: failoverStateRef.current,
+          snapshot: {
+            animeId,
+            episodeId: epIdToUse,
+            episodeNumber: targetEpNumber,
+            playbackPosition: savedPosition,
+            audioMode,
+            failedServer,
+            failureReason,
+          },
+          animeTitle: titleCandidate,
+          romajiTitle: romajiCandidate,
+          format: meta?.format || animeFormatRef.current,
+          seasonYear: meta?.seasonYear || animeSeasonYearRef.current,
+          resolver: resolveAnimeWorldStreamForAnime,
+        });
+
+        if (episodeSessionKeyRef.current !== targetSessionKey) {
+          return false;
+        }
+
+        if (outcome.switched && outcome.fallbackStream) {
+          const fallbackTargetKey = `${targetSessionKey}:${FALLBACK_ANIMEWORLD_SERVER}`;
+          skipNextLoadKeyRef.current = `${animeId}:${FALLBACK_ANIMEWORLD_SERVER}:${audioMode}`;
+          lastLoadRecordRef.current = {
+            targetKey: fallbackTargetKey,
+            waitingForMeta: false,
+          };
+          streamRequestIdRef.current += 1;
+          preloadedFailoverStreamRef.current = {
+            server: FALLBACK_ANIMEWORLD_SERVER,
+            episodeId: epIdToUse,
+            audioMode,
+            data: outcome.fallbackStream,
+          };
+          setFailoverResumeRequest({
+            nonce: Date.now(),
+            time: outcome.resumePosition,
+            shouldPlay: true,
+          });
+          setFailoverState(outcome.nextState);
+          setStreamData(outcome.fallbackStream);
+          setStreamError(null);
+          setLoadingStream(false);
+          setSelectedServer(FALLBACK_ANIMEWORLD_SERVER);
+          return true;
+        }
+
+        const combinedMsg = `KuroStream Global failed (${failureReason}). ${
+          outcome.fallbackError?.message ||
+          `Episode ${targetEpNumber} could not be loaded on AnimeWorld India.`
+        }`;
+        setFailoverState({
+          ...outcome.nextState,
+          errorDetail: combinedMsg,
+        });
+        setStreamData(null);
+        setStreamError({
+          statusCode: outcome.fallbackError?.statusCode || 404,
+          endpointUrl: outcome.fallbackError?.endpointUrl || '',
+          message: combinedMsg,
+        });
+        setLoadingStream(false);
+        return false;
+      } finally {
+        if (episodeSessionKeyRef.current === targetSessionKey) {
+          failoverInFlightRef.current = false;
+        }
+      }
+    },
+    [animeId, audioMode, decodedEpisodeId, epParam]
+  );
+
+  const handlePlaybackPlayable = useCallback(() => {
+    const cur = failoverStateRef.current;
+    if (
+      cur.episodeSessionKey !== episodeSessionKeyRef.current ||
+      cur.status !== 'switched' ||
+      fallbackPlayableNotifiedRef.current
+    ) {
+      return;
+    }
+    fallbackPlayableNotifiedRef.current = true;
+    const targetSessionKey = cur.episodeSessionKey;
+    if (failoverBannerTimerRef.current) {
+      window.clearTimeout(failoverBannerTimerRef.current);
+      failoverBannerTimerRef.current = null;
+    }
+    setFailoverState((prev) =>
+      prev.episodeSessionKey === targetSessionKey && prev.status === 'switched'
+        ? { ...prev, bannerMessage: FAILOVER_PLAYING_NOTICE }
+        : prev
+    );
+    failoverBannerTimerRef.current = window.setTimeout(() => {
+      setFailoverState((prev) =>
+        prev.episodeSessionKey === targetSessionKey && prev.status === 'switched'
+          ? { ...prev, bannerMessage: null }
+          : prev
+      );
+      failoverBannerTimerRef.current = null;
+    }, 5000);
+  }, []);
+
+  const loadStream = useCallback(async (force = false) => {
+    const loadKey = `${animeId}:${selectedServer}:${audioMode}`;
+    const targetKey = `${episodeSessionKeyRef.current}:${selectedServer}`;
+    if (skipNextLoadKeyRef.current === loadKey) {
+      skipNextLoadKeyRef.current = null;
+      preloadedFailoverStreamRef.current = null;
+      lastLoadRecordRef.current = { targetKey, waitingForMeta: false };
+      setLoadingStream(false);
+      return;
+    }
+
+    const epIdToUse = effectiveEpisodeIdRef.current || decodedEpisodeId;
     if (!epIdToUse || epIdToUse === 'EPISODE_ID') return;
 
+    const cachedFailover = preloadedFailoverStreamRef.current;
+    if (
+      cachedFailover &&
+      selectedServer.toLowerCase() === cachedFailover.server &&
+      cachedFailover.episodeId === epIdToUse &&
+      cachedFailover.audioMode === audioMode
+    ) {
+      preloadedFailoverStreamRef.current = null;
+      streamRequestIdRef.current += 1;
+      setStreamData(cachedFailover.data);
+      setStreamError(null);
+      setLoadingStream(false);
+      return;
+    }
+
     const isAnimeWorldFallback =
-      audioMode !== 'hindi' && selectedServer.toLowerCase() === 'animeworld-india';
+      audioMode !== 'hindi' && isAnimeWorldServer(selectedServer);
     const useAnimeWorld = audioMode === 'hindi' || isAnimeWorldFallback;
 
-    // Allow SUB playback to start immediately using URL episodeId while anime metadata/episodes load in parallel;
-    // wait for metadata only for DUB (needs dubId) or AnimeWorld India (needs anime titles for matching).
+    const currentMeta = animeRef.current;
+    const hasMeta = Boolean(currentMeta);
+    const isEpisodesLoading = loadingEpisodesRef.current;
+    const metaLoadErr = animeLoadErrorRef.current;
+    const epNumToUse = resolvedEpNumberRef.current;
     const requiresMetadataBeforeStream = audioMode !== 'sub' || useAnimeWorld;
-    if (requiresMetadataBeforeStream && !hasAnimeMeta && loadingEpisodes && !animeLoadError) {
+
+    const decision = shouldExecuteWatchStreamLoad({
+      targetKey,
+      force,
+      lastRecord: lastLoadRecordRef.current,
+      hasAnimeMeta: hasMeta,
+      loadingEpisodes: isEpisodesLoading,
+      animeLoadError: metaLoadErr,
+      requiresMetadataBeforeStream,
+    });
+
+    if (!decision.shouldRun) {
+      return;
+    }
+
+    if (decision.waitForMeta) {
+      lastLoadRecordRef.current = { targetKey, waitingForMeta: true };
       setLoadingStream(true);
       return;
     }
 
-    if (useAnimeWorld && !hasAnimeMeta) {
-      if (animeLoadError) {
+    if (useAnimeWorld && !hasMeta) {
+      lastLoadRecordRef.current = { targetKey, waitingForMeta: !metaLoadErr };
+      if (metaLoadErr) {
         setStreamData(null);
         setStreamError({
           endpointUrl: resolveApiUrl('/api/anime-world-india/v1/search.php'),
-          message: `Cannot query AnimeWorld India because anime metadata failed to load: ${animeLoadError}`,
+          message: `Cannot query AnimeWorld India because anime metadata failed to load: ${metaLoadErr}`,
         });
         setLoadingStream(false);
       } else {
@@ -343,19 +731,22 @@ export const WatchPage: React.FC = () => {
       return;
     }
 
+    lastLoadRecordRef.current = { targetKey, waitingForMeta: false };
+
     const requestId = ++streamRequestIdRef.current;
     setLoadingStream(true);
     setStreamError(null);
 
-    if (useAnimeWorld && hasAnimeMeta) {
+    if (useAnimeWorld && hasMeta) {
       const awRes = await resolveAnimeWorldStreamForAnime({
-        title: animeTitle,
-        romajiTitle: animeRomajiTitle,
-        format: animeFormat,
-        seasonYear: animeSeasonYear,
-        episodeNumber: resolvedEpNumber,
+        title: animeTitleRef.current,
+        romajiTitle: animeRomajiTitleRef.current,
+        format: animeFormatRef.current,
+        seasonYear: animeSeasonYearRef.current,
+        episodeNumber: epNumToUse,
         preferHindi: audioMode === 'hindi',
         preferLang: audioMode,
+        strictVerification: isAnimeWorldFallback,
       });
 
       if (streamRequestIdRef.current !== requestId) return;
@@ -367,14 +758,34 @@ export const WatchPage: React.FC = () => {
         setStreamData(awRes.data);
         setStreamError(null);
       } else {
-        setStreamData(null);
-        setStreamError(
-          awRes.error || {
-            statusCode: 404,
-            endpointUrl: resolveApiUrl('/api/anime-world-india/v1/stream.php'),
-            message: `Episode ${resolvedEpNumber} is currently unavailable on AnimeWorld India.`,
-          }
-        );
+        const awErrMsg =
+          awRes.error?.message ||
+          `Episode ${epNumToUse} is currently unavailable on AnimeWorld India.`;
+        if (isAnimeWorldFallback && failoverStateRef.current.attempted) {
+          const combinedMsg = `Both KuroStream Global and AnimeWorld India failed to load Episode ${epNumToUse}. ${awErrMsg}`;
+          setFailoverState((prev) => ({
+            ...prev,
+            status: 'failed',
+            bannerMessage: null,
+            errorDetail: combinedMsg,
+          }));
+          setStreamData(null);
+          setStreamError({
+            statusCode: awRes.error?.statusCode || 404,
+            endpointUrl:
+              awRes.error?.endpointUrl || resolveApiUrl('/api/anime-world-india/v1/stream.php'),
+            message: combinedMsg,
+          });
+        } else {
+          setStreamData(null);
+          setStreamError(
+            awRes.error || {
+              statusCode: 404,
+              endpointUrl: resolveApiUrl('/api/anime-world-india/v1/stream.php'),
+              message: awErrMsg,
+            }
+          );
+        }
       }
       setLoadingStream(false);
       return;
@@ -383,11 +794,11 @@ export const WatchPage: React.FC = () => {
     const shouldFetchServers = fetchedServersEpRef.current !== epIdToUse;
     const [streamRes, serverList] = await Promise.all([
       fetchEpisodeStream(epIdToUse, {
-        server: selectedServer || 'vidstreaming',
+        server: selectedServer || PRIMARY_GLOBAL_SERVER,
         category: audioMode,
         anilistId: animeId,
         malId: malIdRef.current,
-        episodeNumber: resolvedEpNumber,
+        episodeNumber: epNumToUse,
       }),
       shouldFetchServers ? fetchEpisodeServers(epIdToUse) : Promise.resolve<StreamServer[] | null>(null),
     ]);
@@ -410,48 +821,74 @@ export const WatchPage: React.FC = () => {
     if (streamRes.data) {
       setStreamData(streamRes.data);
       setStreamError(null);
-    } else {
-      setStreamData(null);
-      setStreamError(
-        streamRes.error || {
-          endpointUrl: '',
-          message: 'Unable to load stream.',
-        }
-      );
+      setLoadingStream(false);
+      return;
     }
+
+    const globalErrorMsg = streamRes.error?.message || 'Unable to load stream from KuroStream Global.';
+    const activeGlobalServer = selectedServer || PRIMARY_GLOBAL_SERVER;
+    const autoCheck = shouldTriggerAutoFailover({
+      state: failoverStateRef.current,
+      autoSwitchEnabled: autoServerSwitchRef.current,
+      audioMode,
+      selectedServer: activeGlobalServer,
+    });
+
+    if (autoCheck.allowed) {
+      const resumePos = livePlaybackTimeRef.current || initialTimeRef.current || 0;
+      logFailoverDiagnostic('Playback error event received', {
+        errorType: 'source-resolution-failure',
+        reason: globalErrorMsg,
+        server: activeGlobalServer,
+        episodeKey: `${animeId}:${epIdToUse}:${activeGlobalServer}:${audioMode}`,
+        playbackPosition: resumePos,
+      });
+      const switched = await attemptAutoFailover(
+        activeGlobalServer,
+        globalErrorMsg,
+        resumePos,
+        'source-resolution-failure'
+      );
+      if (switched || streamRequestIdRef.current !== requestId) {
+        return;
+      }
+      setLoadingStream(false);
+      return;
+    }
+
+    setStreamData(null);
+    setStreamError(
+      streamRes.error || {
+        endpointUrl: '',
+        message: 'Unable to load stream.',
+      }
+    );
     setLoadingStream(false);
   }, [
-    effectiveEpisodeId,
-    decodedEpisodeId,
     selectedServer,
     audioMode,
     animeId,
-    hasAnimeMeta,
-    loadingEpisodes,
-    animeTitle,
-    animeRomajiTitle,
-    animeFormat,
-    animeSeasonYear,
-    animeLoadError,
-    resolvedEpNumber,
+    decodedEpisodeId,
+    attemptAutoFailover,
   ]);
 
   const refreshStream = useCallback(async (): Promise<boolean> => {
-    const epIdToUse = effectiveEpisodeId || decodedEpisodeId;
+    const epIdToUse = effectiveEpisodeIdRef.current || decodedEpisodeId;
     if (!epIdToUse || epIdToUse === 'EPISODE_ID') return false;
 
     const isAnimeWorldFallback =
-      audioMode !== 'hindi' && selectedServer.toLowerCase() === 'animeworld-india';
+      audioMode !== 'hindi' && isAnimeWorldServer(selectedServer);
     if (audioMode === 'hindi' || isAnimeWorldFallback) {
-      if (!hasAnimeMeta) return false;
+      if (!animeRef.current) return false;
       const awRes = await resolveAnimeWorldStreamForAnime({
-        title: animeTitle,
-        romajiTitle: animeRomajiTitle,
-        format: animeFormat,
-        seasonYear: animeSeasonYear,
-        episodeNumber: resolvedEpNumber,
+        title: animeTitleRef.current,
+        romajiTitle: animeRomajiTitleRef.current,
+        format: animeFormatRef.current,
+        seasonYear: animeSeasonYearRef.current,
+        episodeNumber: resolvedEpNumberRef.current,
         preferHindi: audioMode === 'hindi',
         preferLang: audioMode,
+        strictVerification: isAnimeWorldFallback,
       });
       if (awRes.data) {
         setStreamData(awRes.data);
@@ -462,11 +899,11 @@ export const WatchPage: React.FC = () => {
     }
 
     const streamRes = await fetchEpisodeStream(epIdToUse, {
-      server: selectedServer || 'vidstreaming',
+      server: selectedServer || PRIMARY_GLOBAL_SERVER,
       category: audioMode,
       anilistId: animeId,
       malId: malIdRef.current,
-      episodeNumber: resolvedEpNumber,
+      episodeNumber: resolvedEpNumberRef.current,
     });
     if (streamRes.data) {
       setStreamData(streamRes.data);
@@ -475,23 +912,34 @@ export const WatchPage: React.FC = () => {
     }
     return false;
   }, [
-    effectiveEpisodeId,
     decodedEpisodeId,
     selectedServer,
     audioMode,
     animeId,
-    hasAnimeMeta,
-    animeTitle,
-    animeRomajiTitle,
-    animeFormat,
-    animeSeasonYear,
-    resolvedEpNumber,
   ]);
 
   useEffect(() => {
-    loadStream();
-    window.scrollTo({ top: 0 });
-  }, [loadStream]);
+    if (
+      pendingPrimaryServerResetRef.current === episodeSessionKey &&
+      selectedServer !== PRIMARY_GLOBAL_SERVER
+    ) {
+      return;
+    }
+    pendingPrimaryServerResetRef.current = null;
+    void loadStream(false);
+    if (lastScrolledEpRef.current !== episodeSessionKey) {
+      lastScrolledEpRef.current = episodeSessionKey;
+      window.scrollTo({ top: 0 });
+    }
+  }, [
+    loadStream,
+    episodeSessionKey,
+    selectedServer,
+    hasAnimeMeta,
+    loadingEpisodes,
+    animeLoadError,
+    dubEpisodeId,
+  ]);
 
   // Save initial watch entry when episode opens
   useEffect(() => {
@@ -538,11 +986,6 @@ export const WatchPage: React.FC = () => {
   const displayTitle = anime ? getDisplayTitle(anime.title) : 'Loading...';
   const epNumber = resolvedEpNumber;
   const epTitle = currentEpisode?.title || `Episode ${epNumber}`;
-  const historyForAnime = getHistoryForAnime(animeId);
-  const initialTime =
-    historyForAnime && historyForAnime.episodeNumber === epNumber
-      ? historyForAnime.progressSeconds
-      : 0;
 
   const sessionLogId = useMemo(() => {
     const safeEp = String(effectiveEpisodeId || epNumber)
@@ -735,6 +1178,83 @@ export const WatchPage: React.FC = () => {
     [selectedServer, updatePreferences]
   );
 
+  const handleManualSelectServer = useCallback((serverName: string) => {
+    skipNextLoadKeyRef.current = null;
+    preloadedFailoverStreamRef.current = null;
+    failoverInFlightRef.current = false;
+    fallbackPlayableNotifiedRef.current = false;
+    lastLoadRecordRef.current = null;
+    setFailoverState((prev) => ({
+      ...prev,
+      manualServerLocked: true,
+      bannerMessage: null,
+      errorDetail: null,
+    }));
+    setSelectedServer(serverName);
+  }, []);
+
+  const handleToggleAutoServerSwitch = useCallback(
+    (next: boolean) => {
+      setAutoServerSwitch(next);
+      if (next) {
+        setFailoverState((prev) => ({
+          ...prev,
+          manualServerLocked: false,
+        }));
+      }
+    },
+    [setAutoServerSwitch]
+  );
+
+  const handlePlayerPlaybackFailure = useCallback(
+    async ({
+      reason,
+      currentTime,
+      failedServer,
+      errorType,
+    }: {
+      reason: string;
+      currentTime: number;
+      failedServer: string;
+      errorType?: string;
+    }) => {
+      if (isAnimeWorldServer(failedServer)) {
+        if (failoverStateRef.current.attempted || failoverStateRef.current.status === 'switched') {
+          const bothMsg = `Both KuroStream Global and AnimeWorld India failed to play Episode ${resolvedEpNumber} (${reason}). Tap Retry or select another server manually.`;
+          setFailoverState((prev) => ({
+            ...prev,
+            status: 'failed',
+            bannerMessage: null,
+            errorDetail: bothMsg,
+          }));
+          setStreamData(null);
+          setStreamError({
+            statusCode: 502,
+            endpointUrl: '',
+            message: bothMsg,
+          });
+        }
+        return;
+      }
+
+      const triggered = await attemptAutoFailover(
+        failedServer,
+        reason,
+        currentTime,
+        errorType || 'playback-error'
+      );
+      if (!triggered && !failoverInFlightRef.current) {
+        setStreamData(null);
+        setStreamError({
+          statusCode: 502,
+          endpointUrl: '',
+          message: `${formatActiveServerLabel(failedServer)} playback failed: ${reason}`,
+        });
+      }
+    },
+    [attemptAutoFailover, resolvedEpNumber]
+  );
+
   const isUsingAnimeWorldFallback =
     audioMode !== 'hindi' && isAnimeWorldSelected;
   const canTryHindiOnAnimeWorld =
@@ -742,12 +1262,32 @@ export const WatchPage: React.FC = () => {
     Boolean(streamError?.message?.toLowerCase().includes('hindi'));
 
   const handleSwitchToAnimeWorldFallback = useCallback(() => {
-    setSelectedServer('animeworld-india');
-  }, []);
+    handleManualSelectServer(FALLBACK_ANIMEWORLD_SERVER);
+  }, [handleManualSelectServer]);
 
   const handleSwitchBackToGlobal = useCallback(() => {
-    setSelectedServer('vidstreaming');
-  }, []);
+    handleManualSelectServer(PRIMARY_GLOBAL_SERVER);
+  }, [handleManualSelectServer]);
+
+  const activeServerLabel = formatActiveServerLabel(selectedServer, {
+    isAutoFallback: isUsingAnimeWorldFallback && failoverState.status === 'switched',
+  });
+
+  const activeFailoverNotice = useMemo(() => {
+    if (failoverState.status === 'switching') {
+      return {
+        status: 'switching' as const,
+        message: failoverState.bannerMessage || FAILOVER_SWITCHING_NOTICE,
+      };
+    }
+    if (failoverState.status === 'switched' && failoverState.bannerMessage) {
+      return {
+        status: 'switched' as const,
+        message: failoverState.bannerMessage,
+      };
+    }
+    return null;
+  }, [failoverState.status, failoverState.bannerMessage]);
 
   const selectedTrackStatus = audioAvailability ? audioAvailability[audioMode] : undefined;
   const appFullscreen = useAppFullscreen();
@@ -757,24 +1297,24 @@ export const WatchPage: React.FC = () => {
       className={
         appFullscreen
           ? 'w-full p-0'
-          : 'mx-auto max-w-7xl px-2.5 pt-2 pb-4 sm:px-6 sm:pt-3 sm:pb-6'
+          : 'mx-auto max-w-7xl px-2.5 pt-0 pb-4 sm:px-6 sm:pt-2 sm:pb-6'
       }
     >
       {!appFullscreen && (
-        <div className="mb-2 sm:mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="mb-2.5 hidden sm:flex flex-wrap items-center justify-between gap-2">
           <Link
             to={`/anime/${animeId}`}
-            className="kuro-btn-glass inline-flex min-h-[34px] sm:min-h-[38px] items-center gap-1.5 rounded-xl px-2.5 sm:px-3.5 py-1 text-xs sm:text-sm font-semibold"
+            className="kuro-btn-glass inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 py-1 text-sm font-semibold"
           >
-            <ArrowLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-            <span className="truncate max-w-[200px] sm:max-w-md">{displayTitle}</span>
+            <ArrowLeft className="h-4 w-4" />
+            <span className="truncate max-w-md">{displayTitle}</span>
           </Link>
 
           {anime && (
             <button
               type="button"
               onClick={() => toggleWatchlist(anime)}
-              className={`inline-flex min-h-[34px] sm:min-h-[38px] items-center gap-1.5 rounded-xl px-2.5 sm:px-3.5 py-1 text-xs font-semibold ${
+              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 py-1 text-xs font-semibold ${
                 isInWatchlist(anime.id) ? 'kuro-btn-active' : 'kuro-btn-glass'
               }`}
             >
@@ -798,28 +1338,46 @@ export const WatchPage: React.FC = () => {
       >
         {/* Primary Player Column */}
         <div className={appFullscreen ? 'w-full' : 'space-y-3 sm:space-y-4 min-w-0'}>
+          <div className={appFullscreen ? 'w-full' : '-mx-2.5 sm:mx-0'}>
           <VideoPlayer
             streamData={streamData}
             streamError={streamError}
-            loading={loadingStream}
+            loading={loadingStream || failoverState.status === 'switching'}
             loadingArtwork={anime?.bannerImage || anime?.coverImage?.extraLarge || anime?.coverImage?.large || currentEpisode?.image || null}
             episodeKey={episodeKey}
-            logicalEpisodeKey={`${animeId}:${resolvedEpNumber}:${audioMode}`}
+            logicalEpisodeKey={logicalEpisodeKey}
+            animeTitle={displayTitle}
+            episodeSubtitle={`Episode ${epNumber}${epTitle && epTitle !== `Episode ${epNumber}` ? ` · ${epTitle}` : ''}`}
             episodeTitle={`${displayTitle} — Episode ${epNumber}`}
             initialTime={initialTime}
             autoNext={autoNext}
             hasNextEpisode={Boolean(nextEpisode)}
             audioMode={audioMode}
             onSelectAudioMode={handleSelectAudioMode}
+            audioAvailability={{
+              sub: hasJapaneseAvailable,
+              dub: hasEnglishAvailable,
+              hindi: hasHindiAvailable,
+            }}
             servers={servers}
             selectedServer={selectedServer}
-            onSelectServer={setSelectedServer}
+            onSelectServer={handleManualSelectServer}
+            extraServerOptions={extraAdaptedExtensions.map((ext) => ({
+              name: (ext.adapterServer || ext.name).toLowerCase(),
+              label: ext.name,
+            }))}
+            activeServerLabel={activeServerLabel}
+            failoverNotice={activeFailoverNotice}
+            failoverResumeRequest={failoverResumeRequest}
+            onPlaybackPlayable={handlePlaybackPlayable}
+            onPlaybackFailure={handlePlayerPlaybackFailure}
             skipIntro={aniSkipData?.intro || streamData?.intro}
             skipOutro={aniSkipData?.outro || streamData?.outro}
             skipRecap={aniSkipData?.recap || streamData?.recap}
             onNextEpisode={nextEpisode ? () => goToEpisode(nextEpisode) : undefined}
             onPreviousEpisode={prevEpisode ? () => goToEpisode(prevEpisode) : undefined}
             onProgress={(progressSeconds, durationSeconds) => {
+              livePlaybackTimeRef.current = progressSeconds;
               if (!anime) return;
               saveWatchProgress({
                 animeId: anime.id,
@@ -835,6 +1393,7 @@ export const WatchPage: React.FC = () => {
               });
             }}
             onPlaybackTime={(watchedSecondsDelta, cur, dur, completedEpisode) => {
+              livePlaybackTimeRef.current = cur;
               if (!anime) return;
               void recordWatchPlayback({
                 animeKey: `anilist:${anime.id}`,
@@ -855,7 +1414,9 @@ export const WatchPage: React.FC = () => {
             }}
             onPlaybackHeartbeat={handleHeartbeat}
             onRefreshStream={refreshStream}
-            onRetry={loadStream}
+            onRetry={() => {
+              void loadStream(true);
+            }}
             onDownload={handleDownloadCurrentEpisode}
             downloadStatusLabel={downloadButtonLabel}
             isDownloading={currentDownload?.status === 'downloading'}
@@ -866,8 +1427,38 @@ export const WatchPage: React.FC = () => {
             canTryHindiOnAnimeWorld={canTryHindiOnAnimeWorld}
             onTryHindiOnAnimeWorld={() => handleSelectAudioMode('hindi')}
           />
+          </div>
 
-          {isUsingAnimeWorldFallback && (
+          {!appFullscreen && (
+            <div className="flex sm:hidden items-center justify-between gap-2 pt-0.5">
+              <Link
+                to={`/anime/${animeId}`}
+                className="kuro-btn-glass inline-flex min-h-[38px] min-w-0 items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-semibold"
+              >
+                <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{displayTitle}</span>
+              </Link>
+
+              {anime && (
+                <button
+                  type="button"
+                  onClick={() => toggleWatchlist(anime)}
+                  className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-semibold ${
+                    isInWatchlist(anime.id) ? 'kuro-btn-active' : 'kuro-btn-glass'
+                  }`}
+                >
+                  {isInWatchlist(anime.id) ? (
+                    <Check className="h-3.5 w-3.5" />
+                  ) : (
+                    <Bookmark className="h-3.5 w-3.5" />
+                  )}
+                  <span>{isInWatchlist(anime.id) ? 'Saved' : 'Watchlist'}</span>
+                </button>
+              )}
+            </div>
+          )}
+
+          {(failoverState.status === 'switching' || isUsingAnimeWorldFallback) && (
             <div
               role="status"
               className="kuro-glass flex flex-col gap-2.5 rounded-2xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-100 sm:flex-row sm:items-center sm:justify-between"
@@ -875,17 +1466,26 @@ export const WatchPage: React.FC = () => {
               <div className="flex items-start sm:items-center gap-2.5 min-w-0">
                 <Server className="h-4 w-4 shrink-0 text-amber-300 mt-0.5 sm:mt-0" />
                 <p className="leading-relaxed">
-                  {loadingStream ? (
+                  {failoverState.status === 'switching' ? (
                     <span>
-                      Switching playback to <strong className="text-white">AnimeWorld India (Fallback Server)</strong> for Episode {epNumber}...
+                      <strong className="text-white">{FAILOVER_SWITCHING_NOTICE}</strong> Preserving Episode {epNumber} playback position and track settings.
+                    </span>
+                  ) : loadingStream ? (
+                    <span>
+                      {FAILOVER_SWITCHING_NOTICE} Preserving Episode {epNumber} playback position.
                     </span>
                   ) : streamError ? (
                     <span>
                       <strong className="text-white">AnimeWorld India Fallback:</strong> Episode {epNumber} could not be loaded in {audioMode.toUpperCase()} mode on AnimeWorld India.
                     </span>
+                  ) : failoverState.status === 'switched' &&
+                    failoverState.bannerMessage === FAILOVER_SWITCHING_NOTICE ? (
+                    <span>
+                      <strong className="text-white">{FAILOVER_SWITCHING_NOTICE}</strong> Preparing Episode {epNumber} on AnimeWorld India.
+                    </span>
                   ) : (
                     <span>
-                      <strong className="text-white">Fallback Server Active:</strong> Streaming Episode {epNumber} via <strong className="text-amber-200">AnimeWorld India</strong>. KuroStream Global remains your primary server.
+                      <strong className="text-white">{FAILOVER_PLAYING_NOTICE}</strong> Streaming Episode {epNumber} in this player while KuroStream Global remains your primary default server.
                     </span>
                   )}
                 </p>
@@ -1202,13 +1802,13 @@ export const WatchPage: React.FC = () => {
                     )
                 ).map((srv) => {
                   const isSelected =
-                    (selectedServer || servers[0]?.name || 'vidstreaming').toLowerCase() ===
+                    (selectedServer || servers[0]?.name || PRIMARY_GLOBAL_SERVER).toLowerCase() ===
                     srv.name.toLowerCase();
                   return (
                     <button
                       key={srv.name}
                       type="button"
-                      onClick={() => setSelectedServer(srv.name)}
+                      onClick={() => handleManualSelectServer(srv.name)}
                       className={`min-h-[38px] rounded-xl px-3.5 py-1.5 text-xs font-semibold capitalize ${
                         isSelected ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-300'
                       }`}
@@ -1241,7 +1841,7 @@ export const WatchPage: React.FC = () => {
                     <button
                       key={ext.id}
                       type="button"
-                      onClick={() => setSelectedServer(extServerKey)}
+                      onClick={() => handleManualSelectServer(extServerKey)}
                       title={ext.limitationReason}
                       className={`min-h-[38px] rounded-xl px-3.5 py-1.5 text-xs font-semibold ${
                         isSelected ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-300'
@@ -1253,14 +1853,31 @@ export const WatchPage: React.FC = () => {
                 })}
               </div>
 
-              <button
-                type="button"
-                onClick={() => setShowSourceManager(true)}
-                className="kuro-btn-glass inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-violet-200"
-              >
-                <Package className="h-3.5 w-3.5" />
-                <span>Manage Sources</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                {audioMode !== 'hindi' && (
+                  <button
+                    type="button"
+                    onClick={() => handleToggleAutoServerSwitch(!autoServerSwitch)}
+                    aria-pressed={autoServerSwitch}
+                    title="Automatically switch to AnimeWorld India if KuroStream Global fails"
+                    className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap ${
+                      autoServerSwitch ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-300'
+                    }`}
+                  >
+                    <Server className="h-3.5 w-3.5" />
+                    <span>Auto Server Switch: {autoServerSwitch ? 'On' : 'Off'}</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => setShowSourceManager(true)}
+                  className="kuro-btn-glass inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-violet-200"
+                >
+                  <Package className="h-3.5 w-3.5" />
+                  <span>Manage Sources</span>
+                </button>
+              </div>
             </div>
 
             {showShortcuts && (
