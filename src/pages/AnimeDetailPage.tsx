@@ -321,9 +321,9 @@ export const AnimeDetailPage: React.FC = () => {
           {/* Info */}
           <div className="space-y-5 pt-1 md:pt-12">
             <div>
-              <div className="mb-2.5 inline-flex items-center gap-1.5 rounded-xl border border-violet-400/35 bg-violet-500/15 px-3 py-1 text-xs font-semibold text-violet-200">
-                <Server className="h-3.5 w-3.5 text-violet-300" />
-                <span>Primary Server: KuroStream Global · Recommended</span>
+              <div className="mb-2.5 inline-flex items-center gap-1.5 rounded-xl border border-amber-400/35 bg-amber-500/15 px-3 py-1 text-xs font-semibold text-amber-200">
+                <Server className="h-3.5 w-3.5 text-amber-300" />
+                <span>Streaming Server: AnimeWorld India</span>
               </div>
               <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-4xl text-balance">
                 {displayTitle}

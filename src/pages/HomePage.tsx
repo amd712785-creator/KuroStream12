@@ -12,23 +12,12 @@ import {
   Tv,
 } from 'lucide-react';
 import { AnimeImage } from '@/src/components/AnimeImage';
-import { AnimeSection } from '@/src/components/AnimeSection';
 import {
   AnimeWorldEpisodeCard,
   AnimeWorldMediaCard,
 } from '@/src/components/AnimeWorldCatalogView';
-import { FeaturedAnimeSection } from '@/src/components/FeaturedAnimeSection';
 import { FeaturedCharactersSection } from '@/src/components/FeaturedCharactersSection';
-import { HeroBanner } from '@/src/components/HeroBanner';
-import { ServerSelector } from '@/src/components/ServerSelector';
-import { TelegramSupportButton } from '@/src/components/TelegramSupportButton';
 import { useAuth } from '@/src/context/AuthContext';
-import { useServer } from '@/src/context/ServerContext';
-import {
-  getHomeSections,
-  peekHomeSectionsCache,
-  type HomeSectionsData,
-} from '@/src/services/anilistApi';
 import {
   buildAnimeWorldProxyImageUrl,
   fetchAnimeWorldHome,
@@ -301,12 +290,10 @@ function rankPopularAnimeWorldItems(
 
 export const HomePage: React.FC = () => {
   const { history } = useAuth();
-  const { isAnimeWorld } = useServer();
 
   const [initialAwSnapshot] = useState(() => peekAnimeWorldHomeSnapshot());
-  const [initialGlobalSnapshot] = useState(() => peekHomeSectionsCache());
 
-  // AnimeWorld India (Default) state
+  // AnimeWorld India state
   const [awLoading, setAwLoading] = useState(() => !initialAwSnapshot.home);
   const [awError, setAwError] = useState<string | null>(null);
   const [awLatestSeries, setAwLatestSeries] = useState<AnimeWorldItem[]>(
@@ -320,13 +307,6 @@ export const HomePage: React.FC = () => {
   );
   const [awEpisodes, setAwEpisodes] = useState<AnimeWorldFeaturedEpisode[]>([]);
   const [awEpisodesLoading, setAwEpisodesLoading] = useState(false);
-
-  // KuroStream Global (Manual selection only) state
-  const [globalSections, setGlobalSections] = useState<HomeSectionsData | null>(
-    () => initialGlobalSnapshot
-  );
-  const [globalLoading, setGlobalLoading] = useState(false);
-  const [globalError, setGlobalError] = useState<string | null>(null);
 
   const loadAnimeWorldContent = useCallback(async (isStillActive?: () => boolean) => {
     const snap = peekAnimeWorldHomeSnapshot();
@@ -426,39 +406,16 @@ export const HomePage: React.FC = () => {
     }
   }, []);
 
-  const loadGlobalContent = useCallback(async (isStillActive?: () => boolean) => {
-    setGlobalLoading(true);
-    setGlobalError(null);
-    try {
-      const data = await getHomeSections();
-      if (isStillActive && !isStillActive()) return;
-      setGlobalSections(data);
-    } catch (err) {
-      if (isStillActive && !isStillActive()) return;
-      setGlobalError(
-        err instanceof Error ? err.message : 'Unable to load KuroStream Global catalog.'
-      );
-    } finally {
-      if (!isStillActive || isStillActive()) {
-        setGlobalLoading(false);
-      }
-    }
-  }, []);
-
   useEffect(() => {
     let active = true;
     const checkActive = () => active;
 
-    if (isAnimeWorld) {
-      loadAnimeWorldContent(checkActive);
-    } else {
-      loadGlobalContent(checkActive);
-    }
+    loadAnimeWorldContent(checkActive);
 
     return () => {
       active = false;
     };
-  }, [isAnimeWorld, loadAnimeWorldContent, loadGlobalContent]);
+  }, [loadAnimeWorldContent]);
 
   const awRankedPopular = useMemo(
     () => rankPopularAnimeWorldItems(awLatestSeries, awLatestMovies, awSeriesCatalog),
@@ -500,219 +457,115 @@ export const HomePage: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-7xl space-y-10 sm:space-y-12 px-4 py-5 sm:px-6 sm:py-8">
-      {isAnimeWorld ? (
+      {awError ? (
+        <div className="kuro-glass rounded-3xl border-rose-500/30 bg-rose-500/10 p-8 text-center">
+          <h2 className="text-lg font-bold text-white">Failed to load AnimeWorld India</h2>
+          <p className="mt-2 text-sm text-rose-200">{awError}</p>
+          <button
+            type="button"
+            onClick={() => loadAnimeWorldContent()}
+            className="kuro-btn-primary mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-semibold"
+          >
+            <RotateCcw className="h-4 w-4" />
+            <span>Retry</span>
+          </button>
+        </div>
+      ) : (
+        <AnimeWorldHeroSpotlight items={awSpotlightItems} loading={awLoading} />
+      )}
+
+      {!awError && (
+        <AnimeWorldSectionGrid
+          title="Popular Anime"
+          subtitle="Most popular and trending anime on AnimeWorld India right now"
+          icon={TrendingUp}
+          items={awPopularItems}
+          loading={awLoading}
+          viewAllTo="/anime?tab=series"
+          badgeResolver={(_, idx) => (idx < 6 ? `#${idx + 1} Trending` : 'Popular')}
+        />
+      )}
+
+      <FeaturedCharactersSection />
+
+      {history.length > 0 && (
+        <ContinueWatchingSection history={history} />
+      )}
+
+      {!awError && (
         <>
-          {awError ? (
-            <div className="kuro-glass rounded-3xl border-rose-500/30 bg-rose-500/10 p-8 text-center">
-              <h2 className="text-lg font-bold text-white">Failed to load AnimeWorld India</h2>
-              <p className="mt-2 text-sm text-rose-200">{awError}</p>
-              <button
-                type="button"
-                onClick={() => loadAnimeWorldContent()}
-                className="kuro-btn-primary mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-semibold"
-              >
-                <RotateCcw className="h-4 w-4" />
-                <span>Retry</span>
-              </button>
-            </div>
-          ) : (
-            <AnimeWorldHeroSpotlight items={awSpotlightItems} loading={awLoading} />
+          {(awEpisodesLoading || awEpisodes.length > 0) && (
+            <section className="kuro-content-auto space-y-4">
+              <div className="flex items-end justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <Play className="h-5 w-5 shrink-0 text-amber-300" />
+                    <h2 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
+                      Latest Episodes
+                    </h2>
+                  </div>
+                  <p className="mt-0.5 text-xs sm:text-sm text-slate-400">
+                    Stream available AnimeWorld India episodes immediately
+                  </p>
+                </div>
+                <Link
+                  to="/anime?tab=series"
+                  className="kuro-btn-glass inline-flex min-h-[36px] items-center gap-1 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-violet-200 whitespace-nowrap shrink-0"
+                >
+                  <span>All Series</span>
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+
+              {awEpisodesLoading ? (
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+                  {Array.from({ length: 4 }).map((_, i) => (
+                    <div
+                      key={i}
+                      className="overflow-hidden rounded-2xl border border-white/[0.06] bg-[#10121c]"
+                    >
+                      <div className="aspect-video w-full animate-pulse bg-white/[0.05]" />
+                      <div className="space-y-2 p-2.5 sm:p-3">
+                        <div className="h-3 w-1/2 animate-pulse rounded bg-white/[0.08]" />
+                        <div className="h-4 w-4/5 animate-pulse rounded bg-white/[0.05]" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+                  {awEpisodes.map((entry) => (
+                    <AnimeWorldEpisodeCard
+                      key={`${entry.seriesId}-${entry.seasonId}-${entry.episode.episodeId}`}
+                      entry={entry}
+                    />
+                  ))}
+                </div>
+              )}
+            </section>
           )}
 
-          {!awError && (
+          {awRemainingSeries.length > 0 && (
             <AnimeWorldSectionGrid
-              title="Popular Anime"
-              subtitle="Most popular and trending anime on AnimeWorld India right now"
-              icon={TrendingUp}
-              items={awPopularItems}
+              title="All Remaining Anime"
+              subtitle="More Hindi dubbed & multi-audio anime series on AnimeWorld India"
+              icon={Tv}
+              items={awRemainingSeries}
               loading={awLoading}
               viewAllTo="/anime?tab=series"
-              badgeResolver={(_, idx) => (idx < 6 ? `#${idx + 1} Trending` : 'Popular')}
+              viewAllLabel="Browse Series"
             />
           )}
 
-          {/* Existing Server Selector */}
-          <ServerSelector variant="cards" showQuickLinks />
-
-          <FeaturedCharactersSection />
-
-          {history.length > 0 && (
-            <ContinueWatchingSection history={history} />
-          )}
-
-          {!awError && (
-            <>
-              {(awEpisodesLoading || awEpisodes.length > 0) && (
-                <section className="kuro-content-auto space-y-4">
-                  <div className="flex items-end justify-between gap-4">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <Play className="h-5 w-5 shrink-0 text-amber-300" />
-                        <h2 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
-                          Latest Episodes
-                        </h2>
-                      </div>
-                      <p className="mt-0.5 text-xs sm:text-sm text-slate-400">
-                        Stream available AnimeWorld India episodes immediately
-                      </p>
-                    </div>
-                    <Link
-                      to="/anime?tab=series"
-                      className="kuro-btn-glass inline-flex min-h-[36px] items-center gap-1 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-violet-200 whitespace-nowrap shrink-0"
-                    >
-                      <span>All Series</span>
-                      <ChevronRight className="h-3.5 w-3.5" />
-                    </Link>
-                  </div>
-
-                  {awEpisodesLoading ? (
-                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
-                      {Array.from({ length: 4 }).map((_, i) => (
-                        <div
-                          key={i}
-                          className="overflow-hidden rounded-2xl border border-white/[0.06] bg-[#10121c]"
-                        >
-                          <div className="aspect-video w-full animate-pulse bg-white/[0.05]" />
-                          <div className="space-y-2 p-2.5 sm:p-3">
-                            <div className="h-3 w-1/2 animate-pulse rounded bg-white/[0.08]" />
-                            <div className="h-4 w-4/5 animate-pulse rounded bg-white/[0.05]" />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
-                      {awEpisodes.map((entry) => (
-                        <AnimeWorldEpisodeCard
-                          key={`${entry.seriesId}-${entry.seasonId}-${entry.episode.episodeId}`}
-                          entry={entry}
-                        />
-                      ))}
-                    </div>
-                  )}
-                </section>
-              )}
-
-              {awRemainingSeries.length > 0 && (
-                <AnimeWorldSectionGrid
-                  title="All Remaining Anime"
-                  subtitle="More Hindi dubbed & multi-audio anime series on AnimeWorld India"
-                  icon={Tv}
-                  items={awRemainingSeries}
-                  loading={awLoading}
-                  viewAllTo="/anime?tab=series"
-                  viewAllLabel="Browse Series"
-                />
-              )}
-
-              <AnimeWorldSectionGrid
-                title="Anime Movies"
-                subtitle="Feature films streaming directly on AnimeWorld India"
-                icon={Film}
-                items={awRemainingMovies}
-                loading={awLoading}
-                viewAllTo="/anime?tab=movies"
-                viewAllLabel="All Movies"
-              />
-            </>
-          )}
-        </>
-      ) : (
-        <>
-          {globalError ? (
-            <div className="kuro-glass rounded-3xl border-rose-500/30 bg-rose-500/10 p-8 text-center">
-              <h2 className="text-lg font-bold text-white">Failed to load KuroStream Global</h2>
-              <p className="mt-2 text-sm text-rose-200">{globalError}</p>
-              <button
-                type="button"
-                onClick={() => loadGlobalContent()}
-                className="kuro-btn-primary mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-semibold"
-              >
-                <RotateCcw className="h-4 w-4" />
-                <span>Retry</span>
-              </button>
-            </div>
-          ) : (
-            <>
-              <HeroBanner items={globalSections?.trending || []} loading={globalLoading} />
-              <FeaturedAnimeSection
-                items={globalSections?.featuredPriority || []}
-                loading={globalLoading}
-              />
-            </>
-          )}
-
-          {/* Existing Server Selector */}
-          <ServerSelector variant="cards" showQuickLinks />
-
-          <FeaturedCharactersSection />
-
-          {history.length > 0 && (
-            <ContinueWatchingSection history={history} />
-          )}
-
-          {!globalError && (
-            <div className="space-y-10 sm:space-y-12">
-              <div className="kuro-content-auto">
-                <AnimeSection
-                  title="Trending Now"
-                  subtitle="Most watched anime across the global community"
-                  items={globalSections?.trending || []}
-                  loading={globalLoading}
-                  viewAllTo="/anime?sort=TRENDING_DESC"
-                  badgeResolver={(_, idx) => `Trending #${idx + 1}`}
-                />
-              </div>
-
-              <div className="kuro-content-auto">
-                <AnimeSection
-                  title="Popular Anime"
-                  subtitle="All-time fan favorites and acclaimed series"
-                  items={globalSections?.popular || []}
-                  loading={globalLoading}
-                  viewAllTo="/anime?sort=POPULARITY_DESC"
-                />
-              </div>
-
-              <div className="kuro-content-auto">
-                <AnimeSection
-                  title="New Episodes"
-                  subtitle="Currently airing shows with new episodes this week"
-                  items={globalSections?.latestEpisodes || []}
-                  loading={globalLoading}
-                  viewAllTo="/anime?status=RELEASING&sort=UPDATED_AT_DESC"
-                  badgeResolver={(anime) =>
-                    anime.nextAiringEpisode?.episode
-                      ? `New Episode · Ep ${Math.max(1, anime.nextAiringEpisode.episode - 1)}`
-                      : 'New Episode'
-                  }
-                />
-              </div>
-
-              <div className="kuro-content-auto">
-                <AnimeSection
-                  title="Recently Updated"
-                  subtitle="Freshly cataloged and updated anime releases"
-                  items={globalSections?.recentlyUpdated || []}
-                  loading={globalLoading}
-                  viewAllTo="/anime?sort=UPDATED_AT_DESC"
-                />
-              </div>
-
-              <div className="kuro-content-auto">
-                <AnimeSection
-                  title="Upcoming Anime"
-                  subtitle="Anticipated premieres announced for upcoming seasons"
-                  items={globalSections?.upcoming || []}
-                  loading={globalLoading}
-                  viewAllTo="/anime?status=NOT_YET_RELEASED&sort=POPULARITY_DESC"
-                  badgeResolver={(anime) =>
-                    anime.seasonYear ? `${anime.season || 'TBA'} ${anime.seasonYear}` : 'Upcoming'
-                  }
-                />
-              </div>
-            </div>
-          )}
+          <AnimeWorldSectionGrid
+            title="Anime Movies"
+            subtitle="Feature films streaming directly on AnimeWorld India"
+            icon={Film}
+            items={awRemainingMovies}
+            loading={awLoading}
+            viewAllTo="/anime?tab=movies"
+            viewAllLabel="All Movies"
+          />
         </>
       )}
     </div>

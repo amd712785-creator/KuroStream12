@@ -268,52 +268,6 @@ export interface AniSkipResponse {
   skipTimes: SkipInterval[];
 }
 
-export type ExtensionCompatibility =
-  | 'adapted'
-  | 'android-runtime-required'
-  | 'manga-incompatible';
-
-export interface ExtensionSourceEntry {
-  id: string;
-  name: string;
-  lang: string;
-  baseUrl: string;
-}
-
-export interface ExtensionRepoItem {
-  id: string;
-  repoType: 'aniyomi' | 'tachiyomi';
-  repoLabel: string;
-  name: string;
-  pkg: string;
-  apk: string;
-  lang: string;
-  code: number;
-  version: string;
-  nsfw: boolean;
-  sources: ExtensionSourceEntry[];
-  compatibility: ExtensionCompatibility;
-  compatible: boolean;
-  adapterServer?: string;
-  limitationReason: string;
-}
-
-export interface ExtensionRepoSummary {
-  id: 'aniyomi' | 'tachiyomi';
-  name: string;
-  url: string;
-  status: 'ok' | 'error';
-  totalCount: number;
-  compatibleCount: number;
-  error?: string;
-}
-
-export interface ExtensionsCatalogResponse {
-  repositories: ExtensionRepoSummary[];
-  extensions: ExtensionRepoItem[];
-  fetchedAt: string;
-}
-
 export interface LibraryAnimeItem {
   animeId: number;
   title: string;

@@ -681,12 +681,12 @@ service cloud.firestore {
           && isValidId(animeId)
           && isVerifiedOwner(userId)
           && isValidHistoryItem(incoming(), userId)
-          && incoming().ownerId == existing().ownerId
-          && incoming().animeId == existing().animeId
+          && (!('ownerId' in existing()) || incoming().ownerId == existing().ownerId)
+          && (!('animeId' in existing()) || incoming().animeId == existing().animeId)
           && incoming().updatedAt == request.time
           && incoming().diff(existing()).affectedKeys().hasOnly([
-            'title', 'coverImage', 'episodeId', 'episodeNumber', 'episodeTitle', 'serverName',
-            'progressSeconds', 'durationSeconds', 'audioMode', 'updatedAt'
+            'ownerId', 'animeId', 'title', 'coverImage', 'episodeId', 'episodeNumber',
+            'episodeTitle', 'serverName', 'progressSeconds', 'durationSeconds', 'audioMode', 'updatedAt'
           ]);
         allow delete: if isValidId(userId) && isValidId(animeId) && isVerifiedOwner(userId);
       }
@@ -750,9 +750,9 @@ service cloud.firestore {
           && isValidId(notificationId)
           && (isVerifiedOwner(userId) || isAdmin())
           && isValidUserNotification(incoming(), userId, notificationId)
-          && incoming().id == existing().id
-          && incoming().ownerId == existing().ownerId
-          && incoming().createdAt == existing().createdAt
+          && (!('id' in existing()) || incoming().id == existing().id)
+          && (!('ownerId' in existing()) || incoming().ownerId == existing().ownerId)
+          && (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt)
           && incoming().updatedAt == request.time
           && incoming().diff(existing()).affectedKeys().hasOnly(['read', 'title', 'message', 'actionUrl', 'updatedAt']);
         allow delete: if isValidId(userId) && isValidId(notificationId) && (isVerifiedOwner(userId) || isAdmin());
@@ -942,10 +942,10 @@ service cloud.firestore {
     match /notifications/{notificationId} {
       allow get: if isValidId(notificationId) && (
         isAdmin()
-        || (isSignedIn() && (resource.data.targetType == 'all' || request.auth.uid in resource.data.targetUserIds))
+        || (isVerifiedEmail() && resource.data.enabled == true && (resource.data.targetType == 'all' || request.auth.uid in resource.data.targetUserIds))
       );
       allow list: if isAdmin() || (
-        isSignedIn() && (resource.data.targetType == 'all' || request.auth.uid in resource.data.targetUserIds)
+        isVerifiedEmail() && (resource.data.targetType == 'all' || request.auth.uid in resource.data.targetUserIds)
       );
       allow create: if isValidId(notificationId)
         && isAdmin()
@@ -968,8 +968,8 @@ service cloud.firestore {
     }
 
     match /notification_settings/{settingId} {
-      allow get: if isSignedIn();
-      allow list: if isSignedIn();
+      allow get: if isAdmin() || isVerifiedEmail();
+      allow list: if isAdmin() || isVerifiedEmail();
       allow create, update: if isValidId(settingId)
         && settingId == 'global'
         && isAdmin()

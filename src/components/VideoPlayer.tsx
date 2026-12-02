@@ -7,7 +7,6 @@ import {
   ChevronRight,
   Download,
   Gauge,
-  Globe,
   Languages,
   Loader2,
   Maximize,
@@ -18,21 +17,13 @@ import {
   RotateCcw,
   RotateCw,
   Server,
-  Settings2,
   SkipBack,
   SkipForward,
   SlidersHorizontal,
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import {
-  getConsumetApiBase,
-  getStreamingApiBase,
-  isNativeCapacitorRuntime,
-  resolveApiUrl,
-  setConsumetApiOverride,
-  setStreamingApiOverride,
-} from '@/src/config/env';
+import { isNativeCapacitorRuntime, resolveApiUrl } from '@/src/config/env';
 import { getFreshFirebaseIdToken, isBackendApiUrl } from '@/src/services/authorizedFetch';
 import {
   enterNativeAndroidImmersive,
@@ -42,20 +33,80 @@ import {
 } from '@/src/services/fullscreenBridge';
 import { extractErrorMessage } from '@/src/utils/errorUtils';
 import { DynamicLoadingScreen } from '@/src/components/DynamicLoadingScreen';
-import {
-  createPlaybackProgressStallState,
-  evaluatePlaybackProgressSample,
-  logFailoverDiagnostic,
-  type PlaybackProgressStallState,
-} from '@/src/services/serverFailover';
 import type { HeartbeatOptions } from '@/src/hooks/useWatchSessionHeartbeat';
 import type {
   ParsedStreamResult,
   SkipInterval,
   StreamFetchError,
-  StreamServer,
   StreamSource,
 } from '@/src/types/anime';
+
+interface LocalPlaybackStallState {
+  lastTime: number;
+  stalledMs: number;
+  nudged: boolean;
+}
+
+function createLocalPlaybackStallState(initialTime = 0): LocalPlaybackStallState {
+  return {
+    lastTime: Number.isFinite(initialTime) ? initialTime : 0,
+    stalledMs: 0,
+    nudged: false,
+  };
+}
+
+function evaluateLocalPlaybackStall(
+  state: LocalPlaybackStallState,
+  sample: {
+    currentTime: number;
+    deltaMs: number;
+    hasMediaReady: boolean;
+    isVideoPaused: boolean;
+    isUserPaused: boolean;
+    isEnded: boolean;
+    isSeeking: boolean;
+    isTabVisible: boolean;
+  }
+): { nextState: LocalPlaybackStallState; action: 'none' | 'nudge' | 'fail' } {
+  if (
+    !sample.hasMediaReady ||
+    sample.isVideoPaused ||
+    sample.isUserPaused ||
+    sample.isEnded ||
+    sample.isSeeking ||
+    !sample.isTabVisible
+  ) {
+    return {
+      nextState: { lastTime: sample.currentTime, stalledMs: 0, nudged: false },
+      action: 'none',
+    };
+  }
+
+  if (Math.abs(sample.currentTime - state.lastTime) >= 0.25) {
+    return {
+      nextState: { lastTime: sample.currentTime, stalledMs: 0, nudged: false },
+      action: 'none',
+    };
+  }
+
+  const nextStalledMs = state.stalledMs + Math.max(0, sample.deltaMs);
+  if (nextStalledMs >= 8000) {
+    return {
+      nextState: { lastTime: sample.currentTime, stalledMs: nextStalledMs, nudged: true },
+      action: 'fail',
+    };
+  }
+  if (nextStalledMs >= 4000 && !state.nudged) {
+    return {
+      nextState: { lastTime: sample.currentTime, stalledMs: nextStalledMs, nudged: true },
+      action: 'nudge',
+    };
+  }
+  return {
+    nextState: { lastTime: sample.currentTime, stalledMs: nextStalledMs, nudged: state.nudged },
+    action: 'none',
+  };
+}
 
 interface VideoPlayerProps {
   streamData?: ParsedStreamResult | null;
@@ -69,9 +120,6 @@ interface VideoPlayerProps {
   hasNextEpisode: boolean;
   audioMode?: 'sub' | 'dub' | 'hindi';
   onSelectAudioMode?: (mode: 'sub' | 'dub' | 'hindi') => void;
-  servers?: StreamServer[];
-  selectedServer?: string;
-  onSelectServer?: (serverName: string) => void;
   skipIntro?: SkipInterval;
   skipOutro?: SkipInterval;
   skipRecap?: SkipInterval;
@@ -95,28 +143,13 @@ interface VideoPlayerProps {
   onDownload?: () => void;
   downloadStatusLabel?: string;
   isDownloading?: boolean;
-  canSwitchToAnimeWorld?: boolean;
-  onSwitchToAnimeWorld?: () => void;
-  isAnimeWorldFallback?: boolean;
-  onSwitchBackToGlobal?: () => void;
-  canTryHindiOnAnimeWorld?: boolean;
-  onTryHindiOnAnimeWorld?: () => void;
   loadingArtwork?: string | null;
   animeTitle?: string;
   episodeSubtitle?: string;
-  extraServerOptions?: Array<{ name: string; label: string }>;
   audioAvailability?: { sub?: boolean; dub?: boolean; hindi?: boolean };
   activeServerLabel?: string;
-  failoverNotice?: {
-    status: 'switching' | 'switched' | 'failed';
-    message: string;
-  } | null;
-  failoverResumeRequest?: {
-    nonce: number;
-    time: number;
-    shouldPlay: boolean;
-  } | null;
   onPlaybackPlayable?: () => void;
+  onPlaybackIssueChange?: (hasIssue: boolean) => void;
   onPlaybackFailure?: (info: {
     reason: string;
     currentTime: number;
@@ -165,9 +198,6 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   hasNextEpisode,
   audioMode,
   onSelectAudioMode,
-  servers,
-  selectedServer,
-  onSelectServer,
   skipIntro,
   skipOutro,
   skipRecap,
@@ -181,21 +211,13 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   onDownload,
   downloadStatusLabel,
   isDownloading,
-  canSwitchToAnimeWorld,
-  onSwitchToAnimeWorld,
-  isAnimeWorldFallback,
-  onSwitchBackToGlobal,
-  canTryHindiOnAnimeWorld,
-  onTryHindiOnAnimeWorld,
   loadingArtwork,
   animeTitle,
   episodeSubtitle,
-  extraServerOptions,
   audioAvailability,
   activeServerLabel,
-  failoverNotice,
-  failoverResumeRequest,
   onPlaybackPlayable,
+  onPlaybackIssueChange,
   onPlaybackFailure,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -222,7 +244,6 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const hasMediaReadyRef = useRef(false);
   const userPausedRef = useRef(false);
   const reportedFailureKeyRef = useRef<string | null>(null);
-  const appliedResumeNonceRef = useRef<number>(0);
   const preferredSubtitleLangRef = useRef<string | 'off' | null>(null);
   const episodeCompletedRef = useRef(false);
   const episodeActiveSecsRef = useRef(0);
@@ -231,8 +252,6 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const liveSnapshotRef = useRef<{ key: string; time: number; shouldPlay: boolean } | null>(null);
   const audioModeRef = useRef(audioMode);
   audioModeRef.current = audioMode;
-  const selectedServerRef = useRef(selectedServer || 'vidstreaming');
-  selectedServerRef.current = selectedServer || 'vidstreaming';
   const episodeKeyRef = useRef(episodeKey || '');
   episodeKeyRef.current = episodeKey || '';
   const onProgressRef = useRef(onProgress);
@@ -250,12 +269,10 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
   const streamDataRef = useRef(streamData);
   streamDataRef.current = streamData;
-  const pendingFailoverResumeRef = useRef<{ time: number; shouldPlay: boolean } | null>(null);
-  const awaitingFailoverResumePlaybackRef = useRef(false);
   const pendingAutoPlayOnCanPlayRef = useRef(false);
   const latestBearerTokenRef = useRef<string | null>(null);
   const proxyAuthRetryCountRef = useRef(0);
-  const stallStateRef = useRef<PlaybackProgressStallState>(createPlaybackProgressStallState(0));
+  const stallStateRef = useRef<LocalPlaybackStallState>(createLocalPlaybackStallState(0));
 
   const [selectedSourceIndexState, setSelectedSourceIndexState] = useState<{
     forStream: ParsedStreamResult | null | undefined;
@@ -306,13 +323,6 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       setMediaErrorState(null);
     }
   }, []);
-  const [showCustomEndpoint, setShowCustomEndpoint] = useState(false);
-  const isMunchyrollSelected = (selectedServer || '').toLowerCase() === 'munchyroll';
-  const [customEndpoint, setCustomEndpoint] = useState(() =>
-    (selectedServer || '').toLowerCase() === 'munchyroll'
-      ? getConsumetApiBase()
-      : getStreamingApiBase()
-  );
   const [autoNextCountdown, setAutoNextCountdown] = useState<number | null>(null);
   const [useDirectFallback, setUseDirectFallback] = useState(false);
   const [hindiAudioWarning, setHindiAudioWarning] = useState<string | null>(null);
@@ -322,6 +332,10 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const [iframeSlowWarning, setIframeSlowWarning] = useState(false);
 
   const effectiveFullscreen = isFullscreen || cssFullscreen;
+
+  useEffect(() => {
+    onPlaybackIssueChange?.(Boolean(mediaError || iframeSlowWarning));
+  }, [mediaError, iframeSlowWarning, onPlaybackIssueChange]);
 
   const { resolvedAnimeTitle, resolvedEpisodeLabel } = useMemo(() => {
     if (animeTitle) {
@@ -342,61 +356,6 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       resolvedEpisodeLabel: episodeSubtitle || '',
     };
   }, [animeTitle, episodeSubtitle, episodeTitle]);
-
-  const serverSelectOptions = useMemo(() => {
-    const list: Array<{ value: string; label: string }> = [];
-    const seen = new Set<string>();
-    const addOption = (name: string, label: string) => {
-      const key = name.trim().toLowerCase();
-      if (!key || seen.has(key)) return;
-      seen.add(key);
-      list.push({ value: name, label });
-    };
-
-    if (servers && servers.length > 0) {
-      for (const srv of servers) {
-        const lower = srv.name.toLowerCase();
-        if (lower.includes('animeworld')) {
-          addOption(
-            srv.name,
-            audioMode === 'hindi' ? 'AnimeWorld India' : 'AnimeWorld India (Fallback)'
-          );
-        } else if (lower === 'vidstreaming') {
-          addOption(srv.name, 'VidStreaming (Recommended)');
-        } else {
-          addOption(
-            srv.name,
-            srv.name.charAt(0).toUpperCase() + srv.name.slice(1)
-          );
-        }
-      }
-    }
-
-    if (audioMode !== 'hindi' && (canSwitchToAnimeWorld || isAnimeWorldFallback)) {
-      addOption('animeworld-india', 'AnimeWorld India (Fallback)');
-    }
-
-    if (audioMode !== 'hindi' && extraServerOptions) {
-      for (const ext of extraServerOptions) {
-        if (!ext.name.toLowerCase().includes('animeworld')) {
-          addOption(ext.name, ext.label);
-        }
-      }
-    }
-
-    return list;
-  }, [servers, audioMode, canSwitchToAnimeWorld, isAnimeWorldFallback, extraServerOptions]);
-
-  const handleServerDropdownChange = useCallback(
-    (nextServer: string) => {
-      if (nextServer.toLowerCase().includes('animeworld') && !onSelectServer && onSwitchToAnimeWorld) {
-        onSwitchToAnimeWorld();
-        return;
-      }
-      onSelectServer?.(nextServer);
-    },
-    [onSelectServer, onSwitchToAnimeWorld]
-  );
 
   const sources: StreamSource[] = useMemo(() => streamData?.sources || [], [streamData]);
   const activeSource = sources[selectedSourceIndex] || sources[0];
@@ -444,15 +403,6 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             ? liveSnapshotRef.current.time
             : initialTimeRef.current || 0;
 
-      logFailoverDiagnostic('Playback error event received', {
-        errorType,
-        reason,
-        server: selectedServerRef.current,
-        episodeKey: episodeKeyRef.current,
-        sourceUrl: targetUrl,
-        playbackPosition: liveTime,
-      });
-
       setIsBuffering(false);
       isBufferingRef.current = false;
 
@@ -478,7 +428,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       onPlaybackFailureRef.current?.({
         reason,
         currentTime: liveTime,
-        failedServer: selectedServerRef.current,
+        failedServer: 'animeworld-india',
         errorType,
       });
     },
@@ -515,21 +465,14 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     directAttemptedRef.current = false;
     lastUiTimeUpdateRef.current = -1;
     pendingAutoPlayOnCanPlayRef.current = false;
-    stallStateRef.current = createPlaybackProgressStallState(0);
+    stallStateRef.current = createLocalPlaybackStallState(0);
 
     if (isSameLogicalEpisode && liveTime > 1) {
       hasAppliedInitialSeekRef.current = true;
       resumeStateRef.current = { time: liveTime, shouldPlay: liveShouldPlay };
-    } else if (isSameLogicalEpisode && pendingFailoverResumeRef.current) {
-      hasAppliedInitialSeekRef.current = true;
-      resumeStateRef.current = { ...pendingFailoverResumeRef.current };
     } else {
       hasAppliedInitialSeekRef.current = false;
       resumeStateRef.current = null;
-      if (!isSameLogicalEpisode) {
-        pendingFailoverResumeRef.current = null;
-        awaitingFailoverResumePlaybackRef.current = false;
-      }
       lastSavedVideoTimeRef.current = -10;
       lastSavedWallMsRef.current = 0;
       accumulatedWatchSecRef.current = 0;
@@ -557,35 +500,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     };
   }, [episodeKey, effectiveLogicalKey, flushPlaybackTime, setSelectedSourceIndex, setMediaError]);
 
-  useEffect(() => {
-    if (!failoverResumeRequest || failoverResumeRequest.nonce <= appliedResumeNonceRef.current) {
-      return;
-    }
-    appliedResumeNonceRef.current = failoverResumeRequest.nonce;
-    hasAppliedInitialSeekRef.current = true;
-    const req = {
-      time: failoverResumeRequest.time,
-      shouldPlay: failoverResumeRequest.shouldPlay,
-    };
-    pendingFailoverResumeRef.current = req;
-    resumeStateRef.current = req;
-    awaitingFailoverResumePlaybackRef.current = true;
-    pendingAutoPlayOnCanPlayRef.current = req.shouldPlay;
-
-    const v = videoRef.current;
-    if (v && hasMediaReadyRef.current) {
-      if (req.time > 0 && (!v.duration || req.time < v.duration - 2)) {
-        v.currentTime = req.time;
-      }
-      if (req.shouldPlay) {
-        v.play().catch(() => {});
-      }
-      pendingFailoverResumeRef.current = null;
-      resumeStateRef.current = null;
-    }
-  }, [failoverResumeRequest]);
-
-  // Preserve subtitle choice when switching servers on the same episode
+  // Preserve subtitle choice across stream reloads on the same episode
   useEffect(() => {
     const pref = preferredSubtitleLangRef.current;
     if (pref === 'off') {
@@ -620,12 +535,6 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     consecutiveFragErrorRef.current = 0;
     reportedFailureKeyRef.current = null;
   }, [streamData]);
-
-  useEffect(() => {
-    setCustomEndpoint(
-      isMunchyrollSelected ? getConsumetApiBase() : getStreamingApiBase()
-    );
-  }, [isMunchyrollSelected]);
 
   useEffect(() => {
     if (activeSourceType !== 'embed' || !activeSourceUrl || loading || streamError || mediaError) {
@@ -719,11 +628,11 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   // Monitor active playback progress stalls after media is ready (excludes paused, seeking, and hidden tabs)
   useEffect(() => {
     if (loading || streamError || mediaError || !activeSourceUrl || activeSourceType === 'embed') {
-      stallStateRef.current = createPlaybackProgressStallState(0);
+      stallStateRef.current = createLocalPlaybackStallState(0);
       return;
     }
 
-    stallStateRef.current = createPlaybackProgressStallState(videoRef.current?.currentTime || 0);
+    stallStateRef.current = createLocalPlaybackStallState(videoRef.current?.currentTime || 0);
     let lastCheckMs = Date.now();
 
     const intervalId = window.setInterval(() => {
@@ -734,7 +643,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       const v = videoRef.current;
       if (!v) return;
 
-      const { nextState, action } = evaluatePlaybackProgressSample(stallStateRef.current, {
+      const { nextState, action } = evaluateLocalPlaybackStall(stallStateRef.current, {
         currentTime: v.currentTime || 0,
         deltaMs,
         hasMediaReady: hasMediaReadyRef.current,
@@ -943,8 +852,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         if (refreshed || cancelled) return;
       }
 
-      const referer =
-        refererHeader || (isMunchyrollSelected ? 'none' : 'https://megavid.buzz/');
+      const referer = refererHeader || 'none';
       const resolvedDirectUrl = resolveApiUrl(activeSourceUrl);
       const isAlreadyProxied = resolvedDirectUrl.includes('/api/anime/proxy');
       const shouldUseProxy =
@@ -984,21 +892,11 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         if (cancelled) return;
       }
 
-      logFailoverDiagnostic('New player source initialized', {
-        server: selectedServerRef.current,
-        episodeKey: episodeKeyRef.current,
-        type: activeSourceType,
-        mode: shouldUseProxy || isAlreadyProxied ? 'proxy' : 'direct',
-        nativeWebView: isNativeCapacitorRuntime(),
-        sourceUrl: activeSourceUrl,
-      });
-
       const handleLoadedMetadata = () => {
         if (cancelled) return;
-        const resume = resumeStateRef.current || pendingFailoverResumeRef.current;
+        const resume = resumeStateRef.current;
         if (resume) {
           resumeStateRef.current = null;
-          pendingFailoverResumeRef.current = null;
           if (resume.time > 0 && (!video.duration || resume.time < video.duration - 2)) {
             video.currentTime = resume.time;
           }
@@ -1206,7 +1104,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             }
 
             setIsBuffering(false);
-            const fatalMsg = `HLS playback failed (${data.details}${httpCode ? `, HTTP ${httpCode}` : ''}). Try switching to another server or tapping Retry.`;
+            const fatalMsg = `HLS playback failed (${data.details}${httpCode ? `, HTTP ${httpCode}` : ''}). Tap Retry or try another audio language.`;
             const errorType =
               data.type === Hls.ErrorTypes.MEDIA_ERROR
                 ? 'hls-fatal-media'
@@ -1270,7 +1168,6 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     refererHeader,
     useDirectFallback,
     triggerSignedRefresh,
-    isMunchyrollSelected,
     selectedSourceIndex,
     sources,
     setMediaError,
@@ -1615,6 +1512,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     if (!video) return;
     const nowTime = video.currentTime;
     const totalDur = video.duration || 0;
+    const nowMs = Date.now();
 
     if (!video.paused && isBufferingRef.current) {
       isBufferingRef.current = false;
@@ -1649,7 +1547,6 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       setBufferedTime(maxBuf);
     }
 
-    const nowMs = Date.now();
     if (
       nowTime > 0 &&
       Math.abs(nowTime - lastSavedVideoTimeRef.current) >= 5 &&
@@ -1657,17 +1554,6 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     ) {
       flushProgress(nowTime, totalDur);
     }
-  };
-
-  const handleSaveCustomEndpoint = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (isMunchyrollSelected) {
-      setConsumetApiOverride(customEndpoint);
-    } else {
-      setStreamingApiOverride(customEndpoint);
-    }
-    setShowCustomEndpoint(false);
-    onRetry();
   };
 
   const progressRatio = duration > 0 ? Math.max(0, Math.min(1, currentTime / duration)) : 0;
@@ -1785,41 +1671,11 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             : 'aspect-video [@media(max-height:540px)]:max-h-[calc(100dvh-7.5rem)]'
         }`}
       >
-        {failoverNotice && (
-          <div
-            role="status"
-            className={`pointer-events-none absolute inset-x-3 top-3 z-40 flex justify-center`}
-          >
-            <div
-              className={`inline-flex max-w-full items-center gap-2 rounded-2xl border px-3.5 py-2 text-xs font-semibold shadow-lg backdrop-blur-md ${
-                failoverNotice.status === 'switching'
-                  ? 'border-amber-400/50 bg-[#141008]/90 text-amber-100'
-                  : failoverNotice.status === 'switched'
-                    ? 'border-emerald-400/45 bg-[#091512]/90 text-emerald-100'
-                    : 'border-rose-400/45 bg-[#190a10]/90 text-rose-100'
-              }`}
-            >
-              {failoverNotice.status === 'switching' ? (
-                <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-amber-300" />
-              ) : failoverNotice.status === 'switched' ? (
-                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-300" />
-              ) : (
-                <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-rose-300" />
-              )}
-              <span className="truncate">{failoverNotice.message}</span>
-            </div>
-          </div>
-        )}
-
         {loading ? (
           <DynamicLoadingScreen
             mode="embedded"
             backgroundImage={loadingArtwork}
-            message={
-              failoverNotice?.status === 'switching'
-                ? failoverNotice.message
-                : 'Connecting to streaming server...'
-            }
+            message="Connecting to AnimeWorld India..."
             subMessage={episodeTitle}
           />
         ) : streamError || mediaError ? (
@@ -1833,7 +1689,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             <p className="mt-1.5 max-w-lg break-words text-xs sm:text-sm text-slate-300">
               {extractErrorMessage(
                 mediaError || streamError?.message || streamError,
-                'Unable to load stream from this server.'
+                'Unable to load stream from AnimeWorld India.'
               )}
             </p>
             {(streamError?.statusCode || streamError?.detail) && (
@@ -1857,48 +1713,6 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
               >
                 <RefreshCw className="h-4 w-4" />
                 <span>Retry Stream</span>
-              </button>
-
-              {canSwitchToAnimeWorld && onSwitchToAnimeWorld && (
-                <button
-                  type="button"
-                  onClick={onSwitchToAnimeWorld}
-                  className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-2 rounded-2xl border-amber-400/45 bg-amber-500/15 px-4 py-2 text-xs sm:text-sm font-semibold text-amber-200 hover:border-amber-400/70 hover:text-white whitespace-nowrap"
-                >
-                  <Server className="h-4 w-4 text-amber-300" />
-                  <span>Switch to AnimeWorld India</span>
-                </button>
-              )}
-
-              {isAnimeWorldFallback && onSwitchBackToGlobal && (
-                <button
-                  type="button"
-                  onClick={onSwitchBackToGlobal}
-                  className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-2 rounded-2xl border-violet-400/45 bg-violet-500/15 px-4 py-2 text-xs sm:text-sm font-semibold text-violet-200 hover:border-violet-400/70 hover:text-white whitespace-nowrap"
-                >
-                  <Globe className="h-4 w-4 text-violet-300" />
-                  <span>Back to KuroStream Global</span>
-                </button>
-              )}
-
-              {canTryHindiOnAnimeWorld && onTryHindiOnAnimeWorld && (
-                <button
-                  type="button"
-                  onClick={onTryHindiOnAnimeWorld}
-                  className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-2 rounded-2xl border-amber-400/40 bg-amber-500/15 px-4 py-2 text-xs sm:text-sm font-semibold text-amber-200 hover:text-white whitespace-nowrap"
-                >
-                  <Languages className="h-4 w-4 text-amber-300" />
-                  <span>Try Hindi Audio</span>
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={() => setShowCustomEndpoint((v) => !v)}
-                className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-2 rounded-2xl px-4 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap"
-              >
-                <Settings2 className="h-4 w-4" />
-                <span>{isMunchyrollSelected ? 'Consumet URL' : 'Provider URL'}</span>
               </button>
             </div>
 
@@ -1934,45 +1748,6 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 )}
               </div>
             )}
-
-            {servers && servers.length > 0 && onSelectServer && (
-              <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2">
-                <span className="text-xs text-slate-400 mr-1">Switch Server:</span>
-                {servers
-                  .filter((srv) => srv.name.toLowerCase() !== (selectedServer || '').toLowerCase())
-                  .map((srv) => (
-                    <button
-                      key={srv.name}
-                      type="button"
-                      onClick={() => onSelectServer(srv.name)}
-                      className="kuro-btn-glass min-h-[34px] rounded-xl px-3 py-1 text-xs font-semibold capitalize"
-                    >
-                      {srv.name}
-                    </button>
-                  ))}
-              </div>
-            )}
-
-            {showCustomEndpoint && (
-              <form
-                onSubmit={handleSaveCustomEndpoint}
-                className="mt-3.5 flex w-full max-w-md items-center gap-2 rounded-2xl border border-white/15 bg-[#07080d]/90 p-2"
-              >
-                <input
-                  type="url"
-                  value={customEndpoint}
-                  onChange={(e) => setCustomEndpoint(e.target.value)}
-                  placeholder="https://your-streaming-api.example.com"
-                  className="min-w-0 flex-1 rounded-xl bg-[#121422] px-3 py-2 text-xs text-slate-100 focus:outline-none focus:ring-1 focus:ring-violet-500"
-                />
-                <button
-                  type="submit"
-                  className="kuro-btn-primary shrink-0 min-h-[36px] rounded-xl px-3.5 py-1.5 text-xs font-semibold"
-                >
-                  Apply
-                </button>
-              </form>
-            )}
           </div>
         ) : !activeSource ? (
           <div className="flex h-full w-full items-center justify-center text-sm text-slate-400">
@@ -1995,20 +1770,6 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                   status: 'playing',
                   sessionWatchedSeconds: episodeActiveSecsRef.current,
                 });
-                logFailoverDiagnostic('New player source initialized', {
-                  server: selectedServerRef.current,
-                  episodeKey: episodeKeyRef.current,
-                  type: 'embed',
-                  sourceUrl: activeSource.url,
-                });
-                if (isAnimeWorldFallback || awaitingFailoverResumePlaybackRef.current) {
-                  awaitingFailoverResumePlaybackRef.current = false;
-                  logFailoverDiagnostic('Playback successfully resumed', {
-                    server: selectedServerRef.current,
-                    episodeKey: episodeKeyRef.current,
-                    type: 'embed',
-                  });
-                }
                 onPlaybackPlayableRef.current?.();
               }}
               onError={() => {
@@ -2116,16 +1877,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 setIsPlaying(true);
                 setIsBuffering(false);
                 if (videoRef.current) {
-                  stallStateRef.current = createPlaybackProgressStallState(videoRef.current.currentTime || 0);
-                }
-                if (awaitingFailoverResumePlaybackRef.current) {
-                  awaitingFailoverResumePlaybackRef.current = false;
-                  logFailoverDiagnostic('Playback successfully resumed', {
-                    server: selectedServerRef.current,
-                    episodeKey: episodeKeyRef.current,
-                    currentTime: videoRef.current?.currentTime || 0,
-                    duration: videoRef.current?.duration || 0,
-                  });
+                  stallStateRef.current = createLocalPlaybackStallState(videoRef.current.currentTime || 0);
                 }
                 onPlaybackPlayableRef.current?.();
                 if (videoRef.current) {
@@ -2147,7 +1899,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 }
                 setIsPlaying(false);
                 setPlayPulseKey((k) => k + 1);
-                stallStateRef.current = createPlaybackProgressStallState(videoRef.current?.currentTime || 0);
+                stallStateRef.current = createLocalPlaybackStallState(videoRef.current?.currentTime || 0);
                 if (videoRef.current && videoRef.current.currentTime > 0) {
                   flushProgress(videoRef.current.currentTime, videoRef.current.duration || 0);
                 }
@@ -2182,12 +1934,12 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
               onSeeking={() => {
                 isBufferingRef.current = true;
                 setIsBuffering(true);
-                stallStateRef.current = createPlaybackProgressStallState(videoRef.current?.currentTime || 0);
+                stallStateRef.current = createLocalPlaybackStallState(videoRef.current?.currentTime || 0);
               }}
               onSeeked={() => {
                 isBufferingRef.current = false;
                 setIsBuffering(false);
-                stallStateRef.current = createPlaybackProgressStallState(videoRef.current?.currentTime || 0);
+                stallStateRef.current = createLocalPlaybackStallState(videoRef.current?.currentTime || 0);
                 if (videoRef.current && videoRef.current.currentTime > 0) {
                   flushProgress(videoRef.current.currentTime, videoRef.current.duration || 0);
                 }
@@ -2257,7 +2009,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 const refreshed = await triggerSignedRefresh();
                 if (!refreshed) {
                   setIsBuffering(false);
-                  const errMsg = 'Failed to decode video stream. Try switching quality or server.';
+                  const errMsg = 'Failed to decode video stream. Tap Retry or try another audio language.';
                   setMediaError(errMsg);
                   emitPlaybackFailure(
                     `HTML video element error${mediaErr?.code ? ` (code ${mediaErr.code})` : ''}: ${mediaErr?.message || errMsg}`,
@@ -2335,11 +2087,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                           {resolvedEpisodeLabel}
                           {resolvedEpisodeLabel && activeServerLabel ? ' · ' : ''}
                           {activeServerLabel && (
-                            <span
-                              className={
-                                isAnimeWorldFallback ? 'text-amber-300' : 'text-violet-300'
-                              }
-                            >
+                            <span className="text-violet-300">
                               {activeServerLabel}
                             </span>
                           )}
@@ -2897,28 +2645,6 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
               </label>
             )}
 
-            {serverSelectOptions.length > 0 && (onSelectServer || onSwitchToAnimeWorld) && (
-              <label className="kuro-player-control-chip inline-flex h-10 sm:h-9 items-center gap-1.5 rounded-xl px-2.5 text-xs font-medium text-slate-100">
-                <Server
-                  className={`h-3.5 w-3.5 shrink-0 ${
-                    isAnimeWorldFallback ? 'text-amber-300' : 'text-violet-300'
-                  }`}
-                />
-                <select
-                  value={selectedServer || serverSelectOptions[0]?.value || 'vidstreaming'}
-                  onChange={(e) => handleServerDropdownChange(e.target.value)}
-                  aria-label="Streaming server"
-                  className="max-w-[165px] bg-transparent text-xs font-medium text-slate-100 focus:outline-none cursor-pointer"
-                >
-                  {serverSelectOptions.map((opt) => (
-                    <option key={opt.value} value={opt.value} className="bg-[#10121c]">
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-
             {sources.length > 1 && (
               <label className="kuro-player-control-chip inline-flex h-10 sm:h-9 items-center gap-1.5 rounded-xl px-2.5 text-xs font-medium text-slate-100">
                 <SlidersHorizontal className="h-3.5 w-3.5 shrink-0 text-violet-300" />
@@ -2987,8 +2713,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
           {audioMode === 'hindi' && streamData?.hasHindiAudio === false && !hindiAudioWarning && (
             <p className="mt-2 text-xs text-amber-300">
-              Hindi audio track not available on this server (playing{' '}
-              {streamData.audioLanguages?.join(', ') || 'English/Japanese'}). Switch to AnimeWorld-India for Hindi audio where available.
+              Hindi audio track not available on this stream (playing{' '}
+              {streamData.audioLanguages?.join(', ') || 'English/Japanese'}).
             </p>
           )}
           {hindiAudioWarning && (
@@ -3027,11 +2753,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
               )}
 
               {activeServerLabel && (
-                <span
-                  className={`inline-flex items-center gap-1 font-semibold ${
-                    isAnimeWorldFallback ? 'text-amber-300' : 'text-violet-300'
-                  }`}
-                >
+                <span className="inline-flex items-center gap-1 font-semibold text-violet-300">
                   <span className="text-slate-500">·</span>
                   <Server className="h-3 w-3 shrink-0" />
                   <span>{activeServerLabel}</span>
@@ -3084,28 +2806,6 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                     <option value="hindi" className="bg-[#10121c]">
                       Hindi (DUB)
                     </option>
-                  </select>
-                </label>
-              )}
-
-              {serverSelectOptions.length > 0 && (onSelectServer || onSwitchToAnimeWorld) && (
-                <label className="kuro-player-control-chip inline-flex h-10 sm:h-9 items-center gap-1.5 rounded-xl px-2.5 text-xs font-medium text-slate-100">
-                  <Server
-                    className={`h-3.5 w-3.5 shrink-0 ${
-                      isAnimeWorldFallback ? 'text-amber-300' : 'text-violet-300'
-                    }`}
-                  />
-                  <select
-                    value={selectedServer || serverSelectOptions[0]?.value || 'vidstreaming'}
-                    onChange={(e) => handleServerDropdownChange(e.target.value)}
-                    aria-label="Streaming server"
-                    className="max-w-[160px] bg-transparent text-xs font-medium text-slate-100 focus:outline-none cursor-pointer"
-                  >
-                    {serverSelectOptions.map((opt) => (
-                      <option key={opt.value} value={opt.value} className="bg-[#10121c]">
-                        {opt.label}
-                      </option>
-                    ))}
                   </select>
                 </label>
               )}

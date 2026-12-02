@@ -102,8 +102,8 @@ export const LoginVpnNoticeModal: React.FC<LoginVpnNoticeModalProps> = ({ open, 
                     <span className="font-bold text-sky-300">1.1.1.1 VPN</span> ব্যবহার করুন।
                   </p>
                   <p className="text-slate-200">
-                    <span className="font-semibold text-violet-300">KuroStream Global</span> আমাদের Primary Streaming Server। এখানে ভিডিও না চললে{' '}
-                    <span className="font-semibold text-amber-300">AnimeWorld India Server</span> ব্যবহার করে দেখুন।
+                    আমাদের অ্যাপে সব অ্যানিমে সিরিজ ও মুভি সরাসরি{' '}
+                    <span className="font-semibold text-amber-300">AnimeWorld India</span> সার্ভারে স্ট্রিম হয়।
                   </p>
                   <p className="font-medium text-violet-100">
                     ধন্যবাদ KuroStream-এর সাথে থাকার জন্য। ❤️

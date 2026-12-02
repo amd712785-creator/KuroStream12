@@ -13,12 +13,10 @@ import {
   HardDrive,
   Heart,
   Loader2,
-  Package,
   Pause,
   Play,
   RefreshCw,
   Send,
-  Server,
   Settings2,
   ShieldCheck,
   Sparkles,
@@ -52,11 +50,6 @@ const AvatarGalleryModal = lazy(() =>
 const DownloadManagerModal = lazy(() =>
   import('@/src/components/DownloadManagerModal').then((m) => ({
     default: m.DownloadManagerModal,
-  }))
-);
-const ExtensionManager = lazy(() =>
-  import('@/src/components/ExtensionManager').then((m) => ({
-    default: m.ExtensionManager,
   }))
 );
 const OfflinePlayerModal = lazy(() =>
@@ -103,7 +96,6 @@ type ProfileSection =
   | 'watchlist'
   | 'favorites'
   | 'history'
-  | 'sources'
   | 'admin';
 
 export const ProfilePage: React.FC = () => {
@@ -610,15 +602,8 @@ export const ProfilePage: React.FC = () => {
               <ProfileLinkCard
                 icon={Settings2}
                 title="Settings"
-                description="General configuration, audio language, themes & APIs"
+                description="General configuration, audio language & themes"
                 to="/settings"
-              />
-              <ProfileCard
-                icon={Package}
-                title="Sources"
-                count="Aniyomi"
-                description="Manage streaming extension repos & servers"
-                onClick={() => selectTab('sources')}
               />
               <ProfileCard
                 icon={Send}
@@ -1084,15 +1069,6 @@ export const ProfilePage: React.FC = () => {
               ))}
             </div>
           )}
-        </div>
-      )}
-
-      {activeTab === 'sources' && (
-        <div className="space-y-6">
-          <h2 className="text-lg font-bold text-white">Streaming Sources &amp; Extensions</h2>
-          <Suspense fallback={<div className="h-40 animate-pulse rounded-3xl bg-[#10121c]" />}>
-            <ExtensionManager />
-          </Suspense>
         </div>
       )}
 

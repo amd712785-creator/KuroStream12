@@ -1701,7 +1701,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const safeCover = (item.coverImage || '').slice(0, 500);
       const safeEpId = (item.episodeId?.trim() || 'ep-1').slice(0, 200);
       const safeEpTitle = item.episodeTitle ? item.episodeTitle.slice(0, 240) : undefined;
-      const safeServerName = item.serverName ? item.serverName.slice(0, 80) : 'KuroStream Global';
+      const safeServerName = item.serverName ? item.serverName.slice(0, 80) : 'AnimeWorld India';
       const safeEpNumber = Number.isFinite(Number(item.episodeNumber))
         ? Math.max(0, Number(item.episodeNumber))
         : 0;
@@ -2125,7 +2125,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             coverImage: (input.coverImage || '').slice(0, 500),
             episodeId: (input.episodeKey?.trim() || `ep-${input.episodeNumber}`).slice(0, 200),
             episodeNumber: Math.max(0, Number(input.episodeNumber) || 0),
-            serverName: (input.serverName?.trim() || 'KuroStream Global').slice(0, 80),
+            serverName: (input.serverName?.trim() || 'AnimeWorld India').slice(0, 80),
             audioMode: safeAudio,
             watchedSeconds: nextWatchedSecs,
             progressSeconds: Math.max(0, Math.round(Number(input.progressSeconds) || 0)),

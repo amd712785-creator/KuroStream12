@@ -1,27 +1,21 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  AlertCircle,
   ArrowLeft,
   Bookmark,
   Camera,
   Check,
-  CheckCircle2,
   Clock,
   Download,
   HardDrive,
   Heart,
   Info,
   Loader2,
-  Package,
   Pause,
   Play,
   RefreshCw,
-  RotateCcw,
-  Server,
   Settings2,
   ShieldCheck,
-  Smartphone,
   Trash2,
   User,
   WifiOff,
@@ -35,17 +29,10 @@ import {
   formatDownloadBytes,
   formatDownloadSpeed,
 } from '@/src/components/DownloadManagerModal';
-import { ExtensionManager } from '@/src/components/ExtensionManager';
 import { OfflinePlayerModal } from '@/src/components/OfflinePlayerModal';
 import { ThemeSelector } from '@/src/components/ThemeSelector';
-import {
-  ASSETS,
-  getDefaultStreamingApiBase,
-  getStreamingApiBase,
-  setStreamingApiOverride,
-} from '@/src/config/env';
+import { ASSETS } from '@/src/config/env';
 import { LOADING_STYLE_DEFINITIONS } from '@/src/services/dynamicLoadingService';
-import { useAutoServerSwitch } from '@/src/services/serverFailover';
 import { useAuth } from '@/src/context/AuthContext';
 import { CURRENT_CLIENT_VERSION_CODE } from '@/src/services/updateService';
 import {
@@ -65,7 +52,6 @@ type SettingsSectionId =
   | 'favorites'
   | 'history'
   | 'general-settings'
-  | 'sources'
   | 'about'
   | 'admin';
 
@@ -95,11 +81,8 @@ export const SettingsPage: React.FC = () => {
   const [nameSaving, setNameSaving] = useState(false);
   const [nameError, setNameError] = useState<string | null>(null);
   const [savedToast, setSavedToast] = useState(false);
-  const [endpointInput, setEndpointInput] = useState(() => getStreamingApiBase());
-  const [endpointSaved, setEndpointSaved] = useState(false);
   const [showDownloadManager, setShowDownloadManager] = useState(false);
   const [offlinePlayerItem, setOfflinePlayerItem] = useState<DownloadItem | null>(null);
-  const [autoServerSwitch, setAutoServerSwitch] = useAutoServerSwitch();
 
   useEffect(() => {
     const sync = () => setDownloads(getStoredDownloads());
@@ -168,13 +151,6 @@ export const SettingsPage: React.FC = () => {
     window.setTimeout(() => setAvatarSavedToast(false), 2500);
   };
 
-  const handleSaveEndpoint = (e: React.FormEvent) => {
-    e.preventDefault();
-    setStreamingApiOverride(endpointInput.trim() || null);
-    setEndpointSaved(true);
-    window.setTimeout(() => setEndpointSaved(false), 2200);
-  };
-
   const completedDownloadsCount = downloads.filter((d) => d.status === 'completed').length;
   const totalDownloadsBytes = downloads.reduce(
     (sum, d) => sum + (d.status === 'completed' ? d.fileSize || d.downloadedBytes : d.downloadedBytes),
@@ -209,7 +185,7 @@ export const SettingsPage: React.FC = () => {
             </div>
             <p className="mt-0.5 text-xs sm:text-sm text-slate-400">
               {activeSection === 'overview'
-                ? 'Manage your streaming library, playback preferences, servers, and account settings.'
+                ? 'Manage your streaming library, playback preferences, and account settings.'
                 : `Viewing ${activeSection.replace('-', ' ')}`}
             </p>
           </div>
@@ -288,7 +264,7 @@ export const SettingsPage: React.FC = () => {
               <SettingsCard
                 icon={Settings2}
                 title="Playback & Audio"
-                subtitle={`Audio: ${preferences.preferredAudio.toUpperCase()} · Auto Next: ${preferences.autoNext ? 'On' : 'Off'} · Auto Switch: ${autoServerSwitch ? 'On' : 'Off'}`}
+                subtitle={`Audio: ${preferences.preferredAudio.toUpperCase()} · Auto Next: ${preferences.autoNext ? 'On' : 'Off'}`}
                 onClick={() => setSection('general-settings')}
               />
               <SettingsCard
@@ -296,27 +272,6 @@ export const SettingsPage: React.FC = () => {
                 title="Custom Themes & Accent Colors"
                 subtitle="Personalize glassmorphic UI color themes"
                 onClick={() => setSection('general-settings')}
-              />
-            </div>
-          </section>
-
-          {/* STREAMING */}
-          <section className="space-y-3">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-violet-400 px-1">
-              Streaming & Sources
-            </h2>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <SettingsCard
-                icon={Package}
-                title="Sources & Extensions"
-                subtitle="Manage Aniyomi & Tachiyomi video sources"
-                onClick={() => setSection('sources')}
-              />
-              <SettingsCard
-                icon={Server}
-                title="Manage Streaming Servers"
-                subtitle="AnimeWorld India & primary HLS proxy nodes"
-                onClick={() => setSection('sources')}
               />
             </div>
           </section>
@@ -367,7 +322,7 @@ export const SettingsPage: React.FC = () => {
                     </span>
                   </div>
                   <p className="mt-1 text-xs text-slate-400">
-                    Official app info, streaming architecture, servers &amp; release details
+                    Official app info, streaming architecture &amp; release details
                   </p>
                 </div>
               </div>
@@ -857,7 +812,7 @@ export const SettingsPage: React.FC = () => {
               </button>
             </div>
 
-            <div className="border-t border-white/[0.08] pt-5 grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div className="border-t border-white/[0.08] pt-5">
               <div className="space-y-2.5">
                 <h3 className="text-base font-bold text-white">Auto Next Episode</h3>
                 <p className="text-xs text-slate-400">
@@ -871,23 +826,6 @@ export const SettingsPage: React.FC = () => {
                   }`}
                 >
                   Auto Play Next Episode: {preferences.autoNext ? 'Enabled' : 'Disabled'}
-                </button>
-              </div>
-
-              <div className="space-y-2.5">
-                <h3 className="text-base font-bold text-white">Automatic Server Switching</h3>
-                <p className="text-xs text-slate-400">
-                  Automatically switch from KuroStream Global to AnimeWorld India if playback fails.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setAutoServerSwitch(!autoServerSwitch)}
-                  aria-pressed={autoServerSwitch}
-                  className={`rounded-xl px-4 py-2.5 text-xs font-semibold ${
-                    autoServerSwitch ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-300'
-                  }`}
-                >
-                  Auto Switch to Fallback: {autoServerSwitch ? 'Enabled' : 'Disabled'}
                 </button>
               </div>
             </div>
@@ -977,53 +915,6 @@ export const SettingsPage: React.FC = () => {
           <section className="kuro-glass rounded-3xl p-5 sm:p-6">
             <ThemeSelector />
           </section>
-
-          {/* Streaming Endpoint Configuration */}
-          <section className="kuro-glass rounded-3xl p-5 sm:p-6 space-y-4">
-            <div>
-              <h3 className="text-base font-bold text-white">Streaming API Endpoint</h3>
-              <p className="mt-0.5 text-xs text-slate-400">
-                Configure custom streaming provider base URL.
-              </p>
-            </div>
-            <form onSubmit={handleSaveEndpoint} className="space-y-3 max-w-xl">
-              <div className="flex gap-2.5">
-                <input
-                  type="url"
-                  value={endpointInput}
-                  onChange={(e) => setEndpointInput(e.target.value)}
-                  placeholder={getDefaultStreamingApiBase()}
-                  className="h-10 flex-1 rounded-xl border border-white/[0.1] bg-[#07080d]/85 px-3 text-sm text-white focus:border-violet-500 focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  className="kuro-btn-primary rounded-xl px-4 text-xs font-semibold"
-                >
-                  {endpointSaved ? 'Saved' : 'Apply'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const def = getDefaultStreamingApiBase();
-                    setEndpointInput(def);
-                    setStreamingApiOverride(null);
-                    setEndpointSaved(true);
-                    window.setTimeout(() => setEndpointSaved(false), 2000);
-                  }}
-                  className="kuro-btn-glass rounded-xl px-3 text-xs font-semibold"
-                >
-                  Reset
-                </button>
-              </div>
-            </form>
-          </section>
-        </div>
-      )}
-
-      {activeSection === 'sources' && (
-        <div className="space-y-6">
-          <h2 className="text-lg font-bold text-white">Streaming Sources &amp; Extensions</h2>
-          <ExtensionManager />
         </div>
       )}
 
@@ -1056,19 +947,13 @@ export const SettingsPage: React.FC = () => {
                 </div>
                 <p className="max-w-2xl text-sm leading-relaxed text-slate-300">
                   KuroStream is a dark-glass anime streaming platform engineered for smooth playback
-                  across Web and Android, featuring KuroStream Global as primary server, AnimeWorld
-                  India fallback, offline downloads, daily check-in XP rewards, and community feeds.
+                  across Web and Android, powered by AnimeWorld India with offline downloads, daily
+                  check-in XP rewards, and community feeds.
                 </p>
-                <div className="grid grid-cols-1 gap-2.5 pt-2 sm:grid-cols-3 text-left">
+                <div className="grid grid-cols-1 gap-2.5 pt-2 sm:grid-cols-2 text-left">
                   <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] px-3.5 py-2.5">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-violet-300">
-                      Primary Server
-                    </p>
-                    <p className="mt-0.5 text-xs font-bold text-white">KuroStream Global</p>
-                  </div>
-                  <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] px-3.5 py-2.5">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-pink-300">
-                      Fallback Server
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+                      Streaming Server
                     </p>
                     <p className="mt-0.5 text-xs font-bold text-white">AnimeWorld India</p>
                   </div>

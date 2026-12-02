@@ -190,14 +190,7 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
   }, [authReady, isAdmin, user]);
 
   const serverOptions = useMemo(() => {
-    const defaults = [
-      'AnimeWorld India',
-      'KuroStream Global',
-      'vidstreaming',
-      'megacloud',
-      'streamsb',
-      'munchyroll',
-    ];
+    const defaults = ['AnimeWorld India'];
     const map = new Map<string, string>();
     for (const s of defaults) {
       map.set(s.toLowerCase(), s);
@@ -479,7 +472,7 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
             </div>
             <p className="mt-2.5 text-sm font-semibold text-slate-300">No active live streams right now</p>
             <p className="mt-1 text-xs text-slate-500 max-w-md">
-              When authenticated users press Play in KuroStream or AnimeWorld India, their live playback state, episode, watched duration, and server appear here automatically.
+              When authenticated users press Play on AnimeWorld India, their live playback state, episode, watched duration, and server appear here automatically.
             </p>
           </div>
         ) : (

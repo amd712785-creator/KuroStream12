@@ -15,7 +15,6 @@ import {
   Tv,
 } from 'lucide-react';
 import { AnimeImage } from '@/src/components/AnimeImage';
-import { ServerSelector } from '@/src/components/ServerSelector';
 import {
   buildAnimeWorldProxyImageUrl,
   fetchAnimeWorldA2Z,
@@ -226,13 +225,11 @@ const PaginationControls: React.FC<{
 
 interface AnimeWorldCatalogViewProps {
   defaultTab?: AnimeWorldCatalogTab;
-  showServerSelector?: boolean;
   showBackHomeLink?: boolean;
 }
 
 export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
   defaultTab = 'home',
-  showServerSelector = false,
   showBackHomeLink = false,
 }) => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -483,8 +480,6 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-5 sm:px-6 sm:py-8">
-      {showServerSelector && <ServerSelector variant="compact" />}
-
       {/* Server Header Banner */}
       <section className="kuro-glass-elevated relative overflow-hidden rounded-3xl p-5 sm:p-7">
         <div
@@ -505,12 +500,12 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
                   className="kuro-btn-glass inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-200"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
-                  <span>All Servers</span>
+                  <span>Home</span>
                 </Link>
               )}
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300">
                 <Server className="h-3.5 w-3.5" />
-                <span>Primary Server · Default Content</span>
+                <span>Streaming Server · AnimeWorld India</span>
               </span>
             </div>
 

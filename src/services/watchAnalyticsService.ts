@@ -119,10 +119,10 @@ function getDateKeyOffset(daysAgo: number): string {
   return `${y}-${m}-${day}`;
 }
 
-export function normalizeServerDisplayName(rawServer?: string, audioMode?: string): string {
+export function normalizeServerDisplayName(rawServer?: string, _audioMode?: string): string {
   const s = (rawServer || '').trim();
   if (!s) {
-    return audioMode === 'hindi' ? 'AnimeWorld India' : 'KuroStream Global';
+    return 'AnimeWorld India';
   }
   const lower = s.toLowerCase();
   if (lower === 'animeworld-india' || lower === 'animeworld india') {

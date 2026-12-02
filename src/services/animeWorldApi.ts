@@ -848,7 +848,7 @@ export async function resolveAnimeWorldStreamForAnime(options: {
       error: {
         statusCode: 404,
         endpointUrl: streamEndpoint,
-        message: `English (DUB) audio track is not available on AnimeWorld India for Episode ${episodeNumber} (available tracks: ${detectedLanguages.join(', ')}). Switch to Vidstreaming or Megacloud for English DUB.`,
+        message: `English (DUB) audio track is not available on AnimeWorld India for Episode ${episodeNumber} (available tracks: ${detectedLanguages.join(', ')}). Select an available audio language instead.`,
       },
     };
   }
@@ -858,7 +858,7 @@ export async function resolveAnimeWorldStreamForAnime(options: {
       error: {
         statusCode: 404,
         endpointUrl: streamEndpoint,
-        message: `Japanese (SUB) audio track is not available on AnimeWorld India for Episode ${episodeNumber} (available tracks: ${detectedLanguages.join(', ')}). Switch to Vidstreaming or Megacloud for Japanese SUB.`,
+        message: `Japanese (SUB) audio track is not available on AnimeWorld India for Episode ${episodeNumber} (available tracks: ${detectedLanguages.join(', ')}). Select an available audio language instead.`,
       },
     };
   }

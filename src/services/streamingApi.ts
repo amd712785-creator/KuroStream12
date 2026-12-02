@@ -1,16 +1,9 @@
-import {
-  getConsumetApiBase,
-  getDefaultStreamingApiBase,
-  getStreamingApiBase,
-  logApiDiagnostic,
-  resolveApiUrl,
-} from '@/src/config/env';
+import { logApiDiagnostic, resolveApiUrl } from '@/src/config/env';
 import { getDisplayTitle, slugifyTitle } from '@/src/services/anilistApi';
 import { authorizedApiFetch } from '@/src/services/authorizedFetch';
 import { fetchAniZipMetadata } from '@/src/services/extensionsApi';
 import {
   extractErrorDetails,
-  isPlayableStreamUrl,
   parseSafeJsonResponse,
 } from '@/src/utils/errorUtils';
 import type {
@@ -377,12 +370,6 @@ function mergeEpisodesWithAniZip(
   });
 }
 
-function getCustomBaseParam(): string | null {
-  const current = getStreamingApiBase();
-  const def = getDefaultStreamingApiBase();
-  return current !== def ? current : null;
-}
-
 export async function fetchAnimeEpisodes(
   anilistId: number,
   anime?: AnimeDetail,
@@ -390,8 +377,6 @@ export async function fetchAnimeEpisodes(
 ): Promise<EpisodesFetchResult> {
   const params = new URLSearchParams();
   if (category === 'dub' || category === 'hindi') params.set('dub', 'true');
-  const customBase = getCustomBaseParam();
-  if (customBase) params.set('base', customBase);
 
   const queryStr = params.toString();
   const endpointUrl = `/api/anime/info/${anilistId}${queryStr ? `?${queryStr}` : ''}`;
@@ -493,179 +478,6 @@ export async function fetchAnimeEpisodes(
   }
 }
 
-export async function fetchEpisodeServers(episodeId: string): Promise<StreamServer[]> {
-  if (!episodeId || episodeId === 'EPISODE_ID') return [];
-  const params = new URLSearchParams();
-  const customBase = getCustomBaseParam();
-  if (customBase) params.set('base', customBase);
-  const queryStr = params.toString();
-  const endpointUrl = `/api/anime/servers/${encodeURIComponent(episodeId)}${
-    queryStr ? `?${queryStr}` : ''
-  }`;
-  const resolvedUrl = resolveApiUrl(endpointUrl);
-
-  try {
-    const res = await authorizedApiFetch(resolvedUrl, { timeoutMs: 12000 });
-    if (!res.ok) {
-      logApiDiagnostic('Servers', resolvedUrl, { status: res.status, message: `HTTP ${res.status}` });
-      return [];
-    }
-    const data = await res.json();
-    if (!Array.isArray(data)) return [];
-    return data
-      .map((item) => {
-        if (typeof item === 'string') return { name: item };
-        if (
-          item &&
-          typeof item === 'object' &&
-          typeof (item as Record<string, unknown>).name === 'string'
-        ) {
-          return {
-            name: (item as Record<string, unknown>).name as string,
-            url:
-              typeof (item as Record<string, unknown>).url === 'string'
-                ? ((item as Record<string, unknown>).url as string)
-                : undefined,
-          };
-        }
-        return null;
-      })
-      .filter((x): x is StreamServer => Boolean(x && !x.name.toLowerCase().includes('animeworld')));
-  } catch {
-    return [];
-  }
-}
-
-export async function fetchEpisodeStream(
-  episodeId: string,
-  options?: {
-    server?: string;
-    category?: 'sub' | 'dub' | 'hindi';
-    anilistId?: number;
-    malId?: number | null;
-    episodeNumber?: number;
-  }
-): Promise<{ data?: ParsedStreamResult; error?: StreamFetchError }> {
-  const cleanEpisodeId = (episodeId || '').trim();
-  if (!cleanEpisodeId || cleanEpisodeId === 'EPISODE_ID') {
-    return {
-      error: {
-        endpointUrl: '',
-        message: 'No valid episode ID was selected for playback.',
-      },
-    };
-  }
-
-  const params = new URLSearchParams();
-  if (options?.server) params.set('server', options.server);
-  if (options?.category) params.set('category', options.category);
-  if (options?.anilistId) params.set('anilistId', String(options.anilistId));
-  if (options?.malId) params.set('malId', String(options.malId));
-  if (options?.episodeNumber) params.set('ep', String(options.episodeNumber));
-  if (options?.server?.toLowerCase() === 'munchyroll') {
-    const consumetBase = getConsumetApiBase();
-    if (consumetBase) params.set('consumetBase', consumetBase);
-  } else {
-    const customBase = getCustomBaseParam();
-    if (customBase) params.set('base', customBase);
-  }
-
-  const queryStr = params.toString();
-  const endpointUrl = `/api/anime/watch/${encodeURIComponent(cleanEpisodeId)}${
-    queryStr ? `?${queryStr}` : ''
-  }`;
-  const resolvedUrl = resolveApiUrl(endpointUrl);
-
-  const normalizeStreamError = (errObj: StreamFetchError): StreamFetchError => {
-    if (
-      /couldn't find this episode/i.test(errObj.message) ||
-      /may not exist/i.test(errObj.message)
-    ) {
-      const serverName = options?.server || 'this server';
-      const langLabel =
-        options?.category === 'dub'
-          ? 'English (DUB)'
-          : options?.category === 'hindi'
-            ? 'Hindi (DUB)'
-            : 'Japanese (SUB)';
-      return {
-        ...errObj,
-        message: `${langLabel} stream is currently unavailable on ${serverName} for this episode. Try another server or switch audio language.`,
-      };
-    }
-    return errObj;
-  };
-
-  try {
-    const response = await authorizedApiFetch(resolvedUrl, { timeoutMs: 22000 });
-
-    const parsedResp = await parseSafeJsonResponse<Record<string, unknown>>(response);
-    const json = parsedResp.data;
-
-    if (!parsedResp.ok) {
-      const errObj = normalizeStreamError(
-        extractErrorDetails(
-          json || parsedResp.rawText,
-          resolvedUrl,
-          parsedResp.status,
-          `Streaming server returned HTTP ${parsedResp.status}.`
-        )
-      );
-      logApiDiagnostic('WatchStream', resolvedUrl, {
-        status: parsedResp.status,
-        message: errObj.message,
-      });
-      return { error: errObj };
-    }
-
-    const parsed = parseWatchResponse(json);
-    const validSources = parsed.sources.filter((s) => isPlayableStreamUrl(s.url));
-
-    if (validSources.length === 0) {
-      const errObj = normalizeStreamError(
-        extractErrorDetails(
-          json || parsedResp.rawText,
-          resolvedUrl,
-          parsedResp.status,
-          'The streaming provider returned no playable stream sources for this episode.'
-        )
-      );
-      logApiDiagnostic('WatchStream', resolvedUrl, {
-        status: parsedResp.status,
-        message: errObj.message,
-      });
-      return { error: errObj };
-    }
-
-    return {
-      data: {
-        ...parsed,
-        sources: validSources,
-      },
-    };
-  } catch (err) {
-    const isTimeout = err instanceof Error && err.name === 'AbortError';
-    const extracted = extractErrorDetails(
-      isTimeout ? 'Streaming backend request timed out after 22 seconds.' : err,
-      resolvedUrl,
-      undefined,
-      'Network error while contacting streaming backend.'
-    );
-    logApiDiagnostic('WatchStream', resolvedUrl, {
-      status: extracted.statusCode,
-      message: extracted.message,
-    });
-    return {
-      error: {
-        ...extracted,
-        message: extracted.message.startsWith('Failed to fetch')
-          ? extracted.message
-          : `Failed to fetch episode stream: ${extracted.message}`,
-      },
-    };
-  }
-}
-
 export async function fetchAudioAvailability(options: {
   anilistId?: number;
   malId?: number | null;
@@ -681,8 +493,6 @@ export async function fetchAudioAvailability(options: {
   if (options.title) params.set('title', options.title);
   if (options.romajiTitle) params.set('romajiTitle', options.romajiTitle);
   if (options.format) params.set('format', options.format);
-  const customBase = getCustomBaseParam();
-  if (customBase) params.set('base', customBase);
 
   const resolvedUrl = resolveApiUrl(`/api/anime/audio-availability?${params.toString()}`);
   try {

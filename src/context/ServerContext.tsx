@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
 
-export type StreamingServerId = 'animeworld-india' | 'kurostream-global';
+export type StreamingServerId = 'animeworld-india';
 
 const SERVER_STORAGE_KEY = 'kurostream_active_server_v2';
 const LEGACY_SERVER_SESSION_KEY = 'kurostream_active_server_v1';
@@ -9,30 +9,27 @@ interface ServerContextValue {
   activeServer: StreamingServerId;
   setActiveServer: (server: StreamingServerId) => void;
   isAnimeWorld: boolean;
-  isKuroStreamGlobal: boolean;
 }
 
 const ServerContext = createContext<ServerContextValue | undefined>(undefined);
 
 function readInitialServer(): StreamingServerId {
   try {
-    const stored = localStorage.getItem(SERVER_STORAGE_KEY);
-    if (stored === 'kurostream-global' || stored === 'animeworld-india') {
-      return stored;
-    }
+    localStorage.setItem(SERVER_STORAGE_KEY, 'animeworld-india');
+    sessionStorage.removeItem(LEGACY_SERVER_SESSION_KEY);
   } catch {
     // ignore storage access issues
   }
-  return 'kurostream-global';
+  return 'animeworld-india';
 }
 
 export const ServerProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [activeServer, setActiveServerState] = useState<StreamingServerId>(readInitialServer);
 
-  const setActiveServer = useCallback((server: StreamingServerId) => {
-    setActiveServerState(server);
+  const setActiveServer = useCallback((_server: StreamingServerId) => {
+    setActiveServerState('animeworld-india');
     try {
-      localStorage.setItem(SERVER_STORAGE_KEY, server);
+      localStorage.setItem(SERVER_STORAGE_KEY, 'animeworld-india');
       sessionStorage.removeItem(LEGACY_SERVER_SESSION_KEY);
     } catch {
       // ignore storage access issues
@@ -43,8 +40,7 @@ export const ServerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     () => ({
       activeServer,
       setActiveServer,
-      isAnimeWorld: activeServer === 'animeworld-india',
-      isKuroStreamGlobal: activeServer === 'kurostream-global',
+      isAnimeWorld: true,
     }),
     [activeServer, setActiveServer]
   );

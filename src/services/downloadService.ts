@@ -14,7 +14,6 @@ import {
   verifyOfflineMediaPlayable,
   type OfflineManifestRecord,
 } from '@/src/services/offlineStorage';
-import { fetchEpisodeStream } from '@/src/services/streamingApi';
 import type { MediaFormat, ParsedStreamResult } from '@/src/types/anime';
 
 export interface DownloadRefreshContext {
@@ -324,7 +323,7 @@ export function selectDownloadableSource(
     ok: false,
     reason: 'embed-only',
     message:
-      'Download Not Supported: This mirror only supplies an embedded player iframe and does not expose a downloadable MP4 or HLS file. Switch to Vidstreaming, Megacloud, or another downloadable server.',
+      'Download Not Supported: This source only supplies an embedded player iframe and does not expose a downloadable MP4 or HLS file.',
   };
 }
 
@@ -349,106 +348,54 @@ export async function resolveBestDownloadableStreamForEpisode(options: {
     }
   | { ok: false; unsupported?: boolean; message: string }
 > {
-  if (options.audioMode === 'hindi') {
-    const awRes = await resolveAnimeWorldStreamForAnime({
-      title: options.animeTitle,
-      romajiTitle: options.romajiTitle,
-      format: options.format,
-      seasonYear: options.seasonYear,
-      episodeNumber: options.episodeNumber,
-      preferHindi: true,
-      preferLang: 'hindi',
-    });
-    if (awRes.data) {
-      const sel = selectDownloadableSource(awRes.data);
-      if (sel.ok) {
-        return {
-          ok: true,
-          candidate: sel.candidate,
-          serverName: 'animeworld-india',
-          refreshContext: {
-            kind: 'animeworld',
-            episodeId: options.episodeId,
-            episodeNumber: options.episodeNumber,
-            audioMode: 'hindi',
-            title: options.animeTitle,
-            romajiTitle: options.romajiTitle,
-            format: options.format,
-            seasonYear: options.seasonYear,
-          },
-        };
-      }
-      return {
-        ok: false,
-        unsupported: true,
-        message:
-          'Download Not Supported: AnimeWorld India only provides an embedded iframe player for this episode. Switch Audio to SUB or DUB to download from Vidstreaming or Megacloud.',
-      };
-    }
-    return {
-      ok: false,
-      message:
-        awRes.error?.message || 'Hindi stream could not be resolved for offline download.',
-    };
-  }
+  const awRes = await resolveAnimeWorldStreamForAnime({
+    title: options.animeTitle,
+    romajiTitle: options.romajiTitle,
+    format: options.format,
+    seasonYear: options.seasonYear,
+    episodeNumber: options.episodeNumber,
+    preferHindi: options.audioMode === 'hindi',
+    preferLang: options.audioMode,
+  });
 
-  const epIdToUse =
-    options.audioMode === 'dub' && options.dubId ? options.dubId : options.episodeId;
-
-  const baseServers = [
-    'vidstreaming',
-    'megacloud',
-    'streamsb',
-    'hianime',
-    'kaido',
-    'aniwatchtv',
-    'animepahe',
-    'munchyroll',
-  ];
-  const orderedServers = options.preferredServer
-    ? [
-        options.preferredServer.toLowerCase(),
-        ...baseServers.filter((s) => s !== options.preferredServer?.toLowerCase()),
-      ]
-    : baseServers;
-
-  let lastReason = 'No downloadable video source found across streaming servers.';
-  let sawUnsupported = false;
-
-  for (const srv of orderedServers) {
-    const res = await fetchEpisodeStream(epIdToUse, {
-      server: srv,
-      category: options.audioMode,
-      anilistId: options.anilistId,
-      malId: options.malId,
-      episodeNumber: options.episodeNumber,
-    });
-    if (!res.data) {
-      if (res.error?.message) lastReason = res.error.message;
-      continue;
-    }
-    const sel = selectDownloadableSource(res.data);
+  if (awRes.data) {
+    const sel = selectDownloadableSource(awRes.data);
     if (sel.ok) {
       return {
         ok: true,
         candidate: sel.candidate,
-        serverName: srv,
+        serverName: 'AnimeWorld India',
         refreshContext: {
-          kind: 'standard',
-          episodeId: epIdToUse,
+          kind: 'animeworld',
+          episodeId: options.episodeId,
           anilistId: options.anilistId,
           malId: options.malId,
           episodeNumber: options.episodeNumber,
-          server: srv,
+          server: 'animeworld-india',
           audioMode: options.audioMode,
+          title: options.animeTitle,
+          romajiTitle: options.romajiTitle,
+          format: options.format,
+          seasonYear: options.seasonYear,
         },
       };
     }
-    if (sel.reason === 'embed-only') sawUnsupported = true;
-    lastReason = sel.message;
+    return {
+      ok: false,
+      unsupported: sel.reason === 'embed-only',
+      message:
+        sel.reason === 'embed-only'
+          ? 'Download Not Supported: AnimeWorld India only provides an embedded iframe player for this episode and does not expose a downloadable MP4 or HLS file.'
+          : sel.message,
+    };
   }
 
-  return { ok: false, unsupported: sawUnsupported, message: lastReason };
+  return {
+    ok: false,
+    message:
+      awRes.error?.message ||
+      'This episode stream could not be resolved on AnimeWorld India for offline download.',
+  };
 }
 
 export function getStoredDownloads(): DownloadItem[] {
@@ -1754,45 +1701,19 @@ async function refreshExpiredItemStreamUrl(
   const ctx = item.refreshContext;
   if (!ctx) return {};
 
-  if (ctx.kind === 'animeworld') {
-    const awRes = await resolveAnimeWorldStreamForAnime({
-      title: ctx.title,
-      romajiTitle: ctx.romajiTitle,
-      format: ctx.format,
-      seasonYear: ctx.seasonYear,
-      episodeNumber: ctx.episodeNumber || item.episodeNumber,
-      preferHindi: ctx.audioMode === 'hindi',
-      preferLang: ctx.audioMode,
-    });
-    if (!awRes.data) {
-      return { errorMessage: awRes.error?.message };
-    }
-    const sel = selectDownloadableSource(awRes.data);
-    if (!sel.ok) {
-      return sel.reason === 'embed-only'
-        ? { unsupportedMessage: sel.message }
-        : { errorMessage: sel.message };
-    }
-    const updated = updateStoredItem(item.id, {
-      streamUrl: sel.candidate.url,
-      format: sel.candidate.format,
-      quality: sel.candidate.quality,
-      referer: sel.candidate.referer || item.referer,
-    });
-    return updated ? { refreshed: updated } : {};
-  }
-
-  const streamRes = await fetchEpisodeStream(ctx.episodeId || item.episodeId, {
-    server: ctx.server || item.serverName || 'vidstreaming',
-    category: ctx.audioMode || item.audioMode,
-    anilistId: ctx.anilistId || item.animeId,
-    malId: ctx.malId,
+  const awRes = await resolveAnimeWorldStreamForAnime({
+    title: ctx.title || item.animeTitle,
+    romajiTitle: ctx.romajiTitle,
+    format: ctx.format,
+    seasonYear: ctx.seasonYear,
     episodeNumber: ctx.episodeNumber || item.episodeNumber,
+    preferHindi: (ctx.audioMode || item.audioMode) === 'hindi',
+    preferLang: ctx.audioMode || item.audioMode,
   });
-  if (!streamRes.data) {
-    return { errorMessage: streamRes.error?.message };
+  if (!awRes.data) {
+    return { errorMessage: awRes.error?.message };
   }
-  const sel = selectDownloadableSource(streamRes.data);
+  const sel = selectDownloadableSource(awRes.data);
   if (!sel.ok) {
     return sel.reason === 'embed-only'
       ? { unsupportedMessage: sel.message }

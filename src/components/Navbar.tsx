@@ -5,17 +5,12 @@ import {
   Bookmark,
   Calendar,
   Download,
-  Film,
   Home,
   Library,
   LogIn,
   Menu,
-  Package,
-  Play,
   Search,
   Send,
-  Server,
-  Tv,
   User,
   Users,
   X,
@@ -28,21 +23,17 @@ import { handleTelegramSupportClick } from '@/src/components/TelegramSupportButt
 import { ASSETS } from '@/src/config/env';
 import { useAuth } from '@/src/context/AuthContext';
 import { useNotifications } from '@/src/context/NotificationContext';
-import { useServer } from '@/src/context/ServerContext';
-import { getDisplayTitle, searchAnime } from '@/src/services/anilistApi';
 import { searchAnimeWorld } from '@/src/services/animeWorldApi';
 import { useAppFullscreen } from '@/src/services/fullscreenBridge';
-import type { AnimeSummary, AnimeWorldItem } from '@/src/types/anime';
+import type { AnimeWorldItem } from '@/src/types/anime';
 
 export const Navbar: React.FC = () => {
   const { user, preferences, openAuthModal, signOut } = useAuth();
   const { unreadCount } = useNotifications();
-  const { isAnimeWorld } = useServer();
   const appFullscreen = useAppFullscreen();
   const navigate = useNavigate();
 
   const [query, setQuery] = useState('');
-  const [globalSuggestions, setGlobalSuggestions] = useState<AnimeSummary[]>([]);
   const [awSuggestions, setAwSuggestions] = useState<AnimeWorldItem[]>([]);
   const [searching, setSearching] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
@@ -66,7 +57,6 @@ export const Navbar: React.FC = () => {
   useEffect(() => {
     const trimmed = query.trim();
     if (trimmed.length < 2) {
-      setGlobalSuggestions([]);
       setAwSuggestions([]);
       setSearching(false);
       return;
@@ -77,22 +67,13 @@ export const Navbar: React.FC = () => {
     setSearching(true);
     const timer = window.setTimeout(async () => {
       try {
-        if (isAnimeWorld) {
-          const res = await searchAnimeWorld(trimmed, 1, { signal: controller.signal });
-          if (!active || controller.signal.aborted) return;
-          setAwSuggestions((res.results || []).slice(0, 6));
-          setGlobalSuggestions([]);
-        } else {
-          const res = await searchAnime({ query: trimmed, perPage: 6, signal: controller.signal });
-          if (!active || controller.signal.aborted) return;
-          setGlobalSuggestions(res.items);
-          setAwSuggestions([]);
-        }
+        const res = await searchAnimeWorld(trimmed, 1, { signal: controller.signal });
+        if (!active || controller.signal.aborted) return;
+        setAwSuggestions((res.results || []).slice(0, 6));
       } catch (err) {
         if (!active || controller.signal.aborted || (err instanceof Error && err.name === 'AbortError')) {
           return;
         }
-        setGlobalSuggestions([]);
         setAwSuggestions([]);
       } finally {
         if (active && !controller.signal.aborted) setSearching(false);
@@ -104,22 +85,18 @@ export const Navbar: React.FC = () => {
       controller.abort();
       window.clearTimeout(timer);
     };
-  }, [query, isAnimeWorld]);
+  }, [query]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = query.trim();
     setShowDropdown(false);
     setMobileMenuOpen(false);
-    if (isAnimeWorld) {
-      navigate(
-        trimmed
-          ? `/search?tab=search&q=${encodeURIComponent(trimmed)}`
-          : '/search?tab=search'
-      );
-      return;
-    }
-    navigate(trimmed ? `/search?q=${encodeURIComponent(trimmed)}` : '/search');
+    navigate(
+      trimmed
+        ? `/search?tab=search&q=${encodeURIComponent(trimmed)}`
+        : '/search?tab=search'
+    );
   };
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
@@ -212,89 +189,41 @@ export const Navbar: React.FC = () => {
               <div className="absolute left-0 right-0 top-12 z-50 overflow-hidden rounded-2xl border border-white/[0.12] bg-[#0e101a]/95 shadow-2xl backdrop-blur-2xl">
                 {searching ? (
                   <div className="px-4 py-3 text-xs text-slate-400">
-                    {isAnimeWorld ? 'Searching AnimeWorld India...' : 'Searching KuroStream Global...'}
+                    Searching AnimeWorld India...
                   </div>
-                ) : isAnimeWorld ? (
-                  awSuggestions.length === 0 ? (
-                    <div className="px-4 py-3 text-xs text-slate-400">
-                      No matching anime found on AnimeWorld India. Press Enter for full search.
-                    </div>
-                  ) : (
-                    <ul className="divide-y divide-white/[0.06]">
-                      {awSuggestions.map((item) => {
-                        const target = item.seriesId
-                          ? `/animeworld-india/series/${encodeURIComponent(item.seriesId)}`
-                          : item.movieId
-                            ? `/animeworld-india/watch/movie/${encodeURIComponent(item.movieId)}`
-                            : '/anime';
-                        return (
-                          <li key={`${item.seriesId || item.movieId || item.title}`}>
-                            <Link
-                              to={target}
-                              onClick={() => setShowDropdown(false)}
-                              className="flex items-center gap-3 px-3.5 py-2.5 hover:bg-white/[0.06] transition-colors"
-                            >
-                              <AnimeImage
-                                src={item.image}
-                                alt={item.title}
-                                className="h-12 w-9 shrink-0 rounded-lg object-cover"
-                              />
-                              <div className="min-w-0 flex-1">
-                                <p className="truncate text-sm font-medium text-slate-100">
-                                  {item.title}
-                                </p>
-                                <p className="truncate text-xs text-slate-400 tabular-nums">
-                                  {[
-                                    item.seriesId ? 'Series' : 'Movie',
-                                    item.year,
-                                    item.rating ? `★ ${item.rating}` : null,
-                                  ]
-                                    .filter(Boolean)
-                                    .join(' · ')}
-                                </p>
-                              </div>
-                            </Link>
-                          </li>
-                        );
-                      })}
-                      <li>
-                        <button
-                          type="button"
-                          onClick={handleSubmit}
-                          className="w-full px-4 py-2.5 text-left text-xs font-medium text-violet-400 hover:bg-white/[0.04] transition-colors"
-                        >
-                          View all results for &ldquo;{query.trim()}&rdquo;
-                        </button>
-                      </li>
-                    </ul>
-                  )
-                ) : globalSuggestions.length === 0 ? (
+                ) : awSuggestions.length === 0 ? (
                   <div className="px-4 py-3 text-xs text-slate-400">
-                    No matching anime found. Press Enter for full search.
+                    No matching anime found on AnimeWorld India. Press Enter for full search.
                   </div>
                 ) : (
                   <ul className="divide-y divide-white/[0.06]">
-                    {globalSuggestions.map((anime) => {
-                      const title = getDisplayTitle(anime.title);
+                    {awSuggestions.map((item) => {
+                      const target = item.seriesId
+                        ? `/animeworld-india/series/${encodeURIComponent(item.seriesId)}`
+                        : item.movieId
+                          ? `/animeworld-india/watch/movie/${encodeURIComponent(item.movieId)}`
+                          : '/anime';
                       return (
-                        <li key={anime.id}>
+                        <li key={`${item.seriesId || item.movieId || item.title}`}>
                           <Link
-                            to={`/anime/${anime.id}`}
+                            to={target}
                             onClick={() => setShowDropdown(false)}
                             className="flex items-center gap-3 px-3.5 py-2.5 hover:bg-white/[0.06] transition-colors"
                           >
                             <AnimeImage
-                              src={anime.coverImage?.medium || anime.coverImage?.large}
-                              alt={title}
+                              src={item.image}
+                              alt={item.title}
                               className="h-12 w-9 shrink-0 rounded-lg object-cover"
                             />
                             <div className="min-w-0 flex-1">
-                              <p className="truncate text-sm font-medium text-slate-100">{title}</p>
+                              <p className="truncate text-sm font-medium text-slate-100">
+                                {item.title}
+                              </p>
                               <p className="truncate text-xs text-slate-400 tabular-nums">
                                 {[
-                                  anime.format?.replace('_', ' '),
-                                  anime.seasonYear,
-                                  anime.episodes ? `${anime.episodes} Eps` : null,
+                                  item.seriesId ? 'Series' : 'Movie',
+                                  item.year,
+                                  item.rating ? `★ ${item.rating}` : null,
                                 ]
                                   .filter(Boolean)
                                   .join(' · ')}

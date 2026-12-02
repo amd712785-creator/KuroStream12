@@ -1,32 +1,8 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
-import { Settings2 } from 'lucide-react';
-import {
-  ASSETS,
-  getDefaultStreamingApiBase,
-  getStreamingApiBase,
-  setStreamingApiOverride,
-} from '@/src/config/env';
+import { ASSETS } from '@/src/config/env';
 
 export const Footer: React.FC = () => {
-  const [endpointOpen, setEndpointOpen] = useState(false);
-  const [endpointInput, setEndpointInput] = useState(() => getStreamingApiBase());
-  const [savedNotice, setSavedNotice] = useState(false);
-
-  const handleSaveEndpoint = (e: React.FormEvent) => {
-    e.preventDefault();
-    setStreamingApiOverride(endpointInput);
-    setSavedNotice(true);
-    window.setTimeout(() => setSavedNotice(false), 2500);
-  };
-
-  const handleResetEndpoint = () => {
-    setStreamingApiOverride(null);
-    setEndpointInput(getDefaultStreamingApiBase());
-    setSavedNotice(true);
-    window.setTimeout(() => setSavedNotice(false), 2500);
-  };
-
   return (
     <footer className="mt-16 border-t border-white/[0.08] bg-[#05060a] pb-[calc(7rem+env(safe-area-inset-bottom))]">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
@@ -53,52 +29,6 @@ export const Footer: React.FC = () => {
               Curated dark-cinema anime discovery and adaptive streaming platform powered by
               AniList metadata, HLS.js playback, and real-time watchlist sync.
             </p>
-            <button
-              type="button"
-              onClick={() => setEndpointOpen((v) => !v)}
-              className="mt-4 inline-flex items-center gap-2 text-xs font-medium text-slate-400 hover:text-violet-400 transition-colors"
-            >
-              <Settings2 className="h-3.5 w-3.5" />
-              <span>Configure Streaming Provider Endpoint</span>
-            </button>
-
-            {endpointOpen && (
-              <form
-                onSubmit={handleSaveEndpoint}
-                className="mt-3 max-w-md rounded-xl border border-white/[0.08] bg-[#10121a] p-3.5"
-              >
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                  Streaming API Base URL
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    type="url"
-                    value={endpointInput}
-                    onChange={(e) => setEndpointInput(e.target.value)}
-                    placeholder="https://ashanime-api.vercel.app"
-                    className="flex-1 rounded-lg border border-white/[0.08] bg-[#08090d] px-3 py-1.5 text-xs text-slate-100 focus:border-violet-500 focus:outline-none"
-                  />
-                  <button
-                    type="submit"
-                    className="rounded-lg bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-violet-500 transition-colors"
-                  >
-                    Save
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleResetEndpoint}
-                    className="rounded-lg border border-white/[0.08] px-2.5 py-1.5 text-xs text-slate-300 hover:bg-white/[0.05] transition-colors"
-                  >
-                    Reset
-                  </button>
-                </div>
-                {savedNotice && (
-                  <p className="mt-2 text-xs text-emerald-400">
-                    Endpoint updated. Reload or switch episode to fetch from the new provider.
-                  </p>
-                )}
-              </form>
-            )}
           </div>
 
           <div>
@@ -163,11 +93,6 @@ export const Footer: React.FC = () => {
               <li>
                 <Link to="/profile" className="hover:text-white transition-colors">
                   Watchlist &amp; History
-                </Link>
-              </li>
-              <li>
-                <Link to="/profile?tab=sources" className="hover:text-white transition-colors">
-                  Sources &amp; Extensions
                 </Link>
               </li>
             </ul>

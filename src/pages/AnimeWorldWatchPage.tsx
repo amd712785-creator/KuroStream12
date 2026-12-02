@@ -86,6 +86,7 @@ export const AnimeWorldWatchPage: React.FC = () => {
   const [streamData, setStreamData] = useState<ParsedStreamResult | null>(null);
   const [streamError, setStreamError] = useState<StreamFetchError | null>(null);
   const [loadingStream, setLoadingStream] = useState(true);
+  const [playerPlaybackIssue, setPlayerPlaybackIssue] = useState(false);
 
   const [episodes, setEpisodes] = useState<AnimeWorldEpisode[]>([]);
   const [seasons, setSeasons] = useState<AnimeWorldSeason[]>([]);
@@ -105,6 +106,7 @@ export const AnimeWorldWatchPage: React.FC = () => {
     const reqId = ++requestCounterRef.current;
     setLoadingStream(true);
     setStreamError(null);
+    setPlayerPlaybackIssue(false);
 
     const res = await fetchAnimeWorldStream({
       ...(isMovie ? { movieId: decodedContentId } : { episodeId: decodedContentId }),
@@ -465,8 +467,9 @@ export const AnimeWorldWatchPage: React.FC = () => {
             hasNextEpisode={Boolean(nextEpisode)}
             audioMode={requestedLang}
             onSelectAudioMode={handleSelectLanguage}
-            servers={[{ name: 'animeworld-india' }]}
             activeServerLabel="AnimeWorld India"
+            onPlaybackIssueChange={setPlayerPlaybackIssue}
+            onPlaybackFailure={() => setPlayerPlaybackIssue(true)}
             onNextEpisode={nextEpisode ? () => goToEpisode(nextEpisode, currentEpIndex + 1) : undefined}
             onPreviousEpisode={prevEpisode ? () => goToEpisode(prevEpisode, currentEpIndex - 1) : undefined}
             onProgress={(progressSeconds, durationSeconds) => {
@@ -564,34 +567,36 @@ export const AnimeWorldWatchPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Playback Troubleshooting Notice Banner */}
-          <div
-            role="note"
-            aria-label="⚠ যদি ভিডিও লোড না হয়, 1.1.1.1 VPN ব্যবহার করবেন"
-            className="kuro-vpn-notice relative overflow-hidden rounded-2xl px-4 py-3 sm:px-5 sm:py-3.5"
-          >
+          {/* Playback Troubleshooting Notice Banner (shown only on playback error/stall/timeout) */}
+          {!loadingStream && (Boolean(streamError) || playerPlaybackIssue) && (
             <div
-              aria-hidden="true"
-              className="kuro-vpn-notice-glow pointer-events-none absolute -inset-x-6 -inset-y-4"
-              style={{
-                background:
-                  'radial-gradient(circle at 12% 50%, rgba(251, 191, 36, 0.24) 0%, rgba(245, 158, 11, 0.08) 44%, transparent 74%)',
-              }}
-            />
-            <div className="relative z-10 flex items-center gap-3 sm:gap-3.5">
+              role="note"
+              aria-label="⚠ যদি ভিডিও লোড না হয়, 1.1.1.1 VPN ব্যবহার করবেন"
+              className="kuro-vpn-notice relative overflow-hidden rounded-2xl px-4 py-3 sm:px-5 sm:py-3.5"
+            >
               <div
                 aria-hidden="true"
-                className="kuro-vpn-icon-pulse flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl border border-amber-400/35 bg-amber-400/15 text-amber-300"
-              >
-                <AlertTriangle className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
+                className="kuro-vpn-notice-glow pointer-events-none absolute -inset-x-6 -inset-y-4"
+                style={{
+                  background:
+                    'radial-gradient(circle at 12% 50%, rgba(251, 191, 36, 0.24) 0%, rgba(245, 158, 11, 0.08) 44%, transparent 74%)',
+                }}
+              />
+              <div className="relative z-10 flex items-center gap-3 sm:gap-3.5">
+                <div
+                  aria-hidden="true"
+                  className="kuro-vpn-icon-pulse flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl border border-amber-400/35 bg-amber-400/15 text-amber-300"
+                >
+                  <AlertTriangle className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
+                </div>
+                <p className="min-w-0 flex-1 text-[13px] sm:text-sm font-medium leading-relaxed text-amber-50/95">
+                  <span className="text-amber-300 font-semibold">⚠ </span>
+                  যদি ভিডিও লোড না হয়,{' '}
+                  <strong className="font-bold text-sky-300 tracking-wide">1.1.1.1 VPN</strong> ব্যবহার করবেন
+                </p>
               </div>
-              <p className="min-w-0 flex-1 text-[13px] sm:text-sm font-medium leading-relaxed text-amber-50/95">
-                <span className="text-amber-300 font-semibold">⚠ </span>
-                যদি ভিডিও লোড না হয়,{' '}
-                <strong className="font-bold text-sky-300 tracking-wide">1.1.1.1 VPN</strong> ব্যবহার করবেন
-              </p>
             </div>
-          </div>
+          )}
 
           {/* Title & Playback Actions Card */}
           <div className="kuro-glass flex flex-col gap-4 rounded-3xl p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -697,7 +702,7 @@ export const AnimeWorldWatchPage: React.FC = () => {
                   to="/anime"
                   className="kuro-btn-primary min-h-[36px] inline-flex items-center rounded-xl px-3.5 py-1.5 text-xs font-semibold"
                 >
-                  Browse SUB/DUB Servers
+                  Browse Anime
                 </Link>
                 <button
                   type="button"
@@ -711,7 +716,7 @@ export const AnimeWorldWatchPage: React.FC = () => {
             </div>
           )}
 
-          {/* Language Preference & Server Notice */}
+          {/* Language Preference */}
           <div className="kuro-glass rounded-3xl p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2.5">
@@ -754,7 +759,7 @@ export const AnimeWorldWatchPage: React.FC = () => {
                 to="/anime"
                 className="kuro-btn-glass inline-flex min-h-[36px] items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-300"
               >
-                <span>Switch to Other Servers</span>
+                <span>Browse Catalog</span>
               </Link>
             </div>
           </div>

@@ -1,21 +1,9 @@
 import { logApiDiagnostic, resolveApiUrl } from '@/src/config/env';
 import { authorizedApiFetch } from '@/src/services/authorizedFetch';
-import { extractErrorMessage, parseSafeJsonResponse } from '@/src/utils/errorUtils';
 import type {
   AniSkipResponse,
   AniZipResponse,
-  ExtensionRepoItem,
-  ExtensionsCatalogResponse,
 } from '@/src/types/anime';
-
-const ENABLED_EXTENSIONS_KEY = 'kurostream_enabled_extensions_v1';
-
-const DEFAULT_ENABLED_EXTENSION_IDS = [
-  'aniyomi:eu.kanade.tachiyomi.animeextension.en.zoro',
-  'aniyomi:eu.kanade.tachiyomi.animeextension.en.aniwatch',
-  'aniyomi:eu.kanade.tachiyomi.animeextension.en.kaido',
-  'aniyomi:eu.kanade.tachiyomi.animeextension.en.animepahe',
-];
 
 async function fetchJsonWithTimeout(url: string, timeoutMs = 10000): Promise<Response> {
   const controller = new AbortController();
@@ -54,77 +42,6 @@ function setCachedExt(key: string, data: unknown, ttlMs: number): void {
     if (oldest === undefined) break;
     extCache.delete(oldest);
   }
-}
-
-export async function fetchExtensionsCatalog(): Promise<ExtensionsCatalogResponse> {
-  const key = 'extensions:catalog';
-  const cached = getCachedExt<ExtensionsCatalogResponse>(key);
-  if (cached) return cached;
-
-  const existing = extInFlight.get(key);
-  if (existing) return existing as Promise<ExtensionsCatalogResponse>;
-
-  const flight = (async () => {
-    const resolvedUrl = resolveApiUrl('/api/extensions/repos');
-    const res = await authorizedApiFetch(resolvedUrl, { timeoutMs: 12000 });
-    const parsed = await parseSafeJsonResponse<ExtensionsCatalogResponse>(res);
-    if (!parsed.ok || !parsed.data) {
-      const msg = extractErrorMessage(
-        parsed.data || parsed.rawText,
-        `Extension repository request failed (HTTP ${parsed.status}).`
-      );
-      logApiDiagnostic('ExtensionsCatalog', resolvedUrl, { status: parsed.status, message: msg });
-      throw new Error(msg);
-    }
-    setCachedExt(key, parsed.data, 10 * 60 * 1000);
-    return parsed.data;
-  })().finally(() => {
-    extInFlight.delete(key);
-  });
-
-  extInFlight.set(key, flight);
-  return flight;
-}
-
-export function getEnabledExtensionIds(): string[] {
-  try {
-    const raw = localStorage.getItem(ENABLED_EXTENSIONS_KEY);
-    if (!raw) return DEFAULT_ENABLED_EXTENSION_IDS;
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed)) {
-      return parsed.filter((id): id is string => typeof id === 'string');
-    }
-  } catch {
-    // ignore storage errors
-  }
-  return DEFAULT_ENABLED_EXTENSION_IDS;
-}
-
-export function setEnabledExtensionIds(ids: string[]): void {
-  try {
-    localStorage.setItem(ENABLED_EXTENSIONS_KEY, JSON.stringify(ids));
-    window.dispatchEvent(new CustomEvent('kurostream:extensions-updated'));
-  } catch {
-    // ignore storage errors
-  }
-}
-
-export function toggleCompatibleExtension(
-  ext: ExtensionRepoItem,
-  currentEnabled: string[]
-): { next: string[]; error?: string } {
-  if (!ext.compatible) {
-    return {
-      next: currentEnabled,
-      error: ext.limitationReason,
-    };
-  }
-  const exists = currentEnabled.includes(ext.id);
-  const next = exists
-    ? currentEnabled.filter((id) => id !== ext.id)
-    : [...currentEnabled, ext.id];
-  setEnabledExtensionIds(next);
-  return { next };
 }
 
 export async function fetchAniZipMetadata(anilistId: number): Promise<AniZipResponse | null> {

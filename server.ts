@@ -851,24 +851,7 @@ function detectVerifiedImageFormat(buffer: Buffer): { mime: string; ext: string 
 }
 
 const PORT = Number(process.env.PORT || 3000);
-const DEFAULT_STREAMING_API = (
-  process.env.VITE_STREAMING_API_BASE || 'https://ashanime-api.vercel.app'
-).replace(/\/+$/, '');
-const DEFAULT_MUNCHYROLL_CONSUMET_API = (
-  process.env.CONSUMET_API_URL ||
-  process.env.VITE_CONSUMET_API_URL ||
-  'https://consumet-public.vercel.app'
-).replace(/\/+$/, '');
-const MUNCHYROLL_CORS_PROXY_URL = (
-  process.env.CORS_PROXY_URL ||
-  process.env.VITE_CORS_PROXY_URL ||
-  ''
-).replace(/\/+$/, '');
 const ANILIST_API_URL = process.env.VITE_ANILIST_API_URL || 'https://graphql.anilist.co';
-const ANIYOMI_REPO_URL =
-  'https://gitea.k3vinb5.dev/Backups/kohi-den-extensions/raw/branch/main/index.min.json';
-const TACHIYOMI_REPO_URL =
-  'https://gitea.k3vinb5.dev/Backups/keiyoushi-extensions/raw/branch/repo/index.min.json';
 const ANIZIP_API_URL = 'https://api.ani.zip/mappings';
 const ANISKIP_API_URL = 'https://api.aniskip.com/v2/skip-times';
 const ANIMEWORLD_UPSTREAM = (
@@ -903,39 +886,6 @@ interface CacheEntry<T> {
 const aniZipCache = new Map<number, CacheEntry<Record<string, unknown>>>();
 const aniSkipCache = new Map<string, CacheEntry<Record<string, unknown>>>();
 const audioAvailabilityCache = new Map<string, CacheEntry<Record<string, unknown>>>();
-const primaryUnavailableCache = new Map<
-  string,
-  CacheEntry<{ statusCode: number; message: string; detail?: string }>
->();
-let extensionsCache: CacheEntry<Record<string, unknown>> | null = null;
-
-const SUB_DUB_STREAM_SERVERS = [
-  { name: 'vidstreaming' },
-  { name: 'megacloud' },
-  { name: 'streamsb' },
-  { name: 'animepahe' },
-  { name: 'aniwatchtv' },
-  { name: 'hianime' },
-  { name: 'kaido' },
-  { name: 'munchyroll' },
-];
-
-const HINDI_STREAM_SERVERS = [{ name: 'animeworld-india' }];
-
-const ALL_STREAM_SERVERS = [...SUB_DUB_STREAM_SERVERS];
-
-interface ResolvedSource {
-  url: string;
-  quality: string;
-  isM3U8: boolean;
-  type: 'hls' | 'mp4' | 'embed';
-}
-
-interface ResolvedSubtitle {
-  url: string;
-  lang: string;
-  label: string;
-}
 
 function normalizeUrl(raw: string): string {
   return raw.trim().replace(/^https:\/{3,}/i, 'https://').replace(/^http:\/{3,}/i, 'http://');
@@ -1042,73 +992,7 @@ async function resolveMalIdFromAnilist(anilistId: number): Promise<number | null
   }
 }
 
-async function fetchVerifiedStreamPlaylist(
-  url: string,
-  referer: string,
-  timeoutMs = 3500
-): Promise<{ reachable: boolean; playlistText: string; detectedType: 'hls' | 'mp4' | 'embed' }> {
-  const lowerUrl = url.toLowerCase();
-  const isLikelyMp4 = /\.(mp4|webm|mkv)(\?|$)/i.test(lowerUrl);
-  try {
-    const res = await fetchWithTimeout(
-      url,
-      {
-        method: 'GET',
-        redirect: 'follow',
-        headers: {
-          Referer: referer,
-          'User-Agent': BROWSER_UA,
-          Accept: '*/*',
-          ...(isLikelyMp4 ? { Range: 'bytes=0-4095' } : {}),
-        },
-      },
-      timeoutMs
-    );
-    if (!res.ok && res.status !== 206) {
-      return { reachable: false, playlistText: '', detectedType: isLikelyMp4 ? 'mp4' : 'hls' };
-    }
-    const ct = (res.headers.get('content-type') || '').toLowerCase();
-    if (ct.includes('video/mp4') || ct.includes('video/webm') || isLikelyMp4) {
-      try {
-        await res.body?.cancel();
-      } catch {
-        // ignore stream cancel error
-      }
-      return { reachable: true, playlistText: '', detectedType: 'mp4' };
-    }
-    if (
-      lowerUrl.includes('.m3u8') ||
-      lowerUrl.includes('.txt') ||
-      ct.includes('mpegurl') ||
-      ct.includes('text/plain')
-    ) {
-      const text = await res.text();
-      if (text.includes('#EXTM3U')) {
-        return { reachable: true, playlistText: text, detectedType: 'hls' };
-      }
-      if (lowerUrl.includes('.m3u8') || ct.includes('mpegurl')) {
-        return { reachable: false, playlistText: '', detectedType: 'hls' };
-      }
-    }
-    try {
-      await res.body?.cancel();
-    } catch {
-      // ignore stream cancel error
-    }
-    return { reachable: true, playlistText: '', detectedType: 'hls' };
-  } catch {
-    return { reachable: false, playlistText: '', detectedType: isLikelyMp4 ? 'mp4' : 'hls' };
-  }
-}
 
-async function verifyStreamPlaylistReachable(
-  url: string,
-  referer: string,
-  timeoutMs = 3500
-): Promise<boolean> {
-  const result = await fetchVerifiedStreamPlaylist(url, referer, timeoutMs);
-  return result.reachable;
-}
 
 async function fetchAniZipMetadata(anilistId: number): Promise<Record<string, unknown>> {
   const cached = aniZipCache.get(anilistId);
@@ -1309,194 +1193,7 @@ async function fetchAniSkipTimestamps(
   }
 }
 
-interface RawRepoExt {
-  name?: string;
-  pkg?: string;
-  apk?: string;
-  lang?: string;
-  code?: number;
-  version?: string;
-  nsfw?: number;
-  sources?: Array<{ name?: string; lang?: string; id?: string; baseUrl?: string }>;
-}
 
-const ADAPTED_ANIYOMI_SOURCES: Record<string, { server: string; note: string }> = {
-  'eu.kanade.tachiyomi.animeextension.en.zoro': {
-    server: 'vidstreaming',
-    note: 'Backend Node.js adapter enabled (HiAnime/Zoro → Vidstreaming/Megacloud HLS stream).',
-  },
-  'eu.kanade.tachiyomi.animeextension.en.aniwatch': {
-    server: 'megacloud',
-    note: 'Backend Node.js adapter enabled (AniWatch → Megacloud/Vidstreaming HLS stream).',
-  },
-  'eu.kanade.tachiyomi.animeextension.en.kaido': {
-    server: 'vidstreaming',
-    note: 'Backend Node.js adapter enabled (Kaido → Vidstreaming/Megacloud HLS stream).',
-  },
-  'eu.kanade.tachiyomi.animeextension.en.animepahe': {
-    server: 'streamsb',
-    note: 'Backend Node.js adapter enabled (AnimePahe → Streamsb/Megacloud HLS fallback).',
-  },
-  'eu.kanade.tachiyomi.animeextension.all.animeonsen': {
-    server: 'vidstreaming',
-    note: 'Backend Node.js adapter enabled (AnimeOnsen → Vidstreaming HLS stream).',
-  },
-  'eu.kanade.tachiyomi.animeextension.all.anizone': {
-    server: 'megacloud',
-    note: 'Backend Node.js adapter enabled (AniZone → Megacloud HLS stream).',
-  },
-};
-
-async function fetchExtensionsCatalog(): Promise<Record<string, unknown>> {
-  if (extensionsCache && extensionsCache.expiresAt > Date.now()) {
-    return extensionsCache.data;
-  }
-
-  const [aniyomiResult, tachiyomiResult] = await Promise.allSettled([
-    fetchWithTimeout(
-      ANIYOMI_REPO_URL,
-      { headers: { Accept: 'application/json', 'User-Agent': BROWSER_UA } },
-      10000
-    ).then(async (r) => {
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      return (await r.json()) as RawRepoExt[];
-    }),
-    fetchWithTimeout(
-      TACHIYOMI_REPO_URL,
-      { headers: { Accept: 'application/json', 'User-Agent': BROWSER_UA } },
-      10000
-    ).then(async (r) => {
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      return (await r.json()) as RawRepoExt[];
-    }),
-  ]);
-
-  const extensions: Array<Record<string, unknown>> = [];
-
-  const mapAniyomi = (items: RawRepoExt[]) => {
-    let compatCount = 0;
-    for (const item of items) {
-      const pkg = String(item.pkg || '');
-      const adapter = ADAPTED_ANIYOMI_SOURCES[pkg];
-      const compatible = Boolean(adapter);
-      if (compatible) compatCount += 1;
-
-      extensions.push({
-        id: `aniyomi:${pkg || item.name}`,
-        repoType: 'aniyomi',
-        repoLabel: 'Aniyomi (Kohi-den)',
-        name: String(item.name || 'Unknown Aniyomi Extension').replace(/^Aniyomi:\s*/i, ''),
-        pkg,
-        apk: String(item.apk || ''),
-        lang: String(item.lang || 'all'),
-        code: Number(item.code || 0),
-        version: String(item.version || '0.0'),
-        nsfw: Number(item.nsfw || 0) === 1,
-        sources: Array.isArray(item.sources)
-          ? item.sources.map((s) => ({
-              id: String(s.id || ''),
-              name: String(s.name || ''),
-              lang: String(s.lang || item.lang || 'all'),
-              baseUrl: String(s.baseUrl || ''),
-            }))
-          : [],
-        compatibility: compatible ? 'adapted' : 'android-runtime-required',
-        compatible,
-        adapterServer: adapter?.server,
-        limitationReason: adapter
-          ? adapter.note
-          : 'Requires Android Aniyomi runtime (.apk); Dalvik/JVM extractors cannot execute directly in a web browser.',
-      });
-    }
-    return compatCount;
-  };
-
-  const mapTachiyomi = (items: RawRepoExt[]) => {
-    for (const item of items) {
-      const pkg = String(item.pkg || '');
-      extensions.push({
-        id: `tachiyomi:${pkg || item.name}`,
-        repoType: 'tachiyomi',
-        repoLabel: 'Tachiyomi (Keiyoushi)',
-        name: String(item.name || 'Unknown Tachiyomi Extension'),
-        pkg,
-        apk: String(item.apk || ''),
-        lang: String(item.lang || 'all'),
-        code: Number(item.code || 0),
-        version: String(item.version || '0.0'),
-        nsfw: Number(item.nsfw || 0) === 1,
-        sources: Array.isArray(item.sources)
-          ? item.sources.map((s) => ({
-              id: String(s.id || ''),
-              name: String(s.name || ''),
-              lang: String(s.lang || item.lang || 'all'),
-              baseUrl: String(s.baseUrl || ''),
-            }))
-          : [],
-        compatibility: 'manga-incompatible',
-        compatible: false,
-        limitationReason:
-          'Tachiyomi/Mihon Android manga extension (.apk); incompatible with browser anime video streaming.',
-      });
-    }
-  };
-
-  const aniyomiItems = aniyomiResult.status === 'fulfilled' && Array.isArray(aniyomiResult.value) ? aniyomiResult.value : [];
-  const tachiyomiItems =
-    tachiyomiResult.status === 'fulfilled' && Array.isArray(tachiyomiResult.value) ? tachiyomiResult.value : [];
-
-  const aniyomiCompatCount = mapAniyomi(aniyomiItems);
-  mapTachiyomi(tachiyomiItems);
-
-  // Sort adapted extensions to the top for convenience
-  extensions.sort((a, b) => {
-    if (Boolean(a.compatible) !== Boolean(b.compatible)) {
-      return a.compatible ? -1 : 1;
-    }
-    return String(a.name).localeCompare(String(b.name));
-  });
-
-  const payload = {
-    repositories: [
-      {
-        id: 'aniyomi',
-        name: 'Aniyomi Extensions (Kohi-den)',
-        url: ANIYOMI_REPO_URL,
-        status: aniyomiResult.status === 'fulfilled' ? 'ok' : 'error',
-        totalCount: aniyomiItems.length,
-        compatibleCount: aniyomiCompatCount,
-        error:
-          aniyomiResult.status === 'rejected'
-            ? aniyomiResult.reason instanceof Error
-              ? aniyomiResult.reason.message
-              : 'Failed to load Aniyomi repository'
-            : undefined,
-      },
-      {
-        id: 'tachiyomi',
-        name: 'Tachiyomi Extensions (Keiyoushi)',
-        url: TACHIYOMI_REPO_URL,
-        status: tachiyomiResult.status === 'fulfilled' ? 'ok' : 'error',
-        totalCount: tachiyomiItems.length,
-        compatibleCount: 0,
-        error:
-          tachiyomiResult.status === 'rejected'
-            ? tachiyomiResult.reason instanceof Error
-              ? tachiyomiResult.reason.message
-              : 'Failed to load Tachiyomi repository'
-            : undefined,
-      },
-    ],
-    extensions,
-    fetchedAt: new Date().toISOString(),
-  };
-
-  extensionsCache = {
-    expiresAt: Date.now() + 15 * 60 * 1000,
-    data: payload,
-  };
-  return payload;
-}
 
 function normalizeAnimeWorldImg(src?: string | null): string | null {
   if (!src) return null;
@@ -2260,7 +1957,7 @@ async function fetchAnimeWorldPathWithMirrors(
 
 function formatAnimeWorldUpstreamError(status: number, blockedByUpstream?: boolean, context = 'request'): string {
   if (status === 403 || blockedByUpstream) {
-    return `AnimeWorld India upstream (${ANIMEWORLD_UPSTREAM}) returned HTTP 403 (server/datacenter IP blocked by upstream Cloudflare protection). Switch to Vidstreaming, Megacloud, or Streamsb for playback.`;
+    return `AnimeWorld India upstream (${ANIMEWORLD_UPSTREAM}) returned HTTP 403 (upstream request temporarily blocked). Please try again or enable 1.1.1.1 VPN if playback fails.`;
   }
   return `AnimeWorld India ${context} returned HTTP ${status || 502}`;
 }
@@ -2423,886 +2120,26 @@ function logProviderDiagnostic(
   console.info(`[ProviderDiag] provider=${provider} stage=${stage} ${safeParts}`);
 }
 
-function formatMegavidUnavailableMessage(
-  rawMessage: string | undefined,
-  serverLabel: string,
-  category: 'sub' | 'dub',
-  episodeNumber: number
-): string {
-  const langLabel = category === 'dub' ? 'English (DUB)' : 'Japanese (SUB)';
-  const altLangLabel = category === 'dub' ? 'Japanese (SUB)' : 'English (DUB)';
-  const cleaned = (rawMessage || '').trim();
-  const isGenericMissing =
-    !cleaned ||
-    /couldn't find this episode/i.test(cleaned) ||
-    /may not exist/i.test(cleaned) ||
-    /not found on provider/i.test(cleaned);
-
-  if (isGenericMissing) {
-    return `${langLabel} stream is not available on ${serverLabel} for Episode ${episodeNumber}. Try switching to another server or ${altLangLabel}.`;
-  }
-  return cleaned;
+interface AudioTrackStatus {
+  available: boolean;
+  verified: boolean;
+  reason?: string;
 }
 
-async function resolveFromMegavid(
-  malId: number,
-  episodeNumber: number,
-  category: 'sub' | 'dub' | 'hindi',
-  requestedServer: string
-): Promise<{
-  ok: boolean;
-  statusCode?: number;
-  message?: string;
-  payload?: Record<string, unknown>;
-}> {
-  if (category === 'hindi') {
-    return {
-      ok: false,
-      statusCode: 404,
-      message: `Hindi (DUB) audio track is not available on ${requestedServer || 'this server'}. Only Japanese (SUB) and English (DUB) streams exist here; switch to AnimeWorld-India for verified Hindi dubbed audio.`,
-    };
-  }
-
-  const catToUse: 'sub' | 'dub' = category === 'dub' ? 'dub' : 'sub';
-  const refererUrl = `https://megavid.buzz/mal/${malId}/${episodeNumber}/${catToUse}`;
-  const baseSourceUrl = `${refererUrl}/source`;
-
-  // Map each server cleanly to its primary query & verified fallback queries on megavid.buzz
-  const serverLower = (requestedServer || 'vidstreaming').toLowerCase();
-  const displayServer =
-    serverLower === 'streamsb'
-      ? 'Streamsb'
-      : serverLower.includes('animepahe')
-        ? 'AnimePahe'
-        : serverLower === 'megacloud'
-          ? 'Megacloud'
-          : serverLower.includes('aniwatch')
-            ? 'AniWatchtv'
-            : serverLower.includes('kaido')
-              ? 'Kaido'
-              : serverLower.includes('hianime') || serverLower.includes('zoro')
-                ? 'HiAnime'
-                : 'Vidstreaming';
-
-  const primaryCandidates: Array<{ qs: string; label: string }> =
-    serverLower === 'streamsb' || serverLower.includes('animepahe')
-      ? [
-          { qs: 'axsv=sora', label: displayServer },
-          { qs: 'noax=1', label: `${displayServer} · HLS` },
-          { qs: 'axsv=loli', label: `${displayServer} · Mirror` },
-        ]
-      : serverLower === 'megacloud' || serverLower.includes('aniwatch')
-        ? [
-            { qs: 'axsv=nero', label: displayServer },
-            { qs: 'noax=1', label: `${displayServer} · HLS` },
-            { qs: 'axsv=loli', label: `${displayServer} · Mirror` },
-          ]
-        : serverLower.includes('kaido')
-          ? [
-              { qs: 'axsv=zuna', label: displayServer },
-              { qs: 'noax=1', label: `${displayServer} · HLS` },
-              { qs: 'axsv=loli', label: `${displayServer} · Mirror` },
-            ]
-          : serverLower.includes('hianime') || serverLower.includes('zoro')
-            ? [
-                { qs: 'noax=1', label: `${displayServer} · HLS` },
-                { qs: 'axsv=yuki', label: displayServer },
-                { qs: 'axsv=loli', label: `${displayServer} · Mirror` },
-              ]
-            : [
-                { qs: 'noax=1', label: displayServer },
-                { qs: 'axsv=loli', label: `${displayServer} · HLS` },
-                { qs: 'axsv=yuki', label: `${displayServer} · Mirror` },
-              ];
-
-  const fallbackPool: Array<{ qs: string; label: string }> = [
-    { qs: 'noax=1', label: `${displayServer} · HLS` },
-    { qs: 'axsv=loli', label: `${displayServer} · Mirror` },
-    { qs: 'axsv=nero', label: `${displayServer} · Alt` },
-    { qs: 'axsv=sora', label: `${displayServer} · Alt 2` },
-  ];
-
-  const seenQs = new Set<string>();
-  const candidateQueries: Array<{ qs: string; label: string }> = [];
-  for (const item of [...primaryCandidates, ...fallbackPool]) {
-    if (!seenQs.has(item.qs)) {
-      seenQs.add(item.qs);
-      candidateQueries.push(item);
-    }
-  }
-
-  let lastMessage = formatMegavidUnavailableMessage(undefined, displayServer, catToUse, episodeNumber);
-  let lastStatus = 404;
-
-  for (const candidate of candidateQueries) {
-    const started = Date.now();
-    try {
-      const targetUrl = `${baseSourceUrl}?${candidate.qs}`;
-      const res = await fetchWithTimeout(
-        targetUrl,
-        {
-          headers: {
-            Referer: refererUrl,
-            'User-Agent': BROWSER_UA,
-            Accept: 'application/json',
-          },
-        },
-        4000
-      );
-
-      if (!res.ok) {
-        lastStatus = res.status;
-        lastMessage = `${displayServer} upstream returned HTTP ${res.status}.`;
-        logProviderDiagnostic('megavid', 'source', {
-          server: requestedServer,
-          candidate: candidate.qs,
-          status: res.status,
-          latencyMs: Date.now() - started,
-          working: false,
-        });
-        continue;
-      }
-
-      const data = (await res.json()) as {
-        status?: string;
-        code?: number;
-        message?: string;
-        source?: string;
-        type?: string;
-        tracks?: Array<{ file?: string; label?: string; kind?: string; default?: boolean }>;
-        chapters?: Array<{ title?: string; start?: number; end?: number }>;
-      };
-
-      if (data.status !== 'ok' || !data.source) {
-        lastStatus = typeof data.code === 'number' ? data.code : 404;
-        lastMessage = formatMegavidUnavailableMessage(
-          data.message,
-          displayServer,
-          catToUse,
-          episodeNumber
-        );
-        logProviderDiagnostic('megavid', 'source', {
-          server: requestedServer,
-          candidate: candidate.qs,
-          status: lastStatus,
-          apiStatus: data.status || 'missing',
-          latencyMs: Date.now() - started,
-          working: false,
-        });
-        continue;
-      }
-
-      const cleanSourceUrl = normalizeUrl(data.source);
-      if (!isValidHttpUrl(cleanSourceUrl)) {
-        lastStatus = 502;
-        lastMessage = `${displayServer} returned a malformed stream URL.`;
-        continue;
-      }
-
-      const verifiedPlaylist = await fetchVerifiedStreamPlaylist(
-        cleanSourceUrl,
-        'https://megavid.buzz/',
-        3000
-      );
-      const isReachable = verifiedPlaylist.reachable;
-      let sourceHost = '';
-      try {
-        sourceHost = new URL(cleanSourceUrl).hostname;
-      } catch {
-        // ignore
-      }
-      logProviderDiagnostic('megavid', 'playlist-verify', {
-        server: requestedServer,
-        candidate: candidate.qs,
-        host: sourceHost,
-        reachable: isReachable,
-        detectedType: verifiedPlaylist.detectedType,
-        latencyMs: Date.now() - started,
-        working: isReachable,
-      });
-      if (!isReachable) {
-        lastStatus = 502;
-        lastMessage = `Stream CDN host (${sourceHost || 'unknown'}) on ${displayServer} is unreachable. Try another server or retry.`;
-        continue;
-      }
-
-      const detectedType =
-        data.type === 'mp4' || verifiedPlaylist.detectedType === 'mp4' ? 'mp4' : 'hls';
-      const sources: ResolvedSource[] = [
-        {
-          url: cleanSourceUrl,
-          quality:
-            detectedType === 'mp4'
-              ? `${candidate.label} · MP4`
-              : `${candidate.label} · Auto HLS`,
-          isM3U8: detectedType === 'hls',
-          type: detectedType,
-        },
-      ];
-
-      // Parse variant qualities from already-fetched master playlist
-      if (verifiedPlaylist.playlistText) {
-        const lines = verifiedPlaylist.playlistText.split(/\r?\n/);
-        for (let i = 0; i < lines.length; i++) {
-          const line = lines[i].trim();
-          if (line.startsWith('#EXT-X-STREAM-INF:')) {
-            const resMatch = line.match(/RESOLUTION=\d+x(\d+)/i);
-            const nextLine = (lines[i + 1] || '').trim();
-            if (nextLine && !nextLine.startsWith('#')) {
-              try {
-                const variantUrl = new URL(nextLine, cleanSourceUrl).toString();
-                sources.push({
-                  url: variantUrl,
-                  quality: resMatch ? `${resMatch[1]}p` : 'HD',
-                  isM3U8: true,
-                  type: 'hls',
-                });
-              } catch {
-                // ignore invalid variant line
-              }
-            }
-          }
-        }
-      }
-
-      const subtitles: ResolvedSubtitle[] = (data.tracks || [])
-        .filter((t) => {
-          if (typeof t.file !== 'string' || !t.file.trim()) return false;
-          const kind = (t.kind || '').toLowerCase();
-          const fileLower = t.file.toLowerCase();
-          if (kind === 'thumbnails' || fileLower.includes('thumbnails.vtt')) return false;
-          return true;
-        })
-        .map((t) => {
-          const trackUrl = normalizeUrl(t.file!);
-          const label = t.label?.trim() || 'Subtitles';
-          const needsProxy =
-            trackUrl.includes('megavid.buzz/sub/') ||
-            trackUrl.toLowerCase().endsWith('.srt') ||
-            !trackUrl.includes('cp.megavid.buzz');
-          return {
-            url: needsProxy
-              ? `/api/anime/proxy?url=${encodeURIComponent(trackUrl)}&referer=${encodeURIComponent(
-                  'https://megavid.buzz/'
-                )}`
-              : trackUrl,
-            lang: label,
-            label,
-          };
-        });
-
-      const introChapter = (data.chapters || []).find((c) =>
-        c.title?.toLowerCase().includes('intro')
-      );
-      const outroChapter = (data.chapters || []).find((c) =>
-        c.title?.toLowerCase().includes('outro')
-      );
-
-      return {
-        ok: true,
-        payload: {
-          sources,
-          subtitles,
-          servers: SUB_DUB_STREAM_SERVERS,
-          headers: { Referer: 'https://megavid.buzz/' },
-          hasHindiAudio: false,
-          audioLanguages: [catToUse === 'dub' ? 'English' : 'Japanese'],
-          requestedLanguage: catToUse,
-          intro:
-            typeof introChapter?.start === 'number' && typeof introChapter?.end === 'number'
-              ? { start: introChapter.start, end: introChapter.end }
-              : undefined,
-          outro:
-            typeof outroChapter?.start === 'number' && typeof outroChapter?.end === 'number'
-              ? { start: outroChapter.start, end: outroChapter.end }
-              : undefined,
-          providerMeta: {
-            source: 'megavid',
-            activeServer: requestedServer || 'vidstreaming',
-            resolvedCandidate: candidate.qs,
-            resolvedHost: sourceHost,
-            category: catToUse,
-          },
-        },
-      };
-    } catch (err) {
-      lastMessage =
-        err instanceof Error && err.name === 'AbortError'
-          ? `${displayServer} request timed out. Try switching servers or retry.`
-          : err instanceof Error
-            ? err.message
-            : 'Failed to reach streaming resolver.';
-    }
-  }
-
-  return {
-    ok: false,
-    statusCode: lastStatus,
-    message: lastMessage,
-  };
-}
-
-function resolveSafeConsumetBase(rawOverride?: unknown): {
-  ok: true;
-  url: string;
-} | {
-  ok: false;
-  message: string;
-} {
-  const candidate =
-    typeof rawOverride === 'string' && rawOverride.trim()
-      ? rawOverride.trim().replace(/\/+$/, '')
-      : DEFAULT_MUNCHYROLL_CONSUMET_API;
-
-  if (!candidate) {
-    return {
-      ok: false,
-      message: 'Munchyroll Consumet API URL is not configured (set CONSUMET_API_URL).',
-    };
-  }
-  try {
-    const parsed = new URL(candidate);
-    if (!['http:', 'https:'].includes(parsed.protocol) || isBlockedPrivateHost(parsed.hostname)) {
-      return {
-        ok: false,
-        message: 'Invalid or blocked Munchyroll Consumet API base URL.',
-      };
-    }
-    return { ok: true, url: candidate };
-  } catch {
-    return {
-      ok: false,
-      message: 'Malformed Munchyroll Consumet API base URL.',
-    };
-  }
-}
-
-function formatConsumetHttpError(base: string, status: number, bodyText: string, endpointUrl: string): string {
-  const vercelErr = bodyText.includes('DEPLOYMENT_DISABLED') ? 'DEPLOYMENT_DISABLED' : '';
-  if (status === 402 || vercelErr === 'DEPLOYMENT_DISABLED') {
-    return `Munchyroll Consumet backend (${base}) returned HTTP 402 (DEPLOYMENT_DISABLED). Configure CONSUMET_API_URL with a live Consumet API backend to use Munchyroll.`;
-  }
-  if (status === 451) {
-    return `Munchyroll Consumet backend (${base}) returned HTTP 451 (Unavailable For Legal Reasons).`;
-  }
-  return `Munchyroll Consumet backend returned HTTP ${status} from ${endpointUrl}${
-    bodyText ? `: ${bodyText.slice(0, 140)}` : ''
-  }`;
-}
-
-interface ConsumetEpisodeEntry {
-  id: string;
-  number: number;
-  title?: string;
-  isFiller?: boolean;
-  isDubbed?: boolean;
-}
-
-async function fetchMunchyrollConsumetEpisodes(options: {
-  consumetBase: string;
-  anilistId: number;
-  category: 'sub' | 'dub';
-}): Promise<{
-  ok: boolean;
-  statusCode: number;
-  endpointUrl: string;
-  episodes: ConsumetEpisodeEntry[];
-  providerUsed: 'zoro' | 'default';
-  message?: string;
-}> {
-  const { consumetBase, anilistId, category } = options;
-  const dubQuery = category === 'dub' ? '&dub=true' : '';
-  const zoroUrl = `${consumetBase}/meta/anilist/episodes/${encodeURIComponent(
-    String(anilistId)
-  )}?provider=zoro${dubQuery}`;
-  const defaultUrl = `${consumetBase}/meta/anilist/episodes/${encodeURIComponent(String(anilistId))}${
-    category === 'dub' ? '?dub=true' : ''
-  }`;
-  const dataFallbackUrl = `${consumetBase}/meta/anilist/data/${encodeURIComponent(
-    String(anilistId)
-  )}?provider=zoro${dubQuery}`;
-
-  const tryFetchEpisodes = async (url: string): Promise<{
-    ok: boolean;
-    status: number;
-    episodes: ConsumetEpisodeEntry[];
-    errorMsg?: string;
-  }> => {
-    const res = await fetchWithTimeout(
-      url,
-      {
-        headers: {
-          Accept: 'application/json',
-          'User-Agent': BROWSER_UA,
-        },
-      },
-      7500
-    );
-    if (!res.ok) {
-      const text = await res.text().catch(() => '');
-      return {
-        ok: false,
-        status: res.status,
-        episodes: [],
-        errorMsg: formatConsumetHttpError(consumetBase, res.status, text, url),
-      };
-    }
-    const json = (await res.json()) as unknown;
-    const rawList = Array.isArray(json)
-      ? json
-      : json && typeof json === 'object' && Array.isArray((json as { episodes?: unknown }).episodes)
-        ? ((json as { episodes: unknown[] }).episodes)
-        : [];
-    const parsed: ConsumetEpisodeEntry[] = rawList
-      .map((item): ConsumetEpisodeEntry | null => {
-        if (!item || typeof item !== 'object') return null;
-        const ep = item as Record<string, unknown>;
-        const id = typeof ep.id === 'string' ? ep.id.trim() : '';
-        if (!id) return null;
-        const number = typeof ep.number === 'number' ? ep.number : Number(ep.number || 0);
-        if (!Number.isFinite(number) || number <= 0) return null;
-        return {
-          id,
-          number,
-          title: typeof ep.title === 'string' ? ep.title : undefined,
-          isFiller: Boolean(ep.isFiller),
-          isDubbed: typeof ep.isDubbed === 'boolean' ? ep.isDubbed : undefined,
-        };
-      })
-      .filter((x): x is ConsumetEpisodeEntry => Boolean(x));
-
-    return { ok: true, status: res.status, episodes: parsed };
-  };
-
-  try {
-    // 1. Primary Munchyroll call: /meta/anilist/episodes/${id}?provider=zoro
-    const first = await tryFetchEpisodes(zoroUrl);
-    if (first.ok && first.episodes.length > 0) {
-      return {
-        ok: true,
-        statusCode: 200,
-        endpointUrl: zoroUrl,
-        episodes: first.episodes,
-        providerUsed: 'zoro',
-      };
-    }
-
-    // 2. If Consumet returned empty for ?provider=zoro, Munchyroll falls back to /meta/anilist/episodes/${id}
-    if (first.ok && first.episodes.length === 0) {
-      const second = await tryFetchEpisodes(defaultUrl);
-      if (second.ok && second.episodes.length > 0) {
-        return {
-          ok: true,
-          statusCode: 200,
-          endpointUrl: defaultUrl,
-          episodes: second.episodes,
-          providerUsed: 'default',
-        };
-      }
-      const third = await tryFetchEpisodes(dataFallbackUrl);
-      if (third.ok && third.episodes.length > 0) {
-        return {
-          ok: true,
-          statusCode: 200,
-          endpointUrl: dataFallbackUrl,
-          episodes: third.episodes,
-          providerUsed: 'zoro',
-        };
-      }
-      return {
-        ok: false,
-        statusCode: third.ok ? 404 : third.status,
-        endpointUrl: defaultUrl,
-        episodes: [],
-        providerUsed: 'default',
-        message:
-          third.errorMsg ||
-          `Munchyroll Consumet returned no ${category === 'dub' ? 'English (DUB)' : 'Japanese (SUB)'} episodes for AniList ID ${anilistId}.`,
-      };
-    }
-
-    return {
-      ok: false,
-      statusCode: first.status || 502,
-      endpointUrl: zoroUrl,
-      episodes: [],
-      providerUsed: 'zoro',
-      message: first.errorMsg || 'Munchyroll Consumet episode lookup failed.',
-    };
-  } catch (err) {
-    return {
-      ok: false,
-      statusCode: err instanceof Error && err.name === 'AbortError' ? 504 : 502,
-      endpointUrl: zoroUrl,
-      episodes: [],
-      providerUsed: 'zoro',
-      message:
-        err instanceof Error
-          ? `Munchyroll Consumet request failed: ${err.message}`
-          : 'Unable to reach Munchyroll Consumet API backend.',
-    };
-  }
-}
-
-async function resolveFromMunchyroll(options: {
-  consumetBase: string;
-  anilistId: number;
-  malId?: number;
-  episodeId: string;
-  episodeNumber: number;
-  category: 'sub' | 'dub' | 'hindi';
-}): Promise<{
-  ok: boolean;
-  statusCode: number;
-  endpointUrl: string;
-  message?: string;
-  payload?: Record<string, unknown>;
-}> {
-  const { consumetBase, anilistId, malId, episodeId, episodeNumber, category } = options;
-
-  if (category === 'hindi') {
-    return {
-      ok: false,
-      statusCode: 404,
-      endpointUrl: `${consumetBase}/meta/anilist/watch`,
-      message:
-        'Hindi (DUB) audio track is not available on Munchyroll. Munchyroll serves Japanese (SUB) and English (DUB) streams via Consumet (Zoro / Gogoanime); switch to AnimeWorld-India for Hindi DUB.',
-    };
-  }
-
-  let consumetEpisodeId = '';
-  let resolvedEndpointUrl = '';
-
-  // Use incoming ID directly only if it is already a Consumet Zoro ID (contains "$") or Gogoanime slug
-  const trimmedIncoming = (episodeId || '').trim();
-  const isNativeConsumetZoroId =
-    trimmedIncoming.includes('$episode$') &&
-    (category === 'sub' ? !trimmedIncoming.includes('$dub') : trimmedIncoming.includes('$dub') || trimmedIncoming.includes('$both'));
-
-  if (isNativeConsumetZoroId) {
-    consumetEpisodeId = trimmedIncoming;
-  } else if (anilistId > 0) {
-    const epLookup = await fetchMunchyrollConsumetEpisodes({
-      consumetBase,
-      anilistId,
-      category,
-    });
-    resolvedEndpointUrl = epLookup.endpointUrl;
-    if (!epLookup.ok) {
-      return {
-        ok: false,
-        statusCode: epLookup.statusCode,
-        endpointUrl: epLookup.endpointUrl,
-        message: epLookup.message || 'Munchyroll Consumet episode lookup failed.',
-      };
-    }
-
-    const matchedEp =
-      epLookup.episodes.find((ep) => ep.number === episodeNumber) ||
-      (epLookup.episodes.length === 1 && episodeNumber === 1 ? epLookup.episodes[0] : undefined);
-
-    if (!matchedEp) {
-      return {
-        ok: false,
-        statusCode: 404,
-        endpointUrl: epLookup.endpointUrl,
-        message: `Episode ${episodeNumber} (${category === 'dub' ? 'English DUB' : 'Japanese SUB'}) was not found on Munchyroll Consumet.`,
-      };
-    }
-    if (category === 'dub' && matchedEp.isDubbed === false) {
-      return {
-        ok: false,
-        statusCode: 404,
-        endpointUrl: epLookup.endpointUrl,
-        message: `English (DUB) audio is not available for Episode ${episodeNumber} on Munchyroll.`,
-      };
-    }
-    consumetEpisodeId = matchedEp.id;
-  } else {
-    return {
-      ok: false,
-      statusCode: 400,
-      endpointUrl: `${consumetBase}/meta/anilist/watch`,
-      message: 'Missing AniList ID for Munchyroll Consumet episode resolution.',
-    };
-  }
-
-  // Exact Munchyroll provider switch from VideoPlayer.jsx: "$" -> zoro, else gogoanime
-  const watchProvider: 'zoro' | 'gogoanime' = consumetEpisodeId.includes('$') ? 'zoro' : 'gogoanime';
-  const watchUrl = `${consumetBase}/meta/anilist/watch/${encodeURIComponent(
-    consumetEpisodeId
-  )}?provider=${watchProvider}`;
-  resolvedEndpointUrl = watchUrl;
-
-  try {
-    const watchRes = await fetchWithTimeout(
-      watchUrl,
-      {
-        headers: {
-          Accept: 'application/json',
-          'User-Agent': BROWSER_UA,
-        },
-      },
-      9000
-    );
-
-    if (!watchRes.ok) {
-      const bodyText = await watchRes.text().catch(() => '');
-      return {
-        ok: false,
-        statusCode: watchRes.status,
-        endpointUrl: watchUrl,
-        message: formatConsumetHttpError(consumetBase, watchRes.status, bodyText, watchUrl),
-      };
-    }
-
-    const data = (await watchRes.json()) as {
-      headers?: Record<string, string>;
-      sources?: Array<{ url?: string; quality?: string; isM3U8?: boolean }>;
-      subtitles?: Array<{ url?: string; lang?: string }>;
-      intro?: { start?: number; end?: number };
-      outro?: { start?: number; end?: number };
-      download?: string;
-    };
-
-    const rawSources = Array.isArray(data.sources) ? data.sources : [];
-    const parsedSources: ResolvedSource[] = [];
-    for (const src of rawSources) {
-      if (!src || typeof src.url !== 'string') continue;
-      const cleanUrl = normalizeUrl(src.url);
-      if (!isValidHttpUrl(cleanUrl)) continue;
-      const isM3U8 = Boolean(src.isM3U8 ?? cleanUrl.toLowerCase().includes('.m3u8'));
-      const quality =
-        typeof src.quality === 'string' && src.quality.trim()
-          ? src.quality.trim()
-          : isM3U8
-            ? 'Auto HLS'
-            : 'Default';
-      parsedSources.push({
-        url: MUNCHYROLL_CORS_PROXY_URL
-          ? `${MUNCHYROLL_CORS_PROXY_URL}/${cleanUrl}`
-          : cleanUrl,
-        quality,
-        isM3U8,
-        type: isM3U8 ? 'hls' : /\.(mp4|webm|mkv)(\?|$)/i.test(cleanUrl) ? 'mp4' : 'hls',
-      });
-    }
-
-    if (parsedSources.length === 0) {
-      return {
-        ok: false,
-        statusCode: 404,
-        endpointUrl: watchUrl,
-        message: 'Munchyroll Consumet API returned no playable video sources for this episode.',
-      };
-    }
-
-    // Mirror Munchyroll VideoPlayer.jsx default selection: put "default" or "auto" first while preserving all qualities
-    parsedSources.sort((a, b) => {
-      const score = (q: string) => {
-        const lower = q.toLowerCase();
-        if (lower === 'default' || lower === 'auto' || lower === 'auto hls') return 0;
-        if (lower.includes('1080')) return 1;
-        if (lower.includes('720')) return 2;
-        if (lower.includes('480')) return 3;
-        return 4;
-      };
-      return score(a.quality) - score(b.quality);
-    });
-
-    const upstreamReferer =
-      data.headers && typeof data.headers === 'object'
-        ? data.headers.Referer || data.headers.referer || ''
-        : '';
-    const proxyRefererParam = upstreamReferer.startsWith('http') ? upstreamReferer : 'none';
-
-    const rawSubtitles = Array.isArray(data.subtitles) ? data.subtitles : [];
-    const parsedSubtitles: ResolvedSubtitle[] = rawSubtitles
-      .filter((t) => {
-        if (!t || typeof t.url !== 'string' || !t.url.trim()) return false;
-        const langLower = (t.lang || '').trim().toLowerCase();
-        if (langLower === 'thumbnails' || t.url.toLowerCase().includes('thumbnails.vtt')) {
-          return false;
-        }
-        return true;
-      })
-      .map((t) => {
-        const cleanSubUrl = normalizeUrl(t.url!);
-        const lang = (t.lang || 'Subtitles').trim();
-        return {
-          url: `/api/anime/proxy?url=${encodeURIComponent(cleanSubUrl)}&referer=${encodeURIComponent(
-            proxyRefererParam
-          )}`,
-          lang,
-          label: lang,
-        };
-      })
-      .sort((a, b) => {
-        const aEn = a.lang.toLowerCase().includes('english') ? 0 : 1;
-        const bEn = b.lang.toLowerCase().includes('english') ? 0 : 1;
-        return aEn - bEn;
-      });
-
-    let downloadUrl = typeof data.download === 'string' && isValidHttpUrl(data.download)
-      ? data.download
-      : undefined;
-
-    if (!downloadUrl && watchProvider === 'gogoanime') {
-      try {
-        const gogoExtRes = await fetchWithTimeout(
-          `${consumetBase}/anime/gogoanime/watch/${encodeURIComponent(consumetEpisodeId)}?server=gogocdn`,
-          { headers: { Accept: 'application/json', 'User-Agent': BROWSER_UA } },
-          4000
-        );
-        if (gogoExtRes.ok) {
-          const gogoJson = (await gogoExtRes.json()) as { download?: string };
-          if (typeof gogoJson.download === 'string' && isValidHttpUrl(gogoJson.download)) {
-            downloadUrl = gogoJson.download;
-          }
-        }
-      } catch {
-        // optional download link lookup non-fatal
-      }
-    }
-
-    type SkipIntervalEntry = { start: number; end: number; type?: string; source?: string };
-    let intro: SkipIntervalEntry | undefined =
-      data.intro &&
-      typeof data.intro.start === 'number' &&
-      typeof data.intro.end === 'number' &&
-      data.intro.end > data.intro.start
-        ? { start: data.intro.start, end: data.intro.end, type: 'op', source: 'provider' }
-        : undefined;
-    let outro: SkipIntervalEntry | undefined =
-      data.outro &&
-      typeof data.outro.start === 'number' &&
-      typeof data.outro.end === 'number' &&
-      data.outro.end > data.outro.start
-        ? { start: data.outro.start, end: data.outro.end, type: 'ed', source: 'provider' }
-        : undefined;
-    let recap: SkipIntervalEntry | undefined;
-
-    if ((!intro || !outro) && malId && malId > 0) {
-      const aniSkip = await fetchAniSkipTimestamps(malId, episodeNumber);
-      if (!intro && aniSkip.intro) intro = aniSkip.intro;
-      if (!outro && aniSkip.outro) outro = aniSkip.outro;
-      if (aniSkip.recap) recap = aniSkip.recap;
-    }
-
-    logProviderDiagnostic('munchyroll', 'watch', {
-      provider: watchProvider,
-      consumetBase,
-      episodeId: consumetEpisodeId,
-      sourcesCount: parsedSources.length,
-      subtitlesCount: parsedSubtitles.length,
-      working: true,
-    });
-
-    return {
-      ok: true,
-      statusCode: 200,
-      endpointUrl: watchUrl,
-      payload: {
-        source: 'munchyroll',
-        sources: parsedSources,
-        subtitles: parsedSubtitles,
-        servers: SUB_DUB_STREAM_SERVERS,
-        headers: upstreamReferer ? { Referer: upstreamReferer } : undefined,
-        download: downloadUrl,
-        intro,
-        outro,
-        recap,
-        hasHindiAudio: false,
-        audioLanguages: [category === 'dub' ? 'English' : 'Japanese'],
-        requestedLanguage: category,
-        providerMeta: {
-          source: 'munchyroll',
-          activeServer: 'munchyroll',
-          consumetProvider: watchProvider,
-          consumetBase,
-          consumetEpisodeId,
-        },
-      },
-    };
-  } catch (err) {
-    return {
-      ok: false,
-      statusCode: err instanceof Error && err.name === 'AbortError' ? 504 : 502,
-      endpointUrl: resolvedEndpointUrl || watchUrl,
-      message:
-        err instanceof Error
-          ? `Munchyroll Consumet watch request failed: ${err.message}`
-          : 'Unable to reach Munchyroll Consumet watch endpoint.',
-    };
-  }
-}
-
-async function checkMegavidAudioAvailability(
-  malId: number,
-  episodeNumber: number,
-  category: 'sub' | 'dub'
-): Promise<{ available: boolean; verified: boolean; reason?: string }> {
-  const refererUrl = `https://megavid.buzz/mal/${malId}/${episodeNumber}/${category}`;
-  for (const qs of ['noax=1', 'axsv=loli']) {
-    try {
-      const res = await fetchWithTimeout(
-        `${refererUrl}/source?${qs}`,
-        {
-          headers: {
-            Referer: refererUrl,
-            'User-Agent': BROWSER_UA,
-            Accept: 'application/json',
-          },
-        },
-        3500
-      );
-      if (!res.ok) continue;
-      const data = (await res.json()) as { status?: string; source?: string; message?: string };
-      if (data.status === 'ok' && isValidHttpUrl(data.source)) {
-        const cleanUrl = normalizeUrl(data.source);
-        const reachable = await verifyStreamPlaylistReachable(cleanUrl, 'https://megavid.buzz/', 2500);
-        if (reachable) {
-          return { available: true, verified: true };
-        }
-      } else if (data.message) {
-        return {
-          available: false,
-          verified: true,
-          reason:
-            category === 'dub'
-              ? 'English (DUB) stream is not available for this episode.'
-              : data.message,
-        };
-      }
-    } catch {
-      // try next candidate
-    }
-  }
-  return {
-    available: false,
-    verified: true,
-    reason:
-      category === 'dub'
-        ? 'English (DUB) stream was not found for this episode.'
-        : 'Japanese (SUB) stream was not found for this episode.',
-  };
-}
-
-async function probeAnimeWorldHindiAvailability(options: {
+async function probeAnimeWorldAudioAvailability(options: {
   title?: string;
   romajiTitle?: string;
   format?: string;
   episodeNumber: number;
 }): Promise<{
-  available: boolean;
-  verified: boolean;
-  blockedByCloudflare?: boolean;
-  languages?: string[];
-  reason?: string;
+  sub: AudioTrackStatus;
+  dub: AudioTrackStatus;
+  hindi: AudioTrackStatus & { blockedByCloudflare?: boolean; languages?: string[] };
 }> {
   const queryTitle = (options.title || options.romajiTitle || '').trim();
   if (!queryTitle) {
-    return { available: false, verified: false, reason: 'Missing anime title for Hindi lookup.' };
+    const missing = { available: false, verified: false, reason: 'Missing anime title for AnimeWorld India lookup.' };
+    return { sub: missing, dub: missing, hindi: missing };
   }
 
   const cleanedQuery = queryTitle
@@ -3312,39 +2149,34 @@ async function probeAnimeWorldHindiAvailability(options: {
     .replace(/^crayon\s+shin[\s-]*chan$/i, 'Shinchan')
     .trim();
 
-  const searchRes = await fetchAnimeWorldHtml(
-    `${ANIMEWORLD_UPSTREAM}/?s=${encodeURIComponent(cleanedQuery || queryTitle)}`
+  const searchRes = await fetchAnimeWorldPathWithMirrors(
+    (base) => `${base}/?s=${encodeURIComponent(cleanedQuery || queryTitle)}`
   );
   if (!searchRes.ok || !searchRes.html) {
-    if (searchRes.status === 403 || searchRes.blockedByUpstream) {
-      return {
-        available: false,
-        verified: false,
-        blockedByCloudflare: true,
-        reason: `AnimeWorld India (${ANIMEWORLD_UPSTREAM}) returned HTTP 403 Cloudflare protection on server IP.`,
-      };
-    }
+    const blocked = searchRes.status === 403 || searchRes.blockedByUpstream;
+    const reason = blocked
+      ? `AnimeWorld India (${searchRes.upstream}) returned HTTP 403 Cloudflare protection.`
+      : `AnimeWorld India search returned HTTP ${searchRes.status || 502}.`;
     return {
-      available: false,
-      verified: false,
-      reason: `AnimeWorld India search returned HTTP ${searchRes.status || 502}.`,
+      sub: { available: false, verified: false, reason },
+      dub: { available: false, verified: false, reason },
+      hindi: { available: false, verified: false, blockedByCloudflare: blocked, reason },
     };
   }
 
+  const upstreamBase = searchRes.upstream || ANIMEWORLD_UPSTREAM;
   const $ = cheerio.load(searchRes.html);
   const cards = parseAnimeWorldCards($);
   if (cards.length === 0) {
-    return {
-      available: false,
-      verified: true,
-      reason: `"${queryTitle}" was not found on AnimeWorld India.`,
-    };
+    const notFound = { available: false, verified: true, reason: `"${queryTitle}" was not found on AnimeWorld India.` };
+    return { sub: notFound, dub: notFound, hindi: notFound };
   }
 
   const isMovie = (options.format || '').toUpperCase() === 'MOVIE';
   if (!isMovie && cards.length >= 10 && !cards.some((c) => Boolean(c.seriesId))) {
     const page2Res = await fetchAnimeWorldHtml(
-      `${ANIMEWORLD_UPSTREAM}/page/2/?s=${encodeURIComponent(cleanedQuery || queryTitle)}`
+      `${upstreamBase}/page/2/?s=${encodeURIComponent(cleanedQuery || queryTitle)}`,
+      { upstreamBase }
     );
     if (page2Res.ok && page2Res.html) {
       const $2 = cheerio.load(page2Res.html);
@@ -3369,17 +2201,19 @@ async function probeAnimeWorldHindiAvailability(options: {
 
   let targetEpisodeUrl = '';
   if (best.movieId && (isMovie || !best.seriesId)) {
-    targetEpisodeUrl = `${ANIMEWORLD_UPSTREAM}/movies/${encodeURIComponent(String(best.movieId))}/`;
+    targetEpisodeUrl = `${upstreamBase}/movies/${encodeURIComponent(String(best.movieId))}/`;
   } else if (best.seriesId) {
     const seriesRes = await fetchAnimeWorldHtml(
-      `${ANIMEWORLD_UPSTREAM}/series/${encodeURIComponent(String(best.seriesId))}/`
+      `${upstreamBase}/series/${encodeURIComponent(String(best.seriesId))}/`,
+      { upstreamBase }
     );
     if (!seriesRes.ok || !seriesRes.html) {
+      const blocked = seriesRes.status === 403 || seriesRes.blockedByUpstream;
+      const reason = `AnimeWorld India series lookup returned HTTP ${seriesRes.status}.`;
       return {
-        available: false,
-        verified: false,
-        blockedByCloudflare: seriesRes.status === 403 || seriesRes.blockedByUpstream,
-        reason: `AnimeWorld India series lookup returned HTTP ${seriesRes.status}.`,
+        sub: { available: false, verified: false, reason },
+        dub: { available: false, verified: false, reason },
+        hindi: { available: false, verified: false, blockedByCloudflare: blocked, reason },
       };
     }
     const $s = cheerio.load(seriesRes.html);
@@ -3402,26 +2236,29 @@ async function probeAnimeWorldHindiAvailability(options: {
       }
     }
     if (!epSlug) {
-      return {
+      const missingEp = {
         available: false,
         verified: true,
         reason: `Episode ${options.episodeNumber} was not found on AnimeWorld India.`,
       };
+      return { sub: missingEp, dub: missingEp, hindi: missingEp };
     }
-    targetEpisodeUrl = `${ANIMEWORLD_UPSTREAM}/episode/${encodeURIComponent(epSlug)}/`;
+    targetEpisodeUrl = `${upstreamBase}/episode/${encodeURIComponent(epSlug)}/`;
   }
 
   if (!targetEpisodeUrl) {
-    return { available: false, verified: true, reason: 'No matching AnimeWorld India entry found.' };
+    const noEntry = { available: false, verified: true, reason: 'No matching AnimeWorld India entry found.' };
+    return { sub: noEntry, dub: noEntry, hindi: noEntry };
   }
 
-  const epRes = await fetchAnimeWorldHtml(targetEpisodeUrl);
+  const epRes = await fetchAnimeWorldHtml(targetEpisodeUrl, { upstreamBase });
   if (!epRes.ok || !epRes.html) {
+    const blocked = epRes.status === 403 || epRes.blockedByUpstream;
+    const reason = `AnimeWorld India episode returned HTTP ${epRes.status}.`;
     return {
-      available: false,
-      verified: false,
-      blockedByCloudflare: epRes.status === 403 || epRes.blockedByUpstream,
-      reason: `AnimeWorld India episode returned HTTP ${epRes.status}.`,
+      sub: { available: false, verified: false, reason },
+      dub: { available: false, verified: false, reason },
+      hindi: { available: false, verified: false, blockedByCloudflare: blocked, reason },
     };
   }
 
@@ -3433,8 +2270,6 @@ async function probeAnimeWorldHindiAvailability(options: {
   });
 
   const detectedLangs: string[] = [];
-  let hasHindi = false;
-
   for (const src of iframeSrcs) {
     if (src.includes('multi-lang-plyr.php') && src.includes('data=')) {
       try {
@@ -3448,7 +2283,6 @@ async function probeAnimeWorldHindiAvailability(options: {
             const lang = (entry.language || '').trim();
             if (!lang || !entry.link) continue;
             if (!detectedLangs.includes(lang)) detectedLangs.push(lang);
-            if (lang.toLowerCase() === 'hindi' || lang.toLowerCase() === 'hin') hasHindi = true;
           }
         }
       } catch {
@@ -3458,22 +2292,48 @@ async function probeAnimeWorldHindiAvailability(options: {
       const ravokLangs = await verifyRavokAudioLanguages(src);
       for (const l of ravokLangs) {
         if (!detectedLangs.includes(l)) detectedLangs.push(l);
-        if (l.toLowerCase() === 'hindi') hasHindi = true;
       }
     }
   }
 
-  return hasHindi
+  const hasHindi = detectedLangs.some((l) => /hindi|hin/i.test(l));
+  const hasEnglish = detectedLangs.some((l) => /english|eng|^en$/i.test(l));
+  const hasJapanese = detectedLangs.some((l) => /japanese|jpn|^ja$/i.test(l));
+  const hasLabeledTracks = detectedLangs.length > 0;
+  const availableListText = detectedLangs.join(', ');
+
+  const sub: AudioTrackStatus = !hasLabeledTracks
+    ? { available: iframeSrcs.length > 0, verified: false }
+    : hasJapanese
+      ? { available: true, verified: true }
+      : {
+          available: false,
+          verified: true,
+          reason: `Japanese (SUB) is not available on AnimeWorld India for this episode (only ${availableListText} available).`,
+        };
+
+  const dub: AudioTrackStatus = !hasLabeledTracks
+    ? { available: iframeSrcs.length > 0, verified: false }
+    : hasEnglish
+      ? { available: true, verified: true }
+      : {
+          available: false,
+          verified: true,
+          reason: `English (DUB) is not available on AnimeWorld India for this episode (only ${availableListText} available).`,
+        };
+
+  const hindi: AudioTrackStatus & { blockedByCloudflare?: boolean; languages?: string[] } = hasHindi
     ? { available: true, verified: true, languages: detectedLangs }
     : {
         available: false,
-        verified: true,
+        verified: hasLabeledTracks,
         languages: detectedLangs,
-        reason:
-          detectedLangs.length > 0
-            ? `No Hindi audio stream found on AnimeWorld India (only ${detectedLangs.join(', ')} available).`
-            : 'No verified Hindi audio stream found for this episode.',
+        reason: hasLabeledTracks
+          ? `No Hindi audio stream found on AnimeWorld India (only ${availableListText} available).`
+          : 'No verified Hindi audio stream found for this episode.',
       };
+
+  return { sub, dub, hindi };
 }
 
 export function createExpressApp() {
@@ -3505,9 +2365,7 @@ export function createExpressApp() {
       req.path.startsWith('/admin') ||
       req.path.startsWith('/user') ||
       req.path.startsWith('/anime') ||
-      req.path.startsWith('/munchyroll') ||
       req.path.startsWith('/anilist') ||
-      req.path.startsWith('/extensions') ||
       req.path.startsWith('/streaming');
 
     if (isAuthenticatedRoute) {
@@ -3565,8 +2423,6 @@ export function createExpressApp() {
       nodeVersion: process.version,
       timestamp: new Date().toISOString(),
       providers: {
-        consumetBase: DEFAULT_STREAMING_API,
-        munchyrollConsumetBase: DEFAULT_MUNCHYROLL_CONSUMET_API,
         animeWorldUpstream: ANIMEWORLD_UPSTREAM,
         anilistUrl: ANILIST_API_URL,
       },
@@ -3663,64 +2519,11 @@ export function createExpressApp() {
     };
 
     const [
-      consumetRes,
-      munchyrollConsumetRes,
-      megavidPrimaryRes,
-      megavidSoraRes,
-      megavidNeroRes,
       animeWorldRes,
       anilistRes,
       aniZipRes,
       aniSkipRes,
     ] = await Promise.all([
-      probeUrl(
-        'consumet-primary',
-        `${DEFAULT_STREAMING_API}/meta/anilist/info/20`,
-        { headers: { Accept: 'application/json', 'User-Agent': BROWSER_UA } },
-        4000
-      ),
-      probeUrl(
-        'munchyroll-consumet',
-        `${DEFAULT_MUNCHYROLL_CONSUMET_API}/meta/anilist/episodes/21?provider=zoro`,
-        { headers: { Accept: 'application/json', 'User-Agent': BROWSER_UA } },
-        4000
-      ),
-      probeUrl(
-        'megavid-vidstreaming',
-        `https://megavid.buzz/mal/${malId}/${ep}/sub/source?noax=1`,
-        {
-          headers: {
-            Referer: `https://megavid.buzz/mal/${malId}/${ep}/sub`,
-            'User-Agent': BROWSER_UA,
-            Accept: 'application/json',
-          },
-        },
-        4500
-      ),
-      probeUrl(
-        'megavid-streamsb',
-        `https://megavid.buzz/mal/${malId}/${ep}/sub/source?axsv=sora`,
-        {
-          headers: {
-            Referer: `https://megavid.buzz/mal/${malId}/${ep}/sub`,
-            'User-Agent': BROWSER_UA,
-            Accept: 'application/json',
-          },
-        },
-        4500
-      ),
-      probeUrl(
-        'megavid-megacloud',
-        `https://megavid.buzz/mal/${malId}/${ep}/sub/source?axsv=nero`,
-        {
-          headers: {
-            Referer: `https://megavid.buzz/mal/${malId}/${ep}/sub`,
-            'User-Agent': BROWSER_UA,
-            Accept: 'application/json',
-          },
-        },
-        4500
-      ),
       probeUrl(
         'animeworld-india',
         `${ANIMEWORLD_UPSTREAM}/?s=${encodeURIComponent(searchQuery)}`,
@@ -3761,73 +2564,6 @@ export function createExpressApp() {
       ),
     ]);
 
-    const [
-      vidstreamingSub,
-      megacloudSub,
-      streamsbSub,
-      animepaheSub,
-      aniwatchtvSub,
-      hianimeSub,
-      kaidoSub,
-      vidstreamingDub,
-    ] = await Promise.all([
-      resolveFromMegavid(malId, ep, 'sub', 'vidstreaming'),
-      resolveFromMegavid(malId, ep, 'sub', 'megacloud'),
-      resolveFromMegavid(malId, ep, 'sub', 'streamsb'),
-      resolveFromMegavid(malId, ep, 'sub', 'animepahe'),
-      resolveFromMegavid(malId, ep, 'sub', 'aniwatchtv'),
-      resolveFromMegavid(malId, ep, 'sub', 'hianime'),
-      resolveFromMegavid(malId, ep, 'sub', 'kaido'),
-      resolveFromMegavid(malId, ep, 'dub', 'vidstreaming'),
-    ]);
-
-    const summarizeMegavidDiag = (
-      probe: typeof megavidPrimaryRes | null,
-      resolved: Awaited<ReturnType<typeof resolveFromMegavid>>
-    ) => {
-      const payload = resolved.payload as
-        | {
-            sources?: Array<{ url: string; quality: string; type: string }>;
-            providerMeta?: { resolvedCandidate?: string; resolvedHost?: string };
-          }
-        | undefined;
-      const firstSource = payload?.sources?.[0];
-      const resolvedHost = payload?.providerMeta?.resolvedHost || '';
-      const resolvedCandidate = payload?.providerMeta?.resolvedCandidate || '';
-      return {
-        status: resolved.ok ? 200 : resolved.statusCode || probe?.status || 502,
-        ok: Boolean(resolved.ok && firstSource?.url),
-        working: Boolean(resolved.ok && firstSource?.url),
-        latencyMs: probe?.latencyMs,
-        resolvedCandidate: resolvedCandidate || undefined,
-        resolvedHost: resolvedHost || undefined,
-        verifiedStreamType: firstSource?.type || undefined,
-        verifiedQualities: payload?.sources?.map((s) => s.quality) || [],
-        error: resolved.ok ? undefined : resolved.message || probe?.error || `HTTP ${probe?.status}`,
-      };
-    };
-
-    const [
-      vidstreamingDiag,
-      streamsbDiag,
-      megacloudDiag,
-      animepaheDiag,
-      aniwatchtvDiag,
-      hianimeDiag,
-      kaidoDiag,
-      englishDubDiag,
-    ] = [
-      summarizeMegavidDiag(megavidPrimaryRes, vidstreamingSub),
-      summarizeMegavidDiag(megavidSoraRes, streamsbSub),
-      summarizeMegavidDiag(megavidNeroRes, megacloudSub),
-      summarizeMegavidDiag(megavidSoraRes, animepaheSub),
-      summarizeMegavidDiag(megavidNeroRes, aniwatchtvSub),
-      summarizeMegavidDiag(megavidPrimaryRes, hianimeSub),
-      summarizeMegavidDiag(megavidPrimaryRes, kaidoSub),
-      summarizeMegavidDiag(null, vidstreamingDub),
-    ];
-
-    const consumetVercelErr = consumetRes.response?.headers.get('x-vercel-error') || undefined;
     const awCfMitigated = animeWorldRes.response?.headers.get('cf-mitigated') || undefined;
     let awResultCount = 0;
     let awPlayableVerified = false;
@@ -3918,14 +2654,6 @@ export function createExpressApp() {
     const awWorking = Boolean(animeWorldRes.ok && awResultCount > 0 && awPlayableVerified);
 
     logProviderDiagnostic('diagnostics', 'summary', {
-      consumetStatus: consumetRes.status,
-      vidstreamingWorking: vidstreamingDiag.working,
-      megacloudWorking: megacloudDiag.working,
-      streamsbWorking: streamsbDiag.working,
-      animepaheWorking: animepaheDiag.working,
-      aniwatchtvWorking: aniwatchtvDiag.working,
-      hianimeWorking: hianimeDiag.working,
-      kaidoWorking: kaidoDiag.working,
       animeWorldWorking: awWorking,
       animeWorldStatus: animeWorldRes.status,
     });
@@ -3935,31 +2663,6 @@ export function createExpressApp() {
       platform: isVercelRuntime ? 'vercel' : 'node',
       testParams: { malId, episode: ep, searchQuery },
       providers: {
-        consumetPrimary: {
-          baseUrl: DEFAULT_STREAMING_API,
-          status: consumetRes.status,
-          ok: consumetRes.ok,
-          working: consumetRes.ok,
-          latencyMs: consumetRes.latencyMs,
-          upstreamHeaderError: consumetVercelErr,
-          note: !consumetRes.ok
-            ? 'Consumet primary host is unavailable; KuroStream resolves streams via verified Megavid + AniZip + AniSkip.'
-            : undefined,
-        },
-        munchyroll: {
-          consumetBase: DEFAULT_MUNCHYROLL_CONSUMET_API,
-          status: munchyrollConsumetRes.status,
-          ok: munchyrollConsumetRes.ok,
-          working: munchyrollConsumetRes.ok,
-          latencyMs: munchyrollConsumetRes.latencyMs,
-          upstreamHeaderError:
-            munchyrollConsumetRes.response?.headers.get('x-vercel-error') || undefined,
-          error: !munchyrollConsumetRes.ok
-            ? munchyrollConsumetRes.status === 402
-              ? 'Configured Consumet backend returned HTTP 402 (DEPLOYMENT_DISABLED). Set CONSUMET_API_URL to a live Consumet instance.'
-              : munchyrollConsumetRes.error || `HTTP ${munchyrollConsumetRes.status}`
-            : undefined,
-        },
         animeWorldIndia: {
           upstream: ANIMEWORLD_UPSTREAM,
           status: animeWorldRes.status,
@@ -3975,19 +2678,12 @@ export function createExpressApp() {
           error: awWorking ? undefined : awSampleError,
           note:
             animeWorldRes.status === 403
-              ? 'Upstream Cloudflare WAF blocks server/datacenter IPs with HTTP 403. Other providers remain operational.'
+              ? 'Upstream Cloudflare WAF blocks server/datacenter IPs with HTTP 403.'
               : undefined,
         },
-        vidstreaming: vidstreamingDiag,
-        megacloud: megacloudDiag,
-        streamsb: streamsbDiag,
-        animepahe: animepaheDiag,
-        aniwatchtv: aniwatchtvDiag,
-        hianime: hianimeDiag,
-        kaido: kaidoDiag,
         audioVerification: {
-          japaneseSub: vidstreamingDiag.working,
-          englishDub: englishDubDiag.working,
+          japaneseSub: awWorking && awSampleLanguages.some((l) => /japanese|jpn/i.test(l)),
+          englishDub: awWorking && awSampleLanguages.some((l) => /english|eng/i.test(l)),
           hindiDub: awWorking && awHasHindiAudio,
         },
         anilist: {
@@ -4850,18 +3546,7 @@ export function createExpressApp() {
     res.json({ ok: true });
   });
 
-  app.get('/api/extensions/repos', requireFirebaseAuth, async (_req: Request, res: Response) => {
-    try {
-      const catalog = await fetchExtensionsCatalog();
-      res.json(catalog);
-    } catch (err) {
-      res.status(502).json({
-        repositories: [],
-        extensions: [],
-        error: err instanceof Error ? err.message : 'Failed to load extension repositories.',
-      });
-    }
-  });
+
 
   // Actual AnimeWorld India PHP API v1 endpoints (protected by Firebase authentication)
   app.get('/api/anime-world-india/v1/home.php', requireFirebaseAuth, async (req: Request, res: Response) => {
@@ -5840,70 +4525,46 @@ export function createExpressApp() {
   });
 
   app.get('/api/anime/info/:id', requireFirebaseAuth, async (req: Request, res: Response) => {
-    const anilistId = req.params.id;
-    const base =
-      typeof req.query.base === 'string' && req.query.base.startsWith('http')
-        ? req.query.base.replace(/\/+$/, '')
-        : DEFAULT_STREAMING_API;
-    const dub = req.query.dub === 'true' ? '?dub=true' : '';
-    const upstreamUrl = `${base}/meta/anilist/info/${encodeURIComponent(anilistId)}${dub}`;
-
-    const cachedDown = primaryUnavailableCache.get(base);
-    if (cachedDown && cachedDown.expiresAt > Date.now()) {
-      res.status(200).json({
-        episodes: [],
-        upstreamError: {
-          statusCode: cachedDown.data.statusCode,
-          endpointUrl: upstreamUrl,
-          message: cachedDown.data.message,
-          detail: cachedDown.data.detail,
-        },
-      });
+    const anilistId = Number(req.params.id || 0);
+    if (!Number.isFinite(anilistId) || anilistId <= 0) {
+      res.status(400).json({ episodes: [], message: 'Invalid AniList ID.' });
       return;
     }
 
     try {
-      const upstream = await fetchWithTimeout(
-        upstreamUrl,
-        {
-          headers: { Accept: 'application/json', 'User-Agent': BROWSER_UA },
-        },
-        3500
-      );
-
-      if (!upstream.ok) {
-        const text = await upstream.text().catch(() => '');
-        const msg =
-          upstream.status === 402
-            ? 'Configured external streaming API returned HTTP 402 (Deployment Disabled).'
-            : `External streaming info API returned HTTP ${upstream.status}.`;
-        if (upstream.status === 402 || upstream.status === 502 || upstream.status === 503) {
-          primaryUnavailableCache.set(base, {
-            expiresAt: Date.now() + 3 * 60 * 1000,
-            data: { statusCode: upstream.status, message: msg, detail: text.slice(0, 200) },
-          });
-        }
-        res.status(200).json({
-          episodes: [],
-          upstreamError: {
-            statusCode: upstream.status,
-            endpointUrl: upstreamUrl,
-            message: msg,
-            detail: text.slice(0, 200),
-          },
+      const aniZip = await fetchAniZipMetadata(anilistId);
+      const rawEpisodes =
+        aniZip.episodes && typeof aniZip.episodes === 'object'
+          ? (aniZip.episodes as Record<string, Record<string, unknown>>)
+          : {};
+      const episodes = Object.keys(rawEpisodes)
+        .map((k) => Number(k))
+        .filter((n) => Number.isFinite(n) && n > 0)
+        .sort((a, b) => a - b)
+        .map((num) => {
+          const ep = rawEpisodes[String(num)];
+          return {
+            id: `anime-${anilistId}-episode-${num}`,
+            number: num,
+            title:
+              typeof ep?.title === 'string' && ep.title.trim()
+                ? ep.title
+                : `Episode ${num}`,
+            description: typeof ep?.overview === 'string' ? ep.overview : undefined,
+            image: typeof ep?.image === 'string' ? ep.image : null,
+          };
         });
-        return;
-      }
 
-      const json = await upstream.json();
-      res.json(json);
+      res.json({
+        episodes,
+        source: 'anizip-metadata',
+        mappings: aniZip.mappings || {},
+      });
     } catch (err) {
       res.status(200).json({
         episodes: [],
-        upstreamError: {
-          endpointUrl: upstreamUrl,
-          message: err instanceof Error ? err.message : 'Upstream info request failed.',
-        },
+        source: 'anizip-metadata',
+        message: err instanceof Error ? err.message : 'Unable to resolve episode metadata.',
       });
     }
   });
@@ -5934,31 +4595,20 @@ export function createExpressApp() {
       }
     }
 
-    const [subStatus, dubStatus, hindiStatus] = await Promise.all([
-      malId > 0
-        ? checkMegavidAudioAvailability(malId, ep, 'sub')
-        : Promise.resolve({
-            available: false,
-            verified: false,
-            reason: 'Missing MyAnimeList ID for SUB lookup.',
-          }),
-      malId > 0
-        ? checkMegavidAudioAvailability(malId, ep, 'dub')
-        : Promise.resolve({
-            available: false,
-            verified: false,
-            reason: 'Missing MyAnimeList ID for English DUB lookup.',
-          }),
-      probeAnimeWorldHindiAvailability({ title, romajiTitle, format, episodeNumber: ep }),
-    ]);
+    const awAudio = await probeAnimeWorldAudioAvailability({
+      title,
+      romajiTitle,
+      format,
+      episodeNumber: ep,
+    });
 
     const payload = {
       anilistId: anilistId || undefined,
       malId: malId || null,
       episodeNumber: ep,
-      sub: subStatus,
-      dub: dubStatus,
-      hindi: hindiStatus,
+      sub: awAudio.sub,
+      dub: awAudio.dub,
+      hindi: awAudio.hindi,
       checkedAt: new Date().toISOString(),
     };
 
@@ -5967,337 +4617,6 @@ export function createExpressApp() {
       data: payload,
     });
     res.json(payload);
-  });
-
-  app.get('/api/anime/servers/:episodeId', requireFirebaseAuth, async (req: Request, res: Response) => {
-    const episodeId = req.params.episodeId;
-    const base =
-      typeof req.query.base === 'string' && req.query.base.startsWith('http')
-        ? req.query.base.replace(/\/+$/, '')
-        : DEFAULT_STREAMING_API;
-    const upstreamUrl = `${base}/meta/anilist/servers/${encodeURIComponent(episodeId)}`;
-
-    const cachedDown = primaryUnavailableCache.get(base);
-    if (!cachedDown || cachedDown.expiresAt <= Date.now()) {
-      try {
-        const upstream = await fetchWithTimeout(
-          upstreamUrl,
-          { headers: { Accept: 'application/json', 'User-Agent': BROWSER_UA } },
-          3000
-        );
-        if (upstream.ok) {
-          const data = await upstream.json();
-          if (Array.isArray(data) && data.length > 0) {
-            const filtered = data.filter((s) => {
-              const name =
-                typeof s === 'string'
-                  ? s
-                  : s && typeof s === 'object' && typeof (s as { name?: unknown }).name === 'string'
-                    ? (s as { name: string }).name
-                    : '';
-              return !name.toLowerCase().includes('animeworld');
-            });
-            const hasMunchyroll = filtered.some((s) => {
-              const name =
-                typeof s === 'string'
-                  ? s
-                  : s && typeof s === 'object' && typeof (s as { name?: unknown }).name === 'string'
-                    ? (s as { name: string }).name
-                    : '';
-              return name.toLowerCase() === 'munchyroll';
-            });
-            const resultList = hasMunchyroll ? filtered : [...filtered, { name: 'munchyroll' }];
-            res.json(resultList.length > 0 ? resultList : SUB_DUB_STREAM_SERVERS);
-            return;
-          }
-        } else if (upstream.status === 402 || upstream.status === 502 || upstream.status === 503) {
-          primaryUnavailableCache.set(base, {
-            expiresAt: Date.now() + 3 * 60 * 1000,
-            data: {
-              statusCode: upstream.status,
-              message: `Primary endpoint (${base}) returned HTTP ${upstream.status}.`,
-            },
-          });
-        }
-      } catch {
-        // fall through to standard provider list
-      }
-    }
-
-    res.json(SUB_DUB_STREAM_SERVERS);
-  });
-
-  app.get('/api/munchyroll/search', requireFirebaseAuth, async (req: Request, res: Response) => {
-    const query = typeof req.query.q === 'string' ? req.query.q.trim() : '';
-    const count = Math.min(25, Math.max(1, Number(req.query.perPage || 10)));
-    if (!query) {
-      res.status(400).json({ message: 'Query parameter "q" is required.' });
-      return;
-    }
-    const baseRes = resolveSafeConsumetBase(req.query.consumetBase);
-    if (!baseRes.ok) {
-      res.status(400).json({ message: baseRes.message });
-      return;
-    }
-    const searchUrl = `${baseRes.url}/meta/anilist/${encodeURIComponent(query)}?page=1&perPage=${count}`;
-    try {
-      const upstream = await fetchWithTimeout(
-        searchUrl,
-        { headers: { Accept: 'application/json', 'User-Agent': BROWSER_UA } },
-        7500
-      );
-      if (!upstream.ok) {
-        const text = await upstream.text().catch(() => '');
-        res.status(upstream.status).json({
-          message: formatConsumetHttpError(baseRes.url, upstream.status, text, searchUrl),
-          endpointUrl: searchUrl,
-        });
-        return;
-      }
-      res.json(await upstream.json());
-    } catch (err) {
-      res.status(502).json({
-        message: err instanceof Error ? err.message : 'Munchyroll search failed.',
-        endpointUrl: searchUrl,
-      });
-    }
-  });
-
-  app.get('/api/munchyroll/episodes/:anilistId', requireFirebaseAuth, async (req: Request, res: Response) => {
-    const anilistId = Number(req.params.anilistId || 0);
-    if (!Number.isFinite(anilistId) || anilistId <= 0) {
-      res.status(400).json({ message: 'A valid numeric AniList ID is required.' });
-      return;
-    }
-    const baseRes = resolveSafeConsumetBase(req.query.consumetBase);
-    if (!baseRes.ok) {
-      res.status(400).json({ message: baseRes.message });
-      return;
-    }
-    const category = req.query.dub === 'true' || req.query.category === 'dub' ? 'dub' : 'sub';
-    const lookup = await fetchMunchyrollConsumetEpisodes({
-      consumetBase: baseRes.url,
-      anilistId,
-      category,
-    });
-    if (!lookup.ok) {
-      res.status(lookup.statusCode || 502).json({
-        message: lookup.message,
-        endpointUrl: lookup.endpointUrl,
-        episodes: [],
-      });
-      return;
-    }
-    res.json({
-      source: 'munchyroll',
-      provider: lookup.providerUsed,
-      endpointUrl: lookup.endpointUrl,
-      episodes: lookup.episodes,
-    });
-  });
-
-  app.get('/api/munchyroll/watch', requireFirebaseAuth, async (req: Request, res: Response) => {
-    const baseRes = resolveSafeConsumetBase(req.query.consumetBase);
-    if (!baseRes.ok) {
-      res.status(400).json({ message: baseRes.message });
-      return;
-    }
-    const anilistId = Number(req.query.anilistId || 0);
-    const malId = Number(req.query.malId || 0) || undefined;
-    const episodeId = typeof req.query.episodeId === 'string' ? req.query.episodeId : '';
-    const episodeNumber = Math.max(1, Number(req.query.ep || 1));
-    const category: 'sub' | 'dub' | 'hindi' =
-      req.query.category === 'hindi' ? 'hindi' : req.query.category === 'dub' ? 'dub' : 'sub';
-
-    const result = await resolveFromMunchyroll({
-      consumetBase: baseRes.url,
-      anilistId,
-      malId,
-      episodeId,
-      episodeNumber,
-      category,
-    });
-
-    if (!result.ok || !result.payload) {
-      res.status(result.statusCode || 502).json({
-        message: result.message || 'Munchyroll stream unavailable.',
-        endpointUrl: result.endpointUrl,
-      });
-      return;
-    }
-    res.json(result.payload);
-  });
-
-  app.get('/api/anime/watch/:episodeId', requireFirebaseAuth, async (req: Request, res: Response) => {
-    const episodeId = (req.params.episodeId || '').trim();
-    if (!episodeId || episodeId === 'EPISODE_ID') {
-      res.status(400).json({
-        message: 'A valid episodeId is required instead of the placeholder EPISODE_ID.',
-      });
-      return;
-    }
-
-    const base =
-      typeof req.query.base === 'string' && req.query.base.startsWith('http')
-        ? req.query.base.replace(/\/+$/, '')
-        : DEFAULT_STREAMING_API;
-    const server = typeof req.query.server === 'string' ? req.query.server.trim() : 'vidstreaming';
-    const category: 'sub' | 'dub' | 'hindi' = req.query.category === 'hindi' ? 'hindi' : req.query.category === 'dub' ? 'dub' : 'sub';
-    const epQuery = Number(req.query.ep || 0);
-    const anilistId = Number(req.query.anilistId || 0);
-    let malId = Number(req.query.malId || 0);
-
-    const serverLower = server.toLowerCase();
-    if (serverLower === 'animeworld-india') {
-      res.status(400).json({
-        message:
-          'AnimeWorld-India uses /api/anime-world-india/v1/ (search.php, seasons.php, episodes.php, stream.php) with native AnimeWorld IDs rather than AniList IDs.',
-      });
-      return;
-    }
-
-    if (category === 'hindi') {
-      res.status(404).json({
-        message: `Hindi (DUB) audio track is not available on ${server || 'this server'}. Only Japanese (SUB) and English (DUB) are served here — switch to AnimeWorld-India for verified Hindi audio, or choose Japanese (SUB) / English (DUB).`,
-      });
-      return;
-    }
-
-    if (serverLower === 'munchyroll') {
-      const baseRes = resolveSafeConsumetBase(req.query.consumetBase);
-      if (!baseRes.ok) {
-        res.status(400).json({ message: baseRes.message });
-        return;
-      }
-      const epMatch = episodeId.match(/(?:episode|ep)[-_]?(\d+)/i);
-      const episodeNumber = epQuery > 0 ? epQuery : epMatch ? Number(epMatch[1]) : 1;
-      const munchRes = await resolveFromMunchyroll({
-        consumetBase: baseRes.url,
-        anilistId,
-        malId: malId > 0 ? malId : undefined,
-        episodeId,
-        episodeNumber,
-        category,
-      });
-      if (munchRes.ok && munchRes.payload) {
-        res.json(munchRes.payload);
-        return;
-      }
-      res.status(munchRes.statusCode || 502).json({
-        message: munchRes.message || 'Munchyroll Consumet stream unavailable.',
-        endpointUrl: munchRes.endpointUrl,
-        source: 'munchyroll',
-      });
-      return;
-    }
-
-    // 1. Try primary configured Consumet-compatible endpoint first (skip immediately if recently returned 402/502/503)
-    const params = new URLSearchParams();
-    if (server) params.set('server', server);
-    params.set('category', category);
-    const primaryUrl = `${base}/meta/anilist/watch/${encodeURIComponent(episodeId)}?${params.toString()}`;
-
-    let primaryErrorMsg = '';
-    let primaryStatus = 0;
-
-    const cachedDown = primaryUnavailableCache.get(base);
-    if (cachedDown && cachedDown.expiresAt > Date.now()) {
-      primaryStatus = cachedDown.data.statusCode;
-      primaryErrorMsg = cachedDown.data.message;
-    } else {
-      try {
-        const upstream = await fetchWithTimeout(
-          primaryUrl,
-          {
-            headers: {
-              Accept: 'application/json',
-              'User-Agent': BROWSER_UA,
-            },
-          },
-          3500
-        );
-
-        if (upstream.ok) {
-          const data = (await upstream.json()) as Record<string, unknown>;
-          const sources = Array.isArray(data.sources) ? data.sources : [];
-          if (sources.length > 0) {
-            res.json(data);
-            return;
-          }
-          primaryStatus = 404;
-          primaryErrorMsg = 'Primary streaming API returned no playable sources.';
-        } else {
-          primaryStatus = upstream.status;
-          const body = await upstream.text().catch(() => '');
-          primaryErrorMsg =
-            upstream.status === 402
-              ? `Primary endpoint (${base}) returned HTTP 402 (DEPLOYMENT_DISABLED).`
-              : `Primary endpoint returned HTTP ${upstream.status}: ${body.slice(0, 120)}`;
-          if (upstream.status === 402 || upstream.status === 502 || upstream.status === 503) {
-            primaryUnavailableCache.set(base, {
-              expiresAt: Date.now() + 3 * 60 * 1000,
-              data: { statusCode: upstream.status, message: primaryErrorMsg, detail: body.slice(0, 200) },
-            });
-          }
-        }
-      } catch (err) {
-        primaryErrorMsg =
-          err instanceof Error ? err.message : 'Primary streaming endpoint unreachable.';
-      }
-    }
-
-    // 2. Fallback to verified MAL-indexed stream resolver when primary Consumet endpoint is disabled/unavailable
-    if (!malId && anilistId > 0) {
-      const resolved = await resolveMalIdFromAnilist(anilistId);
-      if (resolved) {
-        malId = resolved;
-      } else {
-        const aniZip = await fetchAniZipMetadata(anilistId);
-        const zipMal = (aniZip.mappings as { malId?: number | null } | undefined)?.malId;
-        if (typeof zipMal === 'number' && zipMal > 0) {
-          malId = zipMal;
-        }
-      }
-    }
-
-    const epMatch = episodeId.match(/(?:episode|ep)[-_]?(\d+)/i);
-    const episodeNumber = epQuery > 0 ? epQuery : epMatch ? Number(epMatch[1]) : 1;
-
-    if (malId > 0 && episodeNumber > 0) {
-      const [fallback, aniSkip] = await Promise.all([
-        resolveFromMegavid(malId, episodeNumber, category, server),
-        fetchAniSkipTimestamps(malId, episodeNumber),
-      ]);
-
-      if (fallback.ok && fallback.payload) {
-        const payload = { ...fallback.payload } as Record<string, unknown>;
-        if (!payload.intro && aniSkip.intro) payload.intro = aniSkip.intro;
-        if (!payload.outro && aniSkip.outro) payload.outro = aniSkip.outro;
-        if (!payload.recap && aniSkip.recap) payload.recap = aniSkip.recap;
-
-        res.json({
-          ...payload,
-          malId,
-          primaryEndpointNotice: primaryErrorMsg || undefined,
-        });
-        return;
-      }
-
-      res.status(fallback.statusCode || 404).json({
-        message: fallback.message || primaryErrorMsg || 'Episode stream unavailable.',
-        endpointUrl: primaryUrl,
-        primaryStatus,
-      });
-      return;
-    }
-
-    res.status(primaryStatus || 502).json({
-      message:
-        primaryErrorMsg ||
-        'Unable to resolve episode stream. Missing MyAnimeList ID for fallback resolver.',
-      endpointUrl: primaryUrl,
-      primaryStatus,
-    });
   });
 
   app.options('/api/anime/proxy', (req: Request, res: Response) => {
@@ -6349,7 +4668,7 @@ export function createExpressApp() {
       ? ''
       : rawReferer.startsWith('http')
         ? rawReferer
-        : 'https://megavid.buzz/';
+        : '';
 
     if (!rawUrl) {
       res.status(400).json({ message: 'Missing url parameter.' });
