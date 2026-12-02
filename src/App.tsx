@@ -69,6 +69,9 @@ const CharacterDatabasePage = lazy(() =>
 const CharacterDetailPage = lazy(() =>
   import('@/src/pages/CharacterDetailPage').then((m) => ({ default: m.CharacterDetailPage }))
 );
+const CollectionBoxPage = lazy(() =>
+  import('@/src/pages/CollectionBoxPage').then((m) => ({ default: m.CollectionBoxPage }))
+);
 
 function RouteLoadingFallback() {
   const location = useLocation();
@@ -188,6 +191,7 @@ function AnimatedRoutes() {
                 />
               }
             />
+            <Route path="/collection" element={<CollectionBoxPage />} />
             <Route path="/anime/:id" element={<AnimeDetailPage />} />
             <Route path="/watch/:id/:episodeId" element={<WatchPage />} />
             <Route path="/animeworld-india" element={<AnimeWorldBrowsePage />} />

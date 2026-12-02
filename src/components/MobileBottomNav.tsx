@@ -31,6 +31,7 @@ export const MobileBottomNav: React.FC = () => {
     if (pathname === '/') return 'home';
     if (
       pathname === '/anime' ||
+      pathname === '/collection' ||
       pathname === '/movies' ||
       pathname === '/tv-series' ||
       pathname.startsWith('/anime/') ||

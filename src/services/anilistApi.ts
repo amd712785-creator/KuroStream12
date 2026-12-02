@@ -279,6 +279,80 @@ export async function getHomeSections(): Promise<HomeSectionsData> {
   return result;
 }
 
+export interface CollectionSnapshotData {
+  popular: AnimeSummary[];
+  trending: AnimeSummary[];
+  recentlyAdded: AnimeSummary[];
+  series: AnimeSummary[];
+  movies: AnimeSummary[];
+}
+
+let lastCollectionSnapshot: { expiresAt: number; data: CollectionSnapshotData } | null = null;
+
+export function peekCollectionSnapshotCache(): CollectionSnapshotData | null {
+  if (lastCollectionSnapshot && lastCollectionSnapshot.expiresAt > Date.now()) {
+    return lastCollectionSnapshot.data;
+  }
+  return null;
+}
+
+export async function getCollectionSnapshot(): Promise<CollectionSnapshotData> {
+  const cached = peekCollectionSnapshotCache();
+  if (cached) return cached;
+
+  const query = `
+    query CollectionBoxSnapshot {
+      popular: Page(page: 1, perPage: 24) {
+        media(type: ANIME, sort: POPULARITY_DESC, isAdult: false) {
+          ${SUMMARY_FIELDS}
+        }
+      }
+      trending: Page(page: 1, perPage: 24) {
+        media(type: ANIME, sort: TRENDING_DESC, isAdult: false) {
+          ${SUMMARY_FIELDS}
+        }
+      }
+      recentlyAdded: Page(page: 1, perPage: 24) {
+        media(type: ANIME, status_in: [RELEASING, FINISHED], sort: [START_DATE_DESC, POPULARITY_DESC], isAdult: false) {
+          ${SUMMARY_FIELDS}
+        }
+      }
+      series: Page(page: 1, perPage: 36) {
+        media(type: ANIME, format_in: [TV, TV_SHORT, ONA, OVA, SPECIAL], sort: POPULARITY_DESC, isAdult: false) {
+          ${SUMMARY_FIELDS}
+        }
+      }
+      movies: Page(page: 1, perPage: 30) {
+        media(type: ANIME, format: MOVIE, sort: POPULARITY_DESC, isAdult: false) {
+          ${SUMMARY_FIELDS}
+        }
+      }
+    }
+  `;
+
+  const data = await gqlFetch<{
+    popular: { media: AnimeSummary[] };
+    trending: { media: AnimeSummary[] };
+    recentlyAdded: { media: AnimeSummary[] };
+    series: { media: AnimeSummary[] };
+    movies: { media: AnimeSummary[] };
+  }>(query, {});
+
+  const filterValid = (items?: AnimeSummary[]): AnimeSummary[] =>
+    (items || []).filter((item): item is AnimeSummary => Boolean(item && item.id));
+
+  const result: CollectionSnapshotData = {
+    popular: filterValid(data.popular?.media),
+    trending: filterValid(data.trending?.media),
+    recentlyAdded: filterValid(data.recentlyAdded?.media),
+    series: filterValid(data.series?.media),
+    movies: filterValid(data.movies?.media),
+  };
+
+  lastCollectionSnapshot = { expiresAt: Date.now() + CACHE_TTL_MS, data: result };
+  return result;
+}
+
 export async function getAnimeDetails(id: number): Promise<AnimeDetail> {
   const query = `
     query AnimeDetail($id: Int) {
@@ -326,6 +400,7 @@ export interface SearchFilters {
   genre?: string;
   genres?: string[];
   format?: string;
+  formatIn?: string[];
   status?: string;
   sort?: string;
   seasonYear?: number;
@@ -350,6 +425,7 @@ export async function searchAnime(filters: SearchFilters): Promise<SearchPageRes
       $genre: String,
       $genreIn: [String],
       $format: MediaFormat,
+      $formatIn: [MediaFormat],
       $status: MediaStatus,
       $sort: [MediaSort],
       $seasonYear: Int,
@@ -371,6 +447,7 @@ export async function searchAnime(filters: SearchFilters): Promise<SearchPageRes
           genre: $genre,
           genre_in: $genreIn,
           format: $format,
+          format_in: $formatIn,
           status: $status,
           sort: $sort,
           seasonYear: $seasonYear,
@@ -393,6 +470,7 @@ export async function searchAnime(filters: SearchFilters): Promise<SearchPageRes
   if (filters.genre && filters.genre !== 'ALL') variables.genre = filters.genre;
   if (filters.genres && filters.genres.length > 0) variables.genreIn = filters.genres;
   if (filters.format && filters.format !== 'ALL') variables.format = filters.format;
+  if (filters.formatIn && filters.formatIn.length > 0) variables.formatIn = filters.formatIn;
   if (filters.status && filters.status !== 'ALL') variables.status = filters.status;
   if (filters.seasonYear) variables.seasonYear = filters.seasonYear;
   if (filters.minimumScore) variables.minimumScore = filters.minimumScore;

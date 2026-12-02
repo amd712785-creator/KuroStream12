@@ -5,6 +5,7 @@ import {
   Bookmark,
   Check,
   CheckCircle2,
+  Clock,
   Download,
   Film,
   Heart,
@@ -28,6 +29,10 @@ import {
   type DownloadItem,
 } from '@/src/services/downloadService';
 import { isHindiDubbedAnime } from '@/src/services/hindiAnime';
+import {
+  buildOrderedFranchiseSeasons,
+  resolveEpisodeDuration,
+} from '@/src/services/collectionService';
 import { fetchAnimeEpisodes } from '@/src/services/streamingApi';
 import type { AnimeDetail, EpisodeItem } from '@/src/types/anime';
 
@@ -268,14 +273,12 @@ export const AnimeDetailPage: React.FC = () => {
       ? `/watch/${anime.id}/${encodeURIComponent(firstEpisode.id)}?ep=${firstEpisode.number}`
       : `/watch/${anime.id}/${encodeURIComponent(`anime-${anime.id}-episode-1`)}?ep=1`;
 
-  const franchiseEntries = (anime.relations?.edges || []).filter(
-    (edge) =>
-      edge.node &&
-      ['TV', 'MOVIE', 'OVA', 'ONA', 'SPECIAL', 'TV_SHORT'].includes(edge.node.format || '') &&
-      ['PREQUEL', 'SEQUEL', 'PARENT', 'SIDE_STORY', 'ALTERNATIVE', 'SPIN_OFF'].includes(
-        edge.relationType
-      )
+  const orderedSeasons = useMemo(
+    () => (anime ? buildOrderedFranchiseSeasons(anime) : []),
+    [anime]
   );
+
+  const hasMultipleSeasons = orderedSeasons.length > 1;
 
   const related = (anime.relations?.edges || [])
     .filter((edge) => edge.node && edge.node.format !== 'MUSIC')
@@ -500,50 +503,49 @@ export const AnimeDetailPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Seasons & Related Franchise Selector */}
-        {franchiseEntries.length > 0 && (
+        {/* Ordered Seasons & Franchise Selector */}
+        {hasMultipleSeasons && (
           <section className="mt-10 space-y-3">
-            <div className="flex items-center gap-2 text-sm font-bold text-white">
-              <Layers className="h-4 w-4 text-violet-400" />
-              <h2>Seasons &amp; Franchise Entries</h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-sm font-bold text-white">
+                <Layers className="h-4 w-4 text-violet-400" />
+                <h2>Seasons in Order</h2>
+              </div>
+              <Link
+                to={`/collection?tab=seasons&series=${anime.id}`}
+                className="text-xs font-semibold text-violet-300 hover:text-violet-200 underline-offset-4 hover:underline"
+              >
+                Open in Collection Box
+              </Link>
             </div>
             <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1">
-              <div className="flex w-[210px] shrink-0 items-center gap-3 rounded-2xl border border-violet-500/70 bg-violet-600/20 p-2.5 shadow-lg shadow-violet-950/30">
-                <AnimeImage
-                  src={anime.coverImage?.medium || anime.coverImage?.large}
-                  alt={displayTitle}
-                  className="h-14 w-10 shrink-0 rounded-lg object-cover"
-                />
-                <div className="min-w-0">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-violet-300">
-                    Current
-                  </span>
-                  <p className="truncate text-xs font-semibold text-white">{displayTitle}</p>
-                </div>
-              </div>
-
-              {franchiseEntries.slice(0, 8).map((edge) => {
-                const entryTitle = getDisplayTitle(edge.node.title);
-                return (
-                  <Link
-                    key={`${edge.relationType}-${edge.node.id}`}
-                    to={`/anime/${edge.node.id}`}
-                    className="kuro-glass flex w-[210px] shrink-0 items-center gap-3 rounded-2xl p-2.5 hover:border-violet-500/50 transition-colors"
-                  >
-                    <AnimeImage
-                      src={edge.node.coverImage?.medium || edge.node.coverImage?.large}
-                      alt={entryTitle}
-                      className="h-14 w-10 shrink-0 rounded-lg object-cover"
-                    />
-                    <div className="min-w-0">
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                        {edge.relationType.replace(/_/g, ' ')}
-                      </span>
-                      <p className="truncate text-xs font-semibold text-slate-100">{entryTitle}</p>
-                    </div>
-                  </Link>
-                );
-              })}
+              {orderedSeasons.map((season) => (
+                <Link
+                  key={`season-${season.id}`}
+                  to={`/anime/${season.id}`}
+                  className={`flex w-[228px] shrink-0 items-center gap-3 rounded-2xl border p-2.5 transition-all ${
+                    season.isCurrent
+                      ? 'border-violet-500/75 bg-violet-600/20 shadow-lg shadow-violet-950/30'
+                      : 'kuro-glass hover:border-violet-500/50'
+                  }`}
+                >
+                  <AnimeImage
+                    src={season.coverImage}
+                    alt={season.title}
+                    className="h-14 w-10 shrink-0 rounded-lg object-cover"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <span className="block font-mono text-[10px] font-bold uppercase tracking-wider text-violet-300 tabular-nums">
+                      {season.label}
+                      {season.seasonYear ? ` · ${season.seasonYear}` : ''}
+                    </span>
+                    <p className="truncate text-xs font-semibold text-white">{season.title}</p>
+                    <span className="block font-mono text-[10px] text-slate-400 tabular-nums">
+                      {season.episodes ? `${season.episodes} eps` : season.format || 'Anime'}
+                    </span>
+                  </div>
+                </Link>
+              ))}
             </div>
           </section>
         )}
@@ -599,7 +601,7 @@ export const AnimeDetailPage: React.FC = () => {
                 : 'No episodes match that filter.'}
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
               {filteredEpisodes.map((ep) => {
                 const isLastWatched = historyEntry?.episodeNumber === ep.number;
                 const audioMode = preferences.preferredAudio || 'sub';
@@ -611,11 +613,17 @@ export const AnimeDetailPage: React.FC = () => {
                 const isCompleted = dlItem?.status === 'completed';
                 const isDownloading = dlItem?.status === 'downloading';
                 const isUnsupported = dlItem?.status === 'unsupported';
+                const durationLabel = resolveEpisodeDuration(ep, anime.duration);
+                const thumbSrc =
+                  ep.image ||
+                  anime.bannerImage ||
+                  anime.coverImage?.large ||
+                  anime.coverImage?.medium;
 
                 return (
                   <div
                     key={ep.id}
-                    className={`flex min-h-[64px] items-center justify-between gap-2 rounded-2xl border p-2.5 pl-3.5 transition-all ${
+                    className={`flex items-center justify-between gap-2.5 rounded-2xl border p-2.5 transition-all ${
                       isLastWatched
                         ? 'border-violet-500 bg-violet-600/20 shadow-lg shadow-violet-950/30'
                         : 'border-white/[0.08] bg-[#10121c]/85 hover:border-violet-500/50 hover:bg-[#161927]'
@@ -623,72 +631,100 @@ export const AnimeDetailPage: React.FC = () => {
                   >
                     <Link
                       to={`/watch/${anime.id}/${encodeURIComponent(effectiveEpId)}?ep=${ep.number}`}
-                      className="group flex min-w-0 flex-1 items-center gap-2.5 py-0.5 active:scale-[0.98]"
+                      className="group relative h-16 w-24 sm:w-28 shrink-0 overflow-hidden rounded-xl bg-slate-900"
                     >
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] text-slate-200 group-hover:bg-violet-600 group-hover:text-white transition-colors">
-                        <Play className="h-3.5 w-3.5 fill-current" />
+                      <AnimeImage
+                        src={thumbSrc}
+                        alt={`Episode ${ep.number}: ${ep.title}`}
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                      <span className="absolute bottom-1 left-1 rounded-md bg-black/75 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white tabular-nums">
+                        EP {ep.number}
                       </span>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5 font-mono text-xs font-semibold text-violet-300 tabular-nums">
-                          <span>Episode {ep.number}</span>
-                          {isCompleted && (
-                            <span className="text-[10px] font-bold text-emerald-400">· OFFLINE</span>
-                          )}
-                          {isDownloading && dlItem && (
-                            <span className="text-[10px] text-amber-300">· {dlItem.progress}%</span>
-                          )}
-                          {isUnsupported && (
-                            <span className="text-[10px] text-amber-300">· NOT SUPPORTED</span>
-                          )}
-                        </div>
-                        <p className="mt-0.5 truncate text-sm font-medium text-slate-100">
-                          {ep.title}
-                        </p>
-                      </div>
                     </Link>
 
-                    <button
-                      type="button"
-                      onClick={() => void handleEpisodeDownload(ep)}
-                      disabled={isResolving}
-                      aria-label={
-                        isCompleted
-                          ? `Play Episode ${ep.number} offline`
-                          : isDownloading
-                            ? `Episode ${ep.number} downloading`
-                            : isUnsupported
-                              ? `Episode ${ep.number} Download Not Supported`
-                              : `Download Episode ${ep.number}`
-                      }
-                      title={
-                        isCompleted
-                          ? 'Saved offline — Tap to play offline'
-                          : isDownloading
-                            ? `Downloading (${dlItem?.progress || 0}%)`
-                            : isUnsupported
-                              ? 'Download Not Supported'
-                              : 'Download episode for offline viewing'
-                      }
-                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-colors ${
-                        isCompleted
-                          ? 'border-emerald-400/35 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25'
-                          : isDownloading
-                            ? 'border-violet-400/35 bg-violet-500/15 text-violet-300'
-                            : isUnsupported
-                              ? 'border-amber-400/35 bg-amber-500/10 text-amber-300'
-                              : 'border-white/[0.08] bg-white/[0.04] text-slate-300 hover:border-violet-400/45 hover:text-white'
-                      }`}
-                    >
-                      {isResolving || isDownloading ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : isCompleted ? (
-                        <CheckCircle2 className="h-4 w-4" />
-                      ) : isUnsupported ? (
-                        <AlertTriangle className="h-4 w-4" />
-                      ) : (
-                        <Download className="h-4 w-4" />
-                      )}
-                    </button>
+                    <div className="min-w-0 flex-1">
+                      <Link
+                        to={`/watch/${anime.id}/${encodeURIComponent(effectiveEpId)}?ep=${ep.number}`}
+                        className="block truncate text-sm font-semibold text-slate-100 hover:text-violet-300"
+                      >
+                        {ep.title}
+                      </Link>
+                      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[11px] text-slate-400 tabular-nums">
+                        {durationLabel && (
+                          <span className="inline-flex items-center gap-1">
+                            <Clock className="h-3 w-3 text-slate-500" />
+                            {durationLabel}
+                          </span>
+                        )}
+                        {isLastWatched && (
+                          <span className="font-semibold text-violet-300">· Last Watched</span>
+                        )}
+                        {isCompleted && (
+                          <span className="font-bold text-emerald-400">· OFFLINE</span>
+                        )}
+                        {isDownloading && dlItem && (
+                          <span className="text-amber-300">· {dlItem.progress}%</span>
+                        )}
+                        {isUnsupported && (
+                          <span className="text-amber-300">· NOT SUPPORTED</span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <Link
+                        to={`/watch/${anime.id}/${encodeURIComponent(effectiveEpId)}?ep=${ep.number}`}
+                        aria-label={`Play Episode ${ep.number}`}
+                        className="kuro-btn-primary inline-flex h-10 items-center justify-center gap-1 rounded-xl px-2.5 text-xs font-semibold whitespace-nowrap"
+                      >
+                        <Play className="h-3.5 w-3.5 fill-current" />
+                        <span>Play</span>
+                      </Link>
+
+                      <button
+                        type="button"
+                        onClick={() => void handleEpisodeDownload(ep)}
+                        disabled={isResolving}
+                        aria-label={
+                          isCompleted
+                            ? `Play Episode ${ep.number} offline`
+                            : isDownloading
+                              ? `Episode ${ep.number} downloading`
+                              : isUnsupported
+                                ? `Episode ${ep.number} Download Not Supported`
+                                : `Download Episode ${ep.number}`
+                        }
+                        title={
+                          isCompleted
+                            ? 'Saved offline — Tap to play offline'
+                            : isDownloading
+                              ? `Downloading (${dlItem?.progress || 0}%)`
+                              : isUnsupported
+                                ? 'Download Not Supported'
+                                : 'Download episode for offline viewing'
+                        }
+                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors ${
+                          isCompleted
+                            ? 'border-emerald-400/35 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25'
+                            : isDownloading
+                              ? 'border-violet-400/35 bg-violet-500/15 text-violet-300'
+                              : isUnsupported
+                                ? 'border-amber-400/35 bg-amber-500/10 text-amber-300'
+                                : 'border-white/[0.08] bg-white/[0.04] text-slate-300 hover:border-violet-400/45 hover:text-white'
+                        }`}
+                      >
+                        {isResolving || isDownloading ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : isCompleted ? (
+                          <CheckCircle2 className="h-4 w-4" />
+                        ) : isUnsupported ? (
+                          <AlertTriangle className="h-4 w-4" />
+                        ) : (
+                          <Download className="h-4 w-4" />
+                        )}
+                      </button>
+                    </div>
                   </div>
                 );
               })}

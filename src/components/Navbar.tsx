@@ -7,6 +7,7 @@ import {
   Download,
   Film,
   Home,
+  Library,
   LogIn,
   Menu,
   Package,
@@ -138,7 +139,7 @@ export const Navbar: React.FC = () => {
       className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#07080d]/85 backdrop-blur-xl"
       style={{ paddingTop: 'env(safe-area-inset-top)' }}
     >
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:h-16 sm:gap-4 sm:px-6 lg:gap-8">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:h-16 sm:gap-4 sm:px-6 lg:gap-6">
         {/* Brand Zone */}
         <Link
           to="/"
@@ -158,12 +159,15 @@ export const Navbar: React.FC = () => {
         </Link>
 
         {/* Desktop Nav Zone */}
-        <nav className="hidden md:flex items-center gap-4 lg:gap-6 shrink-0" aria-label="Main navigation">
+        <nav className="hidden lg:flex items-center gap-3.5 xl:gap-5 shrink-0" aria-label="Main navigation">
           <NavLink to="/" end className={navLinkClass}>
             Home
           </NavLink>
           <NavLink to="/anime" className={navLinkClass}>
             Anime
+          </NavLink>
+          <NavLink to="/collection" className={navLinkClass}>
+            Collection
           </NavLink>
           <NavLink to="/movies" className={navLinkClass}>
             Movies
@@ -172,7 +176,7 @@ export const Navbar: React.FC = () => {
             TV Series
           </NavLink>
           <NavLink to="/animeworld-india" className={navLinkClass}>
-            AnimeWorld<span className="hidden lg:inline"> India</span>
+            AnimeWorld<span className="hidden xl:inline"> India</span>
           </NavLink>
           <NavLink to="/schedule" className={navLinkClass}>
             Schedule
@@ -186,7 +190,7 @@ export const Navbar: React.FC = () => {
         </nav>
 
         {/* Search + Profile / Menu Action Zone */}
-        <div className="flex shrink-0 items-center justify-end gap-1.5 sm:gap-2.5 md:flex-1 md:min-w-0">
+        <div className="flex shrink-0 items-center justify-end gap-1.5 sm:gap-2.5 lg:flex-1 lg:min-w-0">
           <div ref={searchContainerRef} className="relative w-full max-w-xs lg:max-w-sm hidden sm:block min-w-0">
             <form onSubmit={handleSubmit} className="relative">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -367,7 +371,7 @@ export const Navbar: React.FC = () => {
             type="button"
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-            className="kuro-btn-glass flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-2xl md:hidden shrink-0"
+            className="kuro-btn-glass flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-2xl lg:hidden shrink-0"
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -376,7 +380,7 @@ export const Navbar: React.FC = () => {
 
       {/* Glass Mobile Menu Drawer */}
       {mobileMenuOpen && (
-        <div className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-white/[0.08] bg-[#0a0b13]/95 px-4 py-4 backdrop-blur-2xl md:hidden space-y-3.5">
+        <div className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-white/[0.08] bg-[#0a0b13]/95 px-4 py-4 backdrop-blur-2xl lg:hidden space-y-3.5">
           <form onSubmit={handleSubmit} className="relative sm:hidden">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
@@ -406,6 +410,14 @@ export const Navbar: React.FC = () => {
           </div>
 
           <nav className="grid grid-cols-1 gap-2.5" aria-label="Account menu">
+            <Link
+              to="/collection"
+              onClick={() => setMobileMenuOpen(false)}
+              className="kuro-btn-glass flex min-h-[46px] items-center gap-3 rounded-2xl px-4 py-2.5 text-sm font-semibold text-violet-200 border-violet-400/30 bg-violet-500/10"
+            >
+              <Library className="h-4 w-4 text-violet-300" />
+              <span>Anime Collection Box</span>
+            </Link>
             <Link
               to="/settings"
               onClick={() => setMobileMenuOpen(false)}
