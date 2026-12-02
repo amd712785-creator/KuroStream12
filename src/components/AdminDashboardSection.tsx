@@ -278,7 +278,7 @@ export const AdminDashboardSection: React.FC = () => {
 
   // Load Real-time Subscriptions for Profile Banners & Customization Settings
   useEffect(() => {
-    if (!authReady || !isAdmin || !user) return;
+    if (!authReady || !isAdmin || !user || !user.emailVerified) return;
     const unsubBanners = subscribeProfileBanners(
       (list) => setProfileBanners(list),
       (err) => console.warn('Admin: banners subscription err:', err)
@@ -349,13 +349,13 @@ export const AdminDashboardSection: React.FC = () => {
 
   // Load Popup Banners
   useEffect(() => {
-    if (!authReady || !isAdmin || !user) return;
+    if (!authReady || !isAdmin || !user || !user.emailVerified) return;
     const unsub = subscribeAllBannersForAdmin(
       (list) => {
         setPopupBanners(list);
         setPopupBannersError(null);
       },
-      (msg) => setPopupBannersError(msg)
+      (msg) => setPopupBannersError(formatFirestoreUiError(msg, 'Unable to load popup banners.'))
     );
     return () => unsub();
   }, [authReady, isAdmin, user]);
@@ -797,7 +797,7 @@ export const AdminDashboardSection: React.FC = () => {
       setEditingPopupId(null);
       window.setTimeout(() => setPopupSaveNotice(null), 3000);
     } catch (err) {
-      setPopupFormError(err instanceof Error ? err.message : 'Failed to save popup banner.');
+      setPopupFormError(formatFirestoreUiError(err, 'Failed to save popup banner.'));
     } finally {
       setSavingPopup(false);
     }
@@ -824,7 +824,7 @@ export const AdminDashboardSection: React.FC = () => {
     try {
       await updatePopupBanner(banner.id, { enabled: !banner.enabled });
     } catch (err) {
-      setPopupBannersError(err instanceof Error ? err.message : 'Unable to toggle status.');
+      setPopupBannersError(formatFirestoreUiError(err, 'Unable to toggle banner status.'));
     }
   };
 
@@ -838,7 +838,7 @@ export const AdminDashboardSection: React.FC = () => {
       }
       setConfirmDeletePopupId(null);
     } catch (err) {
-      setPopupBannersError(err instanceof Error ? err.message : 'Failed to delete popup banner.');
+      setPopupBannersError(formatFirestoreUiError(err, 'Failed to delete popup banner.'));
     }
   };
 
@@ -2065,7 +2065,7 @@ export const AdminDashboardSection: React.FC = () => {
                   maxLength={500}
                   value={popupForm.imageUrl}
                   onChange={(e) => setPopupForm((p) => ({ ...p, imageUrl: e.target.value }))}
-                  placeholder="https://... or /api/admin/banners/image/..."
+                  placeholder="https://... or /api/banners/image/..."
                   className="h-10 w-full rounded-xl border border-white/[0.1] bg-[#07080d] px-3 text-xs text-white focus:border-violet-500 focus:outline-none"
                 />
               </div>

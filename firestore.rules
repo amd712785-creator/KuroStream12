@@ -331,12 +331,12 @@ service cloud.firestore {
         && data.imageUrl is string
         && data.imageUrl.size() >= 1
         && data.imageUrl.size() <= 500
-        && (!('buttonText' in data) || (data.buttonText is string && data.buttonText.size() <= 60))
-        && (!('destinationUrl' in data) || (data.destinationUrl is string && data.destinationUrl.size() <= 500))
+        && (!('buttonText' in data) || data.buttonText == null || (data.buttonText is string && data.buttonText.size() <= 60))
+        && (!('destinationUrl' in data) || data.destinationUrl == null || (data.destinationUrl is string && data.destinationUrl.size() <= 500))
         && data.openInNewTab is bool
         && data.enabled is bool
-        && (!('startAt' in data) || (data.startAt is string && data.startAt.size() <= 40))
-        && (!('expiresAt' in data) || (data.expiresAt is string && data.expiresAt.size() <= 40))
+        && (!('startAt' in data) || data.startAt == null || (data.startAt is string && data.startAt.size() <= 40))
+        && (!('expiresAt' in data) || data.expiresAt == null || (data.expiresAt is string && data.expiresAt.size() <= 40))
         && data.frequency in ['once_per_session', 'once_per_day', 'once_per_user', 'always_on_launch']
         && data.createdBy is string
         && isValidId(data.createdBy)
@@ -418,9 +418,9 @@ service cloud.firestore {
       allow update: if isValidId(bannerId)
         && isAdmin()
         && isValidProfileBanner(incoming(), bannerId)
-        && incoming().id == existing().id
-        && incoming().createdBy == existing().createdBy
-        && incoming().createdAt == existing().createdAt
+        && (!('id' in existing()) || incoming().id == existing().id)
+        && (!('createdBy' in existing()) || incoming().createdBy == existing().createdBy)
+        && (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt)
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'title', 'category', 'imageUrl', 'enabled', 'isLocked', 'updatedAt'
@@ -479,9 +479,9 @@ service cloud.firestore {
       allow update: if isValidId(bannerId)
         && isAdmin()
         && isValidPopupBanner(incoming(), bannerId)
-        && incoming().id == existing().id
-        && incoming().createdBy == existing().createdBy
-        && incoming().createdAt == existing().createdAt
+        && (!('id' in existing()) || incoming().id == existing().id)
+        && (!('createdBy' in existing()) || incoming().createdBy == existing().createdBy)
+        && (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt)
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'title', 'description', 'imageUrl', 'buttonText', 'destinationUrl',
@@ -730,10 +730,10 @@ service cloud.firestore {
           && isValidMonthKey(monthKey)
           && isVerifiedOwner(userId)
           && isValidWatchActivityMonth(incoming(), userId, monthKey)
-          && incoming().ownerId == existing().ownerId
-          && incoming().monthKey == existing().monthKey
+          && (!('ownerId' in existing()) || incoming().ownerId == existing().ownerId)
+          && (!('monthKey' in existing()) || incoming().monthKey == existing().monthKey)
           && incoming().updatedAt == request.time
-          && incoming().diff(existing()).affectedKeys().hasOnly(['days', 'updatedAt']);
+          && incoming().diff(existing()).affectedKeys().hasOnly(['ownerId', 'monthKey', 'days', 'updatedAt']);
         allow delete: if isValidId(userId) && isValidMonthKey(monthKey) && isVerifiedOwner(userId);
       }
 
@@ -811,11 +811,11 @@ service cloud.firestore {
         && data.targetType in ['all', 'selected']
         && data.targetUserIds is list
         && data.targetUserIds.size() <= 100
-        && (!('actionUrl' in data) || (data.actionUrl is string && data.actionUrl.size() <= 500))
-        && (!('animeId' in data) || (data.animeId is number && data.animeId >= 0))
+        && (!('actionUrl' in data) || data.actionUrl == null || (data.actionUrl is string && data.actionUrl.size() <= 500))
+        && (!('animeId' in data) || data.animeId == null || (data.animeId is number && data.animeId >= 0))
         && data.enabled is bool
-        && (!('startAt' in data) || (data.startAt is string && data.startAt.size() <= 40))
-        && (!('expiresAt' in data) || (data.expiresAt is string && data.expiresAt.size() <= 40))
+        && (!('startAt' in data) || data.startAt == null || (data.startAt is string && data.startAt.size() <= 40))
+        && (!('expiresAt' in data) || data.expiresAt == null || (data.expiresAt is string && data.expiresAt.size() <= 40))
         && data.createdBy is string
         && isValidId(data.createdBy)
         && data.createdAt is timestamp
@@ -956,9 +956,9 @@ service cloud.firestore {
       allow update: if isValidId(notificationId)
         && isAdmin()
         && isValidGlobalNotification(incoming(), notificationId)
-        && incoming().id == existing().id
-        && incoming().createdBy == existing().createdBy
-        && incoming().createdAt == existing().createdAt
+        && (!('id' in existing()) || incoming().id == existing().id)
+        && (!('createdBy' in existing()) || incoming().createdBy == existing().createdBy)
+        && (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt)
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'category', 'title', 'message', 'targetType', 'targetUserIds',
@@ -1039,8 +1039,8 @@ service cloud.firestore {
       allow update: if isValidId(entryId)
         && isAdmin()
         && isValidCalendarScheduleEntry(incoming(), entryId)
-        && incoming().id == existing().id
-        && incoming().createdAt == existing().createdAt
+        && (!('id' in existing()) || incoming().id == existing().id)
+        && (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt)
         && incoming().updatedBy == request.auth.uid
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly([
@@ -1193,9 +1193,9 @@ service cloud.firestore {
       allow update: if isValidId(characterId)
         && isAdmin()
         && isValidAnimeCharacter(incoming(), characterId)
-        && incoming().id == existing().id
-        && incoming().createdBy == existing().createdBy
-        && incoming().createdAt == existing().createdAt
+        && (!('id' in existing()) || incoming().id == existing().id)
+        && (!('createdBy' in existing()) || incoming().createdBy == existing().createdBy)
+        && (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt)
         && incoming().updatedBy == request.auth.uid
         && incoming().updatedAt == request.time;
       allow delete: if isValidId(characterId) && isAdmin();

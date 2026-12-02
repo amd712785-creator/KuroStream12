@@ -14,6 +14,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useAuth } from '@/src/context/AuthContext';
+import { formatFirestoreUiError } from '@/src/lib/firebase';
 import { useNotifications } from '@/src/context/NotificationContext';
 import {
   ALL_NOTIFICATION_CATEGORIES,
@@ -61,12 +62,12 @@ export const AdminNotificationsSection: React.FC = () => {
     if (!authReady || !isAdmin || !user || !user.emailVerified) return;
     const unsub = subscribeAllGlobalNotificationsForAdmin(
       (items) => setAnnouncements(items),
-      (msg) => setError(msg)
+      (msg) => setError(formatFirestoreUiError(msg, 'Unable to load announcements.'))
     );
     fetchUsersForNotificationTargeting()
       .then((list) => setUsersList(list))
       .catch((err) => {
-        setError(err instanceof Error ? err.message : 'Unable to load users for targeting.');
+        setError(formatFirestoreUiError(err, 'Unable to load users for targeting.'));
       });
     return () => unsub();
   }, [authReady, isAdmin, user]);
@@ -97,7 +98,7 @@ export const AdminNotificationsSection: React.FC = () => {
       );
       window.setTimeout(() => setNotice(null), 2500);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to update category settings.');
+      setError(formatFirestoreUiError(err, 'Failed to update category settings.'));
     } finally {
       setSavingCategories(false);
     }
@@ -147,7 +148,7 @@ export const AdminNotificationsSection: React.FC = () => {
       setEditingId(null);
       window.setTimeout(() => setNotice(null), 3500);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to save notification.');
+      setError(formatFirestoreUiError(err, 'Failed to save notification.'));
     } finally {
       setSaving(false);
     }
@@ -174,7 +175,7 @@ export const AdminNotificationsSection: React.FC = () => {
     try {
       await updateAnnouncementNotification(item.id, { enabled: !item.enabled });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to update status.');
+      setError(formatFirestoreUiError(err, 'Unable to update status.'));
     }
   };
 
@@ -189,7 +190,7 @@ export const AdminNotificationsSection: React.FC = () => {
       setNotice('Announcement deleted.');
       window.setTimeout(() => setNotice(null), 2500);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to delete notification.');
+      setError(formatFirestoreUiError(err, 'Failed to delete notification.'));
     }
   };
 

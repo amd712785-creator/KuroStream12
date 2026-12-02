@@ -1,0 +1,77 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Default deny for all unspecified paths
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn()
+        && 'email_verified' in request.auth.token
+        && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedEmail()
+        && (
+          (
+            'email' in request.auth.token
+            && request.auth.token.email is string
+            && (
+              request.auth.token.email.lower() == 'amd712785@gmail.com'
+              || request.auth.token.email.lower() == 'dyhfrtdturrt@gmail.com'
+            )
+          )
+          || (
+            'admin' in request.auth.token
+            && request.auth.token.admin == true
+          )
+        );
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerifiedEmail() && request.auth.uid == userId;
+    }
+
+    function isValidImageUpload(maxSizeBytes) {
+      return request.resource != null
+        && request.resource.size > 0
+        && request.resource.size <= maxSizeBytes
+        && request.resource.contentType != null
+        && request.resource.contentType.matches('image/(jpeg|jpg|pjpeg|png|webp|gif)');
+    }
+
+    // Promotional announcement popup banner images (Admin managed, public read)
+    match /banners/{fileName} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidImageUpload(8 * 1024 * 1024);
+      allow delete: if isAdmin();
+    }
+
+    // Admin-curated profile banner artwork (Admin managed, public read)
+    match /profile_banners/{fileName} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidImageUpload(8 * 1024 * 1024);
+      allow delete: if isAdmin();
+    }
+
+    // Admin-managed character portrait & banner uploads (Admin managed, public read)
+    match /characters/{fileName} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidImageUpload(8 * 1024 * 1024);
+      allow delete: if isAdmin();
+    }
+
+    // User profile media (avatars, profile banners): verified owner write/delete, owner or admin read
+    match /users/{userId}/{allPaths=**} {
+      allow read: if isAdmin() || isVerifiedOwner(userId);
+      allow create, update: if isVerifiedOwner(userId) && isValidImageUpload(5 * 1024 * 1024);
+      allow delete: if isAdmin() || isVerifiedOwner(userId);
+    }
+  }
+}

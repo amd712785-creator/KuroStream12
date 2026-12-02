@@ -136,19 +136,58 @@ export async function saveDynamicLoadingConfigInFirestore(
   uid: string
 ): Promise<void> {
   if (!db) throw new Error('Firestore is not configured.');
+  if (!uid || !uid.trim()) throw new Error('Authenticated admin session is required.');
   const docRef = doc(db, LOADING_CONFIG_DOC_PATH);
   const current = getCachedDynamicLoadingConfig();
-  const next: DynamicLoadingConfig = {
+  const merged: DynamicLoadingConfig = {
     ...current,
     ...patch,
-    updatedBy: uid,
+    updatedBy: uid.trim(),
     updatedAt: Date.now(),
   };
-  await setDoc(docRef, {
-    ...next,
-    updatedAt: serverTimestamp(),
-  }, { merge: true });
-  saveCachedDynamicLoadingConfig(next);
+
+  const validStyleIds = new Set(LOADING_STYLE_DEFINITIONS.map((s) => s.id));
+  const safeDefaultStyle: DynamicLoadingStyleId = validStyleIds.has(merged.defaultStyle)
+    ? merged.defaultStyle
+    : 'purple-galaxy';
+  const safeEnabledStyles = (Array.isArray(merged.enabledStyles) ? merged.enabledStyles : [])
+    .filter((id): id is DynamicLoadingStyleId => validStyleIds.has(id))
+    .slice(0, 6);
+  const finalEnabledStyles: DynamicLoadingStyleId[] =
+    safeEnabledStyles.length > 0 ? safeEnabledStyles : [safeDefaultStyle];
+  const safeDurationMs = Math.min(
+    5000,
+    Math.max(300, Math.round(Number(merged.durationMs) || 1100))
+  );
+
+  const normalizedConfig: DynamicLoadingConfig = {
+    globalEnabled: Boolean(merged.globalEnabled),
+    defaultStyle: safeDefaultStyle,
+    durationMs: safeDurationMs,
+    enabledStyles: finalEnabledStyles,
+    updatedBy: uid.trim(),
+    updatedAt: Date.now(),
+  };
+
+  try {
+    await setDoc(
+      docRef,
+      {
+        id: 'dynamic_loading',
+        globalEnabled: normalizedConfig.globalEnabled,
+        defaultStyle: normalizedConfig.defaultStyle,
+        durationMs: normalizedConfig.durationMs,
+        enabledStyles: normalizedConfig.enabledStyles,
+        updatedBy: normalizedConfig.updatedBy,
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true }
+    );
+    saveCachedDynamicLoadingConfig(normalizedConfig);
+  } catch (err) {
+    logFirestoreError(err, OperationType.WRITE, LOADING_CONFIG_DOC_PATH);
+    throw err;
+  }
 }
 
 // In-memory artwork registry for instant route/detail transition background theming

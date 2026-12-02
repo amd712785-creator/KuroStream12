@@ -150,9 +150,9 @@ export async function searchCharacterDatabase(options: {
           personality: d.personality || null,
           role,
           abilities: Array.isArray(d.abilities) ? d.abilities : [],
-          imageUrl: String(d.imageUrl || ''),
+          imageUrl: String(d.portraitUrl || d.imageUrl || ''),
           bannerUrl: d.bannerUrl || null,
-          favourites: Number(d.favourites) || 100,
+          favourites: Number(d.favourites || d.popularityScore) || 100,
           visible: true,
           featured: Boolean(d.featured),
           createdAt: Number(d.createdAt) || Date.now(),
@@ -331,11 +331,11 @@ export async function getCharacterFullDetails(characterKey: string): Promise<Cha
           personality: d.personality || null,
           role: (d.role as CharacterRole) || 'Supporting',
           abilities: Array.isArray(d.abilities) ? d.abilities : [],
-          imageUrl: String(d.imageUrl || ''),
+          imageUrl: String(d.portraitUrl || d.imageUrl || ''),
           bannerUrl: d.bannerUrl || null,
           voiceActors: Array.isArray(d.voiceActors) ? d.voiceActors : [],
           relatedCharacters: Array.isArray(d.relatedCharacters) ? d.relatedCharacters : [],
-          favourites: Number(d.favourites) || 100,
+          favourites: Number(d.favourites || d.popularityScore) || 100,
           visible: Boolean(d.visible !== false),
           featured: Boolean(d.featured),
           createdAt: Number(d.createdAt) || Date.now(),
@@ -605,19 +605,104 @@ export async function saveAdminCharacter(
   uid: string
 ): Promise<string> {
   if (!db) throw new Error('Firestore is not configured.');
-  const id = characterId || `custom_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-  const docRef = doc(db, 'characters', id);
-  const payload = {
-    ...input,
-    createdBy: uid,
+  if (!uid || !uid.trim()) throw new Error('Authenticated admin session is required.');
+
+  const safeId = (characterId || `custom_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`)
+    .replace(/[^a-zA-Z0-9_\-]/g, '_')
+    .slice(0, 128);
+  const docRef = doc(db, 'characters', safeId);
+
+  const safeRole: CharacterRole =
+    input.role === 'Main' ||
+    input.role === 'Supporting' ||
+    input.role === 'Villain' ||
+    input.role === 'Background'
+      ? input.role
+      : 'Supporting';
+
+  const basePayload: Record<string, unknown> = {
+    id: safeId,
+    source: 'firebase',
+    name: input.name.trim().slice(0, 140),
+    animeTitle: (input.animeTitle?.trim() || 'Anime Series').slice(0, 240),
+    portraitUrl: input.imageUrl.trim().slice(0, 500),
+    role: safeRole,
+    visible: Boolean(input.visible),
+    featured: Boolean(input.featured),
+    updatedBy: uid.trim(),
     updatedAt: serverTimestamp(),
-    ...(characterId ? {} : { createdAt: serverTimestamp() }),
   };
-  await setDoc(docRef, payload, { merge: true });
-  return id;
+
+  if (input.nativeName && input.nativeName.trim()) {
+    basePayload.nativeName = input.nativeName.trim().slice(0, 140);
+  }
+  if (typeof input.animeMediaId === 'number' && input.animeMediaId >= 0) {
+    basePayload.animeId = Math.round(input.animeMediaId);
+  }
+  if (input.bannerUrl && input.bannerUrl.trim()) {
+    basePayload.bannerUrl = input.bannerUrl.trim().slice(0, 500);
+  }
+  if (input.description && input.description.trim()) {
+    basePayload.description = input.description.trim().slice(0, 5000);
+  }
+  if (input.gender && input.gender.trim()) {
+    basePayload.gender = input.gender.trim().slice(0, 60);
+  }
+  if (input.birthday && input.birthday.trim()) {
+    basePayload.birthday = input.birthday.trim().slice(0, 80);
+  }
+  if (input.age && input.age.trim()) {
+    basePayload.age = input.age.trim().slice(0, 60);
+  }
+  if (input.height && input.height.trim()) {
+    basePayload.height = input.height.trim().slice(0, 60);
+  }
+  if (input.personality && input.personality.trim()) {
+    basePayload.personality = input.personality.trim().slice(0, 800);
+  }
+  if (Array.isArray(input.abilities) && input.abilities.length > 0) {
+    basePayload.abilities = input.abilities
+      .map((a) => String(a).trim().slice(0, 120))
+      .filter(Boolean)
+      .slice(0, 20);
+  }
+
+  try {
+    if (characterId) {
+      const existingSnap = await getDoc(docRef);
+      if (existingSnap.exists()) {
+        const existingData = existingSnap.data();
+        const existingCreatedBy =
+          typeof existingData.createdBy === 'string' && existingData.createdBy.trim()
+            ? existingData.createdBy.trim()
+            : uid.trim();
+        await setDoc(docRef, {
+          ...basePayload,
+          createdBy: existingCreatedBy,
+          createdAt: existingData.createdAt ?? serverTimestamp(),
+        });
+        return safeId;
+      }
+    }
+
+    await setDoc(docRef, {
+      ...basePayload,
+      createdBy: uid.trim(),
+      createdAt: serverTimestamp(),
+    });
+    return safeId;
+  } catch (err) {
+    logFirestoreError(err, characterId ? OperationType.UPDATE : OperationType.CREATE, `characters/${safeId}`);
+    throw err;
+  }
 }
 
 export async function deleteAdminCharacter(characterId: string): Promise<void> {
   if (!db) throw new Error('Firestore is not configured.');
-  await deleteDoc(doc(db, 'characters', characterId));
+  try {
+    await deleteDoc(doc(db, 'characters', characterId));
+  } catch (err) {
+    logFirestoreError(err, OperationType.DELETE, `characters/${characterId}`);
+    throw err;
+  }
 }

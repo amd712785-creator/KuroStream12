@@ -12,8 +12,8 @@ import {
   Star,
 } from 'lucide-react';
 import { AnimeImage } from '@/src/components/AnimeImage';
-import { db, logFirestoreError, OperationType } from '@/src/lib/firebase';
-import { collection, getDocs, doc, deleteDoc } from 'firebase/firestore';
+import { db, formatFirestoreUiError, logFirestoreError, OperationType } from '@/src/lib/firebase';
+import { collection, getDocs } from 'firebase/firestore';
 import { saveAdminCharacter, deleteAdminCharacter } from '@/src/services/characterDatabaseService';
 import { uploadUserProfileMedia } from '@/src/services/userMediaService';
 import { useAuth } from '@/src/context/AuthContext';
@@ -57,7 +57,7 @@ export const AdminCharacterManagementSection: React.FC = () => {
           animeTitle: data.animeTitle || null,
           role: (data.role as CharacterRole) || 'Main',
           description: data.description || null,
-          imageUrl: String(data.imageUrl || ''),
+          imageUrl: String(data.portraitUrl || data.imageUrl || ''),
           bannerUrl: data.bannerUrl || null,
           visible: Boolean(data.visible !== false),
           featured: Boolean(data.featured),
@@ -150,7 +150,7 @@ export const AdminCharacterManagementSection: React.FC = () => {
       setIsCreating(false);
       await loadCharacters();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to save character.');
+      alert(formatFirestoreUiError(err, 'Failed to save character.'));
     } finally {
       setSaving(false);
     }
@@ -163,7 +163,7 @@ export const AdminCharacterManagementSection: React.FC = () => {
       await deleteAdminCharacter(customId);
       await loadCharacters();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to delete character.');
+      alert(formatFirestoreUiError(err, 'Failed to delete character.'));
     }
   };
 
