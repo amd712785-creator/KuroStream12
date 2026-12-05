@@ -6,6 +6,7 @@ import {
   extractErrorDetails,
   parseSafeJsonResponse,
 } from '@/src/utils/errorUtils';
+import { classifyStreamType } from '@/src/utils/streamClassification';
 import type {
   AnimeDetail,
   AniZipResponse,
@@ -18,6 +19,8 @@ import type {
   StreamSource,
   StreamSubtitle,
 } from '@/src/types/anime';
+
+export { classifyStreamType };
 
 export interface EpisodesFetchResult {
   episodes: EpisodeItem[];
@@ -41,58 +44,6 @@ async function fetchApiWithTimeout(url: string, timeoutMs = 15000): Promise<Resp
   } finally {
     window.clearTimeout(timer);
   }
-}
-
-function classifyStreamType(
-  url: string,
-  explicitM3u8?: boolean,
-  explicitType?: unknown
-): 'hls' | 'mp4' | 'embed' {
-  if (explicitType === 'embed' || explicitType === 'iframe') return 'embed';
-  if (explicitType === 'mp4') return 'mp4';
-  const lower = url.toLowerCase();
-  let inspectUrl = lower;
-  if (lower.includes('/api/anime/proxy') && lower.includes('url=')) {
-    try {
-      const parsed = new URL(url, 'https://localhost');
-      const inner = parsed.searchParams.get('url');
-      if (inner) inspectUrl = inner.toLowerCase();
-    } catch {
-      // keep outer URL
-    }
-  }
-  if (
-    inspectUrl.includes('embed') ||
-    inspectUrl.includes('iframe') ||
-    inspectUrl.includes('/e/') ||
-    inspectUrl.includes('abyssplayer') ||
-    inspectUrl.includes('ravok') ||
-    inspectUrl.includes('short.icu') ||
-    inspectUrl.includes('megaplay') ||
-    inspectUrl.includes('multi-lang-plyr') ||
-    inspectUrl.includes('vidmoly') ||
-    inspectUrl.includes('streamtape') ||
-    inspectUrl.includes('filemoon') ||
-    inspectUrl.includes('streamwish') ||
-    inspectUrl.includes('voe.sx') ||
-    inspectUrl.includes('dood') ||
-    inspectUrl.includes('mixdrop') ||
-    inspectUrl.includes('/video/')
-  ) {
-    return 'embed';
-  }
-  if (/\.(mp4|webm|mkv)(\?|$)/i.test(inspectUrl)) return 'mp4';
-  if (
-    explicitM3u8 === true ||
-    explicitType === 'hls' ||
-    inspectUrl.includes('.m3u8') ||
-    inspectUrl.includes('.m3u?') ||
-    inspectUrl.endsWith('.m3u') ||
-    inspectUrl.includes('/master.txt')
-  ) {
-    return 'hls';
-  }
-  return 'embed';
 }
 
 /**

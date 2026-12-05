@@ -273,6 +273,21 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const latestBearerTokenRef = useRef<string | null>(null);
   const proxyAuthRetryCountRef = useRef(0);
   const stallStateRef = useRef<LocalPlaybackStallState>(createLocalPlaybackStallState(0));
+  const iframeSlowTimerRef = useRef<number | null>(null);
+  const iframeFailTimerRef = useRef<number | null>(null);
+  const iframeLoadedRef = useRef(false);
+  const lastAutoAppliedAudioKeyRef = useRef<string | null>(null);
+
+  const clearIframeTimers = useCallback(() => {
+    if (iframeSlowTimerRef.current !== null) {
+      window.clearTimeout(iframeSlowTimerRef.current);
+      iframeSlowTimerRef.current = null;
+    }
+    if (iframeFailTimerRef.current !== null) {
+      window.clearTimeout(iframeFailTimerRef.current);
+      iframeFailTimerRef.current = null;
+    }
+  }, []);
 
   const [selectedSourceIndexState, setSelectedSourceIndexState] = useState<{
     forStream: ParsedStreamResult | null | undefined;
@@ -530,25 +545,41 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
   useEffect(() => {
     setAutoNextCountdown(null);
+    setUseDirectFallback(false);
+    setMediaError(null);
     networkRetryCountRef.current = 0;
     mediaRetryCountRef.current = 0;
     consecutiveFragErrorRef.current = 0;
+    refreshAttemptCountRef.current = 0;
+    proxyAuthRetryCountRef.current = 0;
+    directAttemptedRef.current = false;
+    lastAutoAppliedAudioKeyRef.current = null;
     reportedFailureKeyRef.current = null;
-  }, [streamData]);
+  }, [streamData, setMediaError]);
 
   useEffect(() => {
+    clearIframeTimers();
     if (activeSourceType !== 'embed' || !activeSourceUrl || loading || streamError || mediaError) {
+      iframeLoadedRef.current = false;
       setIframeLoading(false);
       setIframeSlowWarning(false);
       return;
     }
+    iframeLoadedRef.current = false;
     setIframeLoading(true);
     setIframeSlowWarning(false);
-    const slowTimer = window.setTimeout(() => {
+    iframeSlowTimerRef.current = window.setTimeout(() => {
+      if (iframeLoadedRef.current) return;
       setIframeSlowWarning(true);
     }, 12000);
-    const failTimer = window.setTimeout(() => {
+    iframeFailTimerRef.current = window.setTimeout(() => {
+      if (iframeLoadedRef.current) return;
+      clearIframeTimers();
       setIframeLoading(false);
+      if (sources.length > selectedSourceIndex + 1) {
+        setSelectedSourceIndex(selectedSourceIndex + 1);
+        return;
+      }
       setMediaError('Embed stream timed out while loading.');
       emitPlaybackFailure(
         'Embed iframe timed out while loading (18s)',
@@ -557,8 +588,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       );
     }, 18000);
     return () => {
-      window.clearTimeout(slowTimer);
-      window.clearTimeout(failTimer);
+      clearIframeTimers();
     };
   }, [
     activeSourceType,
@@ -567,7 +597,11 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     loading,
     streamError,
     mediaError,
+    selectedSourceIndex,
+    sources.length,
+    clearIframeTimers,
     setMediaError,
+    setSelectedSourceIndex,
     emitPlaybackFailure,
   ]);
 
@@ -1094,12 +1128,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
               return;
             }
 
-            if (
-              selectedSourceIndex === 0 &&
-              sources.length > 1 &&
-              sources[1]?.type === 'embed'
-            ) {
-              setSelectedSourceIndex(1);
+            if (sources.length > selectedSourceIndex + 1) {
+              setSelectedSourceIndex(selectedSourceIndex + 1);
               return;
             }
 
@@ -1179,6 +1209,11 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   useEffect(() => {
     const hls = hlsRef.current;
     if (!hls || audioTracks.length === 0) return;
+    const autoAudioKey = `${episodeKey || ''}:${audioMode || ''}`;
+    if (lastAutoAppliedAudioKeyRef.current === autoAudioKey) {
+      return;
+    }
+    lastAutoAppliedAudioKeyRef.current = autoAudioKey;
     const matchedIdx = audioTracks.findIndex((t) => {
       const lang = (t.lang || '').toLowerCase();
       const name = (t.name || '').toLowerCase();
@@ -1202,7 +1237,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     } else {
       setHindiAudioWarning(null);
     }
-  }, [audioMode, audioTracks]);
+  }, [episodeKey, audioMode, audioTracks]);
 
   useEffect(() => {
     if (autoNextCountdown === null) return;
@@ -1763,8 +1798,11 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
               referrerPolicy="no-referrer"
               allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
               onLoad={() => {
+                iframeLoadedRef.current = true;
+                clearIframeTimers();
                 setIframeLoading(false);
                 setIframeSlowWarning(false);
+                setMediaError(null);
                 onProgressRef.current?.(episodeActiveSecsRef.current, 0);
                 onPlaybackHeartbeatRef.current?.(episodeActiveSecsRef.current, 0, true, {
                   status: 'playing',
@@ -1773,7 +1811,13 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 onPlaybackPlayableRef.current?.();
               }}
               onError={() => {
+                iframeLoadedRef.current = false;
+                clearIframeTimers();
                 setIframeLoading(false);
+                if (sources.length > selectedSourceIndex + 1) {
+                  setSelectedSourceIndex(selectedSourceIndex + 1);
+                  return;
+                }
                 const msg = 'Embed player could not load. Please switch mirror/language or retry.';
                 setMediaError(msg);
                 emitPlaybackFailure(msg, activeSource.url, 'embed-load-error');
@@ -2595,6 +2639,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                   value={selectedAudioTrackIndex}
                   onChange={(e) => {
                     const idx = Number(e.target.value);
+                    lastAutoAppliedAudioKeyRef.current = `${episodeKeyRef.current}:${audioModeRef.current || ''}`;
                     setSelectedAudioTrackIndex(idx);
                     if (hlsRef.current) {
                       hlsRef.current.audioTrack = idx;

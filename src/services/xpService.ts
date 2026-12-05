@@ -1,9 +1,9 @@
 import {
   collection,
   doc,
-  limit,
+  getDoc,
+  getDocFromServer,
   onSnapshot,
-  orderBy,
   query,
   serverTimestamp,
   setDoc,
@@ -12,7 +12,7 @@ import {
   where,
 } from 'firebase/firestore';
 import { resolveApiUrl } from '@/src/config/env';
-import { db, logFirestoreError, OperationType } from '@/src/lib/firebase';
+import { auth, db, logFirestoreError, OperationType } from '@/src/lib/firebase';
 import type { XpActionType, XpHistoryItem, XpLevelInfo } from '@/src/types/anime';
 
 export const XP_DAILY_GOAL_SECONDS = 900; // 15 minutes of verified playback per day
@@ -159,10 +159,44 @@ export interface ClaimXpResponse {
 
 export async function claimAndPersistVerifiedXp(params: ClaimXpParams): Promise<ClaimXpResponse | null> {
   if (!db || !params.uid || !params.idToken) return null;
+  const firestoreDb = db;
 
   const safeEventKey = makeSafeDocId(params.eventKey);
+  const historyDocId = safeEventKey;
+  const historyRef = doc(firestoreDb, `users/${params.uid}/xpHistory/${historyDocId}`);
+
+  const syncDayMarkerIfMissing = async () => {
+    try {
+      const markerUpdate: Record<string, unknown> = {
+        updatedAt: serverTimestamp(),
+      };
+      if (params.actionType === 'daily_login' && params.todayKey) {
+        markerUpdate.lastLoginXpDay = params.todayKey;
+      } else if (params.actionType === 'daily_goal' && params.todayKey) {
+        markerUpdate.lastGoalXpDay = params.todayKey;
+      } else {
+        return;
+      }
+      await updateDoc(doc(firestoreDb, `users/${params.uid}`), markerUpdate);
+    } catch {
+      // ignore non-critical marker sync failure
+    }
+  };
 
   try {
+    // Check Firestore first so already-awarded events (e.g. across tabs, devices, or restarts)
+    // do not call setDoc on an immutable xpHistory entry and trigger allow update: if false.
+    let existingHistSnap: Awaited<ReturnType<typeof getDoc>> | null = null;
+    try {
+      existingHistSnap = await getDocFromServer(historyRef);
+    } catch {
+      existingHistSnap = await getDoc(historyRef).catch(() => null);
+    }
+    if (existingHistSnap?.exists()) {
+      await syncDayMarkerIfMissing();
+      return null;
+    }
+
     const res = await fetch(resolveApiUrl('/api/xp/award'), {
       method: 'POST',
       headers: {
@@ -206,8 +240,6 @@ export async function claimAndPersistVerifiedXp(params: ClaimXpParams): Promise<
     const nextTotalXp = Math.max(params.currentTotalXp + json.xpDelta, Number(json.nextTotalXp || 0));
     const nextInfo = computeLevelFromXp(nextTotalXp, false);
 
-    const historyDocId = safeEventKey;
-    const historyRef = doc(db, `users/${params.uid}/xpHistory/${historyDocId}`);
     const historyPayload: Record<string, unknown> = {
       id: historyDocId,
       ownerId: params.uid,
@@ -225,13 +257,47 @@ export async function claimAndPersistVerifiedXp(params: ClaimXpParams): Promise<
       historyPayload.episodeNumber = Math.round(params.episodeNumber);
     }
 
-    // Write idempotent history entry (if doc already exists, update returns error because update: false -> deduplicated!)
     try {
       await setDoc(historyRef, historyPayload);
     } catch (histErr) {
-      // If history doc already existed (duplicate replay), do not increment user XP again
-      logFirestoreError(histErr, OperationType.CREATE, `users/${params.uid}/xpHistory/${historyDocId}`);
-      return null;
+      const code = (histErr as { code?: string } | null)?.code || '';
+      if (code === 'permission-denied') {
+        // Check if another tab/session just created this immutable doc (allow update: if false)
+        const postSnap = await getDocFromServer(historyRef).catch(() => null);
+        if (postSnap?.exists()) {
+          await syncDayMarkerIfMissing();
+          return null;
+        }
+        // Otherwise refresh token claims once and retry create
+        if (auth?.currentUser && auth.currentUser.uid === params.uid) {
+          try {
+            await auth.currentUser.getIdToken(true);
+            await setDoc(historyRef, historyPayload);
+          } catch (retryErr) {
+            const retryPostSnap = await getDocFromServer(historyRef).catch(() => null);
+            if (retryPostSnap?.exists()) {
+              await syncDayMarkerIfMissing();
+              return null;
+            }
+            logFirestoreError(
+              retryErr,
+              OperationType.CREATE,
+              `users/${params.uid}/xpHistory/${historyDocId}`
+            );
+            return null;
+          }
+        } else {
+          logFirestoreError(
+            histErr,
+            OperationType.CREATE,
+            `users/${params.uid}/xpHistory/${historyDocId}`
+          );
+          return null;
+        }
+      } else {
+        logFirestoreError(histErr, OperationType.CREATE, `users/${params.uid}/xpHistory/${historyDocId}`);
+        return null;
+      }
     }
 
     const userUpdatePayload: Record<string, unknown> = {
@@ -285,9 +351,7 @@ export function subscribeXpHistory(
   const path = `users/${uid}/xpHistory`;
   const q = query(
     collection(db, path),
-    where('ownerId', '==', uid),
-    orderBy('createdAt', 'desc'),
-    limit(50)
+    where('ownerId', '==', uid)
   );
 
   return onSnapshot(
@@ -309,7 +373,7 @@ export function subscribeXpHistory(
         };
       });
       items.sort((a, b) => b.createdAt - a.createdAt);
-      callback(items);
+      callback(items.slice(0, 50));
     },
     (err) => {
       logFirestoreError(err, OperationType.LIST, path);

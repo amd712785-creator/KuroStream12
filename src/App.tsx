@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { AppUpdateModal } from '@/src/components/AppUpdateModal';
 import { AuthModal } from '@/src/components/AuthModal';
@@ -216,19 +216,28 @@ function AppShell() {
   const { user, authReady, showLoginVpnNotice, dismissLoginVpnNotice } = useAuth();
   const appFullscreen = useAppFullscreen();
   const navigate = useNavigate();
+  const location = useLocation();
+  const prevUidRef = useRef<string | null>(null);
   const wasUnauthenticatedRef = useRef(false);
 
   const isAuthenticated = Boolean(user && user.emailVerified);
 
   useEffect(() => {
     if (!authReady) return;
-    if (!isAuthenticated) {
+    if (!isAuthenticated || !user) {
+      prevUidRef.current = null;
       wasUnauthenticatedRef.current = true;
-    } else if (wasUnauthenticatedRef.current) {
-      wasUnauthenticatedRef.current = false;
-      navigate('/', { replace: true });
+      return;
     }
-  }, [authReady, isAuthenticated, navigate]);
+    const switchedAccount = prevUidRef.current !== null && prevUidRef.current !== user.uid;
+    prevUidRef.current = user.uid;
+    if (wasUnauthenticatedRef.current || switchedAccount) {
+      wasUnauthenticatedRef.current = false;
+      if (location.pathname !== '/') {
+        navigate('/', { replace: true });
+      }
+    }
+  }, [authReady, isAuthenticated, user, location.pathname, navigate]);
 
   if (!authReady) {
     return (

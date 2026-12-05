@@ -284,15 +284,9 @@ export async function fetchGlobalWatchAnalytics(): Promise<GlobalWatchAnalytics>
         const activityPath = `users/${uid}/watchActivity`;
 
         const [histSnap, logsSnap, actSnap] = await Promise.all([
-          getDocs(collection(db!, historyPath)).catch((err) => {
-            handleFirestoreError(err, OperationType.LIST, historyPath);
-          }),
-          getDocs(collection(db!, watchLogsPath)).catch((err) => {
-            handleFirestoreError(err, OperationType.LIST, watchLogsPath);
-          }),
-          getDocs(collection(db!, activityPath)).catch((err) => {
-            handleFirestoreError(err, OperationType.LIST, activityPath);
-          }),
+          getDocs(collection(db!, historyPath)).catch(() => ({ docs: [] })),
+          getDocs(collection(db!, watchLogsPath)).catch(() => ({ docs: [] })),
+          getDocs(collection(db!, activityPath)).catch(() => ({ docs: [] })),
         ]);
 
         const combinedHistory: UserWatchHistoryEntry[] = [];

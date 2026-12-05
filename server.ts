@@ -2459,12 +2459,7 @@ export function createExpressApp() {
       .toLowerCase();
     const requestOrigin = typeof req.headers.origin === 'string' ? req.headers.origin.trim() : '';
     const isSecure = forwardedProto === 'https' || req.secure || requestOrigin.startsWith('https://');
-    const isCrossOrigin =
-      Boolean(requestOrigin) &&
-      (requestOrigin.startsWith('capacitor://') ||
-        requestOrigin.startsWith('ionic://') ||
-        requestOrigin === 'https://localhost');
-    const sameSite = isCrossOrigin && isSecure ? 'None' : 'Lax';
+    const sameSite = isSecure ? 'None' : 'Lax';
     const parts = [
       `${STREAM_SESSION_COOKIE_NAME}=${encodeURIComponent(token)}`,
       'Path=/api/anime/proxy',
@@ -4243,12 +4238,13 @@ export function createExpressApp() {
 
       // 2. Inspect non-multi-lang iframes (ravok.buzz direct multi-audio HLS + embed, or megaplay)
       let ravokUrl: string | null = null;
+      let ravokLangs: string[] = [];
       for (const src of iframeSrcs) {
         if (src.includes('multi-lang-plyr.php') || src.includes('plyr/player.php')) continue;
         if (src.includes('ravok.buzz')) {
           ravokUrl = src;
           const ravokDetails = await resolveRavokStreamDetails(src, `${usedBase}/`);
-          const ravokLangs = ravokDetails.languages;
+          ravokLangs = ravokDetails.languages;
           for (const l of ravokLangs) {
             if (!audioLanguages.includes(l)) audioLanguages.push(l);
           }
@@ -4301,10 +4297,25 @@ export function createExpressApp() {
         }
       }
 
-      // Keep only verified HTTP(S) URLs and prioritize direct HLS over blocked external iframes!
+      const ravokSupportsRequestedLang = (() => {
+        if (ravokLangs.length === 0) return true;
+        const lowerRavok = ravokLangs.map((l) => l.toLowerCase());
+        if (requestedLang === 'dub' || requestedLang === 'english') {
+          return lowerRavok.some((l) => l.includes('english') || l === 'eng');
+        }
+        if (requestedLang === 'sub' || requestedLang === 'japanese') {
+          return lowerRavok.some((l) => l.includes('japanese') || l === 'jpn');
+        }
+        return lowerRavok.some((l) => l.includes('hindi') || l === 'hin');
+      })();
+
+      // Keep only verified HTTP(S) URLs and prioritize direct HLS over blocked external iframes when it supports requestedLang
       const validStreams = streams.filter((s) => isValidHttpUrl(s.url));
-      const priorityFor = (item: { language: string; type: string }) => {
-        if (item.type === 'hls') return -1;
+      const priorityFor = (item: { language: string; type: string; url: string }) => {
+        if (item.type === 'hls') {
+          if (!item.url.includes('ravok.buzz') || ravokSupportsRequestedLang) return -1;
+          return 2;
+        }
         const lower = item.language.toLowerCase();
         if (requestedLang === 'dub' || requestedLang === 'english') {
           return lower.includes('english') ? 0 : lower.includes('multi-audio') ? 1 : 2;
@@ -4317,15 +4328,8 @@ export function createExpressApp() {
       validStreams.sort((a, b) => priorityFor(a) - priorityFor(b));
 
       let primaryCandidate: string | null = null;
-      if (directMultiHlsLink) {
-        if (
-          (requestedLang === 'hindi' && hasHindiAudio) ||
-          (requestedLang === 'dub' && audioLanguages.some((l) => l.toLowerCase() === 'english')) ||
-          (requestedLang === 'sub' && audioLanguages.some((l) => l.toLowerCase() === 'japanese')) ||
-          audioLanguages.length === 0
-        ) {
-          primaryCandidate = directMultiHlsLink;
-        }
+      if (directMultiHlsLink && ravokSupportsRequestedLang) {
+        primaryCandidate = directMultiHlsLink;
       }
       if (!primaryCandidate) {
         if (requestedLang === 'dub' || requestedLang === 'english') {
@@ -4771,6 +4775,8 @@ export function createExpressApp() {
         (!contentType || lowerCt.includes('linguist') || lowerCt.includes('octet-stream'))
       ) {
         contentType = 'video/mp2t';
+      } else if (/^as-cdn\d+\.top$/i.test(finalUrl.hostname) && /\.(js|css|woff2?)$/i.test(lowerPath)) {
+        contentType = 'video/mp2t';
       } else if (lowerPath.endsWith('.m4s') && lowerCt.includes('octet-stream')) {
         contentType = 'video/iso.segment';
       } else if (lowerPath.endsWith('.mp4') && lowerCt.includes('octet-stream')) {
@@ -4811,33 +4817,13 @@ export function createExpressApp() {
         lowerPath.endsWith('.txt');
 
       if (maybePlaylist) {
-        const textBody = await upstream.text();
-        if (textBody.includes('#EXTM3U')) {
-          const rawForwardedHost = (req.headers['x-forwarded-host'] || req.headers.host || '')
-            .toString()
-            .split(',')[0]
-            .trim();
-          const forwardedHost = /^[a-z0-9.-]+(?::\d+)?$/i.test(rawForwardedHost)
-            ? rawForwardedHost
-            : '';
-          let forwardedProto = (req.headers['x-forwarded-proto'] || req.protocol || 'https')
-            .toString()
-            .split(',')[0]
-            .trim()
-            .toLowerCase();
-          if (forwardedProto !== 'http' && forwardedProto !== 'https') {
-            forwardedProto = 'https';
-          }
-          if (
-            forwardedHost &&
-            (forwardedHost.endsWith('.vercel.app') || forwardedHost.endsWith('.run.app'))
-          ) {
-            forwardedProto = 'https';
-          }
-          const proxyOrigin = forwardedHost ? `${forwardedProto}://${forwardedHost}` : '';
+        const rawBuf = Buffer.from(await upstream.arrayBuffer());
+        const headerSample = rawBuf.subarray(0, 1024).toString('utf8');
+        if (headerSample.includes('#EXTM3U')) {
+          const textBody = rawBuf.toString('utf8');
           const proxyHref = (target: string) => {
             const absolute = new URL(target, finalUrl).toString();
-            return `${proxyOrigin}/api/anime/proxy?url=${encodeURIComponent(absolute)}&referer=${encodeURIComponent(
+            return `/api/anime/proxy?url=${encodeURIComponent(absolute)}&referer=${encodeURIComponent(
               referer || 'none'
             )}`;
           };
@@ -4857,7 +4843,7 @@ export function createExpressApp() {
           res.send(rewritten);
           return;
         }
-        if (expectMedia && textBody.trimStart().startsWith('<')) {
+        if (expectMedia && headerSample.trimStart().startsWith('<')) {
           res.status(415).json({
             success: false,
             error: 'Upstream URL returned HTML markup instead of a video stream.',
@@ -4866,7 +4852,7 @@ export function createExpressApp() {
           return;
         }
         res.setHeader('Content-Type', contentType);
-        res.send(textBody);
+        res.send(rawBuf);
         return;
       }
 

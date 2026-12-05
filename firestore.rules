@@ -137,7 +137,9 @@ service cloud.firestore {
           'achievementUnlockDates', 'equippedBadges',
           'xp', 'level', 'lastLoginXpDay', 'lastGoalXpDay', 'xpStreakMilestones', 'xpUpdatedAt',
           'equippedFrame', 'checkinStreak', 'lastCheckinDate', 'totalCheckins', 'coins',
-          'loadingTheme', 'loadingAnimationsEnabled', 'loadingLightweightMode'
+          'loadingTheme', 'loadingAnimationsEnabled', 'loadingLightweightMode',
+          'onboardingCompleted', 'onboardingCompletedAt', 'favoriteAnimeIds',
+          'kurostreamId', 'status', 'defaultQuality', 'themeColor', 'preferredLanguage', 'favoriteGenres'
         ])
         && data.uid is string
         && data.uid == userId
@@ -181,6 +183,15 @@ service cloud.firestore {
         && (!('loadingTheme' in data) || data.loadingTheme in ['default', 'purple-galaxy', 'anime-aura', 'neon-particles', 'sakura-petals', 'cinematic-glow', 'minimal-dark'])
         && (!('loadingAnimationsEnabled' in data) || data.loadingAnimationsEnabled is bool)
         && (!('loadingLightweightMode' in data) || data.loadingLightweightMode is bool)
+        && (!('onboardingCompleted' in data) || data.onboardingCompleted is bool)
+        && (!('onboardingCompletedAt' in data) || data.onboardingCompletedAt is timestamp)
+        && (!('favoriteAnimeIds' in data) || (data.favoriteAnimeIds is list && data.favoriteAnimeIds.size() <= 200 && (data.favoriteAnimeIds.size() == 0 || data.favoriteAnimeIds[0] is number)))
+        && (!('kurostreamId' in data) || (data.kurostreamId is string && data.kurostreamId.size() <= 32))
+        && (!('status' in data) || (data.status is string && data.status.size() <= 120))
+        && (!('defaultQuality' in data) || data.defaultQuality in ['auto', '360p', '480p', '720p', '1080p'])
+        && (!('themeColor' in data) || data.themeColor in ['purple', 'red', 'blue', 'pink', 'gold', 'cyan', 'emerald'])
+        && (!('preferredLanguage' in data) || data.preferredLanguage in ['sub', 'dub', 'hindi', 'bengali'])
+        && (!('favoriteGenres' in data) || (data.favoriteGenres is list && data.favoriteGenres.size() <= 20 && (data.favoriteGenres.size() == 0 || data.favoriteGenres[0] is string)))
         && (data.createdAt is timestamp || (data.createdAt is string && data.createdAt.size() <= 40))
         && data.updatedAt is timestamp;
     }
@@ -190,7 +201,11 @@ service cloud.firestore {
         || !inc.diff(ext).affectedKeys().hasAny(['xp', 'level'])
         || (
           'xp' in inc && inc.xp is number && inc.xp >= 0
-          && (!('xp' in ext) ? inc.xp <= 550 : (inc.xp >= ext.xp && (inc.xp - ext.xp) <= 550))
+          && (
+            !('xp' in ext) || !(ext.xp is number) || ext.xp < 0
+              ? inc.xp <= 550
+              : (inc.xp >= ext.xp && (inc.xp - ext.xp) <= 550)
+          )
         );
     }
 
@@ -562,11 +577,18 @@ service cloud.firestore {
             && (
               !incoming().diff(existing()).affectedKeys().hasAny(['createdAt'])
               || ('createdAt' in existing() && incoming().createdAt == existing().createdAt)
-              || (!('createdAt' in existing()) && (incoming().createdAt is timestamp || incoming().createdAt == request.time))
+              || (
+                (
+                  !('createdAt' in existing())
+                  || !(existing().createdAt is timestamp || (existing().createdAt is string && existing().createdAt.size() <= 40))
+                )
+                && incoming().createdAt == request.time
+              )
             )
             && incoming().updatedAt == request.time
             && (!('lastActiveAt' in incoming()) || incoming().lastActiveAt == request.time || ('lastActiveAt' in existing() && incoming().lastActiveAt == existing().lastActiveAt))
             && (!('xpUpdatedAt' in incoming()) || incoming().xpUpdatedAt == request.time || ('xpUpdatedAt' in existing() && incoming().xpUpdatedAt == existing().xpUpdatedAt))
+            && (!('onboardingCompletedAt' in incoming()) || incoming().onboardingCompletedAt == request.time || ('onboardingCompletedAt' in existing() && incoming().onboardingCompletedAt == existing().onboardingCompletedAt))
             && incoming().diff(existing()).addedKeys().hasOnly([
               'uid', 'displayName', 'email', 'photoURL', 'bannerURL', 'preferredAudio', 'autoNext',
               'lastActiveDay', 'lastActiveAt', 'createdAt', 'updatedAt',
@@ -577,7 +599,9 @@ service cloud.firestore {
               'achievementUnlockDates', 'equippedBadges',
               'xp', 'level', 'lastLoginXpDay', 'lastGoalXpDay', 'xpStreakMilestones', 'xpUpdatedAt',
               'equippedFrame', 'checkinStreak', 'lastCheckinDate', 'totalCheckins', 'coins',
-              'loadingTheme', 'loadingAnimationsEnabled', 'loadingLightweightMode'
+              'loadingTheme', 'loadingAnimationsEnabled', 'loadingLightweightMode',
+              'onboardingCompleted', 'onboardingCompletedAt', 'favoriteAnimeIds',
+              'kurostreamId', 'status', 'defaultQuality', 'themeColor', 'preferredLanguage', 'favoriteGenres'
             ])
             && incoming().diff(existing()).changedKeys().hasOnly([
               'uid', 'displayName', 'email', 'photoURL', 'bannerURL', 'preferredAudio', 'autoNext',
@@ -589,7 +613,9 @@ service cloud.firestore {
               'achievementUnlockDates', 'equippedBadges',
               'xp', 'level', 'lastLoginXpDay', 'lastGoalXpDay', 'xpStreakMilestones', 'xpUpdatedAt',
               'equippedFrame', 'checkinStreak', 'lastCheckinDate', 'totalCheckins', 'coins',
-              'loadingTheme', 'loadingAnimationsEnabled', 'loadingLightweightMode'
+              'loadingTheme', 'loadingAnimationsEnabled', 'loadingLightweightMode',
+              'onboardingCompleted', 'onboardingCompletedAt', 'favoriteAnimeIds',
+              'kurostreamId', 'status', 'defaultQuality', 'themeColor', 'preferredLanguage', 'favoriteGenres'
             ])
           )
         );

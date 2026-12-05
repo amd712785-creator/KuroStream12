@@ -420,6 +420,13 @@ export interface UserPreferences {
   loadingTheme?: DynamicLoadingStyleId | 'default';
   loadingAnimationsEnabled?: boolean;
   loadingLightweightMode?: boolean;
+  kurostreamId?: string;
+  status?: string;
+  defaultQuality?: 'auto' | '360p' | '480p' | '720p' | '1080p';
+  themeColor?: 'purple' | 'red' | 'blue' | 'pink' | 'gold' | 'cyan' | 'emerald';
+  preferredLanguage?: 'sub' | 'dub' | 'hindi' | 'bengali';
+  favoriteGenres?: string[];
+  favoriteAnimeIds?: number[];
 }
 
 export type CharacterRole = 'Main' | 'Supporting' | 'Villain' | 'Background';

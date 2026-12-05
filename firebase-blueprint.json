@@ -184,6 +184,43 @@
         "loadingLightweightMode": {
           "type": "boolean"
         },
+        "onboardingCompleted": {
+          "type": "boolean"
+        },
+        "onboardingCompletedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "favoriteAnimeIds": {
+          "type": "array",
+          "items": { "type": "number" },
+          "maxItems": 200
+        },
+        "kurostreamId": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "defaultQuality": {
+          "type": "string",
+          "enum": ["auto", "360p", "480p", "720p", "1080p"]
+        },
+        "themeColor": {
+          "type": "string",
+          "enum": ["purple", "red", "blue", "pink", "gold", "cyan", "emerald"]
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "enum": ["sub", "dub", "hindi", "bengali"]
+        },
+        "favoriteGenres": {
+          "type": "array",
+          "items": { "type": "string", "maxLength": 40 },
+          "maxItems": 20
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time"

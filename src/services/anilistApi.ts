@@ -1,4 +1,5 @@
 import { getAnilistApiUrl, logApiDiagnostic, resolveApiUrl } from '@/src/config/env';
+import { getFreshFirebaseIdToken, isBackendApiUrl } from '@/src/services/authorizedFetch';
 import type { AiringScheduleItem, AnimeDetail, AnimeSummary } from '@/src/types/anime';
 
 const cache = new Map<string, { expiresAt: number; data: unknown }>();
@@ -74,24 +75,51 @@ async function gqlFetch<T>(
     let lastError: Error | null = null;
 
     for (const endpoint of endpoints) {
+      const isProxy = isBackendApiUrl(endpoint);
+      let bearerToken = isProxy ? await getFreshFirebaseIdToken(false) : null;
+      if (isProxy && !bearerToken) {
+        continue;
+      }
       for (let attempt = 0; attempt < 2; attempt += 1) {
         if (signal?.aborted) {
           throw new DOMException('Aborted', 'AbortError');
         }
         try {
-          const response = await fetchWithTimeout(
+          const headers: Record<string, string> = {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          };
+          if (isProxy && bearerToken) {
+            headers.Authorization = `Bearer ${bearerToken}`;
+          }
+          let response = await fetchWithTimeout(
             endpoint,
             {
               method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                Accept: 'application/json',
-              },
+              headers,
               body,
             },
             12000,
             signal
           );
+
+          if (isProxy && response.status === 401) {
+            const refreshed = await getFreshFirebaseIdToken(true);
+            if (refreshed) {
+              bearerToken = refreshed;
+              headers.Authorization = `Bearer ${refreshed}`;
+              response = await fetchWithTimeout(
+                endpoint,
+                {
+                  method: 'POST',
+                  headers,
+                  body,
+                },
+                12000,
+                signal
+              );
+            }
+          }
 
           if (response.status === 429 || response.status >= 500) {
             logApiDiagnostic('AniList', endpoint, {

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   Calendar,
@@ -143,15 +143,24 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
   // Individual User Details Modal
   const [selectedUser, setSelectedUser] = useState<UserAnalyticsSummary | null>(null);
 
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
   const loadData = useCallback(async () => {
     if (!authReady || !isAdmin || !user || !user.emailVerified) {
-      setLoading(false);
+      if (mountedRef.current) setLoading(false);
       return;
     }
-    setLoading(true);
-    setError(null);
+    if (mountedRef.current) setLoading(true);
+    if (mountedRef.current) setError(null);
     try {
       const data = await fetchGlobalWatchAnalytics();
+      if (!mountedRef.current) return;
       setAnalytics(data);
       setLastRefreshedAt(new Date());
       setSelectedUser((prev) =>
@@ -159,9 +168,13 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
       );
       if (onRefreshParent) onRefreshParent();
     } catch (err) {
-      setError(formatFirestoreUiError(err, 'Failed to load user watch analytics.'));
+      if (mountedRef.current) {
+        setError(formatFirestoreUiError(err, 'Failed to load user watch analytics.'));
+      }
     } finally {
-      setLoading(false);
+      if (mountedRef.current) {
+        setLoading(false);
+      }
     }
   }, [authReady, isAdmin, user, onRefreshParent]);
 

@@ -2,41 +2,46 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, Sparkles, Users } from 'lucide-react';
 import { AnimeImage } from '@/src/components/AnimeImage';
+import { useAuth } from '@/src/context/AuthContext';
 import { db, logFirestoreError, OperationType } from '@/src/lib/firebase';
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import type { CharacterProfile } from '@/src/types/anime';
 
 export const FeaturedCharactersSection: React.FC = () => {
+  const { user, authReady } = useAuth();
   const [characters, setCharacters] = useState<CharacterProfile[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
     const load = async () => {
-      if (!db) {
-        setLoading(false);
+      if (!authReady) return;
+      if (!db || !user) {
+        if (active) setLoading(false);
         return;
       }
       try {
-        const q = query(collection(db, 'characters'), where('featured', '==', true), where('visible', '==', true));
+        const q = query(collection(db, 'characters'), where('visible', '==', true));
         const snap = await getDocs(q);
         if (!active) return;
-        const list: CharacterProfile[] = snap.docs.map((docSnap) => {
-          const d = docSnap.data();
-          return {
-            key: `custom_${docSnap.id}`,
-            customId: docSnap.id,
-            name: String(d.name || ''),
-            nativeName: d.nativeName || null,
-            animeTitle: d.animeTitle || null,
-            role: d.role || 'Main',
-            imageUrl: String(d.imageUrl || ''),
-            visible: true,
-            featured: true,
-            createdAt: Number(d.createdAt) || Date.now(),
-            updatedAt: Number(d.updatedAt) || Date.now(),
-          };
-        });
+        const list: CharacterProfile[] = snap.docs
+          .filter((docSnap) => docSnap.data()?.featured === true)
+          .map((docSnap) => {
+            const d = docSnap.data();
+            return {
+              key: `custom_${docSnap.id}`,
+              customId: docSnap.id,
+              name: String(d.name || ''),
+              nativeName: d.nativeName || null,
+              animeTitle: d.animeTitle || null,
+              role: d.role || 'Main',
+              imageUrl: String(d.imageUrl || ''),
+              visible: true,
+              featured: true,
+              createdAt: Number(d.createdAt) || Date.now(),
+              updatedAt: Number(d.updatedAt) || Date.now(),
+            };
+          });
         setCharacters(list);
       } catch (err) {
         logFirestoreError(err, OperationType.LIST, 'characters');
@@ -48,7 +53,7 @@ export const FeaturedCharactersSection: React.FC = () => {
     return () => {
       active = false;
     };
-  }, []);
+  }, [authReady, user?.uid]);
 
   if (!loading && characters.length === 0) return null;
 

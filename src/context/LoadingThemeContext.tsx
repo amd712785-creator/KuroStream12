@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useState, useMemo } from '
 import { useAuth } from '@/src/context/AuthContext';
 import {
   DEFAULT_DYNAMIC_LOADING_CONFIG,
+  getCachedDynamicLoadingConfig,
   subscribeDynamicLoadingConfig,
   type DynamicLoadingConfig,
   type DynamicLoadingStyleId,
@@ -19,16 +20,20 @@ interface LoadingThemeContextValue {
 const LoadingThemeContext = createContext<LoadingThemeContextValue | null>(null);
 
 export const LoadingThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { preferences } = useAuth();
-  const [config, setConfig] = useState<DynamicLoadingConfig>(DEFAULT_DYNAMIC_LOADING_CONFIG);
+  const { user, authReady, preferences } = useAuth();
+  const [config, setConfig] = useState<DynamicLoadingConfig>(() => getCachedDynamicLoadingConfig());
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
   useEffect(() => {
+    if (!authReady || !user) {
+      setConfig(getCachedDynamicLoadingConfig());
+      return;
+    }
     const unsub = subscribeDynamicLoadingConfig((cfg) => {
       setConfig(cfg);
     });
     return unsub;
-  }, []);
+  }, [authReady, user?.uid]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;

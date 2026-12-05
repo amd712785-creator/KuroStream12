@@ -100,7 +100,134 @@ const DEFAULT_SIGNED_OUT_PREFERENCES: UserPreferences = {
   loadingTheme: 'purple-galaxy',
   loadingAnimationsEnabled: true,
   loadingLightweightMode: false,
+  kurostreamId: 'KS-0000-00',
+  status: 'Ready for anime!',
+  defaultQuality: 'auto',
+  themeColor: 'purple',
+  preferredLanguage: 'sub',
+  favoriteGenres: ['Action', 'Romance', 'Fantasy'],
+  favoriteAnimeIds: [],
 };
+
+const ALLOWED_PROFILE_KEYS = new Set([
+  'uid',
+  'displayName',
+  'email',
+  'photoURL',
+  'bannerURL',
+  'preferredAudio',
+  'autoNext',
+  'lastActiveDay',
+  'lastActiveAt',
+  'createdAt',
+  'updatedAt',
+  'theme',
+  'streakCurrent',
+  'streakLongest',
+  'streakLastWatchedDate',
+  'streakWatchedDays',
+  'totalEpisodesCompleted',
+  'todayEpisodesCompleted',
+  'todayCompletedDate',
+  'totalWatchSeconds',
+  'todayWatchSeconds',
+  'todayWatchDate',
+  'watchedAnimeIds',
+  'unlockedAchievements',
+  'achievementUnlockDates',
+  'equippedBadges',
+  'xp',
+  'level',
+  'lastLoginXpDay',
+  'lastGoalXpDay',
+  'xpStreakMilestones',
+  'xpUpdatedAt',
+  'equippedFrame',
+  'checkinStreak',
+  'lastCheckinDate',
+  'totalCheckins',
+  'coins',
+  'loadingTheme',
+  'loadingAnimationsEnabled',
+  'loadingLightweightMode',
+  'onboardingCompleted',
+  'onboardingCompletedAt',
+  'favoriteAnimeIds',
+  'kurostreamId',
+  'status',
+  'defaultQuality',
+  'themeColor',
+  'preferredLanguage',
+  'favoriteGenres',
+]);
+
+const VALID_THEMES = new Set([
+  'midnight-purple',
+  'deep-black',
+  'ocean-blue',
+  'crimson-red',
+  'emerald-green',
+  'rose-pink',
+  'amoled-black',
+]);
+
+const PROFILE_DATE_KEY_FIELDS = [
+  'lastActiveDay',
+  'streakLastWatchedDate',
+  'todayCompletedDate',
+  'todayWatchDate',
+  'lastLoginXpDay',
+  'lastGoalXpDay',
+  'lastCheckinDate',
+] as const;
+
+const PROFILE_DATE_RE = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
+const VALID_PROFILE_BADGE_IDS = new Set<string>(ACHIEVEMENT_BADGES.map((b) => b.id));
+const VALID_PROFILE_LOADING_THEMES = new Set([
+  'default',
+  'purple-galaxy',
+  'anime-aura',
+  'neon-particles',
+  'sakura-petals',
+  'cinematic-glow',
+  'minimal-dark',
+]);
+const VALID_PROFILE_QUALITIES = new Set(['auto', '360p', '480p', '720p', '1080p']);
+const VALID_PROFILE_THEME_COLORS = new Set(['purple', 'red', 'blue', 'pink', 'gold', 'cyan', 'emerald']);
+const VALID_PROFILE_LANGUAGES = new Set(['sub', 'dub', 'hindi', 'bengali']);
+
+function isStatEligibleForBadgeRule(stats: UserWatchStats, badgeId: string): boolean {
+  switch (badgeId) {
+    case 'first_watch':
+      return stats.totalEpisodesCompleted >= 1 || stats.totalWatchSeconds >= 60;
+    case 'streak_3':
+      return stats.streakLongest >= 3 || stats.streakCurrent >= 3;
+    case 'streak_7':
+      return stats.streakLongest >= 7 || stats.streakCurrent >= 7;
+    case 'streak_30':
+      return stats.streakLongest >= 30 || stats.streakCurrent >= 30;
+    case 'streak_100':
+      return stats.streakLongest >= 100 || stats.streakCurrent >= 100;
+    case 'anime_explorer':
+      return stats.watchedAnimeIds.length >= 5;
+    case 'anime_master':
+      return stats.totalEpisodesCompleted >= 50;
+    case 'anime_legend':
+      return stats.totalEpisodesCompleted >= 250;
+    case 'binge_watcher':
+      return stats.todayEpisodesCompleted >= 5 || stats.todayWatchSeconds >= 7200;
+    case 'marathon_legend':
+      return stats.totalWatchSeconds >= 180000;
+    default:
+      return false;
+  }
+}
+
+function generateKuroStreamId(uid: string): string {
+  const randomCode = Math.random().toString(36).substring(2, 6).toUpperCase().padEnd(4, 'X');
+  const userSnippet = (uid || 'KS').replace(/[^a-zA-Z0-9]/g, '').substring(0, 2).toUpperCase().padEnd(2, '0');
+  return `KS-${randomCode}-${userSnippet}`;
+}
 
 function toMillis(val: unknown): number {
   if (typeof val === 'number') return val;
@@ -121,6 +248,386 @@ function getVpnNoticeSessionKey(u: Pick<User, 'uid' | 'metadata'>): string {
 
 function getTodayUtcKey(): string {
   return getTodayDateKey();
+}
+
+function buildUserProfileRepairPatch(
+  existingData: Record<string, unknown>,
+  firebaseUser: User,
+  isAdminClaim: boolean,
+  todayKey: string
+): { repairPayload: Record<string, unknown>; needsRepair: boolean } {
+  const repairPayload: Record<string, unknown> = {};
+  let needsRepair = false;
+
+  // 1. Strip any unknown/deprecated legacy keys that would fail strict schema rules
+  for (const key of Object.keys(existingData)) {
+    if (!ALLOWED_PROFILE_KEYS.has(key)) {
+      repairPayload[key] = deleteField();
+      needsRepair = true;
+    }
+  }
+
+  // 2. Backfill or sanitize required fields
+  if (existingData.uid !== firebaseUser.uid) {
+    repairPayload.uid = firebaseUser.uid;
+    needsRepair = true;
+  }
+  if (
+    typeof existingData.displayName !== 'string' ||
+    existingData.displayName.trim().length < 1 ||
+    existingData.displayName.length > 80
+  ) {
+    const rawName =
+      typeof existingData.displayName === 'string' && existingData.displayName.trim()
+        ? existingData.displayName.trim()
+        : firebaseUser.displayName?.trim() || 'Anime Fan';
+    repairPayload.displayName = rawName.slice(0, 80);
+    needsRepair = true;
+  }
+  if (
+    existingData.preferredAudio !== 'sub' &&
+    existingData.preferredAudio !== 'dub' &&
+    existingData.preferredAudio !== 'hindi'
+  ) {
+    repairPayload.preferredAudio = 'sub';
+    needsRepair = true;
+  }
+  if (typeof existingData.autoNext !== 'boolean') {
+    repairPayload.autoNext = true;
+    needsRepair = true;
+  }
+  const hasValidCreatedAt =
+    existingData.createdAt instanceof Timestamp ||
+    (typeof existingData.createdAt === 'string' && existingData.createdAt.length <= 40);
+  if (!hasValidCreatedAt) {
+    repairPayload.createdAt = serverTimestamp();
+    needsRepair = true;
+  }
+
+  // 3. Sanitize optional fields if malformed (e.g., null, wrong type, oversized, invalid regex)
+  const authEmail = firebaseUser.email?.trim().slice(0, 160);
+  if (authEmail) {
+    if (
+      typeof existingData.email !== 'string' ||
+      existingData.email.toLowerCase() !== authEmail.toLowerCase()
+    ) {
+      repairPayload.email = authEmail;
+      needsRepair = true;
+    }
+  } else if ('email' in existingData && typeof existingData.email !== 'string') {
+    repairPayload.email = deleteField();
+    needsRepair = true;
+  }
+
+  if ('photoURL' in existingData) {
+    if (
+      typeof existingData.photoURL !== 'string' ||
+      existingData.photoURL.startsWith('data:') ||
+      existingData.photoURL.startsWith('blob:') ||
+      existingData.photoURL.length > 500
+    ) {
+      repairPayload.photoURL = deleteField();
+      needsRepair = true;
+    }
+  }
+  if ('bannerURL' in existingData) {
+    if (
+      typeof existingData.bannerURL !== 'string' ||
+      existingData.bannerURL.startsWith('data:') ||
+      existingData.bannerURL.startsWith('blob:') ||
+      existingData.bannerURL.length > 500
+    ) {
+      repairPayload.bannerURL = deleteField();
+      needsRepair = true;
+    }
+  }
+  if (
+    'theme' in existingData &&
+    (typeof existingData.theme !== 'string' || !VALID_THEMES.has(existingData.theme))
+  ) {
+    repairPayload.theme = deleteField();
+    needsRepair = true;
+  }
+
+  for (const dateField of PROFILE_DATE_KEY_FIELDS) {
+    if (dateField in existingData) {
+      const val = existingData[dateField];
+      if (typeof val !== 'string' || !PROFILE_DATE_RE.test(val)) {
+        repairPayload[dateField] = dateField === 'lastActiveDay' ? todayKey : deleteField();
+        needsRepair = true;
+      }
+    }
+  }
+
+  if ('lastActiveAt' in existingData && !(existingData.lastActiveAt instanceof Timestamp)) {
+    repairPayload.lastActiveAt = serverTimestamp();
+    needsRepair = true;
+  }
+  if ('xpUpdatedAt' in existingData && !(existingData.xpUpdatedAt instanceof Timestamp)) {
+    repairPayload.xpUpdatedAt = deleteField();
+    needsRepair = true;
+  }
+  if (
+    'onboardingCompletedAt' in existingData &&
+    !(existingData.onboardingCompletedAt instanceof Timestamp)
+  ) {
+    repairPayload.onboardingCompletedAt = deleteField();
+    needsRepair = true;
+  }
+  if (
+    'onboardingCompleted' in existingData &&
+    typeof existingData.onboardingCompleted !== 'boolean'
+  ) {
+    repairPayload.onboardingCompleted = deleteField();
+    needsRepair = true;
+  }
+  if (
+    'equippedFrame' in existingData &&
+    (typeof existingData.equippedFrame !== 'string' || existingData.equippedFrame.length > 40)
+  ) {
+    repairPayload.equippedFrame = deleteField();
+    needsRepair = true;
+  }
+  if (
+    'kurostreamId' in existingData &&
+    (typeof existingData.kurostreamId !== 'string' || existingData.kurostreamId.length > 32)
+  ) {
+    repairPayload.kurostreamId = generateKuroStreamId(firebaseUser.uid);
+    needsRepair = true;
+  }
+  if (
+    'status' in existingData &&
+    (typeof existingData.status !== 'string' || existingData.status.length > 120)
+  ) {
+    repairPayload.status = deleteField();
+    needsRepair = true;
+  }
+  if (
+    'defaultQuality' in existingData &&
+    (typeof existingData.defaultQuality !== 'string' ||
+      !VALID_PROFILE_QUALITIES.has(existingData.defaultQuality))
+  ) {
+    repairPayload.defaultQuality = deleteField();
+    needsRepair = true;
+  }
+  if (
+    'themeColor' in existingData &&
+    (typeof existingData.themeColor !== 'string' ||
+      !VALID_PROFILE_THEME_COLORS.has(existingData.themeColor))
+  ) {
+    repairPayload.themeColor = deleteField();
+    needsRepair = true;
+  }
+  if (
+    'preferredLanguage' in existingData &&
+    (typeof existingData.preferredLanguage !== 'string' ||
+      !VALID_PROFILE_LANGUAGES.has(existingData.preferredLanguage))
+  ) {
+    repairPayload.preferredLanguage = deleteField();
+    needsRepair = true;
+  }
+  if (
+    'loadingTheme' in existingData &&
+    (typeof existingData.loadingTheme !== 'string' ||
+      !VALID_PROFILE_LOADING_THEMES.has(existingData.loadingTheme))
+  ) {
+    repairPayload.loadingTheme = deleteField();
+    needsRepair = true;
+  }
+  if (
+    'loadingAnimationsEnabled' in existingData &&
+    typeof existingData.loadingAnimationsEnabled !== 'boolean'
+  ) {
+    repairPayload.loadingAnimationsEnabled = deleteField();
+    needsRepair = true;
+  }
+  if (
+    'loadingLightweightMode' in existingData &&
+    typeof existingData.loadingLightweightMode !== 'boolean'
+  ) {
+    repairPayload.loadingLightweightMode = deleteField();
+    needsRepair = true;
+  }
+
+  if (
+    'level' in existingData &&
+    (typeof existingData.level !== 'number' ||
+      !Number.isFinite(existingData.level) ||
+      existingData.level < 1 ||
+      existingData.level > 999)
+  ) {
+    const rawLv = Number(existingData.level);
+    repairPayload.level =
+      Number.isFinite(rawLv) && rawLv >= 1 ? Math.min(999, Math.floor(rawLv)) : 1;
+    if (!('xp' in existingData) || typeof existingData.xp !== 'number' || existingData.xp < 0) {
+      repairPayload.xp = 0;
+    }
+    needsRepair = true;
+  }
+  if (
+    'xp' in existingData &&
+    (typeof existingData.xp !== 'number' || !Number.isFinite(existingData.xp) || existingData.xp < 0)
+  ) {
+    repairPayload.xp = 0;
+    needsRepair = true;
+  }
+
+  const NON_NEGATIVE_NUMBER_FIELDS = [
+    'streakCurrent',
+    'streakLongest',
+    'totalEpisodesCompleted',
+    'todayEpisodesCompleted',
+    'totalWatchSeconds',
+    'todayWatchSeconds',
+    'checkinStreak',
+    'totalCheckins',
+    'coins',
+  ] as const;
+  for (const numField of NON_NEGATIVE_NUMBER_FIELDS) {
+    if (numField in existingData) {
+      const val = existingData[numField];
+      if (typeof val !== 'number' || !Number.isFinite(val) || val < 0) {
+        repairPayload[numField] = 0;
+        needsRepair = true;
+      }
+    }
+  }
+
+  const LIST_FIELDS: Array<{ key: string; max: number }> = [
+    { key: 'streakWatchedDays', max: 400 },
+    { key: 'watchedAnimeIds', max: 500 },
+    { key: 'unlockedAchievements', max: 30 },
+    { key: 'xpStreakMilestones', max: 10 },
+    { key: 'favoriteAnimeIds', max: 200 },
+    { key: 'favoriteGenres', max: 20 },
+  ];
+  for (const { key, max } of LIST_FIELDS) {
+    if (key in existingData) {
+      const val = existingData[key];
+      if (!Array.isArray(val)) {
+        repairPayload[key] = deleteField();
+        needsRepair = true;
+      } else if (key === 'favoriteAnimeIds') {
+        const cleaned = Array.from(
+          new Set(
+            val
+              .map((id) => (typeof id === 'number' ? id : typeof id === 'string' && /^\d+$/.test(id.trim()) ? Number(id.trim()) : NaN))
+              .filter((id): id is number => typeof id === 'number' && Number.isFinite(id) && id > 0)
+          )
+        ).slice(-max);
+        if (cleaned.length !== val.length || cleaned.some((id, idx) => val[idx] !== id)) {
+          repairPayload[key] = cleaned;
+          needsRepair = true;
+        }
+      } else if (key === 'favoriteGenres') {
+        const cleaned = val
+          .filter((g): g is string => typeof g === 'string' && g.trim().length > 0 && g.length <= 40)
+          .slice(-max);
+        if (cleaned.length !== val.length) {
+          repairPayload[key] = cleaned;
+          needsRepair = true;
+        }
+      } else if (val.length > max) {
+        repairPayload[key] = val.slice(-max);
+        needsRepair = true;
+      }
+    }
+  }
+
+  // Normalize unlockedAchievements & achievementUnlockDates so legacy IDs align with Firestore rules
+  const { unlockedAchievements: normUnlocked, achievementUnlockDates: normDates } =
+    normalizeAchievementList(existingData.unlockedAchievements, existingData.achievementUnlockDates);
+  const cappedUnlocked = normUnlocked.slice(0, 30);
+
+  if ('unlockedAchievements' in existingData) {
+    const rawUnlocked = existingData.unlockedAchievements;
+    if (
+      !Array.isArray(rawUnlocked) ||
+      cappedUnlocked.length !== rawUnlocked.length ||
+      cappedUnlocked.some((id, idx) => rawUnlocked[idx] !== id)
+    ) {
+      repairPayload.unlockedAchievements = cappedUnlocked;
+      needsRepair = true;
+    }
+  }
+
+  if ('achievementUnlockDates' in existingData) {
+    const mapVal = existingData.achievementUnlockDates;
+    if (!mapVal || typeof mapVal !== 'object' || Array.isArray(mapVal)) {
+      repairPayload.achievementUnlockDates = deleteField();
+      needsRepair = true;
+    } else {
+      const entries = Object.entries(normDates).slice(0, 30);
+      const cappedDates = Object.fromEntries(entries);
+      const rawEntries = Object.entries(mapVal as Record<string, unknown>);
+      const differs =
+        rawEntries.length !== entries.length ||
+        entries.some(([k, v]) => (mapVal as Record<string, unknown>)[k] !== v);
+      if (differs || rawEntries.length > 30) {
+        repairPayload.achievementUnlockDates = cappedDates;
+        needsRepair = true;
+      }
+    }
+  }
+
+  if ('equippedBadges' in existingData) {
+    if (!Array.isArray(existingData.equippedBadges)) {
+      repairPayload.equippedBadges = [];
+      needsRepair = true;
+    } else {
+      const rawBadges = existingData.equippedBadges as unknown[];
+      const evalStats: UserWatchStats = {
+        streakCurrent: Number(repairPayload.streakCurrent ?? existingData.streakCurrent ?? 0) || 0,
+        streakLongest: Number(repairPayload.streakLongest ?? existingData.streakLongest ?? 0) || 0,
+        streakWatchedDays: [],
+        totalEpisodesCompleted:
+          Number(repairPayload.totalEpisodesCompleted ?? existingData.totalEpisodesCompleted ?? 0) || 0,
+        todayEpisodesCompleted:
+          Number(repairPayload.todayEpisodesCompleted ?? existingData.todayEpisodesCompleted ?? 0) || 0,
+        totalWatchSeconds:
+          Number(repairPayload.totalWatchSeconds ?? existingData.totalWatchSeconds ?? 0) || 0,
+        todayWatchSeconds:
+          Number(repairPayload.todayWatchSeconds ?? existingData.todayWatchSeconds ?? 0) || 0,
+        watchedAnimeIds: Array.isArray(existingData.watchedAnimeIds)
+          ? existingData.watchedAnimeIds.filter((x): x is string => typeof x === 'string')
+          : [],
+        dailyWatchSeconds: {},
+        unlockedAchievements: cappedUnlocked,
+        achievementUnlockDates: {},
+      };
+      const validOnly = Array.from(
+        new Set(
+          rawBadges.filter(
+            (id): id is string => typeof id === 'string' && VALID_PROFILE_BADGE_IDS.has(id)
+          )
+        )
+      ).slice(0, MAX_EQUIPPED_BADGES);
+      const normalizedBadges = isAdminClaim
+        ? validOnly
+        : normalizeEquippedBadges(validOnly, evalStats, false);
+
+      if (
+        normalizedBadges.length !== rawBadges.length ||
+        normalizedBadges.some((id, idx) => rawBadges[idx] !== id)
+      ) {
+        // When updating equippedBadges, Firestore rules check unlockedAchievements on existing() OR stat eligibility on incoming()
+        const rawExistingUnlocked = new Set<string>(
+          Array.isArray(existingData.unlockedAchievements)
+            ? existingData.unlockedAchievements.filter((id): id is string => typeof id === 'string')
+            : []
+        );
+        const safeOnUpdate = isAdminClaim
+          ? normalizedBadges
+          : normalizedBadges.filter(
+              (id) => rawExistingUnlocked.has(id) || isStatEligibleForBadgeRule(evalStats, id)
+            );
+        repairPayload.equippedBadges = safeOnUpdate;
+        needsRepair = true;
+      }
+    }
+  }
+
+  return { repairPayload, needsRepair };
 }
 
 let socialLoginInitPromise: Promise<void> | null = null;
@@ -272,6 +779,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(!isFirebaseConfigured);
+  const [authSessionRevision, setAuthSessionRevision] = useState(0);
   const [isAdmin, setIsAdmin] = useState(false);
   const [sessionPrefs, setSessionPrefs] = useState<UserPreferences>(DEFAULT_SIGNED_OUT_PREFERENCES);
 
@@ -302,6 +810,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     profileLoaded: false,
   });
   const claimedXpSessionKeysRef = useRef<Set<string>>(new Set());
+  const xpHistoryRef = useRef<XpHistoryItem[]>([]);
+  xpHistoryRef.current = xpHistory;
 
   const cloudWatchStatsRef = useRef<UserWatchStats>(cloudWatchStats);
   cloudWatchStatsRef.current = cloudWatchStats;
@@ -522,115 +1032,84 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const storedForUser = getStoredWatchStats(firebaseUser.uid);
         cloudWatchStatsRef.current = storedForUser;
         setCloudWatchStats(storedForUser);
+        setAuthSessionRevision((v) => v + 1);
       }
+    });
 
-      // Verify Admin privileges strictly via Firebase Admin authorization (custom claims + backend verification)
-      if (firebaseUser.emailVerified) {
-        try {
-          const tokenResult = await firebaseUser.getIdTokenResult();
-          if (auth?.currentUser?.uid !== firebaseUser.uid) return;
+    return () => unsub();
+  }, []);
+
+  useEffect(() => {
+    if (!authReady) return;
+    const activeUser = auth?.currentUser || user;
+    if (!activeUser || !activeUser.emailVerified) {
+      setIsAdmin(false);
+      return;
+    }
+
+    let cancelled = false;
+    const firebaseUser = activeUser;
+
+    // Ensure ID token claims reflect verified email & verify Admin privileges
+    (async () => {
+      try {
+        let tokenResult = await firebaseUser.getIdTokenResult();
+        if (cancelled || auth?.currentUser?.uid !== firebaseUser.uid) return;
+        if (tokenResult?.claims?.email_verified !== true) {
+          tokenResult = await firebaseUser.getIdTokenResult(true);
+          if (cancelled || auth?.currentUser?.uid !== firebaseUser.uid) return;
+        }
 
           if (tokenResult?.claims?.admin === true) {
             setIsAdmin(true);
           } else {
-            const adminRes = await fetch(resolveApiUrl('/api/auth/admin-status'), {
+            fetch(resolveApiUrl('/api/auth/admin-status'), {
               method: 'GET',
               headers: {
                 Authorization: `Bearer ${tokenResult.token}`,
               },
-            });
-            if (auth?.currentUser?.uid !== firebaseUser.uid) return;
-
-            if (adminRes.ok) {
-              const adminJson = (await adminRes.json()) as {
-                isAdmin?: boolean;
-                claimSynced?: boolean;
-              };
-              const authorized = adminJson.isAdmin === true;
-              setIsAdmin(authorized);
-              if (authorized && adminJson.claimSynced) {
-                await firebaseUser.getIdTokenResult(true).catch(() => {});
-              }
-            } else {
-              setIsAdmin(false);
-            }
+            })
+              .then(async (adminRes) => {
+                if (auth?.currentUser?.uid !== firebaseUser.uid) return;
+                if (adminRes.ok) {
+                  const adminJson = (await adminRes.json()) as {
+                    isAdmin?: boolean;
+                    claimSynced?: boolean;
+                  };
+                  const authorized = adminJson.isAdmin === true;
+                  setIsAdmin(authorized);
+                  if (authorized && adminJson.claimSynced) {
+                    await firebaseUser.getIdTokenResult(true).catch(() => {});
+                  }
+                } else {
+                  setIsAdmin(false);
+                }
+              })
+              .catch(() => {
+                if (auth?.currentUser?.uid === firebaseUser.uid) {
+                  setIsAdmin(false);
+                }
+              });
           }
         } catch {
-          if (auth?.currentUser?.uid === firebaseUser.uid) {
+          if (!cancelled && auth?.currentUser?.uid === firebaseUser.uid) {
             setIsAdmin(false);
           }
         }
-      } else {
-        setIsAdmin(false);
-      }
+      })();
 
       if (db && firebaseUser.emailVerified) {
         const userRef = doc(db, 'users', firebaseUser.uid);
         const todayKey = getTodayUtcKey();
-        const ALLOWED_PROFILE_KEYS = new Set([
-          'uid',
-          'displayName',
-          'email',
-          'photoURL',
-          'bannerURL',
-          'preferredAudio',
-          'autoNext',
-          'lastActiveDay',
-          'lastActiveAt',
-          'createdAt',
-          'updatedAt',
-          'theme',
-          'streakCurrent',
-          'streakLongest',
-          'streakLastWatchedDate',
-          'streakWatchedDays',
-          'totalEpisodesCompleted',
-          'todayEpisodesCompleted',
-          'todayCompletedDate',
-          'totalWatchSeconds',
-          'todayWatchSeconds',
-          'todayWatchDate',
-          'watchedAnimeIds',
-          'unlockedAchievements',
-          'achievementUnlockDates',
-          'equippedBadges',
-          'xp',
-          'level',
-          'lastLoginXpDay',
-          'lastGoalXpDay',
-          'xpStreakMilestones',
-          'xpUpdatedAt',
-          'equippedFrame',
-          'checkinStreak',
-          'lastCheckinDate',
-          'totalCheckins',
-          'coins',
-          'loadingTheme',
-          'loadingAnimationsEnabled',
-          'loadingLightweightMode',
-        ]);
-        const VALID_THEMES = new Set([
-          'midnight-purple',
-          'deep-black',
-          'ocean-blue',
-          'crimson-red',
-          'emerald-green',
-          'rose-pink',
-          'amoled-black',
-        ]);
-        const DATE_KEY_FIELDS = [
-          'lastActiveDay',
-          'streakLastWatchedDate',
-          'todayCompletedDate',
-          'todayWatchDate',
-          'lastLoginXpDay',
-          'lastGoalXpDay',
-        ] as const;
-        const DATE_RE = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
-        const VALID_BADGE_IDS = new Set<string>(ACHIEVEMENT_BADGES.map((b) => b.id));
 
-        const ensureProfile = async () => {
+        const ensureProfile = async (isRetry = false): Promise<void> => {
           try {
+            const tokenRes = await firebaseUser.getIdTokenResult().catch(() => null);
+            if (tokenRes && tokenRes.claims?.email_verified !== true) {
+              await firebaseUser.getIdToken(true).catch(() => {});
+            }
+            const isAdminClaim = tokenRes?.claims?.admin === true;
+
             let snap: Awaited<ReturnType<typeof getDoc>> | null = null;
             let resolvedFromServer = false;
             try {
@@ -645,12 +1124,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 return;
               }
               const safeName = (firebaseUser.displayName?.trim() || 'Anime Fan').slice(0, 80);
+              const kurostreamId = generateKuroStreamId(firebaseUser.uid);
               const payload: Record<string, unknown> = {
                 uid: firebaseUser.uid,
                 displayName: safeName,
                 preferredAudio: 'sub',
                 autoNext: true,
                 equippedBadges: [],
+                kurostreamId,
+                status: 'Ready for legendary anime marathons!',
+                defaultQuality: 'auto',
+                themeColor: 'purple',
+                preferredLanguage: 'sub',
+                favoriteGenres: ['Action', 'Romance', 'Fantasy'],
+                favoriteAnimeIds: [],
                 lastActiveDay: todayKey,
                 lastActiveAt: serverTimestamp(),
                 createdAt: serverTimestamp(),
@@ -663,212 +1150,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 payload.photoURL = firebaseUser.photoURL.slice(0, 500);
               }
               await setDoc(userRef, payload);
+              return;
             } else {
               const existingData = snap.data() as Record<string, unknown>;
-              const repairPayload: Record<string, unknown> = {};
-              let needsRepair = false;
-
-              // 1. Strip any unknown/deprecated legacy keys that would fail strict schema rules
-              for (const key of Object.keys(existingData)) {
-                if (!ALLOWED_PROFILE_KEYS.has(key)) {
-                  repairPayload[key] = deleteField();
-                  needsRepair = true;
-                }
-              }
-
-              // 2. Backfill or sanitize required fields
-              if (existingData.uid !== firebaseUser.uid) {
-                repairPayload.uid = firebaseUser.uid;
-                needsRepair = true;
-              }
-              if (
-                typeof existingData.displayName !== 'string' ||
-                existingData.displayName.trim().length < 1 ||
-                existingData.displayName.length > 80
-              ) {
-                const rawName =
-                  typeof existingData.displayName === 'string' && existingData.displayName.trim()
-                    ? existingData.displayName.trim()
-                    : firebaseUser.displayName?.trim() || 'Anime Fan';
-                repairPayload.displayName = rawName.slice(0, 80);
-                needsRepair = true;
-              }
-              if (
-                existingData.preferredAudio !== 'sub' &&
-                existingData.preferredAudio !== 'dub' &&
-                existingData.preferredAudio !== 'hindi'
-              ) {
-                repairPayload.preferredAudio = 'sub';
-                needsRepair = true;
-              }
-              if (typeof existingData.autoNext !== 'boolean') {
-                repairPayload.autoNext = true;
-                needsRepair = true;
-              }
-              if (!existingData.createdAt) {
-                repairPayload.createdAt = serverTimestamp();
-                needsRepair = true;
-              }
-
-              // 3. Sanitize optional fields if malformed (e.g., null, wrong type, oversized, invalid regex)
+              const { repairPayload, needsRepair } = buildUserProfileRepairPatch(
+                existingData,
+                firebaseUser,
+                isAdminClaim,
+                todayKey
+              );
               const authEmail = firebaseUser.email?.trim().slice(0, 160);
-              if (authEmail) {
-                if (
-                  typeof existingData.email !== 'string' ||
-                  existingData.email.toLowerCase() !== authEmail.toLowerCase()
-                ) {
-                  repairPayload.email = authEmail;
-                  needsRepair = true;
-                }
-              } else if ('email' in existingData && typeof existingData.email !== 'string') {
-                repairPayload.email = deleteField();
-                needsRepair = true;
-              }
-
-              if ('photoURL' in existingData) {
-                if (
-                  typeof existingData.photoURL !== 'string' ||
-                  existingData.photoURL.startsWith('data:') ||
-                  existingData.photoURL.startsWith('blob:') ||
-                  existingData.photoURL.length > 500
-                ) {
-                  repairPayload.photoURL = deleteField();
-                  needsRepair = true;
-                }
-              }
-              if ('bannerURL' in existingData) {
-                if (
-                  typeof existingData.bannerURL !== 'string' ||
-                  existingData.bannerURL.startsWith('data:') ||
-                  existingData.bannerURL.startsWith('blob:') ||
-                  existingData.bannerURL.length > 500
-                ) {
-                  repairPayload.bannerURL = deleteField();
-                  needsRepair = true;
-                }
-              }
-              if (
-                'theme' in existingData &&
-                (typeof existingData.theme !== 'string' || !VALID_THEMES.has(existingData.theme))
-              ) {
-                repairPayload.theme = deleteField();
-                needsRepair = true;
-              }
-
-              for (const dateField of DATE_KEY_FIELDS) {
-                if (dateField in existingData) {
-                  const val = existingData[dateField];
-                  if (typeof val !== 'string' || !DATE_RE.test(val)) {
-                    repairPayload[dateField] =
-                      dateField === 'lastActiveDay' ? todayKey : deleteField();
-                    needsRepair = true;
-                  }
-                }
-              }
-
-              if ('lastActiveAt' in existingData && !(existingData.lastActiveAt instanceof Timestamp)) {
-                repairPayload.lastActiveAt = serverTimestamp();
-                needsRepair = true;
-              }
-              if ('xpUpdatedAt' in existingData && !(existingData.xpUpdatedAt instanceof Timestamp)) {
-                repairPayload.xpUpdatedAt = deleteField();
-                needsRepair = true;
-              }
-              if (
-                'level' in existingData &&
-                (typeof existingData.level !== 'number' ||
-                  !Number.isFinite(existingData.level) ||
-                  existingData.level < 1 ||
-                  existingData.level > 999)
-              ) {
-                const rawLv = Number(existingData.level);
-                repairPayload.level =
-                  Number.isFinite(rawLv) && rawLv >= 1 ? Math.min(999, Math.floor(rawLv)) : 1;
-                if (!('xp' in existingData) || typeof existingData.xp !== 'number' || existingData.xp < 0) {
-                  repairPayload.xp = 0;
-                }
-                needsRepair = true;
-              }
-              if (
-                'xp' in existingData &&
-                (typeof existingData.xp !== 'number' || !Number.isFinite(existingData.xp) || existingData.xp < 0)
-              ) {
-                repairPayload.xp = 0;
-                needsRepair = true;
-              }
-              if ('equippedBadges' in existingData) {
-                if (!Array.isArray(existingData.equippedBadges)) {
-                  repairPayload.equippedBadges = [];
-                  needsRepair = true;
-                } else {
-                  const rawBadges = existingData.equippedBadges as unknown[];
-                  const filtered = Array.from(
-                    new Set(
-                      rawBadges.filter(
-                        (id): id is string => typeof id === 'string' && VALID_BADGE_IDS.has(id)
-                      )
-                    )
-                  ).slice(0, MAX_EQUIPPED_BADGES);
-                  if (
-                    filtered.length !== rawBadges.length ||
-                    filtered.some((id, idx) => rawBadges[idx] !== id)
-                  ) {
-                    repairPayload.equippedBadges = filtered;
-                    needsRepair = true;
-                  }
-                }
-              }
-
-              const NON_NEGATIVE_NUMBER_FIELDS = [
-                'streakCurrent',
-                'streakLongest',
-                'totalEpisodesCompleted',
-                'todayEpisodesCompleted',
-                'totalWatchSeconds',
-                'todayWatchSeconds',
-              ] as const;
-              for (const numField of NON_NEGATIVE_NUMBER_FIELDS) {
-                if (numField in existingData) {
-                  const val = existingData[numField];
-                  if (typeof val !== 'number' || !Number.isFinite(val) || val < 0) {
-                    repairPayload[numField] = 0;
-                    needsRepair = true;
-                  }
-                }
-              }
-
-              const LIST_FIELDS: Array<{ key: string; max: number }> = [
-                { key: 'streakWatchedDays', max: 400 },
-                { key: 'watchedAnimeIds', max: 500 },
-                { key: 'unlockedAchievements', max: 30 },
-                { key: 'xpStreakMilestones', max: 10 },
-              ];
-              for (const { key, max } of LIST_FIELDS) {
-                if (key in existingData) {
-                  const val = existingData[key];
-                  if (!Array.isArray(val)) {
-                    repairPayload[key] = deleteField();
-                    needsRepair = true;
-                  } else if (val.length > max) {
-                    repairPayload[key] = val.slice(-max);
-                    needsRepair = true;
-                  }
-                }
-              }
-
-              if ('achievementUnlockDates' in existingData) {
-                const mapVal = existingData.achievementUnlockDates;
-                if (!mapVal || typeof mapVal !== 'object' || Array.isArray(mapVal)) {
-                  repairPayload.achievementUnlockDates = deleteField();
-                  needsRepair = true;
-                } else {
-                  const entries = Object.entries(mapVal as Record<string, unknown>);
-                  if (entries.length > 30) {
-                    repairPayload.achievementUnlockDates = Object.fromEntries(entries.slice(0, 30));
-                    needsRepair = true;
-                  }
-                }
-              }
 
               // Update activity timestamp at most once per 5 minutes per browser session
               let shouldPing = true;
@@ -915,16 +1206,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               }
             }
           } catch (err) {
+            const code = (err as { code?: string } | null)?.code || '';
+            if (!isRetry && code === 'permission-denied' && auth?.currentUser?.uid === firebaseUser.uid) {
+              await firebaseUser.getIdToken(true).catch(() => {});
+              return ensureProfile(true);
+            }
             logFirestoreError(err, OperationType.WRITE, `users/${firebaseUser.uid}`);
           }
         };
         profileReadyPromiseRef.current = ensureProfile();
-        await profileReadyPromiseRef.current;
+        void profileReadyPromiseRef.current;
       }
-    });
 
-    return () => unsub();
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [authReady, user?.uid, authSessionRevision]);
 
   useEffect(() => {
     if (!authReady || !user || !user.emailVerified || !db) return;
@@ -962,6 +1259,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             loadingTheme: typeof d.loadingTheme === 'string' ? (d.loadingTheme as 'default' | DynamicLoadingStyleId) : 'purple-galaxy',
             loadingAnimationsEnabled: typeof d.loadingAnimationsEnabled === 'boolean' ? d.loadingAnimationsEnabled : true,
             loadingLightweightMode: typeof d.loadingLightweightMode === 'boolean' ? d.loadingLightweightMode : false,
+            kurostreamId: typeof d.kurostreamId === 'string' ? d.kurostreamId : `KS-${user.uid.substring(0, 6).toUpperCase()}`,
+            status: typeof d.status === 'string' ? d.status : 'Ready for anime!',
+            defaultQuality: ['auto', '360p', '480p', '720p', '1080p'].includes(d.defaultQuality as string) ? d.defaultQuality : 'auto',
+            themeColor: ['purple', 'red', 'blue', 'pink', 'gold', 'cyan', 'emerald'].includes(d.themeColor as string) ? d.themeColor : 'purple',
+            preferredLanguage: ['sub', 'dub', 'hindi', 'bengali'].includes(d.preferredLanguage as string) ? d.preferredLanguage : 'sub',
+            favoriteGenres: Array.isArray(d.favoriteGenres) ? d.favoriteGenres : ['Action', 'Romance', 'Fantasy'],
+            favoriteAnimeIds: Array.isArray(d.favoriteAnimeIds) ? d.favoriteAnimeIds : [],
           });
 
           const { unlockedAchievements, achievementUnlockDates } = normalizeAchievementList(
@@ -1172,7 +1476,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       unsubXpHist();
       unsubCharFav();
     };
-  }, [authReady, user]);
+  }, [authReady, user, authSessionRevision]);
 
   const clearAuthMessages = useCallback(() => {
     setAuthError(null);
@@ -1364,6 +1668,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       await auth.currentUser.getIdToken(true);
       setUser(auth.currentUser);
       if (auth.currentUser.emailVerified) {
+        setAuthSessionRevision((v) => v + 1);
         setAuthNotice('Email verified! Cloud sync is now active.');
         setIsAuthModalOpen(false);
         prepareFreshLoginVpnNotice();
@@ -1482,6 +1787,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (!user || !user.emailVerified || isAdmin) return null;
       const safeKey = params.eventKey.replace(/[^a-zA-Z0-9_\-]/g, '_').slice(0, 128);
       if (claimedXpSessionKeysRef.current.has(safeKey)) return null;
+      if (xpHistoryRef.current.some((entry) => entry.eventKey === safeKey || entry.id === safeKey)) {
+        claimedXpSessionKeysRef.current.add(safeKey);
+        return null;
+      }
       claimedXpSessionKeysRef.current.add(safeKey);
 
       const idToken = await getIdToken(false);
@@ -1810,6 +2119,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const hasDisplayNamePatch = patch.displayName !== undefined;
       const hasPhotoPatch = patch.photoURL !== undefined;
       const hasBannerPatch = patch.bannerURL !== undefined;
+      const hasProfileSaveFields =
+        hasDisplayNamePatch ||
+        hasPhotoPatch ||
+        hasBannerPatch ||
+        patch.status !== undefined ||
+        patch.defaultQuality !== undefined ||
+        patch.themeColor !== undefined ||
+        patch.preferredLanguage !== undefined ||
+        patch.favoriteGenres !== undefined ||
+        patch.favoriteAnimeIds !== undefined ||
+        patch.kurostreamId !== undefined;
 
       let validatedName: string | undefined;
       if (hasDisplayNamePatch) {
@@ -1846,8 +2166,44 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         ? validateStoredImageUrl(patch.bannerURL || '', 'Profile banner')
         : undefined;
 
-      if (user && !user.emailVerified) {
-        if (hasDisplayNamePatch || hasPhotoPatch || hasBannerPatch) {
+      const validatedStatus =
+        patch.status !== undefined ? String(patch.status).trim().slice(0, 100) : undefined;
+      const validatedKuroStreamId =
+        patch.kurostreamId !== undefined ? String(patch.kurostreamId).trim().slice(0, 32) : undefined;
+      const validatedQuality =
+        patch.defaultQuality && ['auto', '360p', '480p', '720p', '1080p'].includes(patch.defaultQuality)
+          ? patch.defaultQuality
+          : undefined;
+      const validatedThemeColor =
+        patch.themeColor && ['purple', 'red', 'blue', 'pink', 'gold', 'cyan', 'emerald'].includes(patch.themeColor)
+          ? patch.themeColor
+          : undefined;
+      const validatedPreferredLanguage =
+        patch.preferredLanguage && ['sub', 'dub', 'hindi', 'bengali'].includes(patch.preferredLanguage)
+          ? patch.preferredLanguage
+          : undefined;
+      const validatedFavoriteGenres =
+        Array.isArray(patch.favoriteGenres)
+          ? Array.from(new Set(patch.favoriteGenres.map((g) => String(g).trim()).filter(Boolean))).slice(0, 20)
+          : undefined;
+      const validatedFavoriteAnimeIds =
+        Array.isArray(patch.favoriteAnimeIds)
+          ? Array.from(
+              new Set(
+                patch.favoriteAnimeIds
+                  .map((id) => Number(id))
+                  .filter((id) => Number.isFinite(id) && id > 0)
+              )
+            ).slice(0, 200)
+          : undefined;
+
+      const activeUser = auth?.currentUser || user;
+      if (activeUser && !activeUser.emailVerified) {
+        await activeUser.reload().catch(() => {});
+      }
+
+      if (activeUser && !activeUser.emailVerified) {
+        if (hasProfileSaveFields) {
           setAuthError(null);
           setAuthNotice('Please verify your email address before saving profile changes.');
           setIsAuthModalOpen(true);
@@ -1855,47 +2211,123 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
       }
 
-      if (user && user.emailVerified && db) {
-        const path = `users/${user.uid}`;
-        try {
+      if (activeUser && activeUser.emailVerified && db) {
+        const path = `users/${activeUser.uid}`;
+        const writeToFirestore = async () => {
+          const tokenResult = await activeUser.getIdTokenResult().catch(() => null);
+          if (tokenResult && tokenResult.claims?.email_verified !== true) {
+            await activeUser.getIdToken(true).catch(() => {});
+          }
+
           await profileReadyPromiseRef.current.catch(() => {});
 
-          const updatePayload: Record<string, unknown> = {
+          const userDocRef = doc(db!, path);
+          let existingSnap: Awaited<ReturnType<typeof getDoc>> | null = null;
+          try {
+            existingSnap = await getDocFromServer(userDocRef);
+          } catch {
+            existingSnap = await getDoc(userDocRef);
+          }
+
+          const patchFields: Record<string, unknown> = {
             updatedAt: serverTimestamp(),
           };
-          if (validatedName !== undefined) updatePayload.displayName = validatedName;
-          if (validatedPhoto !== undefined) updatePayload.photoURL = validatedPhoto;
-          if (validatedBanner !== undefined) updatePayload.bannerURL = validatedBanner;
-          if (patch.preferredAudio) updatePayload.preferredAudio = patch.preferredAudio;
-          if (typeof patch.autoNext === 'boolean') updatePayload.autoNext = patch.autoNext;
-          if (patch.theme) updatePayload.theme = patch.theme;
-          if (patch.loadingTheme !== undefined) updatePayload.loadingTheme = patch.loadingTheme;
-          if (typeof patch.loadingAnimationsEnabled === 'boolean') updatePayload.loadingAnimationsEnabled = patch.loadingAnimationsEnabled;
-          if (typeof patch.loadingLightweightMode === 'boolean') updatePayload.loadingLightweightMode = patch.loadingLightweightMode;
+          if (validatedName !== undefined) patchFields.displayName = validatedName;
+          if (validatedPhoto !== undefined) patchFields.photoURL = validatedPhoto;
+          if (validatedBanner !== undefined) patchFields.bannerURL = validatedBanner;
+          if (patch.preferredAudio) patchFields.preferredAudio = patch.preferredAudio;
+          if (typeof patch.autoNext === 'boolean') patchFields.autoNext = patch.autoNext;
+          if (patch.theme) patchFields.theme = patch.theme;
+          if (patch.loadingTheme !== undefined) patchFields.loadingTheme = patch.loadingTheme;
+          if (typeof patch.loadingAnimationsEnabled === 'boolean') {
+            patchFields.loadingAnimationsEnabled = patch.loadingAnimationsEnabled;
+          }
+          if (typeof patch.loadingLightweightMode === 'boolean') {
+            patchFields.loadingLightweightMode = patch.loadingLightweightMode;
+          }
+          if (validatedKuroStreamId !== undefined) patchFields.kurostreamId = validatedKuroStreamId;
+          if (validatedStatus !== undefined) patchFields.status = validatedStatus;
+          if (validatedQuality !== undefined) patchFields.defaultQuality = validatedQuality;
+          if (validatedThemeColor !== undefined) patchFields.themeColor = validatedThemeColor;
+          if (validatedPreferredLanguage !== undefined) {
+            patchFields.preferredLanguage = validatedPreferredLanguage;
+          }
+          if (validatedFavoriteGenres !== undefined) {
+            patchFields.favoriteGenres = validatedFavoriteGenres;
+          }
+          if (validatedFavoriteAnimeIds !== undefined) {
+            patchFields.favoriteAnimeIds = validatedFavoriteAnimeIds;
+          }
 
-          const userDocRef = doc(db, path);
+          const buildCreatePayload = (): Record<string, unknown> => {
+            const createPayload: Record<string, unknown> = {
+              uid: activeUser.uid,
+              displayName: validatedName || activeUser.displayName?.trim().slice(0, 80) || 'Anime Fan',
+              preferredAudio: patch.preferredAudio || 'sub',
+              autoNext: typeof patch.autoNext === 'boolean' ? patch.autoNext : true,
+              equippedBadges: [],
+              kurostreamId: validatedKuroStreamId || generateKuroStreamId(activeUser.uid),
+              status: 'Ready for legendary anime marathons!',
+              defaultQuality: 'auto',
+              themeColor: 'purple',
+              preferredLanguage: 'sub',
+              favoriteGenres: ['Action', 'Romance', 'Fantasy'],
+              favoriteAnimeIds: [],
+              lastActiveDay: getTodayUtcKey(),
+              lastActiveAt: serverTimestamp(),
+              createdAt: serverTimestamp(),
+              ...patchFields,
+            };
+            if (activeUser.email && activeUser.email.trim()) {
+              createPayload.email = activeUser.email.trim().slice(0, 160);
+            }
+            if (validatedPhoto) {
+              createPayload.photoURL = validatedPhoto;
+            } else if (activeUser.photoURL) {
+              createPayload.photoURL = activeUser.photoURL.slice(0, 500);
+            }
+            return createPayload;
+          };
+
+          if (!existingSnap.exists()) {
+            await setDoc(userDocRef, buildCreatePayload());
+          } else {
+            const existingData = existingSnap.data() as Record<string, unknown>;
+            const isAdminClaim = tokenResult?.claims?.admin === true;
+            const { repairPayload } = buildUserProfileRepairPatch(
+              existingData,
+              activeUser,
+              isAdminClaim,
+              getTodayUtcKey()
+            );
+            const safeUpdatePayload: Record<string, unknown> = {
+              ...repairPayload,
+              ...patchFields,
+              updatedAt: serverTimestamp(),
+            };
+            try {
+              await updateDoc(userDocRef, safeUpdatePayload);
+            } catch (updateErr) {
+              const updateCode = (updateErr as { code?: string } | null)?.code || '';
+              if (updateCode === 'not-found') {
+                await setDoc(userDocRef, buildCreatePayload());
+              } else {
+                throw updateErr;
+              }
+            }
+          }
+        };
+
+        try {
           try {
-            await updateDoc(userDocRef, updatePayload);
-          } catch (updateErr) {
-            const errCode = (updateErr as { code?: string } | null)?.code || '';
-            if (errCode === 'not-found') {
-              await setDoc(userDocRef, {
-                uid: user.uid,
-                displayName: validatedName || user.displayName?.trim() || 'Anime Fan',
-                preferredAudio: patch.preferredAudio || 'sub',
-                autoNext: typeof patch.autoNext === 'boolean' ? patch.autoNext : true,
-                ...(user.email ? { email: user.email.trim().slice(0, 160) } : {}),
-                ...(validatedPhoto ? { photoURL: validatedPhoto } : {}),
-                ...(validatedBanner ? { bannerURL: validatedBanner } : {}),
-                ...(patch.theme ? { theme: patch.theme } : {}),
-                ...(patch.loadingTheme !== undefined ? { loadingTheme: patch.loadingTheme } : {}),
-                ...(patch.loadingAnimationsEnabled !== undefined ? { loadingAnimationsEnabled: patch.loadingAnimationsEnabled } : {}),
-                ...(patch.loadingLightweightMode !== undefined ? { loadingLightweightMode: patch.loadingLightweightMode } : {}),
-                createdAt: serverTimestamp(),
-                updatedAt: serverTimestamp(),
-              });
+            await writeToFirestore();
+          } catch (firstErr) {
+            const firstCode = (firstErr as { code?: string } | null)?.code || '';
+            if (firstCode === 'permission-denied') {
+              await activeUser.getIdToken(true).catch(() => {});
+              await writeToFirestore();
             } else {
-              throw updateErr;
+              throw firstErr;
             }
           }
 
@@ -1922,7 +2354,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               }
             }
 
-            void syncAuthorCommunityProfiles(user.uid, {
+            void syncAuthorCommunityProfiles(activeUser.uid, {
               authorName: validatedName,
               authorAvatar: validatedPhoto,
             });
@@ -1937,15 +2369,30 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             ...(typeof patch.autoNext === 'boolean' ? { autoNext: patch.autoNext } : {}),
             ...(patch.theme ? { theme: patch.theme } : {}),
             ...(patch.loadingTheme !== undefined ? { loadingTheme: patch.loadingTheme } : {}),
-            ...(patch.loadingAnimationsEnabled !== undefined ? { loadingAnimationsEnabled: patch.loadingAnimationsEnabled } : {}),
-            ...(patch.loadingLightweightMode !== undefined ? { loadingLightweightMode: patch.loadingLightweightMode } : {}),
+            ...(typeof patch.loadingAnimationsEnabled === 'boolean'
+              ? { loadingAnimationsEnabled: patch.loadingAnimationsEnabled }
+              : {}),
+            ...(typeof patch.loadingLightweightMode === 'boolean'
+              ? { loadingLightweightMode: patch.loadingLightweightMode }
+              : {}),
+            ...(validatedKuroStreamId !== undefined ? { kurostreamId: validatedKuroStreamId } : {}),
+            ...(validatedStatus !== undefined ? { status: validatedStatus } : {}),
+            ...(validatedQuality !== undefined ? { defaultQuality: validatedQuality } : {}),
+            ...(validatedThemeColor !== undefined ? { themeColor: validatedThemeColor } : {}),
+            ...(validatedPreferredLanguage !== undefined
+              ? { preferredLanguage: validatedPreferredLanguage }
+              : {}),
+            ...(validatedFavoriteGenres !== undefined ? { favoriteGenres: validatedFavoriteGenres } : {}),
+            ...(validatedFavoriteAnimeIds !== undefined
+              ? { favoriteAnimeIds: validatedFavoriteAnimeIds }
+              : {}),
           }));
         } catch (err) {
           logFirestoreError(err, OperationType.UPDATE, path);
           const code = (err as { code?: string } | null)?.code || '';
           if (code === 'permission-denied') {
             throw new Error(
-              'Permission denied while updating profile. Please verify your email or sign in again.'
+              'Unable to save your profile due to Firestore security rules permissions. Please sign out and sign in again, then retry.'
             );
           }
           if (code === 'unavailable') {
@@ -1956,7 +2403,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return;
       }
 
-      if (hasDisplayNamePatch || hasPhotoPatch || hasBannerPatch) {
+      if (hasProfileSaveFields) {
         setAuthError(null);
         setAuthNotice('Sign in to customize and save your profile.');
         setIsAuthModalOpen(true);

@@ -35,6 +35,7 @@ import { handleTelegramSupportClick } from '@/src/components/TelegramSupportButt
 import { DailyCheckinSection } from '@/src/components/DailyCheckinSection';
 import { ProfileFramesSection } from '@/src/components/ProfileFramesSection';
 import { UserLevelBadge, UserLevelXpSection } from '@/src/components/UserLevelXpSection';
+import { KuroStreamIdCard } from '@/src/components/KuroStreamIdCard';
 import { useAuth } from '@/src/context/AuthContext';
 
 const AdminDashboardSection = lazy(() =>
@@ -134,6 +135,47 @@ export const ProfilePage: React.FC = () => {
   const [savedToast, setSavedToast] = useState(false);
   const [showDownloadManager, setShowDownloadManager] = useState(false);
   const [offlinePlayerItem, setOfflinePlayerItem] = useState<DownloadItem | null>(null);
+
+  const [statusInput, setStatusInput] = useState(preferences.status || '');
+  const [selectedQuality, setSelectedQuality] = useState(preferences.defaultQuality || 'auto');
+  const [selectedThemeColor, setSelectedThemeColor] = useState(preferences.themeColor || 'purple');
+  const [selectedLanguage, setSelectedLanguage] = useState(preferences.preferredLanguage || 'sub');
+  const [selectedGenres, setSelectedGenres] = useState<string[]>(preferences.favoriteGenres || ['Action', 'Romance']);
+  const [prefsSaving, setPrefsSaving] = useState(false);
+  const [prefsSavedToast, setPrefsSavedToast] = useState(false);
+
+  useEffect(() => {
+    setStatusInput(preferences.status || '');
+    setSelectedQuality(preferences.defaultQuality || 'auto');
+    setSelectedThemeColor(preferences.themeColor || 'purple');
+    setSelectedLanguage(preferences.preferredLanguage || 'sub');
+    setSelectedGenres(preferences.favoriteGenres || ['Action', 'Romance']);
+  }, [preferences]);
+
+  const handleSavePreferences = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) {
+      openAuthModal();
+      return;
+    }
+    setPrefsSaving(true);
+    setPrefsSavedToast(false);
+    try {
+      await updatePreferences({
+        status: statusInput.trim().substring(0, 100),
+        defaultQuality: selectedQuality,
+        themeColor: selectedThemeColor,
+        preferredLanguage: selectedLanguage,
+        favoriteGenres: selectedGenres,
+      });
+      setPrefsSavedToast(true);
+      window.setTimeout(() => setPrefsSavedToast(false), 2500);
+    } catch (err) {
+      console.error('Failed to save preferences:', err);
+    } finally {
+      setPrefsSaving(false);
+    }
+  };
 
   useEffect(() => {
     const sync = () => setDownloads(getStoredDownloads());
@@ -387,6 +429,184 @@ export const ProfilePage: React.FC = () => {
       {/* Overview Dashboard */}
       {activeTab === 'overview' && (
         <div className="space-y-8">
+          {/* KUROSTREAM DIGITAL ID CARD & PREFERENCES CUSTOMIZATION */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+            <div>
+              <h2 className="text-xs font-bold uppercase tracking-wider text-violet-400 px-1 mb-3">
+                Digital ID Card
+              </h2>
+              <KuroStreamIdCard />
+            </div>
+
+            <div className="space-y-4">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-violet-400 px-1">
+                Profile Customization & Preferences
+              </h2>
+              <form onSubmit={handleSavePreferences} className="kuro-glass space-y-4 rounded-3xl border border-violet-500/30 p-5 sm:p-6 shadow-xl">
+                {/* Status / Bio */}
+                <div>
+                  <label htmlFor="profile-status-input" className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+                    Profile Status / Bio (Max 100 chars)
+                  </label>
+                  <input
+                    id="profile-status-input"
+                    type="text"
+                    maxLength={100}
+                    value={statusInput}
+                    onChange={(e) => setStatusInput(e.target.value)}
+                    placeholder="e.g. Watching One Piece & solo leveling..."
+                    className="h-11 w-full rounded-xl border border-white/[0.12] bg-[#070912] px-3.5 text-xs sm:text-sm text-white focus:border-violet-500 focus:outline-none"
+                  />
+                  <span className="mt-1 block text-[10px] text-slate-400 text-right">{statusInput.length}/100</span>
+                </div>
+
+                {/* Default Video Quality */}
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+                    Default Video Quality
+                  </label>
+                  <div className="grid grid-cols-5 gap-2">
+                    {(['auto', '360p', '480p', '720p', '1080p'] as const).map((q) => (
+                      <button
+                        key={q}
+                        type="button"
+                        onClick={() => setSelectedQuality(q)}
+                        className={`rounded-xl border py-2 text-xs font-bold uppercase transition-all ${
+                          selectedQuality === q
+                            ? 'border-violet-400 bg-violet-600/30 text-white ring-2 ring-violet-500/40'
+                            : 'border-white/[0.08] bg-white/[0.03] text-slate-400 hover:bg-white/[0.06]'
+                        }`}
+                      >
+                        {q}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Profile Theme Color */}
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+                    Profile Theme Color
+                  </label>
+                  <div className="grid grid-cols-7 gap-2">
+                    {[
+                      { id: 'purple', bg: 'bg-violet-600' },
+                      { id: 'red', bg: 'bg-rose-600' },
+                      { id: 'blue', bg: 'bg-blue-600' },
+                      { id: 'pink', bg: 'bg-pink-600' },
+                      { id: 'gold', bg: 'bg-amber-500' },
+                      { id: 'cyan', bg: 'bg-cyan-500' },
+                      { id: 'emerald', bg: 'bg-emerald-600' },
+                    ].map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => setSelectedThemeColor(c.id as any)}
+                        className={`h-9 rounded-xl ${c.bg} flex items-center justify-center transition-transform hover:scale-105 ${
+                          selectedThemeColor === c.id ? 'ring-4 ring-white shadow-lg scale-105' : 'opacity-70'
+                        }`}
+                        title={c.id}
+                      >
+                        {selectedThemeColor === c.id && <Check className="h-4 w-4 text-white" />}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Preferred Language */}
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+                    Preferred Anime Audio / Language
+                  </label>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {[
+                      { id: 'sub', label: 'Japanese SUB' },
+                      { id: 'dub', label: 'English DUB' },
+                      { id: 'hindi', label: 'Hindi DUB' },
+                      { id: 'bengali', label: 'Bengali DUB' },
+                    ].map((lang) => (
+                      <button
+                        key={lang.id}
+                        type="button"
+                        onClick={() => setSelectedLanguage(lang.id as any)}
+                        className={`rounded-xl border px-2 py-2 text-xs font-bold transition-all truncate ${
+                          selectedLanguage === lang.id
+                            ? 'border-violet-400 bg-violet-600/30 text-white ring-2 ring-violet-500/40'
+                            : 'border-white/[0.08] bg-white/[0.03] text-slate-400 hover:bg-white/[0.06]'
+                        }`}
+                      >
+                        {lang.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Favorite Genres (Multi-select) */}
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+                    Favorite Genres (Select up to 6)
+                  </label>
+                  <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto pr-1">
+                    {[
+                      'Action', 'Romance', 'Comedy', 'Fantasy', 'Horror', 'Adventure',
+                      'Mystery', 'Sci-Fi', 'Drama', 'Thriller', 'Sports', 'Slice of Life',
+                      'Supernatural', 'Isekai'
+                    ].map((genre) => {
+                      const isSelected = selectedGenres.includes(genre);
+                      return (
+                        <button
+                          key={genre}
+                          type="button"
+                          onClick={() => {
+                            if (isSelected) {
+                              setSelectedGenres(selectedGenres.filter((g) => g !== genre));
+                            } else if (selectedGenres.length < 6) {
+                              setSelectedGenres([...selectedGenres, genre]);
+                            }
+                          }}
+                          className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition-all ${
+                            isSelected
+                              ? 'border-violet-400 bg-violet-600/30 text-white ring-2 ring-violet-500/40'
+                              : 'border-white/[0.08] bg-white/[0.03] text-slate-400 hover:bg-white/[0.06]'
+                          }`}
+                        >
+                          {genre}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Save Button */}
+                <div className="pt-2 flex items-center justify-between">
+                  {prefsSavedToast ? (
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400">
+                      <Check className="h-4 w-4" />
+                      <span>Preferences saved to Firebase!</span>
+                    </span>
+                  ) : <span />}
+                  <button
+                    type="submit"
+                    disabled={prefsSaving}
+                    className="kuro-btn-primary inline-flex items-center gap-2 rounded-2xl px-6 py-2.5 text-xs font-extrabold text-white shadow-lg"
+                  >
+                    {prefsSaving ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <span>Saving...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Check className="h-4 w-4" />
+                        <span>Save Preferences</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
           {/* USER LEVEL & XP SHOWCASE */}
           <UserLevelXpSection />
 

@@ -1,6 +1,7 @@
 import { logApiDiagnostic, resolveApiUrl } from '@/src/config/env';
 import { authorizedApiFetch } from '@/src/services/authorizedFetch';
 import { parseWatchResponse } from '@/src/services/streamingApi';
+import { classifyStreamType } from '@/src/utils/streamClassification';
 import {
   extractErrorDetails,
   extractErrorMessage,
@@ -479,26 +480,22 @@ export function parseAnimeWorldStreamToResult(
   const pushSource = (src: StreamSource) => {
     if (!isPlayableStreamUrl(src.url) || seenUrls.has(src.url)) return;
     seenUrls.add(src.url);
-    const lowerUrl = src.url.toLowerCase();
-    const isDirectM3u8 =
-      lowerUrl.includes('.m3u8') && !lowerUrl.includes('/video/') && !lowerUrl.includes('/embed');
-    candidateSources.push(
-      isDirectM3u8
-        ? { ...src, type: 'hls', isM3U8: true }
-        : src
-    );
+    const classifiedType = classifyStreamType(src.url, src.isM3U8, src.type);
+    candidateSources.push({
+      ...src,
+      type: classifiedType,
+      isM3U8: classifiedType === 'hls',
+    });
   };
 
   // Preserve primary streamLink first if present, then additional mirrors
   if (payload.stream?.streamLink && isPlayableStreamUrl(payload.stream.streamLink)) {
     const primaryUrl = payload.stream.streamLink;
-    const primaryType =
-      payload.stream.type ||
-      (primaryUrl.toLowerCase().includes('.m3u8')
-        ? 'hls'
-        : /\.(mp4|mkv|webm)(\?|$)/i.test(primaryUrl)
-          ? 'mp4'
-          : 'embed');
+    const primaryType = classifyStreamType(
+      primaryUrl,
+      payload.stream.type === 'hls',
+      payload.stream.type
+    );
     const matchingStream = (payload.streams || []).find((s) => s.url === primaryUrl);
     pushSource({
       url: primaryUrl,
@@ -528,9 +525,41 @@ export function parseAnimeWorldStreamToResult(
   }
 
   const detectedLanguages = payload.audioLanguages || parsed.audioLanguages || [];
+  const detectedLower = detectedLanguages.map((l) => l.toLowerCase());
   const hasHindiAudio =
     Boolean(payload.hasHindiAudio) ||
-    detectedLanguages.some((l) => l.toLowerCase().includes('hindi') || l.toLowerCase() === 'hin');
+    detectedLower.some((l) => l.includes('hindi') || l === 'hin');
+  const hasEnglishAudio = detectedLower.some((l) => l.includes('english') || l === 'eng');
+  const hasJapaneseAudio = detectedLower.some((l) => l.includes('japanese') || l === 'jpn');
+
+  const matchesRequestedLang = (src: StreamSource): boolean => {
+    const langLower = (src.language || '').toLowerCase();
+    const qualityLower = (src.quality || '').toLowerCase();
+    const isRavok = src.url.includes('ravok.buzz');
+    const isMultiAudio = isRavok || langLower.includes('multi');
+
+    if (requestedLang === 'hindi') {
+      if (langLower.includes('hindi') || langLower === 'hin' || qualityLower.includes('hindi')) {
+        return true;
+      }
+      return isMultiAudio && (hasHindiAudio || detectedLower.length === 0);
+    }
+    if (requestedLang === 'dub') {
+      if (langLower.includes('english') || langLower === 'eng' || qualityLower.includes('english')) {
+        return true;
+      }
+      return isMultiAudio && !qualityLower.includes('(') && (hasEnglishAudio || detectedLower.length === 0);
+    }
+    if (langLower.includes('japanese') || langLower === 'jpn' || qualityLower.includes('japanese')) {
+      return true;
+    }
+    return isMultiAudio && !qualityLower.includes('(') && (hasJapaneseAudio || detectedLower.length === 0);
+  };
+
+  const languageMatched = candidateSources.filter(matchesRequestedLang);
+  const nonMatched = candidateSources.filter((src) => !matchesRequestedLang(src));
+  const orderedSources = languageMatched.length > 0 ? [...languageMatched, ...nonMatched] : candidateSources;
+
   const validatedDownload = isGenuineMediaDownloadUrl(payload.stream?.file)
     ? payload.stream.file
     : isGenuineMediaDownloadUrl(parsed.downloadUrl)
@@ -540,7 +569,7 @@ export function parseAnimeWorldStreamToResult(
   return {
     data: {
       ...parsed,
-      sources: candidateSources,
+      sources: orderedSources,
       downloadUrl: validatedDownload,
       hasHindiAudio,
       audioLanguages: detectedLanguages,
@@ -865,15 +894,25 @@ export async function resolveAnimeWorldStreamForAnime(options: {
 
   const matchesRequestedLang = (src: StreamSource): boolean => {
     const langLower = (src.language || '').toLowerCase();
+    const qualityLower = (src.quality || '').toLowerCase();
     const isMultiAudioContainer =
       src.url.includes('ravok.buzz') || langLower.includes('multi');
     if (effectiveLang === 'hindi') {
-      return langLower.includes('hindi') || langLower === 'hin' || (isMultiAudioContainer && hasHindiAudio);
+      if (langLower.includes('hindi') || langLower === 'hin' || qualityLower.includes('hindi')) {
+        return true;
+      }
+      return isMultiAudioContainer && (hasHindiAudio || detectedLower.length === 0);
     }
     if (effectiveLang === 'dub') {
-      return langLower.includes('english') || langLower === 'eng' || isMultiAudioContainer;
+      if (langLower.includes('english') || langLower === 'eng' || qualityLower.includes('english')) {
+        return true;
+      }
+      return isMultiAudioContainer && !qualityLower.includes('(') && (hasEnglishAudio || detectedLower.length === 0);
     }
-    return langLower.includes('japanese') || langLower === 'jpn' || isMultiAudioContainer;
+    if (langLower.includes('japanese') || langLower === 'jpn' || qualityLower.includes('japanese')) {
+      return true;
+    }
+    return isMultiAudioContainer && !qualityLower.includes('(') && (hasJapaneseAudio || detectedLower.length === 0);
   };
 
   const languageFiltered = playableSources.filter(matchesRequestedLang);

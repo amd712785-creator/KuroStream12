@@ -1,4 +1,5 @@
 import { getAnilistApiUrl, logApiDiagnostic, resolveApiUrl } from '@/src/config/env';
+import { getFreshFirebaseIdToken, isBackendApiUrl } from '@/src/services/authorizedFetch';
 import type { AnimeCharacterAvatar } from '@/src/types/anime';
 
 export interface SeriesFilterOption {
@@ -64,18 +65,39 @@ async function gqlCharacterFetch<T>(
   let lastErr: Error | null = null;
 
   for (const endpoint of endpoints) {
+    const isProxy = isBackendApiUrl(endpoint);
+    let bearerToken = isProxy ? await getFreshFirebaseIdToken(false) : null;
+    if (isProxy && !bearerToken) {
+      continue;
+    }
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), 12000);
     try {
-      const response = await fetch(endpoint, {
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      };
+      if (isProxy && bearerToken) {
+        headers.Authorization = `Bearer ${bearerToken}`;
+      }
+      let response = await fetch(endpoint, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
+        headers,
         body,
         signal: controller.signal,
       });
+      if (isProxy && response.status === 401) {
+        const refreshed = await getFreshFirebaseIdToken(true);
+        if (refreshed) {
+          headers.Authorization = `Bearer ${refreshed}`;
+          response = await fetch(endpoint, {
+            method: 'POST',
+            headers,
+            body,
+            signal: controller.signal,
+          });
+        }
+      }
       if (!response.ok) {
         logApiDiagnostic('Characters', endpoint, {
           status: response.status,
