@@ -83,11 +83,11 @@ interface ContinueCardProps {
 const ContinueWatchingCard: React.FC<ContinueCardProps> = ({ item }) => {
   const hasProgress = item.durationSeconds > 0 && item.progressSeconds > 0;
   return (
-    <div className="kuro-glass group flex flex-col overflow-hidden rounded-2xl transition-colors hover:border-violet-400/45">
+    <div className="kuro-card-glass-rim group flex flex-col overflow-hidden rounded-3xl">
       <div className="flex gap-3 p-3">
         <Link
           to={`/anime/${item.animeId}`}
-          className="relative h-24 w-[68px] shrink-0 overflow-hidden rounded-xl bg-slate-900"
+          className="relative h-24 w-[68px] shrink-0 overflow-hidden rounded-2xl bg-[#080910]"
         >
           <AnimeImage
             src={item.coverImage}
@@ -132,14 +132,14 @@ const ContinueWatchingCard: React.FC<ContinueCardProps> = ({ item }) => {
             <div className="flex items-center gap-2 pt-0.5">
               <Link
                 to={item.watchUrl}
-                className="kuro-btn-primary inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-semibold whitespace-nowrap"
+                className="kuro-btn-primary inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-semibold whitespace-nowrap"
               >
                 <Play className="h-3.5 w-3.5 fill-current" />
                 <span>{item.isCompleted ? 'Rewatch' : 'Resume'}</span>
               </Link>
               <Link
                 to={`/anime/${item.animeId}`}
-                className="kuro-btn-glass inline-flex min-h-[36px] items-center justify-center rounded-xl px-3 text-xs font-medium text-slate-200 whitespace-nowrap"
+                className="kuro-btn-glass inline-flex min-h-[36px] items-center justify-center rounded-full px-3 text-xs font-medium text-slate-200 whitespace-nowrap"
               >
                 Details
               </Link>
@@ -181,18 +181,18 @@ const MovieCollectionCard: React.FC<MovieCollectionCardProps> = ({
   };
 
   return (
-    <div className="kuro-glass group flex flex-col overflow-hidden rounded-2xl transition-all duration-300 hover:-translate-y-0.5 hover:border-violet-400/50">
+    <div className="kuro-card-glass-rim group flex flex-col overflow-hidden rounded-3xl hover:-translate-y-0.5">
       <Link
         to={`/anime/${movie.id}`}
         onClick={primeArt}
-        className="relative aspect-[2/3] w-full overflow-hidden bg-slate-900"
+        className="relative aspect-[2/3] w-full overflow-hidden bg-[#080910]"
       >
         <AnimeImage
           src={coverUrl}
           alt={title}
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#090a12] via-[#090a12]/55 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#04050a] via-[#04050a]/55 to-transparent" />
       </Link>
 
       <div className="flex flex-1 flex-col justify-between gap-2.5 p-3">
@@ -214,7 +214,7 @@ const MovieCollectionCard: React.FC<MovieCollectionCardProps> = ({
             type="button"
             onClick={() => onQuickPlay(movie)}
             disabled={isResolving}
-            className="kuro-btn-primary inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-xl px-2.5 text-xs font-semibold whitespace-nowrap disabled:opacity-60"
+            className="kuro-btn-primary inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-full px-2.5 text-xs font-semibold whitespace-nowrap disabled:opacity-60"
           >
             {isResolving ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -226,7 +226,7 @@ const MovieCollectionCard: React.FC<MovieCollectionCardProps> = ({
           <Link
             to={`/anime/${movie.id}`}
             onClick={primeArt}
-            className="kuro-btn-glass inline-flex min-h-[38px] items-center justify-center rounded-xl px-2.5 text-xs font-medium text-slate-200 whitespace-nowrap"
+            className="kuro-btn-glass inline-flex min-h-[38px] items-center justify-center rounded-full px-2.5 text-xs font-medium text-slate-200 whitespace-nowrap"
           >
             Details
           </Link>
@@ -667,10 +667,10 @@ export const CollectionBoxPage: React.FC = () => {
       <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-500/20 text-violet-300 border border-violet-400/30">
+            <div className="kuro-liquid-pill flex h-10 w-10 items-center justify-center rounded-2xl text-violet-300">
               <Library className="h-5 w-5" />
             </div>
-            <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+            <h1 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl text-balance">
               Anime Collection Box
             </h1>
           </div>
@@ -687,7 +687,7 @@ export const CollectionBoxPage: React.FC = () => {
         <button
           type="button"
           onClick={() => openSeriesInExplorer(selectedSeriesId || allSeriesCatalog[0]?.id || 20)}
-          className="kuro-btn-glass inline-flex min-h-[42px] items-center gap-2 self-start rounded-xl px-4 py-2 text-xs font-semibold text-violet-200 whitespace-nowrap sm:self-auto"
+          className="kuro-btn-glass inline-flex min-h-[42px] items-center gap-2 self-start rounded-full px-4 py-2 text-xs font-semibold text-violet-200 whitespace-nowrap sm:self-auto"
         >
           <Layers className="h-4 w-4 text-violet-400" />
           <span>Season &amp; Episode Explorer</span>
@@ -708,7 +708,7 @@ export const CollectionBoxPage: React.FC = () => {
               type="button"
               onClick={() => setActiveTab(tab.id)}
               aria-current={active ? 'page' : undefined}
-              className={`inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap transition-all ${
+              className={`inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap transition-all ${
                 active ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-300'
               }`}
             >
@@ -726,7 +726,7 @@ export const CollectionBoxPage: React.FC = () => {
 
       {/* Smart Library Filter Bar */}
       {showCatalogFilterBar && (
-        <section className="kuro-glass mb-7 rounded-2xl p-3 sm:p-4" aria-label="Smart Library filters">
+        <section className="kuro-liquid-glass mb-7 rounded-3xl p-3 sm:p-4" aria-label="Smart Library filters">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -742,14 +742,14 @@ export const CollectionBoxPage: React.FC = () => {
                       : 'Search all anime, movies, or genres...'
                 }
                 aria-label="Search anime collection"
-                className="h-11 w-full rounded-xl border border-white/[0.1] bg-[#0b0d16] pl-10 pr-9 text-sm text-white placeholder:text-slate-500 focus:border-violet-500 focus:outline-none"
+                className="kuro-liquid-input h-11 w-full rounded-full pl-10 pr-9 text-sm text-white"
               />
               {searchInput && (
                 <button
                   type="button"
                   onClick={() => setSearchInput('')}
                   aria-label="Clear search query"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 hover:text-white"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:text-white"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -757,19 +757,19 @@ export const CollectionBoxPage: React.FC = () => {
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              <div className="flex items-center gap-2 rounded-xl border border-white/[0.1] bg-[#0b0d16] px-3">
-                <SlidersHorizontal className="h-3.5 w-3.5 shrink-0 text-violet-400" />
+              <div className="kuro-liquid-input flex items-center gap-2 rounded-full px-3.5">
+                <SlidersHorizontal className="h-3.5 w-3.5 shrink-0 text-purple-400" />
                 <select
                   value={selectedGenre}
                   onChange={(e) => setSelectedGenre(e.target.value)}
                   aria-label="Filter by genre"
                   className="h-11 bg-transparent text-xs sm:text-sm font-medium text-slate-200 focus:outline-none"
                 >
-                  <option value="ALL" className="bg-[#0e101a]">
+                  <option value="ALL" className="bg-[#080910]">
                     All Genres
                   </option>
                   {ANIME_GENRES.map((genre) => (
-                    <option key={genre} value={genre} className="bg-[#0e101a]">
+                    <option key={genre} value={genre} className="bg-[#080910]">
                       {genre}
                     </option>
                   ))}
@@ -780,10 +780,10 @@ export const CollectionBoxPage: React.FC = () => {
                 value={sortMode}
                 onChange={(e) => setSortMode(e.target.value as CollectionSortMode)}
                 aria-label="Sort anime collection"
-                className="h-11 rounded-xl border border-white/[0.1] bg-[#0b0d16] px-3 text-xs sm:text-sm font-medium text-slate-200 focus:border-violet-500 focus:outline-none"
+                className="kuro-liquid-input h-11 rounded-full px-4 text-xs sm:text-sm font-medium text-slate-200"
               >
                 {SORT_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value} className="bg-[#0e101a]">
+                  <option key={opt.value} value={opt.value} className="bg-[#080910]">
                     {opt.label}
                   </option>
                 ))}
@@ -793,7 +793,7 @@ export const CollectionBoxPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold text-slate-300"
+                  className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold text-slate-300"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   <span>Reset</span>
@@ -806,12 +806,12 @@ export const CollectionBoxPage: React.FC = () => {
 
       {/* Global Error State */}
       {snapshotError && !snapshot && !snapshotLoading && (
-        <div className="kuro-glass-elevated mb-8 rounded-2xl p-8 text-center">
+        <div className="kuro-liquid-sheet mb-8 rounded-[28px] p-8 text-center">
           <p className="text-sm font-medium text-rose-300">{snapshotError}</p>
           <button
             type="button"
             onClick={() => void loadSnapshot()}
-            className="kuro-btn-primary mt-4 inline-flex min-h-[42px] items-center gap-2 rounded-xl px-5 py-2 text-sm font-semibold"
+            className="kuro-btn-primary mt-4 inline-flex min-h-[42px] items-center gap-2 rounded-full px-5 py-2 text-sm font-semibold"
           >
             <RotateCcw className="h-4 w-4" />
             <span>Retry Loading Library</span>
@@ -825,7 +825,7 @@ export const CollectionBoxPage: React.FC = () => {
           <section className="space-y-4">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <h2 className="text-xl font-bold text-white">Continue Watching</h2>
+                <h2 className="font-display text-xl font-bold text-white">Continue Watching</h2>
                 <p className="text-xs sm:text-sm text-slate-400">
                   Pick up right where you paused playback.
                 </p>
@@ -838,7 +838,7 @@ export const CollectionBoxPage: React.FC = () => {
             </div>
 
             {continueWatching.length === 0 ? (
-              <div className="kuro-glass rounded-2xl p-8 text-center">
+              <div className="kuro-liquid-glass rounded-3xl p-8 text-center">
                 <p className="text-sm text-slate-300">
                   {user
                     ? 'You have no unfinished episodes right now. Start watching any anime series or movie to track progress here.'
@@ -848,7 +848,7 @@ export const CollectionBoxPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setActiveTab('series')}
-                    className="kuro-btn-primary inline-flex min-h-[42px] items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold"
+                    className="kuro-btn-primary inline-flex min-h-[42px] items-center gap-2 rounded-full px-5 py-2 text-xs font-semibold"
                   >
                     <Tv className="h-4 w-4" />
                     <span>Browse Anime Series</span>
@@ -857,7 +857,7 @@ export const CollectionBoxPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={openAuthModal}
-                      className="kuro-btn-glass inline-flex min-h-[42px] items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold text-violet-200"
+                      className="kuro-btn-glass inline-flex min-h-[42px] items-center gap-2 rounded-full px-5 py-2 text-xs font-semibold text-violet-200"
                     >
                       <span>Sign In to Sync</span>
                     </button>
@@ -877,7 +877,7 @@ export const CollectionBoxPage: React.FC = () => {
             <section className="space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-xl font-bold text-white">Recently Watched</h2>
+                  <h2 className="font-display text-xl font-bold text-white">Recently Watched</h2>
                   <p className="text-xs sm:text-sm text-slate-400">
                     Your latest watched series and movies.
                   </p>
@@ -901,7 +901,7 @@ export const CollectionBoxPage: React.FC = () => {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Left Panel: Series Selector */}
           <aside className="lg:col-span-4 space-y-3">
-            <div className="kuro-glass rounded-2xl p-3.5 space-y-3">
+            <div className="kuro-liquid-glass rounded-3xl p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-bold text-white">Select Anime Series</h2>
                 <span className="font-mono text-[11px] text-slate-400 tabular-nums">
@@ -910,14 +910,14 @@ export const CollectionBoxPage: React.FC = () => {
               </div>
 
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
                 <input
                   type="search"
                   value={seasonPickerQuery}
                   onChange={(e) => setSeasonPickerQuery(e.target.value)}
                   placeholder="Find series..."
                   aria-label="Filter series list"
-                  className="h-10 w-full rounded-xl border border-white/[0.1] bg-[#0b0d16] pl-8 pr-3 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:border-violet-500 focus:outline-none"
+                  className="kuro-liquid-input h-10 w-full rounded-full pl-9 pr-3.5 text-xs sm:text-sm text-white"
                 />
               </div>
 
@@ -926,7 +926,7 @@ export const CollectionBoxPage: React.FC = () => {
                   Array.from({ length: 6 }).map((_, idx) => (
                     <div
                       key={idx}
-                      className="h-14 animate-pulse rounded-xl bg-white/[0.05]"
+                      className="kuro-skeleton h-14 rounded-xl"
                     />
                   ))
                 ) : pickerSeriesList.length === 0 ? (
@@ -981,30 +981,30 @@ export const CollectionBoxPage: React.FC = () => {
           {/* Right Panel: Ordered Seasons + Episodes List */}
           <section className="lg:col-span-8 space-y-5">
             {seriesDetailLoading && !seriesDetail ? (
-              <div className="kuro-glass rounded-2xl p-8 flex items-center justify-center gap-3 text-sm text-slate-300">
+              <div className="kuro-liquid-glass rounded-3xl p-8 flex items-center justify-center gap-3 text-sm text-slate-300">
                 <Loader2 className="h-5 w-5 animate-spin text-violet-400" />
                 <span>Organizing seasons and episodes...</span>
               </div>
             ) : seriesDetailError ? (
-              <div className="kuro-glass rounded-2xl p-8 text-center">
+              <div className="kuro-liquid-glass rounded-3xl p-8 text-center">
                 <p className="text-sm text-rose-300">{seriesDetailError}</p>
               </div>
             ) : seriesDetail ? (
               <>
                 {/* Series Header Card */}
-                <div className="kuro-glass-elevated relative overflow-hidden rounded-2xl p-4 sm:p-5">
+                <div className="kuro-liquid-sheet relative overflow-hidden rounded-3xl p-4 sm:p-5">
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-center gap-3.5 min-w-0">
                       <AnimeImage
                         src={seriesDetail.coverImage?.large || seriesDetail.coverImage?.medium}
                         alt={getDisplayTitle(seriesDetail.title)}
-                        className="h-20 w-14 shrink-0 rounded-xl object-cover border border-white/15"
+                        className="h-20 w-14 shrink-0 rounded-2xl object-cover border border-white/15"
                       />
                       <div className="min-w-0">
-                        <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-violet-300">
+                        <p className="font-mono text-[11px] font-semibold text-violet-300">
                           Seasons &amp; Episodes Organizer
                         </p>
-                        <h2 className="mt-0.5 truncate text-lg sm:text-xl font-bold text-white">
+                        <h2 className="font-display mt-0.5 truncate text-lg sm:text-xl font-bold text-white">
                           {getDisplayTitle(seriesDetail.title)}
                         </h2>
                         <p className="mt-1 font-mono text-xs text-slate-400 tabular-nums">
@@ -1026,7 +1026,7 @@ export const CollectionBoxPage: React.FC = () => {
 
                     <Link
                       to={`/anime/${activeSeasonId || seriesDetail.id}`}
-                      className="kuro-btn-glass inline-flex min-h-[42px] shrink-0 items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-white whitespace-nowrap"
+                      className="kuro-btn-glass inline-flex min-h-[42px] shrink-0 items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-white whitespace-nowrap"
                     >
                       <span>Open Details Page</span>
                       <ChevronRight className="h-4 w-4" />
@@ -1047,7 +1047,7 @@ export const CollectionBoxPage: React.FC = () => {
                               key={season.id}
                               type="button"
                               onClick={() => setActiveSeasonId(season.id)}
-                              className={`flex min-h-[60px] min-w-[205px] max-w-[235px] shrink-0 items-center gap-2.5 rounded-xl border p-2 text-left transition-all ${
+                              className={`flex min-h-[60px] min-w-[205px] max-w-[235px] shrink-0 items-center gap-2.5 rounded-2xl border p-2 text-left transition-all ${
                                 isCurrentSeason
                                   ? 'border-violet-400/75 bg-violet-600/25 shadow-lg shadow-violet-950/30'
                                   : 'border-white/[0.08] bg-white/[0.03] hover:border-violet-400/40'
@@ -1059,7 +1059,7 @@ export const CollectionBoxPage: React.FC = () => {
                                 className="h-12 w-9 shrink-0 rounded-lg object-cover"
                               />
                               <div className="min-w-0 flex-1">
-                                <span className="block font-mono text-[10px] font-bold uppercase tracking-wider text-violet-300">
+                                <span className="block font-mono text-[11px] font-semibold text-violet-300">
                                   {season.label}
                                   {season.seasonYear ? ` · ${season.seasonYear}` : ''}
                                 </span>
@@ -1082,7 +1082,7 @@ export const CollectionBoxPage: React.FC = () => {
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-3">
                     <div>
-                      <h3 className="text-base sm:text-lg font-bold text-white">
+                      <h3 className="font-display text-base sm:text-lg font-bold text-white">
                         {activeSeasonDetail
                           ? `${getDisplayTitle(activeSeasonDetail.title)} — Episodes`
                           : 'Episodes'}
@@ -1100,16 +1100,16 @@ export const CollectionBoxPage: React.FC = () => {
                       {Array.from({ length: 6 }).map((_, idx) => (
                         <div
                           key={idx}
-                          className="h-24 animate-pulse rounded-2xl border border-white/[0.06] bg-white/[0.03]"
+                          className="kuro-skeleton h-24 rounded-2xl"
                         />
                       ))}
                     </div>
                   ) : seasonEpisodesError ? (
-                    <div className="kuro-glass rounded-2xl p-6 text-center text-sm text-rose-300">
+                    <div className="kuro-liquid-glass rounded-2xl p-6 text-center text-sm text-rose-300">
                       {seasonEpisodesError}
                     </div>
                   ) : seasonEpisodes.length === 0 ? (
-                    <div className="kuro-glass rounded-2xl p-6 text-center text-sm text-slate-400">
+                    <div className="kuro-liquid-glass rounded-2xl p-6 text-center text-sm text-slate-400">
                       No episodes are indexed for this season yet.
                     </div>
                   ) : (
@@ -1133,22 +1133,22 @@ export const CollectionBoxPage: React.FC = () => {
                         return (
                           <div
                             key={`${seasonAnimeId}-${ep.id}`}
-                            className={`kuro-glass flex items-center gap-3 rounded-2xl p-2.5 transition-colors ${
+                            className={`kuro-card-glass-rim flex items-center gap-3 rounded-2xl p-2.5 ${
                               isWatchedEp
-                                ? 'border-violet-400/60 bg-violet-600/15'
-                                : 'hover:border-violet-400/40'
+                                ? 'border-purple-400/60 bg-purple-600/15'
+                                : ''
                             }`}
                           >
                             <Link
                               to={`/watch/${seasonAnimeId}/${encodeURIComponent(effectiveEpId)}?ep=${ep.number}`}
-                              className="relative h-20 w-32 shrink-0 overflow-hidden rounded-xl bg-slate-900"
+                              className="relative h-20 w-32 shrink-0 overflow-hidden rounded-2xl bg-[#080910]"
                             >
                               <AnimeImage
                                 src={thumbUrl}
                                 alt={`Episode ${ep.number}: ${ep.title}`}
                                 className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
                               />
-                              <span className="absolute bottom-1.5 left-1.5 rounded-md bg-black/75 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white tabular-nums">
+                              <span className="kuro-liquid-pill absolute bottom-1.5 left-1.5 rounded-full px-2 py-0.5 font-mono text-[10px] font-bold text-white tabular-nums">
                                 EP {ep.number}
                               </span>
                             </Link>
@@ -1178,7 +1178,7 @@ export const CollectionBoxPage: React.FC = () => {
                             <Link
                               to={`/watch/${seasonAnimeId}/${encodeURIComponent(effectiveEpId)}?ep=${ep.number}`}
                               aria-label={`Play Episode ${ep.number}`}
-                              className="kuro-btn-primary inline-flex h-11 min-w-[76px] shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-semibold whitespace-nowrap"
+                              className="kuro-btn-primary inline-flex h-10 min-w-[76px] shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-semibold whitespace-nowrap"
                             >
                               <Play className="h-3.5 w-3.5 fill-current" />
                               <span>Play</span>
@@ -1191,7 +1191,7 @@ export const CollectionBoxPage: React.FC = () => {
                 </div>
               </>
             ) : (
-              <div className="kuro-glass rounded-2xl p-8 text-center text-sm text-slate-400">
+              <div className="kuro-liquid-glass rounded-3xl p-8 text-center text-sm text-slate-400">
                 Choose any anime series on the left to browse its seasons and episodes.
               </div>
             )}
@@ -1207,7 +1207,7 @@ export const CollectionBoxPage: React.FC = () => {
             <section className="space-y-4">
               <div className="flex items-end justify-between gap-4">
                 <div>
-                  <h2 className="text-xl font-bold text-white sm:text-2xl">
+                  <h2 className="font-display text-xl font-bold text-white sm:text-2xl">
                     Continue Watching
                   </h2>
                   <p className="mt-0.5 text-xs sm:text-sm text-slate-400">
@@ -1217,7 +1217,7 @@ export const CollectionBoxPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setActiveTab('continue-watching')}
-                  className="kuro-btn-glass inline-flex min-h-[38px] items-center gap-1 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-violet-200 whitespace-nowrap"
+                  className="kuro-btn-glass inline-flex min-h-[38px] items-center gap-1 rounded-full px-4 py-1.5 text-xs font-semibold text-violet-200 whitespace-nowrap"
                 >
                   <span>View all</span>
                   <ChevronRight className="h-3.5 w-3.5" />
@@ -1235,7 +1235,7 @@ export const CollectionBoxPage: React.FC = () => {
           <section className="space-y-4">
             <div className="flex items-end justify-between gap-4">
               <div>
-                <h2 className="text-xl font-bold text-white sm:text-2xl">Popular Anime</h2>
+                <h2 className="font-display text-xl font-bold text-white sm:text-2xl">Popular Anime</h2>
                 <p className="mt-0.5 text-xs sm:text-sm text-slate-400">
                   Fan-favorite series and films across KuroStream.
                 </p>
@@ -1243,7 +1243,7 @@ export const CollectionBoxPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setActiveTab('popular')}
-                className="kuro-btn-glass inline-flex min-h-[38px] items-center gap-1 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-violet-200 whitespace-nowrap"
+                className="kuro-btn-glass inline-flex min-h-[38px] items-center gap-1 rounded-full px-4 py-1.5 text-xs font-semibold text-violet-200 whitespace-nowrap"
               >
                 <span>View all</span>
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -1264,7 +1264,7 @@ export const CollectionBoxPage: React.FC = () => {
           <section className="space-y-4">
             <div className="flex items-end justify-between gap-4">
               <div>
-                <h2 className="text-xl font-bold text-white sm:text-2xl">Recently Added</h2>
+                <h2 className="font-display text-xl font-bold text-white sm:text-2xl">Recently Added</h2>
                 <p className="mt-0.5 text-xs sm:text-sm text-slate-400">
                   Latest airing and newly released anime titles.
                 </p>
@@ -1272,7 +1272,7 @@ export const CollectionBoxPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setActiveTab('recently-added')}
-                className="kuro-btn-glass inline-flex min-h-[38px] items-center gap-1 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-violet-200 whitespace-nowrap"
+                className="kuro-btn-glass inline-flex min-h-[38px] items-center gap-1 rounded-full px-4 py-1.5 text-xs font-semibold text-violet-200 whitespace-nowrap"
               >
                 <span>View all</span>
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -1293,7 +1293,7 @@ export const CollectionBoxPage: React.FC = () => {
           <section className="space-y-4">
             <div className="flex items-end justify-between gap-4">
               <div>
-                <h2 className="text-xl font-bold text-white sm:text-2xl">Anime Series</h2>
+                <h2 className="font-display text-xl font-bold text-white sm:text-2xl">Anime Series</h2>
                 <p className="mt-0.5 text-xs sm:text-sm text-slate-400">
                   Multi-season shows with full episode guides and playback.
                 </p>
@@ -1302,7 +1302,7 @@ export const CollectionBoxPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setActiveTab('seasons')}
-                  className="kuro-btn-glass hidden sm:inline-flex min-h-[38px] items-center gap-1 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-slate-200 whitespace-nowrap"
+                  className="kuro-btn-glass hidden sm:inline-flex min-h-[38px] items-center gap-1 rounded-full px-4 py-1.5 text-xs font-semibold text-slate-200 whitespace-nowrap"
                 >
                   <Layers className="h-3.5 w-3.5 text-violet-400" />
                   <span>Explore Seasons</span>
@@ -1310,7 +1310,7 @@ export const CollectionBoxPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setActiveTab('series')}
-                  className="kuro-btn-glass inline-flex min-h-[38px] items-center gap-1 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-violet-200 whitespace-nowrap"
+                  className="kuro-btn-glass inline-flex min-h-[38px] items-center gap-1 rounded-full px-4 py-1.5 text-xs font-semibold text-violet-200 whitespace-nowrap"
                 >
                   <span>View all</span>
                   <ChevronRight className="h-3.5 w-3.5" />
@@ -1332,7 +1332,7 @@ export const CollectionBoxPage: React.FC = () => {
           <section className="space-y-4">
             <div className="flex items-end justify-between gap-4">
               <div>
-                <h2 className="text-xl font-bold text-white sm:text-2xl">Anime Movies</h2>
+                <h2 className="font-display text-xl font-bold text-white sm:text-2xl">Anime Movies</h2>
                 <p className="mt-0.5 text-xs sm:text-sm text-slate-400">
                   Feature-length animated films with instant playback and release info.
                 </p>
@@ -1340,7 +1340,7 @@ export const CollectionBoxPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setActiveTab('movies')}
-                className="kuro-btn-glass inline-flex min-h-[38px] items-center gap-1 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-violet-200 whitespace-nowrap"
+                className="kuro-btn-glass inline-flex min-h-[38px] items-center gap-1 rounded-full px-4 py-1.5 text-xs font-semibold text-violet-200 whitespace-nowrap"
               >
                 <span>View all</span>
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -1368,7 +1368,7 @@ export const CollectionBoxPage: React.FC = () => {
       {showCatalogFilterBar && (activeTab !== 'all' || hasActiveFilters) && (
         <section className="space-y-5">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-lg sm:text-xl font-bold text-white">
+            <h2 className="font-display text-lg sm:text-xl font-bold text-white">
               {COLLECTION_TABS.find((t) => t.id === activeTab)?.label || 'Filtered Library'}
             </h2>
             <span className="font-mono text-xs text-slate-400 tabular-nums">
@@ -1379,7 +1379,7 @@ export const CollectionBoxPage: React.FC = () => {
           {(snapshotLoading || remoteLoading) && activeGridItems.length === 0 ? (
             <AnimeGridSkeleton count={12} />
           ) : activeGridItems.length === 0 ? (
-            <div className="kuro-glass rounded-2xl p-10 text-center">
+            <div className="kuro-liquid-glass rounded-3xl p-10 text-center">
               <p className="text-sm text-slate-300">
                 No anime match your current filters.
               </p>
@@ -1387,7 +1387,7 @@ export const CollectionBoxPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="kuro-btn-primary mt-4 inline-flex min-h-[42px] items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold"
+                  className="kuro-btn-primary mt-4 inline-flex min-h-[42px] items-center gap-2 rounded-full px-5 py-2 text-xs font-semibold"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   <span>Reset Filters</span>
@@ -1417,7 +1417,7 @@ export const CollectionBoxPage: React.FC = () => {
                     type="button"
                     onClick={() => void handleLoadMore()}
                     disabled={remoteLoadingMore}
-                    className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-2 rounded-xl px-6 py-2.5 text-sm font-semibold text-violet-200 disabled:opacity-60"
+                    className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold text-violet-200 disabled:opacity-60"
                   >
                     {remoteLoadingMore && <Loader2 className="h-4 w-4 animate-spin" />}
                     <span>{remoteLoadingMore ? 'Loading more...' : 'Load More Anime'}</span>

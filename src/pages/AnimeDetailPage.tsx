@@ -146,13 +146,13 @@ export const AnimeDetailPage: React.FC = () => {
   if (loading) {
     return (
       <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6">
-        <div className="h-64 sm:h-80 w-full animate-pulse rounded-3xl bg-[#121420]" />
+        <div className="kuro-skeleton h-64 sm:h-80 w-full rounded-3xl border border-white/[0.08]" />
         <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
-          <div className="aspect-[2/3] animate-pulse rounded-2xl bg-[#121420]" />
+          <div className="kuro-skeleton aspect-[2/3] rounded-3xl border border-white/[0.08]" />
           <div className="space-y-4 md:col-span-3">
-            <div className="h-8 w-2/3 animate-pulse rounded bg-[#121420]" />
-            <div className="h-4 w-1/2 animate-pulse rounded bg-[#121420]" />
-            <div className="h-32 w-full animate-pulse rounded bg-[#121420]" />
+            <div className="kuro-skeleton h-8 w-2/3 rounded-full" />
+            <div className="kuro-skeleton h-4 w-1/2 rounded-full" />
+            <div className="kuro-skeleton h-32 w-full rounded-3xl" />
           </div>
         </div>
       </div>
@@ -162,22 +162,24 @@ export const AnimeDetailPage: React.FC = () => {
   if (error || !anime) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-20 text-center">
-        <h1 className="text-2xl font-bold text-white">Anime Not Found</h1>
-        <p className="mt-2 break-words text-sm text-rose-300">{error || 'Unable to load details.'}</p>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-          <button
-            type="button"
-            onClick={() => setReloadNonce((n) => n + 1)}
-            className="kuro-btn-primary inline-flex min-h-[44px] items-center rounded-2xl px-5 py-2.5 text-sm font-semibold"
-          >
-            Retry
-          </button>
-          <Link
-            to="/"
-            className="kuro-btn-glass inline-flex min-h-[44px] items-center rounded-2xl px-5 py-2.5 text-sm font-semibold"
-          >
-            Back to Home
-          </Link>
+        <div className="kuro-liquid-glass rounded-3xl p-8">
+          <h1 className="text-2xl font-bold text-white">Anime Not Found</h1>
+          <p className="mt-2 break-words text-sm text-rose-300">{error || 'Unable to load details.'}</p>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => setReloadNonce((n) => n + 1)}
+              className="kuro-btn-primary inline-flex min-h-[44px] items-center rounded-full px-6 py-2.5 text-sm font-semibold"
+            >
+              Retry
+            </button>
+            <Link
+              to="/"
+              className="kuro-btn-glass inline-flex min-h-[44px] items-center rounded-full px-6 py-2.5 text-sm font-semibold"
+            >
+              Back to Home
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -286,23 +288,24 @@ export const AnimeDetailPage: React.FC = () => {
 
   return (
     <div className="pb-16">
-      {/* Cover Banner */}
-      <div className="relative h-64 w-full overflow-hidden border-b border-white/[0.08] sm:h-80 lg:h-96">
+      {/* Cinematic Atmospheric Backdrop */}
+      <div className="relative h-64 w-full overflow-hidden sm:h-80 lg:h-[26rem]">
         <AnimeImage
           src={anime.bannerImage || anime.coverImage?.extraLarge}
           alt={displayTitle}
           variant="banner"
           className="h-full w-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#07080d] via-[#07080d]/70 to-[#07080d]/25" />
-        <div className="pointer-events-none absolute -bottom-24 right-1/4 h-72 w-72 rounded-full bg-violet-600/20 blur-3xl" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[var(--theme-bg,#020205)] via-[#020205]/72 to-[#020205]/25" />
+        <div className="pointer-events-none absolute -bottom-24 right-1/4 h-72 w-72 rounded-full bg-purple-600/20 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 left-1/4 h-64 w-64 rounded-full bg-pink-600/15 blur-3xl" />
       </div>
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="-mt-28 relative z-10 grid grid-cols-1 gap-7 md:grid-cols-[240px_1fr]">
-          {/* Poster */}
+          {/* Poster Frame */}
           <div className="mx-auto w-44 sm:w-52 md:w-full">
-            <div className="relative aspect-[2/3] overflow-hidden rounded-2xl border border-white/15 bg-[#10121c] shadow-2xl shadow-black/70">
+            <div className="kuro-card-glass-rim relative aspect-[2/3] overflow-hidden rounded-3xl shadow-2xl shadow-black/90">
               <AnimeImage
                 src={anime.coverImage?.extraLarge || anime.coverImage?.large}
                 alt={displayTitle}
@@ -311,7 +314,7 @@ export const AnimeDetailPage: React.FC = () => {
                 className="h-full w-full object-cover"
               />
               {isHindiVerified && (
-                <span className="absolute top-3 left-3 rounded-lg border border-amber-300/35 bg-amber-500/95 px-2.5 py-1 text-[11px] font-bold text-[#07080d] shadow-md">
+                <span className="kuro-liquid-pill absolute top-3 left-3 rounded-full border-amber-300/40 bg-amber-500/90 px-2.5 py-1 text-[11px] font-bold text-[#05050a] shadow-md">
                   Hindi Dubbed
                 </span>
               )}
@@ -321,11 +324,11 @@ export const AnimeDetailPage: React.FC = () => {
           {/* Info */}
           <div className="space-y-5 pt-1 md:pt-12">
             <div>
-              <div className="mb-2.5 inline-flex items-center gap-1.5 rounded-xl border border-amber-400/35 bg-amber-500/15 px-3 py-1 text-xs font-semibold text-amber-200">
-                <Server className="h-3.5 w-3.5 text-amber-300" />
-                <span>Streaming Server: AnimeWorld India</span>
-              </div>
-              <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-4xl text-balance">
+              <p className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300">
+                <Server className="h-3.5 w-3.5" />
+                <span>AnimeWorld India</span>
+              </p>
+              <h1 className="font-display text-2xl font-extrabold tracking-tight text-white sm:text-4xl text-balance">
                 {displayTitle}
               </h1>
               <div className="mt-2 space-y-0.5 text-xs sm:text-sm text-slate-400">
@@ -336,11 +339,11 @@ export const AnimeDetailPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Action Buttons */}
+            {/* Action Capsules */}
             <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
               <Link
                 to={watchTarget}
-                className="kuro-btn-primary inline-flex min-h-[46px] items-center gap-2 rounded-2xl px-6 py-3 text-sm font-semibold whitespace-nowrap shrink-0"
+                className="kuro-btn-primary inline-flex min-h-[46px] items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold whitespace-nowrap shrink-0"
               >
                 <Play className="h-4 w-4 fill-current" />
                 <span>
@@ -351,7 +354,7 @@ export const AnimeDetailPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => toggleWatchlist(anime)}
-                className={`inline-flex min-h-[46px] items-center gap-2 rounded-2xl px-4.5 py-3 text-sm font-semibold whitespace-nowrap shrink-0 ${
+                className={`inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold whitespace-nowrap shrink-0 ${
                   inWatchlist ? 'kuro-btn-active' : 'kuro-btn-glass'
                 }`}
               >
@@ -362,7 +365,7 @@ export const AnimeDetailPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => toggleFavorite(anime)}
-                className={`inline-flex min-h-[46px] items-center gap-2 rounded-2xl px-4.5 py-3 text-sm font-semibold whitespace-nowrap shrink-0 transition-[transform,filter,box-shadow] duration-150 active:scale-[0.97] ${
+                className={`inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold whitespace-nowrap shrink-0 transition-[transform,filter,box-shadow] duration-150 active:scale-[0.97] ${
                   favored
                     ? 'border border-rose-400/50 bg-gradient-to-b from-rose-500/35 to-rose-700/25 text-rose-100 shadow-[inset_0_1px_0_rgba(255,228,230,0.22),0_4px_14px_-3px_rgba(225,29,72,0.38)]'
                     : 'kuro-btn-glass'
@@ -389,7 +392,7 @@ export const AnimeDetailPage: React.FC = () => {
                     type="button"
                     onClick={() => void handleEpisodeDownload(primaryEpisodeForDownload)}
                     disabled={resolvingEpId === primaryEpisodeForDownload.id}
-                    className={`inline-flex min-h-[46px] items-center gap-2 rounded-2xl px-4.5 py-3 text-sm font-semibold whitespace-nowrap shrink-0 disabled:opacity-60 ${
+                    className={`inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold whitespace-nowrap shrink-0 disabled:opacity-60 ${
                       isPrimaryCompleted
                         ? 'kuro-btn-active text-emerald-200'
                         : isPrimaryUnsupported
@@ -423,7 +426,7 @@ export const AnimeDetailPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowTrailer(true)}
-                  className="kuro-btn-glass inline-flex min-h-[46px] items-center gap-2 rounded-2xl px-4.5 py-3 text-sm font-semibold whitespace-nowrap shrink-0"
+                  className="kuro-btn-glass inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold whitespace-nowrap shrink-0"
                 >
                   <Film className="h-4 w-4" />
                   <span>Trailer</span>
@@ -432,21 +435,21 @@ export const AnimeDetailPage: React.FC = () => {
             </div>
 
             {downloadError && (
-              <div className="kuro-glass flex items-center justify-between gap-3 rounded-2xl border-amber-400/35 bg-amber-500/10 px-4 py-3 text-xs text-amber-100">
+              <div className="kuro-liquid-glass flex items-center justify-between gap-3 rounded-2xl border-amber-400/35 bg-amber-500/10 px-4 py-3 text-xs text-amber-100">
                 <span>{downloadError}</span>
                 <button
                   type="button"
                   onClick={() => setDownloadError(null)}
                   aria-label="Dismiss error"
-                  className="kuro-btn-glass flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
+                  className="kuro-btn-glass flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
               </div>
             )}
 
-            {/* Frosted Glass Metadata Grid */}
-            <dl className="kuro-glass grid grid-cols-2 gap-4 rounded-2xl p-4 sm:grid-cols-5">
+            {/* Frosted Liquid Glass Metadata Grid */}
+            <dl className="kuro-liquid-glass grid grid-cols-2 gap-4 rounded-3xl p-4 sm:p-5 sm:grid-cols-5">
               <div>
                 <dt className="text-xs text-slate-400">Release Year</dt>
                 <dd className="mt-0.5 text-sm font-semibold text-white tabular-nums">
@@ -479,13 +482,13 @@ export const AnimeDetailPage: React.FC = () => {
 
             {/* Genres */}
             {anime.genres && anime.genres.length > 0 && (
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-                <span className="text-xs font-medium text-slate-500">Genres:</span>
+              <div className="flex flex-wrap items-center gap-2 text-sm">
+                <span className="text-xs font-medium text-slate-500 mr-1">Genres:</span>
                 {anime.genres.map((g) => (
                   <Link
                     key={g}
                     to={`/anime?genre=${encodeURIComponent(g)}`}
-                    className="text-sm font-medium text-violet-300 hover:text-violet-200 underline-offset-4 hover:underline"
+                    className="kuro-btn-glass rounded-full px-3 py-1 text-xs font-medium text-violet-200 hover:text-white"
                   >
                     {g}
                   </Link>
@@ -494,7 +497,7 @@ export const AnimeDetailPage: React.FC = () => {
             )}
 
             {/* Synopsis */}
-            <div className="space-y-1.5">
+            <div className="kuro-liquid-glass rounded-3xl p-4 sm:p-5 space-y-1.5">
               <h2 className="text-sm font-semibold text-slate-300">Synopsis</h2>
               <p className="max-w-4xl whitespace-pre-line text-sm leading-relaxed text-slate-300">
                 {stripHtml(anime.description)}
@@ -513,7 +516,7 @@ export const AnimeDetailPage: React.FC = () => {
               </div>
               <Link
                 to={`/collection?tab=seasons&series=${anime.id}`}
-                className="text-xs font-semibold text-violet-300 hover:text-violet-200 underline-offset-4 hover:underline"
+                className="kuro-btn-glass rounded-full px-3.5 py-1.5 text-xs font-semibold text-violet-200 hover:text-white"
               >
                 Open in Collection Box
               </Link>
@@ -523,19 +526,19 @@ export const AnimeDetailPage: React.FC = () => {
                 <Link
                   key={`season-${season.id}`}
                   to={`/anime/${season.id}`}
-                  className={`flex w-[228px] shrink-0 items-center gap-3 rounded-2xl border p-2.5 transition-all ${
+                  className={`flex w-[228px] shrink-0 items-center gap-3 rounded-3xl border p-2.5 transition-all ${
                     season.isCurrent
-                      ? 'border-violet-500/75 bg-violet-600/20 shadow-lg shadow-violet-950/30'
-                      : 'kuro-glass hover:border-violet-500/50'
+                      ? 'kuro-liquid-glass border-purple-400/70 bg-gradient-to-br from-purple-600/22 to-pink-500/14 shadow-[0_8px_24px_-10px_rgba(168,85,247,0.45)]'
+                      : 'kuro-card-glass-rim hover:-translate-y-0.5'
                   }`}
                 >
                   <AnimeImage
                     src={season.coverImage}
                     alt={season.title}
-                    className="h-14 w-10 shrink-0 rounded-lg object-cover"
+                    className="h-14 w-10 shrink-0 rounded-2xl object-cover"
                   />
                   <div className="min-w-0 flex-1">
-                    <span className="block font-mono text-[10px] font-bold uppercase tracking-wider text-violet-300 tabular-nums">
+                    <span className="block font-mono text-[11px] font-semibold text-purple-300 tabular-nums">
                       {season.label}
                       {season.seasonYear ? ` · ${season.seasonYear}` : ''}
                     </span>
@@ -554,7 +557,7 @@ export const AnimeDetailPage: React.FC = () => {
         <section className="mt-12 space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-xl font-bold text-white">Episodes</h2>
+              <h2 className="font-display text-xl font-bold text-white">Episodes</h2>
               <p className="text-xs sm:text-sm text-slate-400 tabular-nums">
                 {episodes.length > 0
                   ? `${episodes.length} episodes indexed`
@@ -564,14 +567,14 @@ export const AnimeDetailPage: React.FC = () => {
 
             {episodes.length > 8 && (
               <div className="relative w-full sm:w-64">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                 <input
                   type="search"
                   value={epFilter}
                   onChange={(e) => setEpFilter(e.target.value)}
                   placeholder="Jump to episode..."
                   aria-label="Filter episodes"
-                  className="h-10 w-full rounded-xl border border-white/[0.1] bg-[#10121c] pl-9 pr-3 text-sm text-slate-100 placeholder:text-slate-500 focus:border-violet-500 focus:outline-none"
+                  className="kuro-liquid-input h-11 w-full rounded-full pl-9 pr-4 text-sm"
                 />
               </div>
             )}
@@ -584,7 +587,7 @@ export const AnimeDetailPage: React.FC = () => {
                   key={chunk.label}
                   type="button"
                   onClick={() => setChunkIndex(idx)}
-                  className={`min-h-[38px] shrink-0 rounded-xl px-3.5 py-1.5 text-xs font-semibold tabular-nums ${
+                  className={`min-h-[38px] shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold tabular-nums ${
                     chunkIndex === idx ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-300'
                   }`}
                 >
@@ -595,7 +598,7 @@ export const AnimeDetailPage: React.FC = () => {
           )}
 
           {filteredEpisodes.length === 0 ? (
-            <div className="kuro-glass rounded-2xl p-8 text-center text-sm text-slate-400">
+            <div className="kuro-liquid-glass rounded-3xl p-8 text-center text-sm text-slate-400">
               {episodes.length === 0
                 ? 'Episodes will appear once the series begins airing.'
                 : 'No episodes match that filter.'}
@@ -623,22 +626,22 @@ export const AnimeDetailPage: React.FC = () => {
                 return (
                   <div
                     key={ep.id}
-                    className={`flex items-center justify-between gap-2.5 rounded-2xl border p-2.5 transition-all ${
+                    className={`flex items-center justify-between gap-2.5 rounded-3xl border p-2.5 transition-all ${
                       isLastWatched
-                        ? 'border-violet-500 bg-violet-600/20 shadow-lg shadow-violet-950/30'
-                        : 'border-white/[0.08] bg-[#10121c]/85 hover:border-violet-500/50 hover:bg-[#161927]'
+                        ? 'kuro-liquid-glass border-purple-400/65 bg-gradient-to-br from-purple-600/22 to-pink-500/14 shadow-[0_8px_28px_-12px_rgba(168,85,247,0.45)]'
+                        : 'kuro-card-glass-rim'
                     }`}
                   >
                     <Link
                       to={`/watch/${anime.id}/${encodeURIComponent(effectiveEpId)}?ep=${ep.number}`}
-                      className="group relative h-16 w-24 sm:w-28 shrink-0 overflow-hidden rounded-xl bg-slate-900"
+                      className="group relative h-16 w-24 sm:w-28 shrink-0 overflow-hidden rounded-2xl bg-[#05050a]"
                     >
                       <AnimeImage
                         src={thumbSrc}
                         alt={`Episode ${ep.number}: ${ep.title}`}
                         className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                       />
-                      <span className="absolute bottom-1 left-1 rounded-md bg-black/75 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white tabular-nums">
+                      <span className="kuro-liquid-pill absolute bottom-1 left-1 rounded-full px-1.5 py-0.5 font-mono text-[10px] font-bold text-white tabular-nums">
                         EP {ep.number}
                       </span>
                     </Link>
@@ -661,13 +664,13 @@ export const AnimeDetailPage: React.FC = () => {
                           <span className="font-semibold text-violet-300">· Last Watched</span>
                         )}
                         {isCompleted && (
-                          <span className="font-bold text-emerald-400">· OFFLINE</span>
+                          <span className="font-semibold text-emerald-400">· Offline</span>
                         )}
                         {isDownloading && dlItem && (
                           <span className="text-amber-300">· {dlItem.progress}%</span>
                         )}
                         {isUnsupported && (
-                          <span className="text-amber-300">· NOT SUPPORTED</span>
+                          <span className="text-amber-300">· Unsupported</span>
                         )}
                       </div>
                     </div>
@@ -676,7 +679,7 @@ export const AnimeDetailPage: React.FC = () => {
                       <Link
                         to={`/watch/${anime.id}/${encodeURIComponent(effectiveEpId)}?ep=${ep.number}`}
                         aria-label={`Play Episode ${ep.number}`}
-                        className="kuro-btn-primary inline-flex h-10 items-center justify-center gap-1 rounded-xl px-2.5 text-xs font-semibold whitespace-nowrap"
+                        className="kuro-btn-primary inline-flex h-10 items-center justify-center gap-1 rounded-full px-3.5 text-xs font-semibold whitespace-nowrap"
                       >
                         <Play className="h-3.5 w-3.5 fill-current" />
                         <span>Play</span>
@@ -704,14 +707,14 @@ export const AnimeDetailPage: React.FC = () => {
                                 ? 'Download Not Supported'
                                 : 'Download episode for offline viewing'
                         }
-                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors ${
+                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-colors ${
                           isCompleted
                             ? 'border-emerald-400/35 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25'
                             : isDownloading
                               ? 'border-violet-400/35 bg-violet-500/15 text-violet-300'
                               : isUnsupported
                                 ? 'border-amber-400/35 bg-amber-500/10 text-amber-300'
-                                : 'border-white/[0.08] bg-white/[0.04] text-slate-300 hover:border-violet-400/45 hover:text-white'
+                                : 'kuro-btn-glass text-slate-300 hover:text-white'
                         }`}
                       >
                         {isResolving || isDownloading ? (
@@ -735,7 +738,7 @@ export const AnimeDetailPage: React.FC = () => {
         {/* Related Anime */}
         {related.length > 0 && (
           <section className="mt-14 space-y-4">
-            <h2 className="text-xl font-bold text-white">Related Anime</h2>
+            <h2 className="font-display text-xl font-bold text-white">Related Anime</h2>
             <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-6">
               {related.map((edge) => (
                 <AnimeCard
@@ -757,14 +760,14 @@ export const AnimeDetailPage: React.FC = () => {
           aria-modal="true"
           aria-label="Official Trailer"
         >
-          <div className="kuro-glass-elevated relative w-full max-w-4xl overflow-hidden rounded-3xl">
+          <div className="kuro-liquid-sheet relative w-full max-w-4xl overflow-hidden rounded-[28px]">
             <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-3.5">
               <span className="text-sm font-semibold text-white">{displayTitle} — Official Trailer</span>
               <button
                 type="button"
                 onClick={() => setShowTrailer(false)}
                 aria-label="Close trailer"
-                className="kuro-btn-glass flex h-9 w-9 items-center justify-center rounded-xl"
+                className="kuro-btn-glass flex h-9 w-9 items-center justify-center rounded-full"
               >
                 <X className="h-4 w-4" />
               </button>

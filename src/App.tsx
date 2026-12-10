@@ -24,9 +24,7 @@ import {
   sendPresenceOfflineBeacon,
 } from '@/src/services/adminService';
 
-const PopupBannerModal = lazy(() =>
-  import('@/src/components/PopupBannerModal').then((m) => ({ default: m.PopupBannerModal }))
-);
+import { PopupBannerModal } from '@/src/components/PopupBannerModal';
 const AnimeDetailPage = lazy(() =>
   import('@/src/pages/AnimeDetailPage').then((m) => ({ default: m.AnimeDetailPage }))
 );
@@ -77,7 +75,7 @@ function RouteLoadingFallback() {
   const location = useLocation();
   const artwork = resolveLoadingArtworkForPath(location.pathname);
   return (
-    <div className="relative mx-auto flex min-h-[60vh] max-w-7xl items-center justify-center overflow-hidden rounded-3xl px-4 py-12">
+    <div className="relative mx-auto flex min-h-[62vh] max-w-7xl items-center justify-center overflow-hidden rounded-3xl px-4 py-12">
       <DynamicLoadingScreen
         mode="embedded"
         backgroundImage={artwork}
@@ -241,7 +239,7 @@ function AppShell() {
 
   if (!authReady) {
     return (
-      <div className="relative flex min-h-screen flex-col items-center justify-center bg-[#07080d] text-slate-100">
+      <div className="relative flex min-h-screen flex-col items-center justify-center bg-[#020205] text-slate-100">
         <StartupSplashIntro />
       </div>
     );
@@ -249,7 +247,7 @@ function AppShell() {
 
   if (!isAuthenticated) {
     return (
-      <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#07080d] text-slate-100">
+      <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#020205] text-slate-100">
         <AuthModal mandatory />
         <StartupSplashIntro />
       </div>
@@ -259,14 +257,14 @@ function AppShell() {
   return (
     <div
       className={`relative flex min-h-screen flex-col overflow-x-clip text-slate-100 ${
-        appFullscreen ? 'bg-black' : 'bg-[var(--theme-bg,#07080d)]'
+        appFullscreen ? 'bg-black' : 'bg-[var(--theme-bg,#020205)]'
       }`}
     >
-      {/* Subtle ambient violet aura behind viewport */}
+      {/* Subtle ambient purple & neon pink spotlight behind viewport */}
       {!appFullscreen && (
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-x-0 -top-40 h-96 bg-[radial-gradient(ellipse_at_top,rgba(124,58,237,0.16),transparent_65%)]"
+          className="pointer-events-none fixed inset-x-0 -top-44 h-[26rem] bg-[radial-gradient(ellipse_60%_100%_at_35%_0%,rgba(168,85,247,0.16),transparent_68%),radial-gradient(ellipse_55%_90%_at_75%_0%,rgba(236,72,153,0.11),transparent_70%)]"
         />
       )}
       {!appFullscreen && <Navbar />}
@@ -274,7 +272,7 @@ function AppShell() {
         className={`flex-1 ${
           appFullscreen
             ? 'p-0'
-            : 'relative pb-[calc(5.25rem+env(safe-area-inset-bottom))] md:pb-8'
+            : 'relative pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-10'
         }`}
       >
         <AnimatedRoutes />
@@ -285,9 +283,7 @@ function AppShell() {
       <AppUpdateModal />
       <LevelUpModal />
       <LoginVpnNoticeModal open={showLoginVpnNotice} onDismiss={dismissLoginVpnNotice} />
-      <Suspense fallback={null}>
-        <PopupBannerModal />
-      </Suspense>
+      <PopupBannerModal />
       <StartupSplashIntro />
     </div>
   );

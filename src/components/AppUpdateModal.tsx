@@ -109,13 +109,13 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="App Update Available"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
     >
-      <div className="kuro-glass relative w-full max-w-lg overflow-hidden rounded-3xl border border-violet-500/40 bg-[#0d101d] p-6 sm:p-8 shadow-[0_25px_80px_-15px_rgba(139,92,246,0.65)]">
+      <div className="kuro-liquid-sheet relative w-full max-w-lg overflow-hidden rounded-[28px] p-6 sm:p-8">
         {/* Ambient background aura */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-violet-600/25 blur-3xl"
+          className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-purple-600/20 blur-3xl"
         />
 
         {!config.mandatory && !isPreview && (
@@ -123,16 +123,16 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
             type="button"
             onClick={handleLater}
             aria-label="Close update modal"
-            className="kuro-btn-glass absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-xl text-slate-300 hover:text-white"
+            className="kuro-btn-glass absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full text-slate-300 hover:text-white"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4.5 w-4.5" />
           </button>
         )}
 
         <div className="relative z-10 flex flex-col items-center text-center">
-          {/* Animated KuroStream Logo / Update Icon */}
-          <div className="relative flex h-20 w-20 items-center justify-center rounded-3xl border border-violet-400/50 bg-gradient-to-br from-violet-600/30 via-[#141728] to-fuchsia-600/30 shadow-[0_0_35px_rgba(168,85,247,0.5)] animate-bounce-slow">
-            <span className="absolute -top-2 -right-2 flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500 text-white shadow-md ring-2 ring-[#0d101d]">
+          {/* KuroStream Logo / Update Icon */}
+          <div className="kuro-card-glass-rim relative flex h-20 w-20 items-center justify-center rounded-3xl border-purple-400/50 bg-gradient-to-br from-purple-600/30 via-[#080910] to-pink-600/30 shadow-[0_0_35px_rgba(168,85,247,0.45)]">
+            <span className="absolute -top-2 -right-2 flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500 text-white shadow-md ring-2 ring-[#06070c]">
               <Sparkles className="h-3.5 w-3.5" />
             </span>
             <img
@@ -143,22 +143,22 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
           </div>
 
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-            <span className="rounded-full border border-violet-400/40 bg-violet-500/20 px-3 py-1 text-xs font-bold text-violet-200 tabular-nums">
+            <span className="kuro-liquid-pill rounded-full border-purple-400/40 bg-purple-500/20 px-3 py-1 text-xs font-bold text-purple-200 tabular-nums">
               Version {config.latestVersion}
             </span>
             {config.mandatory && (
-              <span className="rounded-full border border-rose-400/50 bg-rose-500/20 px-3 py-1 text-xs font-bold text-rose-200">
+              <span className="kuro-liquid-pill rounded-full border-rose-400/50 bg-rose-500/20 px-3 py-1 text-xs font-bold text-rose-200">
                 Mandatory Update
               </span>
             )}
             {isPreview && (
-              <span className="rounded-full border border-amber-400/50 bg-amber-500/20 px-3 py-1 text-xs font-bold text-amber-200">
+              <span className="kuro-liquid-pill rounded-full border-amber-400/50 bg-amber-500/20 px-3 py-1 text-xs font-bold text-amber-200">
                 Admin Preview Mode
               </span>
             )}
           </div>
 
-          <h2 className="mt-2 text-xl sm:text-2xl font-black text-white tracking-tight">
+          <h2 className="font-display mt-2.5 text-xl sm:text-2xl font-black text-white tracking-tight text-balance">
             {config.title || 'New KuroStream Update Available'}
           </h2>
 
@@ -170,8 +170,8 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
 
           {/* Release Notes */}
           {config.releaseNotes && (
-            <div className="mt-4 w-full max-h-40 overflow-y-auto rounded-2xl border border-white/[0.08] bg-[#070913]/90 p-4 text-left">
-              <span className="block text-[11px] font-bold uppercase tracking-wider text-violet-400 mb-1.5">
+            <div className="kuro-card-glass-rim mt-4 w-full max-h-40 overflow-y-auto rounded-2xl p-4 text-left">
+              <span className="block text-xs font-semibold text-purple-300 mb-1.5">
                 Release Notes
               </span>
               <div className="whitespace-pre-line text-xs text-slate-300 font-mono leading-relaxed">
@@ -182,11 +182,11 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
 
           {/* Downloading state */}
           {downloading && (
-            <div className="mt-5 w-full space-y-2 rounded-2xl border border-violet-400/40 bg-[#090b14] p-4 text-left">
+            <div className="kuro-card-glass-rim mt-5 w-full space-y-2 rounded-2xl border-purple-400/40 p-4 text-left">
               <div className="flex items-center justify-between text-xs font-semibold text-slate-200">
                 <span className="flex items-center gap-2">
                   {!downloadComplete ? (
-                    <Loader2 className="h-4 w-4 animate-spin text-violet-400" />
+                    <Loader2 className="h-4 w-4 animate-spin text-purple-400" />
                   ) : (
                     <CheckCircle2 className="h-4 w-4 text-emerald-400" />
                   )}
@@ -194,12 +194,12 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
                     {downloadComplete ? 'APK Download Ready' : 'Downloading KuroStream APK...'}
                   </span>
                 </span>
-                <span className="font-mono text-violet-300 tabular-nums">{downloadProgress}%</span>
+                <span className="font-mono text-purple-300 tabular-nums">{downloadProgress}%</span>
               </div>
 
               <div className="h-2 w-full overflow-hidden rounded-full border border-white/10 bg-black/60">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500 transition-all duration-300"
+                  className="h-full rounded-full bg-gradient-to-r from-purple-500 to-pink-500 transition-all duration-300"
                   style={{ width: `${downloadProgress}%` }}
                 />
               </div>
@@ -229,7 +229,7 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
                 e.preventDefault();
                 handleUpdateNow();
               }}
-              className="kuro-btn-primary inline-flex min-h-[48px] w-full flex-1 items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold text-white shadow-lg shadow-violet-950/60 transition-transform hover:scale-[1.02] active:scale-[0.98]"
+              className="kuro-btn-primary inline-flex min-h-[48px] w-full flex-1 items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold text-white whitespace-nowrap"
             >
               {downloadComplete ? (
                 <>
@@ -248,7 +248,7 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
               <button
                 type="button"
                 onClick={handleLater}
-                className="kuro-btn-glass inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center rounded-2xl px-5 py-3 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white"
+                className="kuro-btn-glass inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center rounded-full px-6 py-3 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white whitespace-nowrap"
               >
                 <span>Later</span>
               </button>

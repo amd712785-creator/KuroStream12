@@ -561,19 +561,19 @@ export const OfflinePlayerModal: React.FC<OfflinePlayerModalProps> = ({ item, on
             ? 'fixed inset-0 z-[9999] h-[100dvh] w-[100vw] rounded-none border-0 bg-black'
             : isFullscreen
               ? 'h-full w-full rounded-none border-0 bg-black'
-              : 'max-w-5xl rounded-2xl sm:rounded-3xl border border-white/[0.12]'
+              : 'kuro-liquid-sheet max-w-5xl rounded-[28px]'
         }`}
       >
         {/* Top Bar (hidden in fullscreen) */}
         {!effectiveFullscreen && (
-          <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] bg-[#0a0c15]/95 px-3.5 sm:px-4 py-2.5 sm:py-3">
+          <div className="kuro-player-panel flex items-center justify-between gap-3 border-b border-white/[0.08] px-3.5 sm:px-5 py-2.5 sm:py-3">
             <div className="flex min-w-0 items-center gap-3">
-              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-300">
+              <span className="kuro-liquid-pill inline-flex shrink-0 items-center gap-1.5 rounded-full border-emerald-400/35 bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-300">
                 <WifiOff className="h-3.5 w-3.5" />
                 <span>Offline Mode</span>
               </span>
               <div className="min-w-0">
-                <h2 className="truncate text-sm font-bold text-white">
+                <h2 className="font-display truncate text-sm font-bold text-white">
                   {item.animeTitle} — EP {item.episodeNumber}
                 </h2>
                 <p className="truncate text-xs text-slate-400">
@@ -587,7 +587,7 @@ export const OfflinePlayerModal: React.FC<OfflinePlayerModalProps> = ({ item, on
               type="button"
               onClick={handleClose}
               aria-label="Close offline player"
-              className="kuro-btn-glass flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+              className="kuro-btn-glass flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
             >
               <X className="h-5 w-5" />
             </button>
@@ -682,7 +682,7 @@ export const OfflinePlayerModal: React.FC<OfflinePlayerModalProps> = ({ item, on
                         revealFullscreenControls();
                       }}
                       aria-label={isPlaying ? 'Pause' : 'Play'}
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-md transition hover:bg-white/25"
+                      className="kuro-player-orb-btn flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white"
                     >
                       {isPlaying ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}
                     </button>
@@ -708,7 +708,7 @@ export const OfflinePlayerModal: React.FC<OfflinePlayerModalProps> = ({ item, on
                       type="button"
                       onClick={() => void exitFullscreenMode()}
                       aria-label="Exit fullscreen"
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-md transition hover:bg-white/25"
+                      className="kuro-player-orb-btn flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white"
                     >
                       <Minimize className="h-5 w-5" />
                     </button>
@@ -719,16 +719,16 @@ export const OfflinePlayerModal: React.FC<OfflinePlayerModalProps> = ({ item, on
           )}
 
           {error && (
-            <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#090b13]/95 p-6 text-center">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-rose-500/35 bg-rose-500/15 text-rose-400">
+            <div className="kuro-liquid-sheet absolute inset-0 z-30 flex flex-col items-center justify-center p-6 text-center">
+              <div className="kuro-liquid-pill flex h-12 w-12 items-center justify-center rounded-2xl border-rose-500/35 bg-rose-500/15 text-rose-400">
                 <AlertTriangle className="h-6 w-6" />
               </div>
-              <h3 className="mt-3 text-base font-bold text-white">Offline Playback Failed</h3>
+              <h3 className="font-display mt-3 text-base font-bold text-white">Offline Playback Failed</h3>
               <p className="mt-1.5 max-w-md text-xs sm:text-sm text-slate-300">{error}</p>
               <button
                 type="button"
                 onClick={handleClose}
-                className="kuro-btn-primary mt-4 min-h-[44px] rounded-2xl px-5 py-2 text-xs font-semibold"
+                className="kuro-btn-primary mt-4 min-h-[44px] rounded-full px-6 py-2 text-xs font-semibold"
               >
                 Close Player
               </button>
@@ -738,7 +738,7 @@ export const OfflinePlayerModal: React.FC<OfflinePlayerModalProps> = ({ item, on
 
         {/* Bottom Controls (hidden in fullscreen) */}
         {!effectiveFullscreen && !error && (
-          <div className="border-t border-white/[0.08] bg-[#0a0c15]/95 px-3 sm:px-5 py-2.5 sm:py-3">
+          <div className="kuro-player-panel border-t border-white/[0.08] px-3 sm:px-5 py-2.5 sm:py-3">
             <input
               type="range"
               min={0}
@@ -759,7 +759,7 @@ export const OfflinePlayerModal: React.FC<OfflinePlayerModalProps> = ({ item, on
                   type="button"
                   onClick={togglePlay}
                   aria-label={isPlaying ? 'Pause' : 'Play'}
-                  className="kuro-btn-primary flex h-11 w-11 items-center justify-center rounded-xl"
+                  className="kuro-player-play-orb flex h-11 w-11 items-center justify-center rounded-full text-white"
                 >
                   {isPlaying ? <Pause className="h-4.5 w-4.5" /> : <Play className="h-4.5 w-4.5" />}
                 </button>
@@ -768,7 +768,7 @@ export const OfflinePlayerModal: React.FC<OfflinePlayerModalProps> = ({ item, on
                   type="button"
                   onClick={() => seekBy(-10)}
                   aria-label="Rewind 10 seconds"
-                  className="kuro-btn-glass flex h-11 w-11 items-center justify-center rounded-xl"
+                  className="kuro-btn-glass flex h-11 w-11 items-center justify-center rounded-full"
                 >
                   <RotateCcw className="h-4 w-4" />
                 </button>
@@ -777,7 +777,7 @@ export const OfflinePlayerModal: React.FC<OfflinePlayerModalProps> = ({ item, on
                   type="button"
                   onClick={() => seekBy(10)}
                   aria-label="Forward 10 seconds"
-                  className="kuro-btn-glass flex h-11 w-11 items-center justify-center rounded-xl"
+                  className="kuro-btn-glass flex h-11 w-11 items-center justify-center rounded-full"
                 >
                   <RotateCw className="h-4 w-4" />
                 </button>
@@ -790,7 +790,7 @@ export const OfflinePlayerModal: React.FC<OfflinePlayerModalProps> = ({ item, on
                     setIsMuted(videoRef.current.muted);
                   }}
                   aria-label={isMuted ? 'Unmute' : 'Mute'}
-                  className="kuro-btn-glass flex h-11 w-11 items-center justify-center rounded-xl"
+                  className="kuro-btn-glass flex h-11 w-11 items-center justify-center rounded-full"
                 >
                   {isMuted || volume === 0 ? (
                     <VolumeX className="h-4 w-4" />
@@ -829,7 +829,7 @@ export const OfflinePlayerModal: React.FC<OfflinePlayerModalProps> = ({ item, on
                   <span>Local Storage</span>
                 </span>
 
-                <label className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-white/[0.08] bg-[#121422] px-2.5 text-xs text-slate-200">
+                <label className="kuro-player-control-chip inline-flex h-11 items-center gap-1.5 rounded-full px-3.5 text-xs text-slate-200">
                   <Gauge className="h-3.5 w-3.5 text-violet-300" />
                   <select
                     value={playbackRate}
@@ -849,7 +849,7 @@ export const OfflinePlayerModal: React.FC<OfflinePlayerModalProps> = ({ item, on
                   type="button"
                   onClick={() => void toggleFullscreen()}
                   aria-label={effectiveFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
-                  className="kuro-btn-glass flex h-11 w-11 items-center justify-center rounded-xl"
+                  className="kuro-btn-glass flex h-11 w-11 items-center justify-center rounded-full"
                 >
                   {effectiveFullscreen ? (
                     <Minimize className="h-4 w-4" />

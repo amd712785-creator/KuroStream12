@@ -4,68 +4,73 @@ import { ASSETS } from '@/src/config/env';
 
 export const Footer: React.FC = () => {
   return (
-    <footer className="mt-16 border-t border-white/[0.08] bg-[#05060a] pb-[calc(7rem+env(safe-area-inset-bottom))]">
+    <footer className="mt-16 bg-[var(--theme-bg,#020205)] pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-10">
+      <div className="kuro-neon-divider" aria-hidden="true" />
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-4">
           <div className="md:col-span-2">
-            <Link
-              to="/"
-              className="group inline-flex items-center gap-2.5 text-xl font-black tracking-tight"
-              aria-label="KuroStream Home"
-            >
-              <span className="flex h-9 w-9 overflow-hidden items-center justify-center rounded-2xl border border-violet-400/45 bg-[#120e1e] shadow-[0_0_18px_-2px_rgba(168,85,247,0.55)] transition-transform duration-200 group-hover:scale-105">
-                <img
-                  src={ASSETS.officialLogo}
-                  alt="KuroStream Logo"
-                  className="h-full w-full object-cover object-center"
-                />
-              </span>
-              <span className="font-display text-xl font-black tracking-[-0.02em] drop-shadow-[0_0_14px_rgba(168,85,247,0.4)]">
-                <span className="text-white">Kuro</span>
-                <span className="bg-gradient-to-r from-violet-400 via-purple-300 to-fuchsia-400 bg-clip-text text-transparent">Stream</span>
-              </span>
-            </Link>
-            <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-400">
-              Curated dark-cinema anime discovery and adaptive streaming platform powered by
-              AniList metadata, HLS.js playback, and real-time watchlist sync.
-            </p>
+            <div className="kuro-liquid-glass inline-block rounded-3xl p-5 sm:p-6">
+              <Link
+                to="/"
+                className="group inline-flex items-center gap-2.5 text-xl font-black tracking-tight"
+                aria-label="KuroStream Home"
+              >
+                <span className="flex h-9 w-9 overflow-hidden items-center justify-center rounded-2xl border border-violet-400/45 bg-[#120e1e] shadow-[0_0_20px_-2px_rgba(168,85,247,0.55)] transition-transform duration-200 group-hover:scale-105">
+                  <img
+                    src={ASSETS.officialLogo}
+                    alt="KuroStream Logo"
+                    className="h-full w-full object-cover object-center"
+                  />
+                </span>
+                <span className="font-display text-xl font-black tracking-[-0.02em] drop-shadow-[0_0_14px_rgba(168,85,247,0.4)]">
+                  <span className="text-white">Kuro</span>
+                  <span className="bg-gradient-to-r from-violet-400 via-fuchsia-400 to-pink-400 bg-clip-text text-transparent">
+                    Stream
+                  </span>
+                </span>
+              </Link>
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-400">
+                Dark-cinema anime discovery and adaptive streaming platform powered by
+                AniList metadata, HLS.js playback, and real-time watchlist sync.
+              </p>
+            </div>
           </div>
 
           <div>
-            <h3 className="text-sm font-semibold text-white">Explore</h3>
+            <h3 className="font-display text-sm font-semibold text-white">Explore</h3>
             <ul className="mt-3 space-y-2 text-sm text-slate-400">
               <li>
-                <Link to="/" className="hover:text-white transition-colors">
+                <Link to="/" className="hover:text-violet-300 transition-colors">
                   Home
                 </Link>
               </li>
               <li>
-                <Link to="/movies" className="hover:text-white transition-colors">
+                <Link to="/movies" className="hover:text-violet-300 transition-colors">
                   Anime Movies
                 </Link>
               </li>
               <li>
-                <Link to="/tv-series" className="hover:text-white transition-colors">
+                <Link to="/tv-series" className="hover:text-violet-300 transition-colors">
                   TV Series
                 </Link>
               </li>
               <li>
-                <Link to="/animeworld-india" className="hover:text-white transition-colors">
+                <Link to="/animeworld-india" className="hover:text-violet-300 transition-colors">
                   AnimeWorld India
                 </Link>
               </li>
               <li>
-                <Link to="/schedule" className="hover:text-white transition-colors">
+                <Link to="/schedule" className="hover:text-violet-300 transition-colors">
                   Airing Schedule
                 </Link>
               </li>
               <li>
-                <Link to="/characters" className="hover:text-white transition-colors">
+                <Link to="/characters" className="hover:text-violet-300 transition-colors">
                   Character Database
                 </Link>
               </li>
               <li>
-                <Link to="/search" className="hover:text-white transition-colors">
+                <Link to="/search" className="hover:text-violet-300 transition-colors">
                   Browse &amp; Filter
                 </Link>
               </li>
@@ -73,26 +78,31 @@ export const Footer: React.FC = () => {
           </div>
 
           <div>
-            <h3 className="text-sm font-semibold text-white">Genres &amp; Account</h3>
+            <h3 className="font-display text-sm font-semibold text-white">Account &amp; Genres</h3>
             <ul className="mt-3 space-y-2 text-sm text-slate-400">
               <li>
-                <Link to="/search?genre=Action" className="hover:text-white transition-colors">
+                <Link to="/search?tab=search&q=Action" className="hover:text-pink-300 transition-colors">
                   Action
                 </Link>
               </li>
               <li>
-                <Link to="/search?genre=Fantasy" className="hover:text-white transition-colors">
+                <Link to="/search?tab=search&q=Fantasy" className="hover:text-pink-300 transition-colors">
                   Fantasy
                 </Link>
               </li>
               <li>
-                <Link to="/search?genre=Sci-Fi" className="hover:text-white transition-colors">
-                  Sci-Fi
+                <Link to="/search?tab=search&q=Romance" className="hover:text-pink-300 transition-colors">
+                  Romance
                 </Link>
               </li>
               <li>
-                <Link to="/profile" className="hover:text-white transition-colors">
-                  Watchlist &amp; History
+                <Link to="/profile?tab=watchlist" className="hover:text-pink-300 transition-colors">
+                  Watchlist &amp; Favorites
+                </Link>
+              </li>
+              <li>
+                <Link to="/profile" className="hover:text-pink-300 transition-colors">
+                  Profile &amp; ID Card
                 </Link>
               </li>
             </ul>

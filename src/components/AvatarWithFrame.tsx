@@ -48,10 +48,10 @@ export const AvatarWithFrame: React.FC<AvatarWithFrameProps> = ({
             setImgSrc(ASSETS.defaultAvatar);
           }
         }}
-        className="w-full h-full object-cover object-top rounded-full z-10 bg-slate-900"
+        className="w-full h-full object-cover object-top rounded-full z-10 bg-[#090a10]"
       />
       {frame && frame.id !== 'none' && (
-        <div className="absolute -bottom-1 -right-1 z-20 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md border border-purple-300/30">
+        <div className="absolute -bottom-1 -right-1 z-20 px-2 py-0.5 text-[9px] font-bold rounded-full bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-md border border-purple-200/40">
           {frame.badgeLabel}
         </div>
       )}

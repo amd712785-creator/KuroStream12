@@ -213,14 +213,14 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
       {topSlot}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-white text-balance">
             {heading}
           </h1>
           <p className="mt-1 text-xs sm:text-sm text-slate-400">{subheading}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="kuro-segment-track inline-flex rounded-xl p-1 gap-1">
+          <div className="kuro-segment-track inline-flex rounded-full p-1 gap-1">
             <button
               type="button"
               onClick={() => {
@@ -228,7 +228,7 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
                 setPage(1);
                 updateUrlParam({ lang: null, page: null });
               }}
-              className={`min-h-[36px] rounded-lg px-3.5 text-xs font-semibold whitespace-nowrap ${
+              className={`min-h-[38px] rounded-full px-4 text-xs font-semibold whitespace-nowrap ${
                 language === 'ALL' ? 'kuro-segment-active' : 'kuro-segment-idle'
               }`}
             >
@@ -241,7 +241,7 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
                 setPage(1);
                 updateUrlParam({ lang: 'hindi', page: null });
               }}
-              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold whitespace-nowrap ${
+              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold whitespace-nowrap ${
                 language === 'hindi' ? 'kuro-segment-amber' : 'kuro-segment-idle'
               }`}
             >
@@ -258,8 +258,8 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
         </div>
       </div>
 
-      {/* Glass Advanced Filter Bar */}
-      <div className="kuro-glass rounded-3xl p-4 sm:p-6 space-y-4">
+      {/* iOS 26 Liquid Glass Advanced Filter Bar */}
+      <div className="kuro-liquid-sheet rounded-[28px] p-4 sm:p-6 space-y-4">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -272,7 +272,7 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
                 updateUrlParam({ q: e.target.value || null, page: null });
               }}
               placeholder="Search anime title..."
-              className="h-11 w-full rounded-xl border border-white/[0.1] bg-[#07080d]/85 pl-10 pr-3 text-sm text-slate-100 placeholder:text-slate-500 focus:border-violet-500 focus:outline-none"
+              className="kuro-liquid-input h-11 w-full rounded-full pl-10 pr-4 text-sm"
             />
           </div>
 
@@ -283,11 +283,11 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
               setPage(1);
               updateUrlParam({ genre: e.target.value, page: null });
             }}
-            className="h-11 rounded-xl border border-white/[0.1] bg-[#07080d]/85 px-3 text-sm text-slate-200 focus:border-violet-500 focus:outline-none"
+            className="kuro-liquid-input h-11 rounded-full px-4 text-sm cursor-pointer"
           >
-            <option value="ALL">All Genres</option>
+            <option value="ALL" className="bg-[#090a12]">All Genres</option>
             {ANIME_GENRES.map((g) => (
-              <option key={g} value={g}>{g}</option>
+              <option key={g} value={g} className="bg-[#090a12]">{g}</option>
             ))}
           </select>
 
@@ -298,12 +298,12 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
               setPage(1);
               updateUrlParam({ year: e.target.value, page: null });
             }}
-            className="h-11 rounded-xl border border-white/[0.1] bg-[#07080d]/85 px-3 text-sm text-slate-200 focus:border-violet-500 focus:outline-none"
+            className="kuro-liquid-input h-11 rounded-full px-4 text-sm cursor-pointer"
           >
-            <option value="ALL">All Release Years</option>
+            <option value="ALL" className="bg-[#090a12]">All Release Years</option>
             {Array.from({ length: 15 }).map((_, i) => {
               const yr = 2026 - i;
-              return <option key={yr} value={yr}>{yr}</option>;
+              return <option key={yr} value={yr} className="bg-[#090a12]">{yr}</option>;
             })}
           </select>
 
@@ -314,16 +314,16 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
               setPage(1);
               updateUrlParam({ minScore: e.target.value, page: null });
             }}
-            className="h-11 rounded-xl border border-white/[0.1] bg-[#07080d]/85 px-3 text-sm text-slate-200 focus:border-violet-500 focus:outline-none"
+            className="kuro-liquid-input h-11 rounded-full px-4 text-sm cursor-pointer"
           >
-            <option value="ALL">Any Rating</option>
-            <option value="80">80%+ (Great)</option>
-            <option value="70">70%+ (Good)</option>
-            <option value="60">60%+ (Decent)</option>
+            <option value="ALL" className="bg-[#090a12]">Any Rating</option>
+            <option value="80" className="bg-[#090a12]">80%+ (Great)</option>
+            <option value="70" className="bg-[#090a12]">70%+ (Good)</option>
+            <option value="60" className="bg-[#090a12]">60%+ (Decent)</option>
           </select>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 pt-2 border-t border-white/[0.06]">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 pt-3 border-t border-white/[0.07]">
           {!presetFormat && (
             <select
               value={format}
@@ -332,14 +332,14 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
                 setPage(1);
                 updateUrlParam({ format: e.target.value, page: null });
               }}
-              className="h-11 rounded-xl border border-white/[0.1] bg-[#07080d]/85 px-3 text-sm text-slate-200 focus:border-violet-500 focus:outline-none"
+              className="kuro-liquid-input h-11 rounded-full px-4 text-sm cursor-pointer"
             >
-              <option value="ALL">All Formats (TV, Movie, etc.)</option>
-              <option value="TV">TV Series</option>
-              <option value="MOVIE">Movies</option>
-              <option value="OVA">OVA</option>
-              <option value="ONA">ONA</option>
-              <option value="SPECIAL">Special</option>
+              <option value="ALL" className="bg-[#090a12]">All Formats (TV, Movie, etc.)</option>
+              <option value="TV" className="bg-[#090a12]">TV Series</option>
+              <option value="MOVIE" className="bg-[#090a12]">Movies</option>
+              <option value="OVA" className="bg-[#090a12]">OVA</option>
+              <option value="ONA" className="bg-[#090a12]">ONA</option>
+              <option value="SPECIAL" className="bg-[#090a12]">Special</option>
             </select>
           )}
 
@@ -350,12 +350,12 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
               setPage(1);
               updateUrlParam({ status: e.target.value, page: null });
             }}
-            className="h-11 rounded-xl border border-white/[0.1] bg-[#07080d]/85 px-3 text-sm text-slate-200 focus:border-violet-500 focus:outline-none"
+            className="kuro-liquid-input h-11 rounded-full px-4 text-sm cursor-pointer"
           >
-            <option value="ALL">All Status</option>
-            <option value="RELEASING">Ongoing / Airing</option>
-            <option value="FINISHED">Completed</option>
-            <option value="NOT_YET_RELEASED">Upcoming</option>
+            <option value="ALL" className="bg-[#090a12]">All Status</option>
+            <option value="RELEASING" className="bg-[#090a12]">Ongoing / Airing</option>
+            <option value="FINISHED" className="bg-[#090a12]">Completed</option>
+            <option value="NOT_YET_RELEASED" className="bg-[#090a12]">Upcoming</option>
           </select>
 
           <select
@@ -365,20 +365,20 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
               setPage(1);
               updateUrlParam({ sort: e.target.value, page: null });
             }}
-            className="h-11 rounded-xl border border-white/[0.1] bg-[#07080d]/85 px-3 text-sm text-slate-200 focus:border-violet-500 focus:outline-none"
+            className="kuro-liquid-input h-11 rounded-full px-4 text-sm cursor-pointer"
           >
-            <option value="TRENDING_DESC">Most Popular & Trending</option>
-            <option value="POPULARITY_DESC">Most Popular</option>
-            <option value="SCORE_DESC">Highest Rated</option>
-            <option value="START_DATE_DESC">Latest Release</option>
-            <option value="TITLE_ROMAJI">A–Z Alphabetical</option>
+            <option value="TRENDING_DESC" className="bg-[#090a12]">Most Popular & Trending</option>
+            <option value="POPULARITY_DESC" className="bg-[#090a12]">Most Popular</option>
+            <option value="SCORE_DESC" className="bg-[#090a12]">Highest Rated</option>
+            <option value="START_DATE_DESC" className="bg-[#090a12]">Latest Release</option>
+            <option value="TITLE_ROMAJI" className="bg-[#090a12]">A–Z Alphabetical</option>
           </select>
 
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={resetFilters}
-              className="kuro-btn-glass h-11 w-full rounded-xl px-4 text-xs font-bold text-slate-300 hover:text-white flex items-center justify-center gap-2"
+              className="kuro-btn-glass h-11 w-full rounded-full px-4 text-xs font-bold text-slate-300 hover:text-white flex items-center justify-center gap-2"
             >
               <X className="h-4 w-4" />
               <span>Clear Filters</span>
@@ -391,54 +391,78 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
           <div className="flex flex-wrap items-center gap-2 pt-2">
             <span className="text-xs text-slate-400 font-medium">Active Filters:</span>
             {genre !== 'ALL' && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-purple-900/40 border border-purple-500/30 text-purple-200 text-xs rounded-full">
-                Genre: {genre}
-                <X className="w-3 h-3 cursor-pointer" onClick={() => { setGenre('ALL'); updateUrlParam({ genre: null }); }} />
-              </span>
+              <button
+                type="button"
+                onClick={() => { setGenre('ALL'); updateUrlParam({ genre: null }); }}
+                className="kuro-btn-active inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap"
+              >
+                <span>Genre: {genre}</span>
+                <X className="w-3 h-3" />
+              </button>
             )}
             {seasonYear !== 'ALL' && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-purple-900/40 border border-purple-500/30 text-purple-200 text-xs rounded-full">
-                Year: {seasonYear}
-                <X className="w-3 h-3 cursor-pointer" onClick={() => { setSeasonYear('ALL'); updateUrlParam({ year: null }); }} />
-              </span>
+              <button
+                type="button"
+                onClick={() => { setSeasonYear('ALL'); updateUrlParam({ year: null }); }}
+                className="kuro-btn-active inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap"
+              >
+                <span>Year: {seasonYear}</span>
+                <X className="w-3 h-3" />
+              </button>
             )}
             {minScore !== 'ALL' && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-purple-900/40 border border-purple-500/30 text-purple-200 text-xs rounded-full">
-                Score: {minScore}%+
-                <X className="w-3 h-3 cursor-pointer" onClick={() => { setMinScore('ALL'); updateUrlParam({ minScore: null }); }} />
-              </span>
+              <button
+                type="button"
+                onClick={() => { setMinScore('ALL'); updateUrlParam({ minScore: null }); }}
+                className="kuro-btn-active inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap"
+              >
+                <span>Score: {minScore}%+</span>
+                <X className="w-3 h-3" />
+              </button>
             )}
             {status !== 'ALL' && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-purple-900/40 border border-purple-500/30 text-purple-200 text-xs rounded-full">
-                Status: {status}
-                <X className="w-3 h-3 cursor-pointer" onClick={() => { setStatus('ALL'); updateUrlParam({ status: null }); }} />
-              </span>
+              <button
+                type="button"
+                onClick={() => { setStatus('ALL'); updateUrlParam({ status: null }); }}
+                className="kuro-btn-active inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap"
+              >
+                <span>Status: {status}</span>
+                <X className="w-3 h-3" />
+              </button>
             )}
             {format !== 'ALL' && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-purple-900/40 border border-purple-500/30 text-purple-200 text-xs rounded-full">
-                Format: {format}
-                <X className="w-3 h-3 cursor-pointer" onClick={() => { setFormat('ALL'); updateUrlParam({ format: null }); }} />
-              </span>
+              <button
+                type="button"
+                onClick={() => { setFormat('ALL'); updateUrlParam({ format: null }); }}
+                className="kuro-btn-active inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap"
+              >
+                <span>Format: {format}</span>
+                <X className="w-3 h-3" />
+              </button>
             )}
             {queryInput && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-purple-900/40 border border-purple-500/30 text-purple-200 text-xs rounded-full">
-                Query: "{queryInput}"
-                <X className="w-3 h-3 cursor-pointer" onClick={() => { setQueryInput(''); setDebouncedQuery(''); updateUrlParam({ q: null }); }} />
-              </span>
+              <button
+                type="button"
+                onClick={() => { setQueryInput(''); setDebouncedQuery(''); updateUrlParam({ q: null }); }}
+                className="kuro-btn-active inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap"
+              >
+                <span>Query: &ldquo;{queryInput}&rdquo;</span>
+                <X className="w-3 h-3" />
+              </button>
             )}
           </div>
         )}
       </div>
 
       {error ? (
-        <div className="kuro-glass rounded-3xl border-rose-500/30 bg-rose-500/10 p-6 sm:p-8 text-center">
+        <div className="kuro-liquid-glass rounded-3xl border-rose-500/30 bg-rose-500/10 p-6 sm:p-8 text-center">
           <h2 className="text-base sm:text-lg font-bold text-white">Unable to load anime catalog</h2>
           <p className="mt-2 text-xs sm:text-sm text-rose-200 break-words">{error}</p>
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
             <button
               type="button"
               onClick={() => setReloadNonce((n) => n + 1)}
-              className="kuro-btn-primary inline-flex min-h-[42px] items-center gap-2 rounded-2xl px-5 py-2 text-xs sm:text-sm font-semibold"
+              className="kuro-btn-primary inline-flex min-h-[42px] items-center gap-2 rounded-full px-5 py-2 text-xs sm:text-sm font-semibold"
             >
               <RotateCcw className="h-4 w-4" />
               <span>Retry</span>
@@ -446,7 +470,7 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
             <button
               type="button"
               onClick={resetFilters}
-              className="kuro-btn-glass inline-flex min-h-[42px] items-center rounded-2xl px-4 py-2 text-xs sm:text-sm font-semibold"
+              className="kuro-btn-glass inline-flex min-h-[42px] items-center rounded-full px-4 py-2 text-xs sm:text-sm font-semibold"
             >
               Reset Filters
             </button>
@@ -456,14 +480,14 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
         <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-6">
           {Array.from({ length: 12 }).map((_, i) => (
             <div key={i} className="space-y-2.5">
-              <div className="aspect-[2/3] w-full animate-pulse rounded-2xl bg-[#121420]" />
-              <div className="h-4 w-3/4 animate-pulse rounded bg-[#121420]" />
-              <div className="h-3 w-1/2 animate-pulse rounded bg-[#121420]" />
+              <div className="kuro-skeleton aspect-[2/3] w-full rounded-3xl" />
+              <div className="kuro-skeleton h-4 w-3/4 rounded-full" />
+              <div className="kuro-skeleton h-3 w-1/2 rounded-full" />
             </div>
           ))}
         </div>
       ) : displayedItems.length === 0 ? (
-        <div className="kuro-glass flex flex-col items-center justify-center rounded-3xl py-16 text-center px-4">
+        <div className="kuro-liquid-glass flex flex-col items-center justify-center rounded-3xl py-16 text-center px-4">
           <Filter className="h-8 w-8 text-violet-400" />
           <h2 className="mt-3 text-lg font-semibold text-white">No matching anime found</h2>
           <p className="mt-1 text-sm text-slate-400">
@@ -472,7 +496,7 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
           <button
             type="button"
             onClick={resetFilters}
-            className="kuro-btn-primary mt-5 min-h-[44px] rounded-2xl px-5 py-2.5 text-sm font-semibold"
+            className="kuro-btn-primary mt-5 min-h-[44px] rounded-full px-6 py-2.5 text-sm font-semibold"
           >
             Clear Filters
           </button>
@@ -496,7 +520,7 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
                 type="button"
                 disabled={loadingMore}
                 onClick={handleLoadMore}
-                className="kuro-btn-primary inline-flex min-h-[44px] items-center gap-2 rounded-2xl px-6 py-2.5 text-sm font-semibold disabled:opacity-60"
+                className="kuro-btn-primary inline-flex min-h-[44px] items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold disabled:opacity-60"
               >
                 {loadingMore ? (
                   <>
@@ -519,7 +543,7 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
                   updateUrlParam({ page: String(next) });
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl px-4 py-2 text-sm font-semibold disabled:opacity-40 disabled:pointer-events-none"
+                className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-5 py-2 text-sm font-semibold disabled:opacity-40 disabled:pointer-events-none"
               >
                 <ChevronLeft className="h-4 w-4" />
                 <span>Previous</span>
@@ -536,7 +560,7 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
                   updateUrlParam({ page: String(next) });
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl px-4 py-2 text-sm font-semibold disabled:opacity-40 disabled:pointer-events-none"
+                className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-5 py-2 text-sm font-semibold disabled:opacity-40 disabled:pointer-events-none"
               >
                 <span>Next</span>
                 <ChevronRight className="h-4 w-4" />

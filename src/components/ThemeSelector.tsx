@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Check, Contrast, Palette, RotateCcw, Sparkles } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Check, Contrast, Palette, RotateCcw } from 'lucide-react';
 import { useAuth } from '@/src/context/AuthContext';
 import {
   applyTheme,
@@ -20,6 +20,12 @@ export const ThemeSelector: React.FC<ThemeSelectorProps> = ({ className = '' }) 
   });
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (preferences.theme) {
+      setActiveTheme(preferences.theme);
+    }
+  }, [preferences.theme]);
+
   const handleSelectTheme = async (themeId: ThemeId) => {
     setActiveTheme(themeId);
     applyTheme(themeId);
@@ -37,9 +43,9 @@ export const ThemeSelector: React.FC<ThemeSelectorProps> = ({ className = '' }) 
     <div className={`space-y-4 ${className}`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-base font-bold text-white flex items-center gap-2">
-            <Palette className="h-4 w-4 text-violet-400" />
-            <span>Custom Themes & Accent Colors</span>
+          <h3 className="font-display text-base font-bold text-white flex items-center gap-2">
+            <Palette className="h-4 w-4 text-purple-300" />
+            <span>Custom Themes &amp; Accent Colors</span>
           </h3>
           <p className="mt-0.5 text-xs text-slate-400">
             Personalize backgrounds, buttons, bottom navigation and luminous accent glows
@@ -49,16 +55,16 @@ export const ThemeSelector: React.FC<ThemeSelectorProps> = ({ className = '' }) 
         <button
           type="button"
           onClick={handleResetDefault}
-          className="kuro-btn-glass inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-300 hover:text-white"
+          className="kuro-btn-glass inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-slate-200 hover:text-white whitespace-nowrap shrink-0"
         >
-          <RotateCcw className="h-3 w-3" />
+          <RotateCcw className="h-3.5 w-3.5" />
           <span>System Default</span>
         </button>
       </div>
 
       {toastMessage && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-2 text-xs font-semibold text-emerald-300 transition-all">
-          <Check className="h-4 w-4" />
+        <div className="flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-4 py-2 text-xs font-semibold text-emerald-300 transition-all">
+          <Check className="h-4 w-4 shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -72,10 +78,10 @@ export const ThemeSelector: React.FC<ThemeSelectorProps> = ({ className = '' }) 
               type="button"
               onClick={() => handleSelectTheme(theme.id)}
               aria-pressed={isSelected}
-              className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl p-4 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 ${
+              className={`kuro-card-glass-rim group relative flex flex-col justify-between overflow-hidden rounded-3xl p-4 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 ${
                 isSelected
-                  ? 'border-2 border-white/40 shadow-xl'
-                  : 'border border-white/[0.08] hover:border-white/20 hover:scale-[1.01]'
+                  ? 'border-2 border-white/50 shadow-xl'
+                  : 'hover:border-white/25 hover:-translate-y-0.5'
               }`}
               style={{
                 backgroundColor: theme.bgDark,
@@ -103,7 +109,7 @@ export const ThemeSelector: React.FC<ThemeSelectorProps> = ({ className = '' }) 
                 </div>
 
                 <div className="flex items-center gap-1.5">
-                  <span className="inline-flex items-center gap-1 rounded-md bg-white/[0.08] px-1.5 py-0.5 text-[10px] font-mono text-slate-300">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.08] px-2 py-0.5 text-[10px] font-mono text-slate-300 tabular-nums">
                     <Contrast className="h-2.5 w-2.5" />
                     <span>{theme.contrastRatio}</span>
                   </span>
@@ -126,12 +132,12 @@ export const ThemeSelector: React.FC<ThemeSelectorProps> = ({ className = '' }) 
                     {theme.name}
                   </h4>
                   {theme.id === DEFAULT_THEME_ID && (
-                    <span className="rounded bg-violet-600/30 border border-violet-400/30 px-1.5 py-0.2 text-[9px] font-semibold text-violet-200">
+                    <span className="rounded-full bg-purple-600/30 border border-purple-400/30 px-2 py-0.5 text-[9px] font-semibold text-purple-200">
                       Default
                     </span>
                   )}
                   {theme.id === 'amoled-black' && (
-                    <span className="rounded bg-zinc-800 border border-zinc-700 px-1.5 py-0.2 text-[9px] font-semibold text-purple-300">
+                    <span className="rounded-full bg-zinc-800 border border-zinc-700 px-2 py-0.5 text-[9px] font-semibold text-purple-300">
                       OLED
                     </span>
                   )}
@@ -139,14 +145,14 @@ export const ThemeSelector: React.FC<ThemeSelectorProps> = ({ className = '' }) 
                 <p className="mt-0.5 text-[11px] font-medium text-slate-400">
                   {theme.tagline}
                 </p>
-                <p className="mt-1 text-[11px] text-slate-500 line-clamp-2">
+                <p className="mt-1 text-[11px] text-slate-400 line-clamp-2">
                   {theme.description}
                 </p>
               </div>
 
               {/* Bottom Mini Mockup Preview */}
               <div
-                className="mt-3 flex items-center justify-between rounded-xl p-2 border border-white/[0.06]"
+                className="mt-3 flex items-center justify-between rounded-2xl p-2 border border-white/[0.08]"
                 style={{ backgroundColor: theme.surfaceDark }}
               >
                 <div className="flex items-center gap-1.5">
@@ -157,7 +163,7 @@ export const ThemeSelector: React.FC<ThemeSelectorProps> = ({ className = '' }) 
                   <span className="text-[10px] text-slate-300 font-medium">Nav Orb</span>
                 </div>
                 <div
-                  className="rounded-lg px-2 py-0.5 text-[10px] font-bold text-white shadow-sm"
+                  className="rounded-full px-2.5 py-0.5 text-[10px] font-bold text-white shadow-sm"
                   style={{
                     background: `linear-gradient(135deg, ${theme.accentFrom}, ${theme.accentTo})`,
                   }}

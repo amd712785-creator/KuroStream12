@@ -102,15 +102,15 @@ export const DownloadManagerModal: React.FC<DownloadManagerModalProps> = ({
           aria-label="Download Manager"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-4 backdrop-blur-md"
         >
-          <div className="kuro-glass-elevated flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl">
+          <div className="kuro-liquid-sheet flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-[28px]">
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-white/[0.08] px-4 sm:px-5 py-4">
+            <div className="flex items-center justify-between border-b border-white/[0.08] px-4 sm:px-6 py-4">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-violet-400/30 bg-violet-600/15 text-violet-300">
+                <div className="kuro-liquid-pill flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-violet-400/30 bg-violet-600/15 text-violet-300">
                   <Download className="h-5 w-5" />
                 </div>
                 <div className="min-w-0">
-                  <h2 className="truncate text-base font-bold text-white">
+                  <h2 className="font-display truncate text-base font-bold text-white">
                     Download Manager &amp; Offline
                   </h2>
                   <p className="flex flex-wrap items-center gap-x-2 text-xs text-slate-400 tabular-nums">
@@ -128,7 +128,7 @@ export const DownloadManagerModal: React.FC<DownloadManagerModalProps> = ({
                 type="button"
                 onClick={onClose}
                 aria-label="Close download manager"
-                className="kuro-btn-glass flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
+                className="kuro-btn-glass flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -138,10 +138,10 @@ export const DownloadManagerModal: React.FC<DownloadManagerModalProps> = ({
             <div className="flex-1 space-y-3 overflow-y-auto p-4 sm:p-5">
               {downloads.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-14 text-center">
-                  <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-slate-400">
+                  <div className="kuro-liquid-pill mb-3 flex h-14 w-14 items-center justify-center rounded-2xl text-slate-400">
                     <Download className="h-6 w-6" />
                   </div>
-                  <h3 className="text-sm font-semibold text-white">No Downloads Yet</h3>
+                  <h3 className="font-display text-sm font-semibold text-white">No Downloads Yet</h3>
                   <p className="mt-1 max-w-xs text-xs text-slate-400">
                     Tap Download on any anime episode or video player control bar to save it for offline viewing.
                   </p>
@@ -158,23 +158,24 @@ export const DownloadManagerModal: React.FC<DownloadManagerModalProps> = ({
                   return (
                     <div
                       key={item.id}
-                      className="kuro-glass flex flex-col gap-3 rounded-2xl p-3.5 sm:p-4 sm:flex-row sm:items-center sm:justify-between"
+                      className="kuro-card-glass-rim flex flex-col gap-3 rounded-3xl p-3.5 sm:p-4 sm:flex-row sm:items-center sm:justify-between"
                     >
                       <div className="flex items-start sm:items-center gap-3.5 min-w-0 flex-1">
                         {item.coverImage ? (
                           <img
                             src={item.coverImage}
                             alt={item.animeTitle}
-                            className="h-16 w-12 shrink-0 rounded-xl object-cover ring-1 ring-white/10"
+                            referrerPolicy="no-referrer"
+                            className="h-16 w-12 shrink-0 rounded-2xl object-cover ring-1 ring-white/10"
                           />
                         ) : (
-                          <div className="flex h-16 w-12 shrink-0 items-center justify-center rounded-xl bg-white/[0.05] text-slate-400 ring-1 ring-white/10">
+                          <div className="flex h-16 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/[0.05] text-slate-400 ring-1 ring-white/10">
                             <Download className="h-5 w-5" />
                           </div>
                         )}
                         <div className="min-w-0 flex-1 space-y-1">
                           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[11px] text-violet-300 tabular-nums">
-                            <span className="font-semibold uppercase tracking-wider">
+                            <span className="font-semibold">
                               EP {item.episodeNumber} · {item.audioMode.toUpperCase()}
                             </span>
                             <span className="uppercase text-slate-400">
@@ -190,7 +191,7 @@ export const DownloadManagerModal: React.FC<DownloadManagerModalProps> = ({
                               </span>
                             )}
                           </div>
-                          <h4 className="truncate text-xs sm:text-sm font-bold text-white">
+                          <h4 className="font-display truncate text-xs sm:text-sm font-bold text-white">
                             {item.animeTitle}
                           </h4>
                           <p className="truncate text-xs text-slate-400">{item.episodeTitle}</p>
@@ -259,7 +260,7 @@ export const DownloadManagerModal: React.FC<DownloadManagerModalProps> = ({
                       {/* Actions (44x44 minimum mobile touch targets) */}
                       <div className="flex items-center justify-end gap-2 shrink-0 pt-1 sm:pt-0">
                         {isUnsupported && (
-                          <span className="rounded-xl border border-amber-400/30 bg-amber-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-amber-200">
+                          <span className="kuro-liquid-pill rounded-full border-amber-400/30 bg-amber-500/10 px-3 py-1.5 text-[11px] font-semibold text-amber-200">
                             Download Not Supported
                           </span>
                         )}
@@ -270,7 +271,7 @@ export const DownloadManagerModal: React.FC<DownloadManagerModalProps> = ({
                               pauseDownload(item.id);
                               setDownloads(getStoredDownloads());
                             }}
-                            className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold"
+                            className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold whitespace-nowrap"
                           >
                             <Pause className="h-3.5 w-3.5" />
                             <span>Pause</span>
@@ -284,7 +285,7 @@ export const DownloadManagerModal: React.FC<DownloadManagerModalProps> = ({
                               resumeDownload(item.id);
                               setDownloads(getStoredDownloads());
                             }}
-                            className="kuro-btn-primary inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold"
+                            className="kuro-btn-primary inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold whitespace-nowrap"
                           >
                             <Play className="h-3.5 w-3.5" />
                             <span>Resume</span>
@@ -299,7 +300,7 @@ export const DownloadManagerModal: React.FC<DownloadManagerModalProps> = ({
                                 setDownloads(getStoredDownloads())
                               );
                             }}
-                            className="kuro-btn-primary inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold"
+                            className="kuro-btn-primary inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold whitespace-nowrap"
                           >
                             <RefreshCw className="h-3.5 w-3.5" />
                             <span>Retry</span>
@@ -310,7 +311,7 @@ export const DownloadManagerModal: React.FC<DownloadManagerModalProps> = ({
                           <button
                             type="button"
                             onClick={() => handlePlay(item)}
-                            className="kuro-btn-primary inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold"
+                            className="kuro-btn-primary inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4.5 py-2 text-xs font-semibold whitespace-nowrap"
                           >
                             <Play className="h-3.5 w-3.5 fill-current" />
                             <span>Play Offline</span>
@@ -326,7 +327,7 @@ export const DownloadManagerModal: React.FC<DownloadManagerModalProps> = ({
                           }}
                           aria-label={isCompleted ? 'Delete downloaded episode' : 'Cancel download'}
                           title={isCompleted ? 'Delete from device' : 'Cancel download'}
-                          className="kuro-btn-glass flex h-11 w-11 items-center justify-center rounded-xl text-rose-300 hover:text-rose-200"
+                          className="kuro-btn-glass flex h-11 w-11 items-center justify-center rounded-full text-rose-300 hover:text-rose-200"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>

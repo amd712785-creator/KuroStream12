@@ -56,10 +56,10 @@ export const DynamicLoadingScreen: React.FC<DynamicLoadingScreenProps> = ({
             alt="Loading background"
             className="h-full w-full object-cover object-center filter blur-2xl scale-110 opacity-35"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#07080d] via-[#07080d]/80 to-[#07080d]/50" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#020205] via-[#020205]/80 to-[#020205]/50" />
         </div>
       ) : (
-        <div className="absolute inset-0 bg-gradient-to-br from-[#090b13] via-[#0e0b1a] to-[#07080d]" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#04040a] via-[#0c0718] to-[#020205]" />
       )}
 
       {/* Theme specific background effects */}
@@ -92,7 +92,7 @@ export const DynamicLoadingScreen: React.FC<DynamicLoadingScreenProps> = ({
       )}
 
       {/* Center content */}
-      <div className="relative z-10 flex flex-col items-center gap-4 px-6 text-center max-w-sm">
+      <div className="kuro-liquid-glass relative z-10 flex w-full max-w-xs sm:max-w-sm flex-col items-center gap-4 rounded-[28px] px-7 py-6 text-center mx-4">
         <div className="relative flex h-20 w-20 items-center justify-center">
           <span
             aria-hidden="true"
@@ -124,7 +124,7 @@ export const DynamicLoadingScreen: React.FC<DynamicLoadingScreenProps> = ({
                 style={{ width: `${Math.max(4, Math.min(100, progress))}%` }}
               />
             </div>
-            <p className="text-[10px] text-slate-400 tabular-nums">{Math.round(progress)}%</p>
+            <p className="text-[11px] text-slate-400 tabular-nums">{Math.round(progress)}%</p>
           </div>
         )}
       </div>

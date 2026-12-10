@@ -117,10 +117,10 @@ export const AnimeWorldSeriesPage: React.FC = () => {
   if (loadingSeries) {
     return (
       <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
-        <div className="h-72 w-full animate-pulse rounded-3xl bg-white/[0.04]" />
+        <div className="kuro-skeleton kuro-card-glass-rim h-72 w-full rounded-[28px]" />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="h-24 animate-pulse rounded-2xl bg-white/[0.04]" />
+            <div key={i} className="kuro-skeleton kuro-card-glass-rim h-24 rounded-3xl" />
           ))}
         </div>
       </div>
@@ -130,8 +130,8 @@ export const AnimeWorldSeriesPage: React.FC = () => {
   if (seriesError || !seriesData) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
-        <div className="kuro-glass rounded-3xl border-rose-500/30 bg-rose-500/10 p-8 text-center">
-          <h1 className="text-xl font-bold text-white">Series Unavailable</h1>
+        <div className="kuro-liquid-glass rounded-[28px] border-rose-500/30 bg-rose-500/10 p-8 text-center">
+          <h1 className="font-display text-xl font-bold text-white text-balance">Series Unavailable</h1>
           <p className="mt-2 text-sm text-rose-200">
             {seriesError || 'AnimeWorld India series details could not be loaded.'}
           </p>
@@ -139,14 +139,14 @@ export const AnimeWorldSeriesPage: React.FC = () => {
             <button
               type="button"
               onClick={loadSeries}
-              className="kuro-btn-primary inline-flex min-h-[44px] items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-semibold"
+              className="kuro-btn-primary inline-flex min-h-[44px] items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold"
             >
               <RotateCcw className="h-4 w-4" />
               <span>Retry</span>
             </button>
             <Link
               to="/animeworld-india"
-              className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-semibold"
+              className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Back to AnimeWorld India</span>
@@ -171,7 +171,7 @@ export const AnimeWorldSeriesPage: React.FC = () => {
   return (
     <div className="pb-12">
       {/* Backdrop Header */}
-      <section className="relative overflow-hidden border-b border-white/[0.08]">
+      <section className="relative overflow-hidden">
         <div className="absolute inset-0">
           <AnimeImage
             src={series.banner || series.poster}
@@ -184,27 +184,29 @@ export const AnimeWorldSeriesPage: React.FC = () => {
             priority
             className="h-full w-full object-cover opacity-30 blur-sm scale-105"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#07080d]/70 via-[#07080d]/85 to-[var(--theme-bg,#07080d)]" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#020205]/70 via-[#020205]/86 to-[var(--theme-bg,#020205)]" />
+          <div className="pointer-events-none absolute -bottom-24 right-1/4 h-64 w-64 rounded-full bg-purple-600/15 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-20 left-1/4 h-56 w-56 rounded-full bg-pink-600/12 blur-3xl" />
         </div>
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <Link
               to="/animeworld-india"
-              className="kuro-btn-glass inline-flex min-h-[40px] items-center gap-2 rounded-xl px-3.5 py-1.5 text-xs sm:text-sm font-semibold"
+              className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-2 rounded-full px-4.5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>AnimeWorld India</span>
             </Link>
 
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300">
+            <span className="kuro-liquid-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-amber-300">
               <Server className="h-3.5 w-3.5" />
               <span>AnimeWorld India Server</span>
             </span>
           </div>
 
           <div className="flex flex-col gap-6 md:flex-row md:items-end">
-            <div className="mx-auto w-44 sm:w-52 shrink-0 overflow-hidden rounded-3xl border border-white/[0.14] bg-[#10121c] shadow-2xl md:mx-0">
+            <div className="kuro-card-glass-rim mx-auto w-44 sm:w-52 shrink-0 overflow-hidden rounded-3xl shadow-2xl shadow-black/90 md:mx-0">
               <AnimeImage
                 src={series.poster}
                 fallbackSrc={buildAnimeWorldProxyImageUrl(series.poster, series.proxyPoster)}
@@ -216,7 +218,7 @@ export const AnimeWorldSeriesPage: React.FC = () => {
 
             <div className="min-w-0 flex-1 space-y-4 text-center md:text-left">
               <div className="space-y-2">
-                <h1 className="font-display text-2xl sm:text-4xl font-black tracking-tight text-white">
+                <h1 className="font-display text-2xl sm:text-4xl font-black tracking-tight text-white text-balance">
                   {series.title}
                 </h1>
 
@@ -270,7 +272,7 @@ export const AnimeWorldSeriesPage: React.FC = () => {
                 <div className="pt-1">
                   <Link
                     to={firstWatchUrl}
-                    className="kuro-btn-primary inline-flex min-h-[46px] items-center gap-2 rounded-2xl px-6 py-2.5 text-sm font-semibold"
+                    className="kuro-btn-primary inline-flex min-h-[46px] items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold"
                   >
                     <Play className="h-4 w-4 fill-current" />
                     <span>Watch {activeSeason?.seasonName || 'Season'} · Ep 1</span>
@@ -286,9 +288,9 @@ export const AnimeWorldSeriesPage: React.FC = () => {
       <div className="mx-auto mt-8 max-w-7xl space-y-6 px-4 sm:px-6">
         {/* Season Selector */}
         {seasons.length > 0 && (
-          <section className="kuro-glass rounded-3xl p-4 sm:p-5 space-y-3">
+          <section className="kuro-liquid-glass rounded-[28px] p-4 sm:p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-base sm:text-lg font-bold text-white">Seasons</h2>
+              <h2 className="font-display text-base sm:text-lg font-bold text-white">Seasons</h2>
               <span className="font-mono text-xs text-slate-400 tabular-nums">
                 {seasons.length} available
               </span>
@@ -302,7 +304,7 @@ export const AnimeWorldSeriesPage: React.FC = () => {
                     key={season.seasonId}
                     type="button"
                     onClick={() => setSelectedSeasonId(season.seasonId)}
-                    className={`min-h-[44px] rounded-2xl px-4 py-2 text-left text-xs sm:text-sm font-semibold transition-all ${
+                    className={`min-h-[44px] rounded-full px-4.5 py-2 text-left text-xs sm:text-sm font-semibold transition-all ${
                       isSelected ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-300'
                     }`}
                   >
@@ -325,10 +327,10 @@ export const AnimeWorldSeriesPage: React.FC = () => {
         )}
 
         {/* Episodes Grid */}
-        <section className="kuro-glass rounded-3xl p-4 sm:p-6 space-y-4">
+        <section className="kuro-liquid-glass rounded-[28px] p-4 sm:p-6 space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-base sm:text-xl font-bold text-white">
+              <h2 className="font-display text-base sm:text-xl font-bold text-white text-balance">
                 {activeSeason ? `${activeSeason.seasonName} Episodes` : 'Episodes'}
               </h2>
               <p className="text-xs text-slate-400 tabular-nums">
@@ -340,14 +342,14 @@ export const AnimeWorldSeriesPage: React.FC = () => {
 
             {episodes.length > 10 && (
               <div className="relative w-full sm:w-64">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
                 <input
                   type="search"
                   value={epFilter}
                   onChange={(e) => setEpFilter(e.target.value)}
                   placeholder="Filter episode..."
                   aria-label="Filter season episodes"
-                  className="h-10 w-full rounded-xl border border-white/[0.1] bg-[#07080d]/85 pl-9 pr-3 text-xs text-slate-100 placeholder:text-slate-500 focus:border-violet-500 focus:outline-none"
+                  className="kuro-liquid-input h-11 w-full rounded-full pl-9 pr-4 text-xs"
                 />
               </div>
             )}
@@ -359,12 +361,12 @@ export const AnimeWorldSeriesPage: React.FC = () => {
               <span>Loading episodes...</span>
             </div>
           ) : episodesError ? (
-            <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-6 text-center space-y-3">
+            <div className="rounded-3xl border border-rose-500/30 bg-rose-500/10 p-6 text-center space-y-3">
               <p className="text-sm text-rose-200">{episodesError}</p>
               <button
                 type="button"
                 onClick={() => activeSeason && loadSeasonEpisodes(activeSeason.seasonId)}
-                className="kuro-btn-primary inline-flex min-h-[40px] items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold"
+                className="kuro-btn-primary inline-flex min-h-[40px] items-center gap-2 rounded-full px-5 py-2 text-xs font-semibold"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span>Retry Episodes</span>
@@ -388,9 +390,9 @@ export const AnimeWorldSeriesPage: React.FC = () => {
                   <Link
                     key={ep.episodeId}
                     to={watchTo}
-                    className="kuro-btn-glass group flex items-center gap-3.5 rounded-2xl p-2.5 hover:border-violet-400/50 transition-all"
+                    className="kuro-card-glass-rim group flex items-center gap-3.5 rounded-3xl p-2.5"
                   >
-                    <div className="relative h-20 w-32 shrink-0 overflow-hidden rounded-xl bg-[#151726]">
+                    <div className="relative h-20 w-32 shrink-0 overflow-hidden rounded-2xl bg-[#05050a]">
                       <AnimeImage
                         src={ep.image || series.poster}
                         fallbackSrc={buildAnimeWorldProxyImageUrl(
@@ -401,7 +403,7 @@ export const AnimeWorldSeriesPage: React.FC = () => {
                         className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                       />
                       <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-85 group-hover:bg-black/25 transition-colors">
-                        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-black/70 text-white border border-white/25 group-hover:bg-violet-600 transition-colors">
+                        <span className="kuro-btn-glass flex h-8 w-8 items-center justify-center rounded-full text-white transition-all group-hover:scale-105">
                           <Play className="h-3.5 w-3.5 translate-x-0.5 fill-current" />
                         </span>
                       </div>

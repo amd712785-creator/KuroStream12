@@ -71,26 +71,26 @@ export const ProfileFramesSection: React.FC<ProfileFramesSectionProps> = ({
   };
 
   return (
-    <div className="bg-slate-900/80 backdrop-blur-xl border border-purple-500/20 rounded-3xl p-6 shadow-2xl space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="kuro-liquid-glass rounded-[28px] p-5 sm:p-6 space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-xl font-bold text-white flex items-center gap-2">
-            <Crown className="w-6 h-6 text-amber-400" />
-            Anime Profile Frames Collection
+          <h3 className="font-display text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+            <Crown className="w-5 h-5 sm:w-6 sm:h-6 text-amber-400 shrink-0" />
+            <span>Anime Profile Frames Collection</span>
           </h3>
-          <p className="text-sm text-slate-400">
-            Equip premium anime glow rings and borders around your avatar. Admin has all frames unlocked!
+          <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
+            Equip glowing anime aura borders around your avatar.
           </p>
         </div>
         {isAdmin && (
-          <span className="px-3 py-1 bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold rounded-full">
+          <span className="kuro-liquid-pill px-3.5 py-1 border-amber-400/40 text-amber-200 text-xs font-bold rounded-full whitespace-nowrap shrink-0">
             Admin VIP Access
           </span>
         )}
       </div>
 
       {notice && (
-        <div className="px-4 py-3 bg-purple-950/60 border border-purple-500/40 text-purple-200 text-sm rounded-2xl animate-fade-in">
+        <div className="px-4 py-3 bg-purple-500/15 border border-purple-400/40 text-purple-200 text-xs sm:text-sm font-medium rounded-2xl">
           {notice}
         </div>
       )}
@@ -103,12 +103,12 @@ export const ProfileFramesSection: React.FC<ProfileFramesSectionProps> = ({
           return (
             <div
               key={frame.id}
-              className={`relative bg-slate-950/70 border rounded-2xl p-5 flex flex-col items-center text-center transition-all duration-300 ${
+              className={`kuro-card-glass-rim relative rounded-3xl p-5 flex flex-col items-center text-center transition-all duration-300 ${
                 isEquipped
-                  ? 'border-purple-500 shadow-[0_0_20px_rgba(168,85,247,0.3)] bg-purple-950/20'
+                  ? 'border-purple-400/70 shadow-[0_0_24px_rgba(168,85,247,0.35)]'
                   : unlocked
-                  ? 'border-slate-800 hover:border-purple-500/50'
-                  : 'border-slate-800/60 opacity-75'
+                  ? ''
+                  : 'opacity-75'
               }`}
             >
               <div className="mb-4 pt-2">
@@ -123,23 +123,24 @@ export const ProfileFramesSection: React.FC<ProfileFramesSectionProps> = ({
               <h4 className="font-bold text-white text-base mb-1">{frame.name}</h4>
               <p className="text-xs text-slate-400 mb-4 line-clamp-2">{frame.description}</p>
 
-              <div className="mt-auto w-full space-y-2">
+              <div className="mt-auto w-full space-y-2.5">
                 {!unlocked && (
-                  <div className="flex items-center justify-center gap-1.5 text-[11px] text-amber-400/90 bg-amber-500/10 py-1.5 px-2 rounded-xl border border-amber-500/20">
+                  <div className="flex items-center justify-center gap-1.5 text-[11px] text-amber-300 bg-amber-500/10 py-1.5 px-2.5 rounded-full border border-amber-400/25">
                     <Lock className="w-3.5 h-3.5 shrink-0" />
                     <span className="truncate">{frame.unlockRequirement}</span>
                   </div>
                 )}
 
                 <button
+                  type="button"
                   onClick={() => handleEquip(frame.id)}
                   disabled={!unlocked || equippingId === frame.id}
-                  className={`w-full py-2 px-4 rounded-xl font-medium text-sm flex items-center justify-center gap-2 transition-all ${
+                  className={`w-full min-h-[42px] py-2 px-4 rounded-full font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all whitespace-nowrap ${
                     isEquipped
-                      ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/30'
+                      ? 'kuro-btn-primary text-white'
                       : unlocked
-                      ? 'bg-slate-800 hover:bg-purple-600 text-white'
-                      : 'bg-slate-800/40 text-slate-500 cursor-not-allowed'
+                      ? 'kuro-btn-glass text-white'
+                      : 'border border-white/[0.08] bg-white/[0.03] text-slate-500 cursor-not-allowed'
                   }`}
                 >
                   {isEquipped ? (
@@ -148,7 +149,7 @@ export const ProfileFramesSection: React.FC<ProfileFramesSectionProps> = ({
                     </>
                   ) : unlocked ? (
                     <>
-                      <Sparkles className="w-4 h-4 text-amber-400" /> Equip Frame
+                      <Sparkles className="w-4 h-4 text-amber-300" /> Equip Frame
                     </>
                   ) : (
                     <>

@@ -45,7 +45,7 @@ export const LoginVpnNoticeModal: React.FC<LoginVpnNoticeModalProps> = ({ open, 
               exit={{ opacity: 0, scale: 0.96, y: 10 }}
               transition={{ type: 'spring', stiffness: 320, damping: 28 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-md overflow-hidden rounded-[28px] border border-violet-400/40 bg-[#0b0d18]/95 p-5 sm:p-7 shadow-[0_28px_90px_-14px_rgba(139,92,246,0.68),0_0_40px_-10px_rgba(168,85,247,0.35)] backdrop-blur-2xl"
+              className="kuro-liquid-sheet relative w-full max-w-md overflow-hidden rounded-[28px] p-5 sm:p-7"
             >
               {/* Top neon hairline glow */}
               <div
@@ -67,7 +67,7 @@ export const LoginVpnNoticeModal: React.FC<LoginVpnNoticeModalProps> = ({ open, 
                 type="button"
                 onClick={onDismiss}
                 aria-label="Close notice"
-                className="kuro-btn-glass absolute right-3.5 top-3.5 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/45 text-slate-300 hover:text-white"
+                className="kuro-btn-glass absolute right-3.5 top-3.5 z-20 flex h-10 w-10 items-center justify-center rounded-full text-slate-300 hover:text-white"
               >
                 <X className="h-4.5 w-4.5" />
               </button>
@@ -84,18 +84,18 @@ export const LoginVpnNoticeModal: React.FC<LoginVpnNoticeModalProps> = ({ open, 
                   <div className="min-w-0">
                     <h2
                       id="kurostream-vpn-notice-title"
-                      className="text-base sm:text-lg font-extrabold tracking-tight text-white leading-snug"
+                      className="font-display text-base sm:text-lg font-extrabold tracking-tight text-white leading-snug text-balance"
                     >
-                      📢 KuroStream Important Notice
+                      KuroStream Important Notice
                     </h2>
-                    <p className="mt-0.5 text-[11px] font-medium text-violet-300/90">
+                    <p className="mt-0.5 text-xs font-medium text-violet-300/90">
                       Streaming &amp; Connectivity Guide
                     </p>
                   </div>
                 </div>
 
                 {/* Notice Body */}
-                <div className="rounded-2xl border border-violet-400/20 bg-white/[0.035] p-4 sm:p-4.5 text-[13.5px] sm:text-sm leading-relaxed text-slate-100 space-y-3 shadow-inner">
+                <div className="kuro-card-glass-rim rounded-2xl p-4 sm:p-4.5 text-[13.5px] sm:text-sm leading-relaxed text-slate-100 space-y-3">
                   <p className="font-semibold text-violet-100">প্রিয় KuroStream User ❤️</p>
                   <p className="text-slate-200">
                     আমাদের অ্যাপে কোনো ভিডিও বা কনটেন্ট লোড হতে সমস্যা হলে{' '}
@@ -115,7 +115,7 @@ export const LoginVpnNoticeModal: React.FC<LoginVpnNoticeModalProps> = ({ open, 
                   <button
                     type="button"
                     onClick={onDismiss}
-                    className="kuro-btn-primary inline-flex min-h-[46px] flex-1 items-center justify-center rounded-2xl px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-violet-950/60 whitespace-nowrap"
+                    className="kuro-btn-primary inline-flex min-h-[46px] flex-1 items-center justify-center rounded-full px-5 py-2.5 text-sm font-bold text-white whitespace-nowrap"
                   >
                     ঠিক আছে
                   </button>
@@ -124,7 +124,7 @@ export const LoginVpnNoticeModal: React.FC<LoginVpnNoticeModalProps> = ({ open, 
                     href={ONE_DOT_ONE_VPN_URL}
                     target={isNativeCapacitorRuntime() ? undefined : '_blank'}
                     rel="noopener noreferrer"
-                    className="kuro-btn-glass inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-2xl border-sky-400/35 bg-sky-500/10 px-4 py-2.5 text-sm font-semibold text-sky-200 hover:border-sky-400/60 hover:text-white whitespace-nowrap"
+                    className="kuro-btn-glass inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-full border-sky-400/35 bg-sky-500/10 px-4 py-2.5 text-sm font-semibold text-sky-200 hover:border-sky-400/60 hover:text-white whitespace-nowrap"
                   >
                     <span>Download 1.1.1.1 VPN</span>
                     <ExternalLink className="h-4 w-4 shrink-0" />

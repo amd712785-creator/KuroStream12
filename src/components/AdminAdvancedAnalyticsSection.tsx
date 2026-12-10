@@ -382,9 +382,17 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="kuro-glass rounded-3xl border border-white/[0.08] p-12 text-center">
-        <Loader2 className="mx-auto h-8 w-8 animate-spin text-violet-400" />
-        <p className="mt-3 text-xs sm:text-sm text-slate-400">
+      <div className="kuro-liquid-glass rounded-[28px] p-6 sm:p-8 space-y-5">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="kuro-card-glass-rim rounded-3xl p-4 space-y-2.5">
+              <div className="kuro-skeleton h-3 w-2/3 rounded-full" />
+              <div className="kuro-skeleton h-7 w-1/2 rounded-full" />
+              <div className="kuro-skeleton h-3 w-3/4 rounded-full" />
+            </div>
+          ))}
+        </div>
+        <p className="text-center text-xs sm:text-sm text-slate-400">
           Aggregating platform watch telemetry, user XP, and activity trends...
         </p>
       </div>
@@ -394,14 +402,14 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Top Filter & Refresh Bar */}
-      <div className="kuro-glass rounded-3xl border border-white/[0.08] p-4 sm:p-5 space-y-4">
+      <div className="kuro-liquid-glass rounded-[28px] p-5 sm:p-6 space-y-4">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div>
-            <h2 className="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
-              <BarChart3 className="h-5 w-5 text-violet-400" />
+            <h2 className="font-display text-base sm:text-lg font-extrabold text-white flex items-center gap-2 text-balance">
+              <BarChart3 className="h-5 w-5 text-purple-400" />
               <span>Advanced Platform Analytics</span>
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-400 tabular-nums">
               Verified Firebase user watch metrics, XP progression, and server traffic ({dateRange.label})
             </p>
           </div>
@@ -410,7 +418,7 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
             type="button"
             disabled={refreshing}
             onClick={() => void loadAll(true)}
-            className="kuro-btn-glass inline-flex h-10 items-center gap-2 rounded-xl px-4 text-xs font-semibold text-violet-200 self-start md:self-auto"
+            className="kuro-btn-glass inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-full px-4 text-xs font-semibold text-purple-200 self-start md:self-auto"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
             <span>{refreshing ? 'Refreshing...' : 'Refresh Analytics'}</span>
@@ -419,7 +427,7 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
 
         {/* Date Filter Controls */}
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between border-t border-white/[0.08] pt-3.5">
-          <div className="flex flex-wrap gap-1.5">
+          <div className="kuro-segment-track no-scrollbar inline-flex flex-nowrap sm:flex-wrap gap-1 overflow-x-auto rounded-full p-1">
             {(
               [
                 ['today', 'Today'],
@@ -433,8 +441,8 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
                 key={key}
                 type="button"
                 onClick={() => setPreset(key)}
-                className={`min-h-[36px] rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                  preset === key ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-300'
+                className={`min-h-[38px] shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
+                  preset === key ? 'kuro-segment-active' : 'kuro-segment-idle'
                 }`}
               >
                 {label}
@@ -444,13 +452,13 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
 
           {preset === 'custom' && (
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <Calendar className="h-4 w-4 text-violet-400" />
+              <Calendar className="h-4 w-4 text-purple-400" />
               <input
                 type="date"
                 value={customStart}
                 max={getTodayDateKey()}
                 onChange={(e) => setCustomStart(e.target.value)}
-                className="h-9 rounded-xl border border-white/[0.1] bg-[#07080d] px-2.5 text-xs text-white"
+                className="kuro-liquid-input h-10 rounded-full px-3 text-xs"
               />
               <span className="text-slate-400">to</span>
               <input
@@ -458,7 +466,7 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
                 value={customEnd}
                 max={getTodayDateKey()}
                 onChange={(e) => setCustomEnd(e.target.value)}
-                className="h-9 rounded-xl border border-white/[0.1] bg-[#07080d] px-2.5 text-xs text-white"
+                className="kuro-liquid-input h-10 rounded-full px-3 text-xs"
               />
             </div>
           )}
@@ -623,9 +631,9 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
         />
 
         {/* 6. Anime Popularity Rankings */}
-        <div className="kuro-glass rounded-3xl border border-white/[0.08] p-5 space-y-4">
+        <div className="kuro-liquid-glass rounded-[28px] p-5 space-y-4">
           <div>
-            <h3 className="text-sm font-bold text-white">6. Anime Popularity Rankings</h3>
+            <h3 className="font-display text-sm font-bold text-white">6. Anime Popularity Rankings</h3>
             <p className="text-[11px] text-slate-400">
               Top watched titles in {dateRange.label}
             </p>
@@ -649,7 +657,7 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
                     </div>
                     <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.06]">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500"
+                        className="h-full rounded-full bg-gradient-to-r from-purple-500 to-pink-500"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
@@ -661,9 +669,9 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
         </div>
 
         {/* 7. Streaming Server Usage Statistics */}
-        <div className="kuro-glass rounded-3xl border border-white/[0.08] p-5 space-y-4">
+        <div className="kuro-liquid-glass rounded-[28px] p-5 space-y-4">
           <div>
-            <h3 className="text-sm font-bold text-white">7. Streaming Server Usage</h3>
+            <h3 className="font-display text-sm font-bold text-white">7. Streaming Server Usage</h3>
             <p className="text-[11px] text-slate-400">
               Share of watch sessions and playback time by server
             </p>
@@ -681,7 +689,7 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
                 return (
                   <div
                     key={srv.serverName}
-                    className="rounded-2xl border border-white/[0.06] bg-[#080a13] p-3 space-y-1.5"
+                    className="kuro-card-glass-rim rounded-2xl p-3 space-y-1.5"
                   >
                     <div className="flex items-center justify-between gap-2 text-xs">
                       <span className="font-bold text-white">{srv.serverName}</span>
@@ -691,7 +699,7 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
                     </div>
                     <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.07]">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-violet-500"
+                        className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-purple-500"
                         style={{ width: `${Math.max(4, sharePct)}%` }}
                       />
                     </div>
@@ -719,14 +727,14 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
       </div>
 
       {/* Searchable Registered Users Table with XP, Level & Badges Inspection */}
-      <section className="kuro-glass rounded-3xl border border-white/[0.08] p-5 space-y-4">
+      <section className="kuro-liquid-glass rounded-[28px] p-5 sm:p-6 space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-base font-bold text-white">
+              <h3 className="font-display text-base font-bold text-white tabular-nums">
                 Registered User Directory ({filteredUsers.length})
               </h3>
-              <span className="inline-flex items-center gap-1 rounded-xl border border-violet-500/30 bg-violet-500/10 px-2.5 py-0.5 text-[11px] font-bold text-violet-300 tabular-nums">
+              <span className="kuro-liquid-pill inline-flex items-center gap-1 rounded-full border-purple-500/30 bg-purple-500/15 px-3 py-0.5 text-[11px] font-bold text-purple-200 tabular-nums">
                 <Zap className="h-3 w-3" />
                 {computed.totalPlatformXp.toLocaleString()} Total XP · Avg Lv {computed.averageLevel} ({computed.xpUsersCount} ranked)
               </span>
@@ -738,7 +746,7 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
 
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative w-full sm:w-60">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
               <input
                 type="search"
                 value={userSearch}
@@ -747,7 +755,7 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
                   setPage(1);
                 }}
                 placeholder="Search name, email or UID..."
-                className="h-9 w-full rounded-xl border border-white/[0.1] bg-[#07080d] pl-8 pr-3 text-xs text-white focus:border-violet-500 focus:outline-none"
+                className="kuro-liquid-input h-10 w-full rounded-full pl-9 pr-3.5 text-xs"
               />
             </div>
 
@@ -757,7 +765,7 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
                 setSortBy(e.target.value as UserSortField);
                 setPage(1);
               }}
-              className="h-9 rounded-xl border border-white/[0.1] bg-[#07080d] px-3 text-xs font-semibold text-white"
+              className="kuro-liquid-input h-10 rounded-full px-3.5 text-xs font-semibold"
             >
               <option value="watch">Sort: Watch Time</option>
               <option value="xp">Sort: Level &amp; XP</option>
@@ -769,7 +777,7 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[700px] text-left text-xs">
             <thead>
-              <tr className="border-b border-white/[0.08] text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              <tr className="border-b border-white/[0.08] text-[11px] font-bold text-slate-400">
                 <th className="py-2.5 pr-3">User</th>
                 <th className="py-2.5 px-3">Level &amp; XP</th>
                 <th className="py-2.5 px-3">Badges</th>
@@ -815,7 +823,7 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
                       </td>
                       <td className="py-3 px-3 tabular-nums">
                         <span
-                          className="inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[11px] font-bold"
+                          className="kuro-liquid-pill inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold"
                           style={{
                             borderColor: `${tier.accentHex}55`,
                             color: tier.secondaryHex,
@@ -864,7 +872,8 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
                 type="button"
                 disabled={page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="kuro-btn-glass flex h-8 w-8 items-center justify-center rounded-lg disabled:opacity-40"
+                aria-label="Previous page"
+                className="kuro-btn-glass flex h-9 w-9 items-center justify-center rounded-full disabled:opacity-40"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -872,7 +881,8 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
                 type="button"
                 disabled={page >= totalPages}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                className="kuro-btn-glass flex h-8 w-8 items-center justify-center rounded-lg disabled:opacity-40"
+                aria-label="Next page"
+                className="kuro-btn-glass flex h-9 w-9 items-center justify-center rounded-full disabled:opacity-40"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -896,15 +906,15 @@ const KpiCard: React.FC<{
   sub: string;
   compactValue?: boolean;
 }> = ({ icon, label, value, sub, compactValue }) => (
-  <div className="kuro-glass rounded-2xl border border-white/[0.08] p-4 flex flex-col justify-between gap-2">
+  <div className="kuro-card-glass-rim rounded-3xl p-4 flex flex-col justify-between gap-2">
     <div className="flex items-center justify-between gap-2">
       <span className="text-[11px] font-medium text-slate-400 truncate">{label}</span>
-      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-white/[0.05]">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/[0.06] border border-white/10">
         {icon}
       </span>
     </div>
     <p
-      className={`font-black text-white truncate tabular-nums ${
+      className={`font-display font-black text-white truncate tabular-nums ${
         compactValue ? 'text-sm sm:text-base' : 'text-xl sm:text-2xl'
       }`}
       title={value}
@@ -918,7 +928,7 @@ const KpiCard: React.FC<{
 );
 
 const EmptyChartNotice: React.FC<{ text: string }> = ({ text }) => (
-  <div className="flex h-40 items-center justify-center rounded-2xl border border-dashed border-white/10 text-xs text-slate-400">
+  <div className="kuro-card-glass-rim flex h-40 items-center justify-center rounded-2xl border-dashed border-white/15 text-xs text-slate-400">
     {text}
   </div>
 );
@@ -935,14 +945,14 @@ const BarChartCard: React.FC<{
   const stepLabel = data.length > 20 ? 5 : data.length > 10 ? 2 : 1;
 
   return (
-    <div className="kuro-glass rounded-3xl border border-white/[0.08] p-5 space-y-4">
+    <div className="kuro-liquid-glass rounded-[28px] p-5 space-y-4">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h3 className="text-sm font-bold text-white">{title}</h3>
+          <h3 className="font-display text-sm font-bold text-white text-balance">{title}</h3>
           <p className="text-[11px] text-slate-400">{subtitle}</p>
         </div>
         {hovered !== null && data[hovered] && (
-          <span className="rounded-lg bg-white/[0.08] px-2.5 py-1 text-[11px] font-semibold text-white tabular-nums">
+          <span className="kuro-liquid-pill rounded-full border-purple-500/35 bg-purple-500/15 px-3 py-1 text-[11px] font-semibold text-white tabular-nums">
             {data[hovered].tooltip}
           </span>
         )}
@@ -952,7 +962,7 @@ const BarChartCard: React.FC<{
         <EmptyChartNotice text="No data points in selected date range." />
       ) : (
         <div className="space-y-1.5">
-          <div className="flex h-40 items-end gap-1 rounded-2xl border border-white/[0.06] bg-[#080a13] px-3 pt-4 pb-2">
+          <div className="kuro-card-glass-rim flex h-40 items-end gap-1 rounded-2xl px-3 pt-4 pb-2">
             {data.map((pt, idx) => {
               const pct = pt.value > 0 ? Math.max(6, Math.round((pt.value / maxVal) * 100)) : 2;
               return (
@@ -1008,16 +1018,16 @@ const LineChartCard: React.FC<{
   const polylineStr = points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
 
   return (
-    <div className="kuro-glass rounded-3xl border border-white/[0.08] p-5 space-y-4">
+    <div className="kuro-liquid-glass rounded-[28px] p-5 space-y-4">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h3 className="text-sm font-bold text-white flex items-center gap-1.5">
+          <h3 className="font-display text-sm font-bold text-white flex items-center gap-1.5 text-balance">
             <TrendingUp className="h-4 w-4 text-cyan-400" />
             <span>{title}</span>
           </h3>
           <p className="text-[11px] text-slate-400">{subtitle}</p>
         </div>
-        <span className="text-[11px] font-semibold text-cyan-300 tabular-nums">
+        <span className="kuro-liquid-pill rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-cyan-300 tabular-nums">
           Peak: {maxVal}m/user
         </span>
       </div>
@@ -1025,7 +1035,7 @@ const LineChartCard: React.FC<{
       {data.length === 0 ? (
         <EmptyChartNotice text="No engagement points available." />
       ) : (
-        <div className="rounded-2xl border border-white/[0.06] bg-[#080a13] p-3">
+        <div className="kuro-card-glass-rim rounded-2xl p-3">
           <svg
             viewBox={`0 0 ${width} ${height}`}
             className="h-36 w-full overflow-visible"
@@ -1070,9 +1080,9 @@ const ComparisonChartCard: React.FC<{
 }> = ({ title, subtitle, rows, unit }) => {
   const maxVal = Math.max(1, ...rows.map((r) => r.value));
   return (
-    <div className="kuro-glass rounded-3xl border border-white/[0.08] p-5 space-y-4">
+    <div className="kuro-liquid-glass rounded-[28px] p-5 space-y-4">
       <div>
-        <h3 className="text-sm font-bold text-white">{title}</h3>
+        <h3 className="font-display text-sm font-bold text-white text-balance">{title}</h3>
         <p className="text-[11px] text-slate-400">{subtitle}</p>
       </div>
       <div className="space-y-3">
@@ -1118,20 +1128,20 @@ const UserDetailsModal: React.FC<{
       role="dialog"
       aria-modal="true"
     >
-      <div className="kuro-glass-elevated max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-white/[0.12] bg-[#0b0d17] p-5 sm:p-6 shadow-2xl space-y-5">
+      <div className="kuro-liquid-sheet max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-[28px] p-5 sm:p-6 shadow-2xl space-y-5">
         {/* Header */}
         <div className="flex items-start justify-between gap-3 border-b border-white/[0.08] pb-4">
           <div className="flex items-center gap-3.5 min-w-0">
             <img
               src={user.photoURL || ASSETS.officialLogo}
               alt={user.displayName}
-              className="h-14 w-14 rounded-2xl object-cover object-center border border-violet-400/40 shrink-0"
+              className="h-14 w-14 rounded-full object-cover object-center border border-purple-400/40 shrink-0"
             />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-lg font-extrabold text-white truncate">{user.displayName}</h3>
+                <h3 className="font-display text-lg font-extrabold text-white truncate">{user.displayName}</h3>
                 <span
-                  className="inline-flex items-center gap-1 rounded-xl border px-2.5 py-0.5 text-[11px] font-bold"
+                  className="kuro-liquid-pill inline-flex items-center gap-1 rounded-full border px-3 py-0.5 text-[11px] font-bold"
                   style={{
                     borderColor: `${tier.accentHex}70`,
                     color: tier.secondaryHex,
@@ -1143,7 +1153,7 @@ const UserDetailsModal: React.FC<{
                 </span>
               </div>
               <p className="text-xs text-slate-400 truncate">{user.email || user.uid}</p>
-              <p className="mt-0.5 text-[11px] text-slate-500 tabular-nums">
+              <p className="mt-0.5 text-[11px] text-slate-400 tabular-nums">
                 Last Active:{' '}
                 {user.lastActiveAt
                   ? new Date(toMillis(user.lastActiveAt)).toLocaleString()
@@ -1156,7 +1166,7 @@ const UserDetailsModal: React.FC<{
           <button
             type="button"
             onClick={onClose}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] text-slate-300 hover:text-white"
+            className="kuro-btn-glass flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-300 hover:text-white transition-colors"
             aria-label="Close user details"
           >
             <X className="h-4 w-4" />
@@ -1165,36 +1175,36 @@ const UserDetailsModal: React.FC<{
 
         {/* Watch Time Summary Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="rounded-2xl border border-white/[0.08] bg-[#080a13] p-3">
+          <div className="kuro-card-glass-rim rounded-2xl p-3">
             <p className="text-[11px] text-slate-400">Daily Watch Time</p>
-            <p className="mt-1 text-base font-extrabold text-emerald-300 tabular-nums">
+            <p className="font-display mt-1 text-base font-extrabold text-emerald-300 tabular-nums">
               {formatWatchDuration(user.todayWatchSeconds, 'compact')}
             </p>
           </div>
-          <div className="rounded-2xl border border-white/[0.08] bg-[#080a13] p-3">
+          <div className="kuro-card-glass-rim rounded-2xl p-3">
             <p className="text-[11px] text-slate-400">Weekly Watch Time</p>
-            <p className="mt-1 text-base font-extrabold text-violet-300 tabular-nums">
+            <p className="font-display mt-1 text-base font-extrabold text-purple-300 tabular-nums">
               {formatWatchDuration(user.weeklyWatchSeconds, 'compact')}
             </p>
           </div>
-          <div className="rounded-2xl border border-white/[0.08] bg-[#080a13] p-3">
+          <div className="kuro-card-glass-rim rounded-2xl p-3">
             <p className="text-[11px] text-slate-400">Monthly Watch Time</p>
-            <p className="mt-1 text-base font-extrabold text-fuchsia-300 tabular-nums">
+            <p className="font-display mt-1 text-base font-extrabold text-pink-300 tabular-nums">
               {formatWatchDuration(user.monthlyWatchSeconds, 'compact')}
             </p>
           </div>
-          <div className="rounded-2xl border border-white/[0.08] bg-[#080a13] p-3">
+          <div className="kuro-card-glass-rim rounded-2xl p-3">
             <p className="text-[11px] text-slate-400">Lifetime Watch Time</p>
-            <p className="mt-1 text-base font-extrabold text-white tabular-nums">
+            <p className="font-display mt-1 text-base font-extrabold text-white tabular-nums">
               {formatWatchDuration(user.totalWatchSeconds, 'compact')}
             </p>
           </div>
         </div>
 
         {/* Earned Badges */}
-        <div className="rounded-2xl border border-white/[0.08] bg-[#080a13] p-4 space-y-2.5">
+        <div className="kuro-card-glass-rim rounded-2xl p-4 space-y-2.5">
           <div className="flex items-center justify-between">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-violet-300 flex items-center gap-1.5">
+            <h4 className="font-display text-xs font-bold text-purple-300 flex items-center gap-1.5">
               <Award className="h-4 w-4" />
               <span>Earned Badges ({earnedBadges.length})</span>
             </h4>
@@ -1212,20 +1222,20 @@ const UserDetailsModal: React.FC<{
                 return (
                   <div
                     key={b.id}
-                    className="flex items-center gap-2 rounded-xl border px-2.5 py-1.5 text-xs"
+                    className="flex items-center gap-2 rounded-full border px-3 py-1 text-xs"
                     style={{
                       borderColor: `${b.accentHex}66`,
                       background: `${b.accentHex}15`,
                     }}
                   >
                     {art ? (
-                      <img src={art} alt={b.title} className="h-6 w-6 rounded-lg object-cover" />
+                      <img src={art} alt={b.title} className="h-5 w-5 rounded-full object-cover" />
                     ) : (
                       <span>{b.emoji}</span>
                     )}
                     <span className="font-semibold text-white">{b.title}</span>
                     {isEq && (
-                      <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-bold text-emerald-300">
+                      <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
                         Equipped
                       </span>
                     )}
@@ -1238,15 +1248,15 @@ const UserDetailsModal: React.FC<{
 
         {/* Complete Watch History */}
         <div className="space-y-2">
-          <h4 className="text-xs font-bold uppercase tracking-wider text-violet-300">
+          <h4 className="font-display text-xs font-bold text-purple-300">
             Watch History ({user.history.length})
           </h4>
           {user.history.length === 0 ? (
-            <p className="rounded-2xl border border-dashed border-white/10 py-6 text-center text-xs text-slate-400">
+            <p className="kuro-card-glass-rim rounded-2xl border-dashed border-white/15 py-6 text-center text-xs text-slate-400">
               No episode watch logs found for this user.
             </p>
           ) : (
-            <div className="max-h-72 overflow-y-auto divide-y divide-white/[0.06] rounded-2xl border border-white/[0.08] bg-[#080a13]">
+            <div className="kuro-card-glass-rim max-h-72 overflow-y-auto divide-y divide-white/[0.06] rounded-2xl">
               {user.history.map((h, idx) => (
                 <div
                   key={`${h.id || h.episodeId}-${idx}`}
@@ -1261,7 +1271,7 @@ const UserDetailsModal: React.FC<{
                       {h.updatedAt ? ` · ${new Date(toMillis(h.updatedAt)).toLocaleString()}` : ''}
                     </p>
                   </div>
-                  <span className="shrink-0 font-semibold text-violet-300 tabular-nums">
+                  <span className="shrink-0 font-semibold text-purple-300 tabular-nums">
                     {formatWatchDuration(h.watchedSeconds || h.progressSeconds || 0, 'compact')}
                   </span>
                 </div>

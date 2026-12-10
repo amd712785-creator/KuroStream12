@@ -160,7 +160,7 @@ export const SettingsPage: React.FC = () => {
   return (
     <div className="mx-auto max-w-6xl space-y-6 sm:space-y-8 px-4 py-6 sm:px-6 sm:py-8">
       {/* Settings Header */}
-      <div className="flex items-center justify-between gap-4 rounded-3xl border border-white/[0.08] bg-[#0c0e18]/85 p-5 sm:p-6 backdrop-blur-xl">
+      <div className="kuro-liquid-sheet flex items-center justify-between gap-4 rounded-[28px] p-5 sm:p-6">
         <div className="flex items-center gap-3.5">
           <button
             type="button"
@@ -172,16 +172,16 @@ export const SettingsPage: React.FC = () => {
               }
             }}
             aria-label="Back"
-            className="kuro-btn-glass flex h-11 w-11 items-center justify-center rounded-2xl text-slate-200 hover:text-white"
+            className="kuro-btn-glass flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-slate-200 hover:text-white"
           >
             <ArrowLeft className="h-5 w-5" />
           </button>
           <div>
-            <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-violet-600/20 text-violet-400 border border-violet-500/30">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-purple-600/25 to-pink-600/20 text-purple-300 border border-purple-500/35">
                 <Settings2 className="h-4 w-4" />
               </span>
-              <h1 className="text-xl sm:text-2xl font-black text-white">KuroStream Settings</h1>
+              <h1 className="font-display text-xl sm:text-2xl font-black text-white">KuroStream Settings</h1>
             </div>
             <p className="mt-0.5 text-xs sm:text-sm text-slate-400">
               {activeSection === 'overview'
@@ -195,7 +195,7 @@ export const SettingsPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setSection('overview')}
-            className="kuro-btn-glass inline-flex items-center gap-1.5 rounded-2xl px-4 py-2 text-xs font-semibold text-violet-300"
+            className="kuro-btn-glass inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-purple-300 whitespace-nowrap shrink-0"
           >
             <span>All Settings</span>
           </button>
@@ -207,7 +207,7 @@ export const SettingsPage: React.FC = () => {
         <div className="space-y-8">
           {/* MY LIBRARY */}
           <section className="space-y-3">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-violet-400 px-1">
+            <h2 className="font-display text-sm font-bold text-violet-300 px-1">
               My Library
             </h2>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -251,7 +251,7 @@ export const SettingsPage: React.FC = () => {
 
           {/* APP SETTINGS */}
           <section className="space-y-3">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-violet-400 px-1">
+            <h2 className="font-display text-sm font-bold text-violet-300 px-1">
               App Settings
             </h2>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -279,7 +279,7 @@ export const SettingsPage: React.FC = () => {
           {/* ADMINISTRATION */}
           {isAdmin && (
             <section className="space-y-3">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-amber-400 px-1">
+              <h2 className="font-display text-sm font-bold text-amber-300 px-1">
                 Administration
               </h2>
               <div className="grid grid-cols-1 gap-3">
@@ -296,16 +296,16 @@ export const SettingsPage: React.FC = () => {
 
           {/* ABOUT KUROSTREAM */}
           <section className="space-y-3">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-violet-400 px-1">
+            <h2 className="font-display text-sm font-bold text-violet-300 px-1">
               About
             </h2>
             <button
               type="button"
               onClick={() => setSection('about')}
-              className="kuro-glass group flex w-full items-center justify-between gap-4 rounded-3xl p-5 text-left transition-all duration-300 hover:border-violet-500/50 hover:bg-[#121526]/90 hover:shadow-[0_0_25px_-5px_rgba(147,51,234,0.3)]"
+              className="kuro-card-glass-rim group flex w-full items-center justify-between gap-4 rounded-3xl p-5 text-left transition-all duration-300"
             >
               <div className="flex items-center gap-4 min-w-0">
-                <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-2xl border border-violet-400/45 bg-[#120e1e] shadow-[0_0_20px_rgba(168,85,247,0.42)] transition-transform duration-300 group-hover:scale-105">
+                <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-2xl border border-purple-400/45 bg-[#080910] shadow-[0_0_20px_rgba(168,85,247,0.42)] transition-transform duration-300 group-hover:scale-105">
                   <img
                     src={ASSETS.officialLogo}
                     alt="KuroStream Official Logo"
@@ -314,10 +314,10 @@ export const SettingsPage: React.FC = () => {
                 </div>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-base font-bold text-white group-hover:text-violet-300 transition-colors">
+                    <h3 className="font-display text-base font-bold text-white group-hover:text-purple-300 transition-colors">
                       About KuroStream
                     </h3>
-                    <span className="rounded-xl border border-violet-400/35 bg-violet-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-violet-200 tabular-nums">
+                    <span className="font-mono text-[11px] font-semibold text-purple-300 tabular-nums">
                       v2.0.1 · Build {CURRENT_CLIENT_VERSION_CODE}
                     </span>
                   </div>
@@ -326,7 +326,7 @@ export const SettingsPage: React.FC = () => {
                   </p>
                 </div>
               </div>
-              <Info className="h-5 w-5 shrink-0 text-slate-400 group-hover:text-violet-300 transition-colors" />
+              <Info className="h-5 w-5 shrink-0 text-slate-400 group-hover:text-purple-300 transition-colors" />
             </button>
           </section>
         </div>
@@ -336,12 +336,12 @@ export const SettingsPage: React.FC = () => {
       {activeSection === 'continue' && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-white">Continue Watching</h2>
+            <h2 className="font-display text-lg font-bold text-white">Continue Watching</h2>
             {history.length > 0 && (
               <button
                 type="button"
                 onClick={clearHistory}
-                className="kuro-btn-glass inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-rose-300"
+                className="kuro-btn-glass inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-rose-300"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 <span>Clear History</span>
@@ -364,7 +364,7 @@ export const SettingsPage: React.FC = () => {
                 return (
                   <div
                     key={`${item.animeId}-${item.episodeId}`}
-                    className="kuro-glass flex items-center justify-between gap-4 rounded-2xl p-3.5 hover:border-violet-500/45 transition-colors"
+                    className="kuro-card-glass-rim flex items-center justify-between gap-4 rounded-2xl p-3.5"
                   >
                     <Link
                       to={`/watch/${item.animeId}/${encodeURIComponent(item.episodeId)}?ep=${item.episodeNumber}`}
@@ -394,7 +394,7 @@ export const SettingsPage: React.FC = () => {
                       type="button"
                       onClick={() => removeHistoryItem(item.animeId)}
                       aria-label={`Remove ${item.title}`}
-                      className="kuro-btn-glass flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-400 hover:text-rose-300"
+                      className="kuro-btn-glass flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-400 hover:text-rose-300"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -408,7 +408,7 @@ export const SettingsPage: React.FC = () => {
 
       {activeSection === 'downloads' && (
         <div className="space-y-4">
-          <div className="kuro-glass flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3.5">
+          <div className="kuro-liquid-glass flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3.5">
             <div className="flex items-center gap-2.5 text-xs text-slate-300 tabular-nums">
               <HardDrive className="h-4 w-4 text-emerald-400" />
               <span>
@@ -419,7 +419,7 @@ export const SettingsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowDownloadManager(true)}
-              className="kuro-btn-glass inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-violet-200"
+              className="kuro-btn-glass inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-violet-200"
             >
               <Download className="h-3.5 w-3.5" />
               <span>Open Download Manager</span>
@@ -444,7 +444,7 @@ export const SettingsPage: React.FC = () => {
                 return (
                   <div
                     key={item.id}
-                    className="kuro-glass flex flex-col justify-between gap-3 rounded-2xl p-3.5 sm:p-4"
+                    className="kuro-card-glass-rim flex flex-col justify-between gap-3 rounded-2xl p-3.5 sm:p-4"
                   >
                     <div className="flex items-start gap-3.5 min-w-0">
                       <AnimeImage
@@ -510,7 +510,7 @@ export const SettingsPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setOfflinePlayerItem(item)}
-                          className="kuro-btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-1.5 text-xs font-semibold"
+                          className="kuro-btn-primary inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold"
                         >
                           <Play className="h-3.5 w-3.5 fill-current" />
                           <span>Play Offline</span>
@@ -520,7 +520,7 @@ export const SettingsPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => pauseDownload(item.id)}
-                          className="kuro-btn-glass inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold"
+                          className="kuro-btn-glass inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold"
                         >
                           <Pause className="h-3.5 w-3.5" />
                           <span>Pause</span>
@@ -530,7 +530,7 @@ export const SettingsPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => resumeDownload(item.id)}
-                          className="kuro-btn-primary inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold"
+                          className="kuro-btn-primary inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold"
                         >
                           <Play className="h-3.5 w-3.5" />
                           <span>Resume</span>
@@ -540,7 +540,7 @@ export const SettingsPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => void retryDownload(item.id)}
-                          className="kuro-btn-primary inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold"
+                          className="kuro-btn-primary inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold"
                         >
                           <RefreshCw className="h-3.5 w-3.5" />
                           <span>Retry</span>
@@ -549,7 +549,7 @@ export const SettingsPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => void cancelOrDeleteDownload(item.id)}
-                        className="kuro-btn-glass flex h-9 w-9 items-center justify-center rounded-xl text-rose-300 hover:text-rose-200"
+                        className="kuro-btn-glass flex h-10 w-10 items-center justify-center rounded-full text-rose-300 hover:text-rose-200"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -578,14 +578,14 @@ export const SettingsPage: React.FC = () => {
                   to={`/anime/${item.animeId}`}
                   className="group flex flex-col"
                 >
-                  <div className="aspect-[2/3] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#10121c] group-hover:border-violet-500/50 transition-colors">
+                  <div className="aspect-[2/3] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#080910] group-hover:border-purple-500/50 transition-colors">
                     <AnimeImage
                       src={item.coverImage}
                       alt={item.title}
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                     />
                   </div>
-                  <p className="mt-2 truncate text-sm font-semibold text-slate-100 group-hover:text-violet-300">
+                  <p className="mt-2 truncate text-sm font-semibold text-slate-100 group-hover:text-purple-300">
                     {item.title}
                   </p>
                 </Link>
@@ -611,14 +611,14 @@ export const SettingsPage: React.FC = () => {
                   to={`/anime/${item.animeId}`}
                   className="group flex flex-col"
                 >
-                  <div className="aspect-[2/3] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#10121c] group-hover:border-rose-500/50 transition-colors">
+                  <div className="aspect-[2/3] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#080910] group-hover:border-pink-500/50 transition-colors">
                     <AnimeImage
                       src={item.coverImage}
                       alt={item.title}
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                     />
                   </div>
-                  <p className="mt-2 truncate text-sm font-semibold text-slate-100 group-hover:text-rose-300">
+                  <p className="mt-2 truncate text-sm font-semibold text-slate-100 group-hover:text-pink-300">
                     {item.title}
                   </p>
                 </Link>
@@ -631,12 +631,12 @@ export const SettingsPage: React.FC = () => {
       {activeSection === 'history' && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-white">Watch History ({history.length})</h2>
+            <h2 className="font-display text-lg font-bold text-white">Watch History ({history.length})</h2>
             {history.length > 0 && (
               <button
                 type="button"
                 onClick={clearHistory}
-                className="kuro-btn-glass inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-rose-300"
+                className="kuro-btn-glass inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-rose-300"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 <span>Clear History</span>
@@ -653,7 +653,7 @@ export const SettingsPage: React.FC = () => {
               {history.map((item) => (
                 <div
                   key={`${item.animeId}-${item.episodeId}`}
-                  className="kuro-glass flex items-center justify-between gap-4 rounded-2xl p-3.5"
+                  className="kuro-card-glass-rim flex items-center justify-between gap-4 rounded-2xl p-3.5"
                 >
                   <Link
                     to={`/watch/${item.animeId}/${encodeURIComponent(item.episodeId)}?ep=${item.episodeNumber}`}
@@ -672,7 +672,7 @@ export const SettingsPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => removeHistoryItem(item.animeId)}
-                    className="kuro-btn-glass p-2 rounded-xl text-slate-400 hover:text-rose-300"
+                    className="kuro-btn-glass flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-400 hover:text-rose-300"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -686,13 +686,13 @@ export const SettingsPage: React.FC = () => {
       {activeSection === 'general-settings' && (
         <div className="space-y-6">
           {/* User Account / Profile Card */}
-          <section className="kuro-glass rounded-3xl p-5 sm:p-6 space-y-5">
+          <section className="kuro-liquid-glass rounded-3xl p-5 sm:p-6 space-y-5">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-4">
                 <button
                   type="button"
                   onClick={() => (user ? setShowAvatarGallery(true) : openAuthModal())}
-                  className="group relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-violet-400/35 bg-[#141726]"
+                  className="group relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-purple-400/35 bg-[#080910]"
                 >
                   <AnimeImage
                     src={preferences.photoURL}
@@ -719,7 +719,7 @@ export const SettingsPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowAvatarGallery(true)}
-                  className="kuro-btn-glass rounded-2xl px-4 py-2 text-xs font-semibold"
+                  className="kuro-btn-glass min-h-[42px] rounded-full px-5 py-2 text-xs font-semibold whitespace-nowrap shrink-0"
                 >
                   Change Avatar
                 </button>
@@ -727,7 +727,7 @@ export const SettingsPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={openAuthModal}
-                  className="kuro-btn-primary rounded-2xl px-4 py-2 text-xs font-semibold"
+                  className="kuro-btn-primary min-h-[42px] rounded-full px-5 py-2 text-xs font-semibold whitespace-nowrap shrink-0"
                 >
                   Sign In
                 </button>
@@ -749,15 +749,15 @@ export const SettingsPage: React.FC = () => {
                     if (nameError) setNameError(null);
                   }}
                   placeholder="Enter display name (2-60 chars)"
-                  className="h-10 flex-1 rounded-xl border border-white/[0.1] bg-[#07080d]/85 px-3 text-sm text-white focus:border-violet-500 focus:outline-none"
+                  className="kuro-liquid-input h-11 flex-1 rounded-full px-4 text-sm text-white"
                 />
                 <button
                   type="submit"
                   disabled={nameSaving}
-                  className="kuro-btn-glass inline-flex items-center gap-1.5 rounded-xl px-4 text-xs font-semibold disabled:opacity-60"
+                  className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-5 text-xs font-semibold disabled:opacity-60 whitespace-nowrap shrink-0"
                 >
                   {nameSaving ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin text-violet-300" />
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-purple-300" />
                   ) : savedToast ? (
                     <Check className="h-4 w-4 text-emerald-400" />
                   ) : (
@@ -775,18 +775,18 @@ export const SettingsPage: React.FC = () => {
           </section>
 
           {/* Audio & Playback Preferences */}
-          <section className="kuro-glass rounded-3xl p-5 sm:p-6 space-y-6">
+          <section className="kuro-liquid-glass rounded-[28px] p-5 sm:p-6 space-y-6">
             <div>
-              <h3 className="text-base font-bold text-white">Default Audio Language</h3>
+              <h3 className="font-display text-base font-bold text-white">Default Audio Language</h3>
               <p className="mt-0.5 text-xs text-slate-400">
                 Choose your preferred audio track for streaming.
               </p>
             </div>
-            <div className="kuro-segment-track inline-flex flex-wrap rounded-xl p-1 gap-1">
+            <div className="kuro-segment-track inline-flex flex-wrap rounded-full p-1 gap-1">
               <button
                 type="button"
                 onClick={() => updatePreferences({ preferredAudio: 'sub' })}
-                className={`rounded-lg px-4 py-2 text-xs font-semibold ${
+                className={`rounded-full px-4 py-2 text-xs font-semibold ${
                   preferences.preferredAudio === 'sub' ? 'kuro-segment-active' : 'kuro-segment-idle'
                 }`}
               >
@@ -795,7 +795,7 @@ export const SettingsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => updatePreferences({ preferredAudio: 'dub' })}
-                className={`rounded-lg px-4 py-2 text-xs font-semibold ${
+                className={`rounded-full px-4 py-2 text-xs font-semibold ${
                   preferences.preferredAudio === 'dub' ? 'kuro-segment-active' : 'kuro-segment-idle'
                 }`}
               >
@@ -804,7 +804,7 @@ export const SettingsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => updatePreferences({ preferredAudio: 'hindi' })}
-                className={`rounded-lg px-4 py-2 text-xs font-semibold ${
+                className={`rounded-full px-4 py-2 text-xs font-semibold ${
                   preferences.preferredAudio === 'hindi' ? 'kuro-segment-amber' : 'kuro-segment-idle'
                 }`}
               >
@@ -813,15 +813,17 @@ export const SettingsPage: React.FC = () => {
             </div>
 
             <div className="border-t border-white/[0.08] pt-5">
-              <div className="space-y-2.5">
-                <h3 className="text-base font-bold text-white">Auto Next Episode</h3>
-                <p className="text-xs text-slate-400">
-                  Automatically advance to the next episode after playback finishes.
-                </p>
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                  <h3 className="text-base font-bold text-white">Auto Next Episode</h3>
+                  <p className="text-xs text-slate-400">
+                    Automatically advance to the next episode after playback finishes.
+                  </p>
+                </div>
                 <button
                   type="button"
                   onClick={() => updatePreferences({ autoNext: !preferences.autoNext })}
-                  className={`rounded-xl px-4 py-2.5 text-xs font-semibold ${
+                  className={`min-h-[42px] rounded-full px-5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 ${
                     preferences.autoNext ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-300'
                   }`}
                 >
@@ -832,7 +834,7 @@ export const SettingsPage: React.FC = () => {
           </section>
 
           {/* Dynamic Loading Preferences */}
-          <section className="kuro-glass rounded-3xl p-5 sm:p-6 space-y-6">
+          <section className="kuro-liquid-glass rounded-[28px] p-5 sm:p-6 space-y-6">
             <div>
               <h3 className="text-base font-bold text-white">Dynamic Loading Themes</h3>
               <p className="mt-0.5 text-xs text-slate-400">
@@ -846,7 +848,7 @@ export const SettingsPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => updatePreferences({ loadingTheme: 'default' })}
-                  className={`rounded-xl p-3 text-left text-xs font-semibold transition-all ${
+                  className={`rounded-2xl p-3 text-left text-xs font-semibold transition-all ${
                     !preferences.loadingTheme || preferences.loadingTheme === 'default'
                       ? 'kuro-btn-active'
                       : 'kuro-btn-glass text-slate-300'
@@ -862,7 +864,7 @@ export const SettingsPage: React.FC = () => {
                       key={st.id}
                       type="button"
                       onClick={() => updatePreferences({ loadingTheme: st.id })}
-                      className={`rounded-xl p-3 text-left text-xs font-semibold transition-all ${
+                      className={`rounded-2xl p-3 text-left text-xs font-semibold transition-all ${
                         active ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-300'
                       }`}
                     >
@@ -884,7 +886,7 @@ export const SettingsPage: React.FC = () => {
                       loadingAnimationsEnabled: !(preferences.loadingAnimationsEnabled ?? true),
                     })
                   }
-                  className={`w-full rounded-xl px-4 py-2.5 text-xs font-semibold ${
+                  className={`w-full min-h-[42px] rounded-full px-4 py-2 text-xs font-semibold ${
                     (preferences.loadingAnimationsEnabled ?? true) ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-300'
                   }`}
                 >
@@ -901,7 +903,7 @@ export const SettingsPage: React.FC = () => {
                       loadingLightweightMode: !(preferences.loadingLightweightMode ?? false),
                     })
                   }
-                  className={`w-full rounded-xl px-4 py-2.5 text-xs font-semibold ${
+                  className={`w-full min-h-[42px] rounded-full px-4 py-2 text-xs font-semibold ${
                     (preferences.loadingLightweightMode ?? false) ? 'kuro-btn-active bg-amber-600' : 'kuro-btn-glass text-slate-300'
                   }`}
                 >
@@ -912,7 +914,7 @@ export const SettingsPage: React.FC = () => {
           </section>
 
           {/* Theme Selector */}
-          <section className="kuro-glass rounded-3xl p-5 sm:p-6">
+          <section className="kuro-liquid-glass rounded-[28px] p-5 sm:p-6">
             <ThemeSelector />
           </section>
         </div>
@@ -920,7 +922,7 @@ export const SettingsPage: React.FC = () => {
 
       {activeSection === 'about' && (
         <div className="space-y-6">
-          <section className="kuro-glass relative overflow-hidden rounded-3xl p-6 sm:p-8">
+          <section className="kuro-liquid-sheet relative overflow-hidden rounded-[28px] p-6 sm:p-8">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-violet-600/20 blur-3xl"
@@ -941,7 +943,7 @@ export const SettingsPage: React.FC = () => {
                       Stream
                     </span>
                   </h2>
-                  <span className="rounded-xl border border-violet-400/40 bg-violet-500/20 px-3 py-1 text-xs font-bold text-violet-200 tabular-nums">
+                  <span className="kuro-liquid-pill rounded-full border-violet-400/40 bg-violet-500/20 px-3 py-1 text-xs font-bold text-violet-200 tabular-nums">
                     v2.0.1 (Build {CURRENT_CLIENT_VERSION_CODE})
                   </span>
                 </div>
@@ -951,14 +953,14 @@ export const SettingsPage: React.FC = () => {
                   check-in XP rewards, and community feeds.
                 </p>
                 <div className="grid grid-cols-1 gap-2.5 pt-2 sm:grid-cols-2 text-left">
-                  <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] px-3.5 py-2.5">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+                  <div className="kuro-card-glass-rim rounded-2xl px-3.5 py-2.5">
+                    <p className="text-[11px] font-semibold text-amber-300">
                       Streaming Server
                     </p>
                     <p className="mt-0.5 text-xs font-bold text-white">AnimeWorld India</p>
                   </div>
-                  <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] px-3.5 py-2.5">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  <div className="kuro-card-glass-rim rounded-2xl px-3.5 py-2.5">
+                    <p className="text-[11px] font-semibold text-slate-400">
                       Android Package
                     </p>
                     <p className="mt-0.5 text-xs font-mono text-white">com.kurostream.app</p>
@@ -975,7 +977,7 @@ export const SettingsPage: React.FC = () => {
 
       {activeSection === 'admin' && isAdmin && (
         <div className="space-y-6">
-          <h2 className="text-lg font-bold text-white">Admin Dashboard</h2>
+          <h2 className="font-display text-lg font-bold text-white">Admin Dashboard</h2>
           <AdminDashboardSection />
         </div>
       )}
@@ -1021,18 +1023,18 @@ const SettingsCard: React.FC<SettingsCardProps> = ({
   <button
     type="button"
     onClick={onClick}
-    className="kuro-glass group relative flex items-start gap-4 rounded-3xl p-5 text-left transition-all duration-300 hover:border-violet-500/50 hover:bg-[#121526]/90 hover:shadow-[0_0_25px_-5px_rgba(147,51,234,0.3)]"
+    className="kuro-card-glass-rim group relative flex items-start gap-4 rounded-3xl p-5 text-left transition-all duration-300 hover:-translate-y-0.5"
   >
-    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600/30 to-purple-800/30 text-violet-300 border border-violet-500/30 transition-transform duration-300 group-hover:scale-110">
+    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-600/30 to-pink-600/20 text-purple-300 border border-purple-500/35 transition-transform duration-300 group-hover:scale-110">
       <Icon className="h-6 w-6" />
     </div>
     <div className="min-w-0 flex-1">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="truncate text-base font-bold text-white group-hover:text-violet-300 transition-colors">
+        <h3 className="font-display truncate text-base font-bold text-white group-hover:text-purple-300 transition-colors">
           {title}
         </h3>
         {badge !== undefined && (
-          <span className="shrink-0 rounded-full bg-violet-500/20 px-2.5 py-0.5 text-xs font-semibold text-violet-300 border border-violet-500/30">
+          <span className="shrink-0 rounded-full bg-purple-500/20 px-2.5 py-0.5 text-xs font-semibold text-purple-300 border border-purple-500/30 tabular-nums">
             {badge}
           </span>
         )}
@@ -1046,12 +1048,12 @@ const EmptySectionState: React.FC<{ title: string; description: string }> = ({
   title,
   description,
 }) => (
-  <div className="kuro-glass rounded-3xl p-12 text-center">
+  <div className="kuro-liquid-glass rounded-3xl p-12 text-center">
     <h3 className="text-base font-semibold text-white">{title}</h3>
     <p className="mt-1 text-sm text-slate-400">{description}</p>
     <Link
       to="/anime"
-      className="kuro-btn-primary mt-4 inline-flex items-center rounded-2xl px-5 py-2 text-sm font-semibold"
+      className="kuro-btn-primary mt-4 inline-flex min-h-[44px] items-center rounded-full px-6 py-2 text-sm font-semibold"
     >
       Explore Anime Catalog
     </Link>

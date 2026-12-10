@@ -371,9 +371,11 @@ export const AdminDashboardSection: React.FC = () => {
 
   if (!isAdmin) {
     return (
-      <section className="kuro-glass rounded-3xl p-8 text-center border border-white/[0.08]">
+      <section className="kuro-liquid-glass rounded-[28px] p-8 text-center">
         <ShieldCheck className="mx-auto h-10 w-10 text-rose-400" />
-        <h2 className="mt-3 text-lg font-bold text-white">Restricted Administrator Area</h2>
+        <h2 className="font-display mt-3 text-lg font-bold text-white text-balance">
+          Restricted Administrator Area
+        </h2>
         <p className="mt-1 text-sm text-slate-400">
           You do not have permission to view KuroStream admin statistics or manage banners.
         </p>
@@ -629,7 +631,7 @@ export const AdminDashboardSection: React.FC = () => {
         customizationSettings || DEFAULT_CUSTOMIZATION_SETTINGS
       );
       setPbNotice(
-        `Banner "${banner.category}" is now ${!isCurrentlyLocked ? 'Locked 🔒' : 'Unlocked 🔓'}.`
+        `Banner "${banner.category}" is now ${!isCurrentlyLocked ? 'Locked' : 'Unlocked'}.`
       );
       window.setTimeout(() => setPbNotice(null), 3000);
     } catch (err) {
@@ -675,7 +677,7 @@ export const AdminDashboardSection: React.FC = () => {
     if (!user) return;
     try {
       await setGlobalBannersUnlocked(user.uid, true);
-      setPbNotice('All Profile Banners are now Globally Unlocked! 🎉');
+      setPbNotice('All Profile Banners are now Globally Unlocked.');
       window.setTimeout(() => setPbNotice(null), 3500);
     } catch (err) {
       setPbError(err instanceof Error ? err.message : 'Failed to unlock banners.');
@@ -697,7 +699,7 @@ export const AdminDashboardSection: React.FC = () => {
     if (!user) return;
     try {
       await setGlobalAvatarsUnlocked(user.uid, true);
-      setPbNotice('All Anime Avatars are now Globally Unlocked! 🎉');
+      setPbNotice('All Anime Avatars are now Globally Unlocked.');
       window.setTimeout(() => setPbNotice(null), 3500);
     } catch (err) {
       setPbError(err instanceof Error ? err.message : 'Failed to unlock avatars.');
@@ -725,7 +727,7 @@ export const AdminDashboardSection: React.FC = () => {
         !isCurrentlyLocked,
         customizationSettings || DEFAULT_CUSTOMIZATION_SETTINGS
       );
-      setPbNotice(`Avatar ${avatarId} is now ${!isCurrentlyLocked ? 'Locked 🔒' : 'Unlocked 🔓'}.`);
+      setPbNotice(`Avatar ${avatarId} is now ${!isCurrentlyLocked ? 'Locked' : 'Unlocked'}.`);
       window.setTimeout(() => setPbNotice(null), 3000);
     } catch (err) {
       setPbError(err instanceof Error ? err.message : 'Failed to toggle avatar lock.');
@@ -869,52 +871,54 @@ export const AdminDashboardSection: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Top Admin Navigation Header */}
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 rounded-3xl border border-white/[0.08] bg-[#0c0e18]/90 p-5 backdrop-blur-xl shadow-2xl">
-        <div>
-          <div className="inline-flex items-center gap-2 rounded-xl border border-violet-400/30 bg-violet-600/15 px-3 py-1 text-xs font-semibold text-violet-300">
-            <ShieldCheck className="h-4 w-4 text-violet-400" />
-            <span>KuroStream Command Center</span>
+      <div className="kuro-liquid-glass flex flex-col gap-4 rounded-[28px] p-5 sm:p-6 shadow-2xl">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <div className="kuro-liquid-pill inline-flex items-center gap-2 rounded-full border-purple-400/30 bg-purple-600/15 px-3 py-1 text-xs font-semibold text-purple-200">
+              <ShieldCheck className="h-4 w-4 text-purple-400" />
+              <span>KuroStream Command Center</span>
+            </div>
+            <h1 className="font-display mt-2 text-xl sm:text-2xl font-black text-white text-balance">
+              Admin Management Dashboard
+            </h1>
+            <p className="mt-0.5 text-xs text-slate-400">
+              Signed in as <span className="font-semibold text-purple-300">{user?.email}</span> (Full Superadmin Access)
+            </p>
           </div>
-          <h1 className="mt-2 text-xl sm:text-2xl font-black text-white">
-            Admin Management Dashboard
-          </h1>
-          <p className="mt-0.5 text-xs text-slate-400">
-            Signed in as <span className="font-semibold text-violet-300">{user?.email}</span> (Full Superadmin Access)
-          </p>
         </div>
 
         {/* Tab Switcher */}
-        <div className="kuro-segment-track flex flex-wrap rounded-2xl p-1 gap-1 border border-white/[0.08] bg-black/40">
+        <div className="kuro-segment-track no-scrollbar flex flex-nowrap sm:flex-wrap overflow-x-auto rounded-2xl p-1.5 gap-1.5">
           <button
             type="button"
             onClick={() => setAdminActiveTab('watch-analytics')}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
+            className={`shrink-0 whitespace-nowrap flex items-center gap-2 rounded-full px-4 py-2 min-h-[40px] text-xs font-bold transition-all ${
               adminActiveTab === 'watch-analytics'
-                ? 'kuro-segment-active text-white shadow-[0_0_15px_rgba(168,85,247,0.4)]'
+                ? 'kuro-segment-active text-white'
                 : 'kuro-segment-idle text-slate-400 hover:text-white'
             }`}
           >
-            <Film className="h-4 w-4 text-violet-400" />
+            <Film className="h-4 w-4 text-purple-400" />
             <span>User Watch Analytics</span>
           </button>
           <button
             type="button"
             onClick={() => setAdminActiveTab('customization')}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
+            className={`shrink-0 whitespace-nowrap flex items-center gap-2 rounded-full px-4 py-2 min-h-[40px] text-xs font-bold transition-all ${
               adminActiveTab === 'customization'
-                ? 'kuro-segment-active text-white shadow-[0_0_15px_rgba(168,85,247,0.4)]'
+                ? 'kuro-segment-active text-white'
                 : 'kuro-segment-idle text-slate-400 hover:text-white'
             }`}
           >
-            <ImageIcon className="h-4 w-4 text-fuchsia-400" />
+            <ImageIcon className="h-4 w-4 text-pink-400" />
             <span>Profile Banners &amp; Avatars</span>
           </button>
           <button
             type="button"
             onClick={() => setAdminActiveTab('analytics')}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
+            className={`shrink-0 whitespace-nowrap flex items-center gap-2 rounded-full px-4 py-2 min-h-[40px] text-xs font-bold transition-all ${
               adminActiveTab === 'analytics'
-                ? 'kuro-segment-active text-white shadow-[0_0_15px_rgba(168,85,247,0.4)]'
+                ? 'kuro-segment-active text-white'
                 : 'kuro-segment-idle text-slate-400 hover:text-white'
             }`}
           >
@@ -924,9 +928,9 @@ export const AdminDashboardSection: React.FC = () => {
           <button
             type="button"
             onClick={() => setAdminActiveTab('popups')}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
+            className={`shrink-0 whitespace-nowrap flex items-center gap-2 rounded-full px-4 py-2 min-h-[40px] text-xs font-bold transition-all ${
               adminActiveTab === 'popups'
-                ? 'kuro-segment-active text-white shadow-[0_0_15px_rgba(168,85,247,0.4)]'
+                ? 'kuro-segment-active text-white'
                 : 'kuro-segment-idle text-slate-400 hover:text-white'
             }`}
           >
@@ -936,9 +940,9 @@ export const AdminDashboardSection: React.FC = () => {
           <button
             type="button"
             onClick={() => setAdminActiveTab('advanced-analytics')}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
+            className={`shrink-0 whitespace-nowrap flex items-center gap-2 rounded-full px-4 py-2 min-h-[40px] text-xs font-bold transition-all ${
               adminActiveTab === 'advanced-analytics'
-                ? 'kuro-segment-active text-white shadow-[0_0_15px_rgba(168,85,247,0.4)]'
+                ? 'kuro-segment-active text-white'
                 : 'kuro-segment-idle text-slate-400 hover:text-white'
             }`}
           >
@@ -948,21 +952,21 @@ export const AdminDashboardSection: React.FC = () => {
           <button
             type="button"
             onClick={() => setAdminActiveTab('notifications')}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
+            className={`shrink-0 whitespace-nowrap flex items-center gap-2 rounded-full px-4 py-2 min-h-[40px] text-xs font-bold transition-all ${
               adminActiveTab === 'notifications'
-                ? 'kuro-segment-active text-white shadow-[0_0_15px_rgba(168,85,247,0.4)]'
+                ? 'kuro-segment-active text-white'
                 : 'kuro-segment-idle text-slate-400 hover:text-white'
             }`}
           >
-            <Bell className="h-4 w-4 text-violet-300" />
+            <Bell className="h-4 w-4 text-purple-300" />
             <span>Notification Center</span>
           </button>
           <button
             type="button"
             onClick={() => setAdminActiveTab('updates')}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
+            className={`shrink-0 whitespace-nowrap flex items-center gap-2 rounded-full px-4 py-2 min-h-[40px] text-xs font-bold transition-all ${
               adminActiveTab === 'updates'
-                ? 'kuro-segment-active text-white shadow-[0_0_15px_rgba(168,85,247,0.4)]'
+                ? 'kuro-segment-active text-white'
                 : 'kuro-segment-idle text-slate-400 hover:text-white'
             }`}
           >
@@ -972,9 +976,9 @@ export const AdminDashboardSection: React.FC = () => {
           <button
             type="button"
             onClick={() => setAdminActiveTab('characters')}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
+            className={`shrink-0 whitespace-nowrap flex items-center gap-2 rounded-full px-4 py-2 min-h-[40px] text-xs font-bold transition-all ${
               adminActiveTab === 'characters'
-                ? 'kuro-segment-active text-white shadow-[0_0_15px_rgba(168,85,247,0.4)]'
+                ? 'kuro-segment-active text-white'
                 : 'kuro-segment-idle text-slate-400 hover:text-white'
             }`}
           >
@@ -984,13 +988,13 @@ export const AdminDashboardSection: React.FC = () => {
           <button
             type="button"
             onClick={() => setAdminActiveTab('loading-themes')}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
+            className={`shrink-0 whitespace-nowrap flex items-center gap-2 rounded-full px-4 py-2 min-h-[40px] text-xs font-bold transition-all ${
               adminActiveTab === 'loading-themes'
-                ? 'kuro-segment-active text-white shadow-[0_0_15px_rgba(168,85,247,0.4)]'
+                ? 'kuro-segment-active text-white'
                 : 'kuro-segment-idle text-slate-400 hover:text-white'
             }`}
           >
-            <Sparkles className="h-4 w-4 text-violet-400" />
+            <Sparkles className="h-4 w-4 text-purple-400" />
             <span>Loading Themes</span>
           </button>
         </div>
@@ -1022,11 +1026,11 @@ export const AdminDashboardSection: React.FC = () => {
       {adminActiveTab === 'customization' && (
         <div className="space-y-6">
           {/* 1-Click Global Unlock Controls & Status Card */}
-          <div className="kuro-glass rounded-3xl p-5 sm:p-6 border border-white/[0.08] space-y-4">
+          <div className="kuro-liquid-glass rounded-[28px] p-5 sm:p-6 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-                  <Sparkles className="h-5 w-5 text-violet-400" />
+                <h2 className="font-display text-base sm:text-lg font-bold text-white flex items-center gap-2 text-balance">
+                  <Sparkles className="h-5 w-5 text-purple-400" />
                   <span>1-Click Customization Unlock Controls</span>
                 </h2>
                 <p className="mt-0.5 text-xs text-slate-400">
@@ -1034,10 +1038,10 @@ export const AdminDashboardSection: React.FC = () => {
                 </p>
               </div>
 
-              {/* Status Pills */}
-              <div className="flex items-center gap-2.5">
+              {/* Status Badges */}
+              <div className="flex flex-wrap items-center gap-2">
                 <span
-                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1 text-xs font-bold ${
+                  className={`kuro-liquid-pill inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${
                     globalBannersUnlocked
                       ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
                       : 'border-amber-500/40 bg-amber-500/15 text-amber-300'
@@ -1048,7 +1052,7 @@ export const AdminDashboardSection: React.FC = () => {
                 </span>
 
                 <span
-                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1 text-xs font-bold ${
+                  className={`kuro-liquid-pill inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${
                     globalAvatarsUnlocked
                       ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
                       : 'border-amber-500/40 bg-amber-500/15 text-amber-300'
@@ -1064,13 +1068,13 @@ export const AdminDashboardSection: React.FC = () => {
             {(pbNotice || pbError) && (
               <div>
                 {pbNotice && (
-                  <div className="flex items-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-950/35 px-4 py-2.5 text-xs text-emerald-200">
+                  <div className="flex items-center gap-2 rounded-2xl border border-emerald-500/35 bg-emerald-950/35 px-4 py-2.5 text-xs text-emerald-200">
                     <Check className="h-4 w-4 shrink-0 text-emerald-400" />
                     <span>{pbNotice}</span>
                   </div>
                 )}
                 {pbError && (
-                  <div className="rounded-xl border border-rose-500/35 bg-rose-950/35 px-4 py-2.5 text-xs text-rose-200">
+                  <div className="rounded-2xl border border-rose-500/35 bg-rose-950/35 px-4 py-2.5 text-xs text-rose-200">
                     {pbError}
                   </div>
                 )}
@@ -1082,44 +1086,44 @@ export const AdminDashboardSection: React.FC = () => {
               <button
                 type="button"
                 onClick={handleUnlockAllBanners}
-                className="kuro-btn-glass flex items-center justify-center gap-2 rounded-2xl py-3 px-3 text-xs font-bold text-emerald-300 hover:border-emerald-400/50 hover:bg-emerald-600/20 transition-all"
+                className="kuro-btn-glass flex min-h-[44px] items-center justify-center gap-2 rounded-full py-2.5 px-4 text-xs font-bold text-emerald-300 hover:border-emerald-400/50 hover:bg-emerald-600/20 transition-all whitespace-nowrap"
               >
-                <Unlock className="h-4 w-4 text-emerald-400" />
+                <Unlock className="h-4 w-4 text-emerald-400 shrink-0" />
                 <span>Unlock All Banners</span>
               </button>
               <button
                 type="button"
                 onClick={handleLockAllBanners}
-                className="kuro-btn-glass flex items-center justify-center gap-2 rounded-2xl py-3 px-3 text-xs font-bold text-amber-300 hover:border-amber-400/50 hover:bg-amber-600/20 transition-all"
+                className="kuro-btn-glass flex min-h-[44px] items-center justify-center gap-2 rounded-full py-2.5 px-4 text-xs font-bold text-amber-300 hover:border-amber-400/50 hover:bg-amber-600/20 transition-all whitespace-nowrap"
               >
-                <Lock className="h-4 w-4 text-amber-400" />
+                <Lock className="h-4 w-4 text-amber-400 shrink-0" />
                 <span>Lock All Banners</span>
               </button>
               <button
                 type="button"
                 onClick={handleUnlockAllAvatars}
-                className="kuro-btn-glass flex items-center justify-center gap-2 rounded-2xl py-3 px-3 text-xs font-bold text-emerald-300 hover:border-emerald-400/50 hover:bg-emerald-600/20 transition-all"
+                className="kuro-btn-glass flex min-h-[44px] items-center justify-center gap-2 rounded-full py-2.5 px-4 text-xs font-bold text-emerald-300 hover:border-emerald-400/50 hover:bg-emerald-600/20 transition-all whitespace-nowrap"
               >
-                <Unlock className="h-4 w-4 text-emerald-400" />
+                <Unlock className="h-4 w-4 text-emerald-400 shrink-0" />
                 <span>Unlock All Avatars</span>
               </button>
               <button
                 type="button"
                 onClick={handleLockAllAvatars}
-                className="kuro-btn-glass flex items-center justify-center gap-2 rounded-2xl py-3 px-3 text-xs font-bold text-amber-300 hover:border-amber-400/50 hover:bg-amber-600/20 transition-all"
+                className="kuro-btn-glass flex min-h-[44px] items-center justify-center gap-2 rounded-full py-2.5 px-4 text-xs font-bold text-amber-300 hover:border-amber-400/50 hover:bg-amber-600/20 transition-all whitespace-nowrap"
               >
-                <Lock className="h-4 w-4 text-amber-400" />
+                <Lock className="h-4 w-4 text-amber-400 shrink-0" />
                 <span>Lock All Avatars</span>
               </button>
             </div>
           </div>
 
           {/* Add / Edit Profile Banner Form */}
-          <section className="kuro-glass rounded-3xl p-5 sm:p-6 border border-white/[0.08] space-y-5">
+          <section className="kuro-liquid-glass rounded-[28px] p-5 sm:p-6 space-y-5">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <h3 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-                  <ImageIcon className="h-5 w-5 text-violet-400" />
+                <h3 className="font-display text-base sm:text-lg font-bold text-white flex items-center gap-2 text-balance">
+                  <ImageIcon className="h-5 w-5 text-purple-400" />
                   <span>{editingPbId ? 'Edit Profile Banner' : 'Add New Profile Banner'}</span>
                 </h3>
                 <p className="text-xs text-slate-400">
@@ -1131,7 +1135,7 @@ export const AdminDashboardSection: React.FC = () => {
                 <button
                   type="button"
                   onClick={resetProfileBannerForm}
-                  className="kuro-btn-glass rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-300 shrink-0"
+                  className="kuro-btn-glass min-h-[38px] rounded-full px-4 py-1.5 text-xs font-semibold text-slate-300 shrink-0 whitespace-nowrap"
                 >
                   Cancel Edit
                 </button>
@@ -1148,7 +1152,7 @@ export const AdminDashboardSection: React.FC = () => {
                   <select
                     value={pbForm.category}
                     onChange={(e) => setPbForm((p) => ({ ...p, category: e.target.value }))}
-                    className="h-11 w-full rounded-xl border border-white/[0.1] bg-[#07080d] px-3 text-xs sm:text-sm text-white focus:border-violet-500 focus:outline-none"
+                    className="kuro-liquid-input h-11 w-full rounded-2xl px-3.5 text-xs sm:text-sm"
                   >
                     {BANNER_CATEGORIES.slice(1).map((cat) => (
                       <option key={cat} value={cat}>
@@ -1170,7 +1174,7 @@ export const AdminDashboardSection: React.FC = () => {
                       value={customCategoryInput}
                       onChange={(e) => setCustomCategoryInput(e.target.value)}
                       placeholder="e.g. Mecha Classics"
-                      className="h-11 w-full rounded-xl border border-white/[0.1] bg-[#07080d] px-3.5 text-xs sm:text-sm text-white focus:border-violet-500 focus:outline-none"
+                      className="kuro-liquid-input h-11 w-full rounded-2xl px-3.5 text-xs sm:text-sm"
                     />
                   </div>
                 )}
@@ -1186,17 +1190,17 @@ export const AdminDashboardSection: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleSelectPbUploadMethod('mobile')}
-                    className={`flex items-center gap-3 rounded-2xl border p-3.5 text-left transition-all min-h-[56px] ${
+                    className={`kuro-card-glass-rim flex items-center gap-3 rounded-2xl p-3.5 text-left transition-all min-h-[56px] ${
                       pbUploadMethod === 'mobile'
-                        ? 'border-violet-400 bg-violet-600/20 text-white shadow-[0_0_20px_rgba(139,92,246,0.25)]'
-                        : 'border-white/[0.08] bg-[#07080d]/80 text-slate-300 hover:border-white/20 hover:bg-white/[0.04]'
+                        ? 'kuro-glow-border border-purple-400/60 bg-purple-600/20 text-white'
+                        : 'text-slate-300 hover:bg-white/[0.05]'
                     }`}
                   >
                     <div
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
                         pbUploadMethod === 'mobile'
-                          ? 'bg-violet-500/30 text-violet-200'
-                          : 'bg-white/[0.05] text-slate-400'
+                          ? 'bg-purple-500/30 text-purple-200'
+                          : 'bg-white/[0.06] text-slate-400'
                       }`}
                     >
                       <Smartphone className="h-4 w-4" />
@@ -1213,17 +1217,17 @@ export const AdminDashboardSection: React.FC = () => {
                     type="button"
                     disabled={pbUploading}
                     onClick={() => handleSelectPbUploadMethod('url')}
-                    className={`flex items-center gap-3 rounded-2xl border p-3.5 text-left transition-all min-h-[56px] ${
+                    className={`kuro-card-glass-rim flex items-center gap-3 rounded-2xl p-3.5 text-left transition-all min-h-[56px] ${
                       pbUploadMethod === 'url'
-                        ? 'border-violet-400 bg-violet-600/20 text-white shadow-[0_0_20px_rgba(139,92,246,0.25)]'
-                        : 'border-white/[0.08] bg-[#07080d]/80 text-slate-300 hover:border-white/20 hover:bg-white/[0.04]'
+                        ? 'kuro-glow-border border-purple-400/60 bg-purple-600/20 text-white'
+                        : 'text-slate-300 hover:bg-white/[0.05]'
                     } disabled:opacity-50`}
                   >
                     <div
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
                         pbUploadMethod === 'url'
-                          ? 'bg-violet-500/30 text-violet-200'
-                          : 'bg-white/[0.05] text-slate-400'
+                          ? 'bg-purple-500/30 text-purple-200'
+                          : 'bg-white/[0.06] text-slate-400'
                       }`}
                     >
                       <Globe className="h-4 w-4" />
@@ -1248,7 +1252,7 @@ export const AdminDashboardSection: React.FC = () => {
 
                 {/* Option A: Upload From Mobile Panel */}
                 {pbUploadMethod === 'mobile' && (
-                  <div className="rounded-2xl border border-white/[0.08] bg-[#07080d]/90 p-4 space-y-3">
+                  <div className="kuro-card-glass-rim rounded-2xl p-4 space-y-3">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div className="min-w-0">
                         <p className="text-xs font-semibold text-white">
@@ -1258,7 +1262,7 @@ export const AdminDashboardSection: React.FC = () => {
                               ? 'Uploaded Server Banner Image'
                               : 'Select a landscape image from your phone gallery or file manager'}
                         </p>
-                        <p className="text-[11px] text-slate-400 mt-0.5">
+                        <p className="text-[11px] text-slate-400 mt-0.5 tabular-nums">
                           {pbSelectedFile
                             ? `${(pbSelectedFile.size / (1024 * 1024)).toFixed(2)} MB · JPG, PNG, WebP, or GIF (max 8 MB)`
                             : 'No URL required. Uploaded directly to KuroStream server storage.'}
@@ -1270,7 +1274,7 @@ export const AdminDashboardSection: React.FC = () => {
                           type="button"
                           onClick={() => pbFileInputRef.current?.click()}
                           disabled={pbUploading}
-                          className="kuro-btn-primary inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold shadow-md disabled:opacity-60"
+                          className="kuro-btn-primary inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full px-5 py-2 text-xs font-bold shadow-md disabled:opacity-60 whitespace-nowrap"
                         >
                           {pbUploading ? (
                             <Loader2 className="h-4 w-4 animate-spin" />
@@ -1291,7 +1295,7 @@ export const AdminDashboardSection: React.FC = () => {
                             type="button"
                             onClick={clearMobileUploadState}
                             aria-label="Clear selected image"
-                            className="kuro-btn-glass inline-flex min-h-[42px] items-center justify-center rounded-xl px-3 text-xs font-semibold text-rose-300 hover:text-rose-200"
+                            className="kuro-btn-glass inline-flex h-10 w-10 items-center justify-center rounded-full text-xs font-semibold text-rose-300 hover:text-rose-200"
                           >
                             <X className="h-4 w-4" />
                           </button>
@@ -1303,21 +1307,21 @@ export const AdminDashboardSection: React.FC = () => {
                     {(pbUploading || pbUploadProgress > 0) && (
                       <div className="space-y-1.5">
                         <div className="flex items-center justify-between text-[11px]">
-                          <span className={pbUploadedImageUrl ? 'text-emerald-300 font-semibold' : 'text-violet-300 font-semibold'}>
+                          <span className={pbUploadedImageUrl ? 'text-emerald-300 font-semibold' : 'text-purple-300 font-semibold'}>
                             {pbUploading
                               ? 'Uploading image to server...'
                               : pbUploadedImageUrl
                                 ? 'Upload complete — ready to publish'
                                 : 'Upload status'}
                           </span>
-                          <span className="font-mono text-slate-300">{pbUploadProgress}%</span>
+                          <span className="font-mono text-slate-300 tabular-nums">{pbUploadProgress}%</span>
                         </div>
                         <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.08]">
                           <div
                             className={`h-full rounded-full transition-all duration-200 ${
                               pbUploadedImageUrl
                                 ? 'bg-gradient-to-r from-emerald-500 to-teal-400'
-                                : 'bg-gradient-to-r from-violet-600 to-fuchsia-500'
+                                : 'bg-gradient-to-r from-purple-600 to-pink-500'
                             }`}
                             style={{ width: `${pbUploadProgress}%` }}
                           />
@@ -1327,7 +1331,7 @@ export const AdminDashboardSection: React.FC = () => {
 
                     {/* Real Upload Error Message & Retry */}
                     {pbUploadError && (
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl border border-rose-500/40 bg-rose-950/40 px-3.5 py-2.5 text-xs text-rose-200">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-2xl border border-rose-500/40 bg-rose-950/40 px-3.5 py-2.5 text-xs text-rose-200">
                         <div className="flex items-start gap-2">
                           <AlertCircle className="h-4 w-4 shrink-0 text-rose-400 mt-0.5" />
                           <span>{pbUploadError}</span>
@@ -1337,7 +1341,7 @@ export const AdminDashboardSection: React.FC = () => {
                             type="button"
                             onClick={() => performMobileFileUpload(pbSelectedFile)}
                             disabled={pbUploading}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-rose-400/40 bg-rose-500/20 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-rose-500/30 shrink-0"
+                            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-rose-400/40 bg-rose-500/20 px-3.5 py-1.5 text-[11px] font-bold text-white hover:bg-rose-500/30 shrink-0 whitespace-nowrap"
                           >
                             <RefreshCw className="h-3 w-3" />
                             <span>Retry Upload</span>
@@ -1350,7 +1354,7 @@ export const AdminDashboardSection: React.FC = () => {
 
                 {/* Option B: Upload Using Image URL Panel */}
                 {pbUploadMethod === 'url' && (
-                  <div className="rounded-2xl border border-white/[0.08] bg-[#07080d]/90 p-4 space-y-2">
+                  <div className="kuro-card-glass-rim rounded-2xl p-4 space-y-2">
                     <label className="block text-xs font-semibold text-slate-200">
                       Image URL *
                     </label>
@@ -1362,7 +1366,7 @@ export const AdminDashboardSection: React.FC = () => {
                           value={pbUrlInput}
                           onChange={(e) => handleBannerUrlInputChange(e.target.value)}
                           placeholder="https://example.com/anime-banner.webp"
-                          className="h-11 w-full rounded-xl border border-white/[0.1] bg-[#0c0e18] pl-10 pr-3.5 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:border-violet-500 focus:outline-none"
+                          className="kuro-liquid-input h-11 w-full rounded-2xl pl-10 pr-3.5 text-xs sm:text-sm"
                         />
                       </div>
                       {pbUrlInput && (
@@ -1370,7 +1374,7 @@ export const AdminDashboardSection: React.FC = () => {
                           type="button"
                           onClick={clearUrlUploadState}
                           aria-label="Clear URL"
-                          className="kuro-btn-glass inline-flex h-11 items-center justify-center rounded-xl px-3 text-xs font-semibold text-slate-300 hover:text-white"
+                          className="kuro-btn-glass inline-flex h-11 w-11 items-center justify-center rounded-full text-xs font-semibold text-slate-300 hover:text-white shrink-0"
                         >
                           <X className="h-4 w-4" />
                         </button>
@@ -1390,7 +1394,7 @@ export const AdminDashboardSection: React.FC = () => {
                     type="checkbox"
                     checked={pbForm.enabled}
                     onChange={(e) => setPbForm((p) => ({ ...p, enabled: e.target.checked }))}
-                    className="h-4 w-4 rounded border-white/20 bg-[#07080d] text-violet-500 focus:ring-violet-500"
+                    className="h-4 w-4 rounded border-white/20 bg-white/[0.06] text-purple-500 focus:ring-purple-500"
                   />
                   <span>Enabled for Users</span>
                 </label>
@@ -1400,7 +1404,7 @@ export const AdminDashboardSection: React.FC = () => {
                     type="checkbox"
                     checked={pbForm.isLocked}
                     onChange={(e) => setPbForm((p) => ({ ...p, isLocked: e.target.checked }))}
-                    className="h-4 w-4 rounded border-white/20 bg-[#07080d] text-violet-500 focus:ring-violet-500"
+                    className="h-4 w-4 rounded border-white/20 bg-white/[0.06] text-purple-500 focus:ring-purple-500"
                   />
                   <span>Locked (Only Admins / Unlocked users)</span>
                 </label>
@@ -1408,9 +1412,9 @@ export const AdminDashboardSection: React.FC = () => {
 
               {/* Show Image Preview Before Publishing */}
               {(pbUploadMethod === 'mobile' ? pbUploadedImageUrl || pbLocalPreviewUrl : pbUrlInput.trim()) && (
-                <div className="rounded-2xl border border-violet-500/30 bg-[#0a0c16] p-4 space-y-2">
+                <div className="kuro-card-glass-rim rounded-2xl border-purple-500/30 p-4 space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-violet-300 flex items-center gap-1.5">
+                    <span className="text-xs font-semibold text-purple-300 flex items-center gap-1.5">
                       <Eye className="h-3.5 w-3.5" /> Image Preview Before Publishing
                     </span>
                     <span className="text-[10px] text-slate-400">
@@ -1421,7 +1425,7 @@ export const AdminDashboardSection: React.FC = () => {
                         : 'External Image URL'}
                     </span>
                   </div>
-                  <div className="relative aspect-[16/9] w-full max-w-md overflow-hidden rounded-xl border border-white/[0.1] bg-[#141728]">
+                  <div className="relative aspect-[16/9] w-full max-w-md overflow-hidden rounded-2xl border border-white/[0.1] bg-[#06070c]">
                     <OptimizedBannerImage
                       src={
                         pbUploadMethod === 'mobile'
@@ -1439,13 +1443,13 @@ export const AdminDashboardSection: React.FC = () => {
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
                     <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between pointer-events-none">
-                      <span className="rounded-lg bg-black/70 px-2 py-0.5 text-[10px] font-semibold text-violet-300 backdrop-blur-md border border-white/[0.08]">
+                      <span className="kuro-liquid-pill rounded-full bg-black/70 px-2.5 py-0.5 text-[10px] font-semibold text-purple-200 backdrop-blur-md">
                         {pbForm.category === 'Custom' && customCategoryInput
                           ? customCategoryInput
                           : pbForm.category}
                       </span>
                       {pbForm.isLocked && (
-                        <span className="inline-flex items-center gap-1 rounded-lg border border-amber-400/40 bg-amber-950/70 px-2 py-0.5 text-[10px] font-bold text-amber-300 backdrop-blur-md">
+                        <span className="kuro-liquid-pill inline-flex items-center gap-1 rounded-full border-amber-400/40 bg-amber-950/75 px-2.5 py-0.5 text-[10px] font-bold text-amber-300 backdrop-blur-md">
                           <Lock className="h-3 w-3" /> Locked
                         </span>
                       )}
@@ -1479,7 +1483,7 @@ export const AdminDashboardSection: React.FC = () => {
                     pbUploading ||
                     (pbUploadMethod === 'mobile' ? !pbUploadedImageUrl.trim() : !pbUrlInput.trim())
                   }
-                  className="kuro-btn-primary inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl px-6 py-2 text-xs sm:text-sm font-bold shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="kuro-btn-primary inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-full px-6 py-2 text-xs sm:text-sm font-bold shadow-lg disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
                 >
                   {pbSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
                   <span>{editingPbId ? 'Update Banner' : 'Add Banner to Gallery'}</span>
@@ -1489,11 +1493,11 @@ export const AdminDashboardSection: React.FC = () => {
           </section>
 
           {/* Manage Existing Banners Grid */}
-          <section className="kuro-glass rounded-3xl p-5 sm:p-6 border border-white/[0.08] space-y-5">
+          <section className="kuro-liquid-glass rounded-[28px] p-5 sm:p-6 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-                  <Layers className="h-5 w-5 text-violet-400" />
+                <h3 className="font-display text-base sm:text-lg font-bold text-white flex items-center gap-2 tabular-nums text-balance">
+                  <Layers className="h-5 w-5 text-purple-400" />
                   <span>Existing Profile Banners ({filteredAdminBanners.length})</span>
                 </h3>
                 <p className="text-xs text-slate-400">
@@ -1503,28 +1507,28 @@ export const AdminDashboardSection: React.FC = () => {
 
               {/* Search */}
               <div className="relative w-full sm:w-60">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
                 <input
                   type="search"
                   value={adminBannerSearch}
                   onChange={(e) => setAdminBannerSearch(e.target.value)}
                   placeholder="Filter banners..."
-                  className="h-9 w-full rounded-xl border border-white/[0.1] bg-[#10121d] pl-9 pr-3 text-xs text-white placeholder:text-slate-500 focus:border-violet-500 focus:outline-none"
+                  className="kuro-liquid-input h-10 w-full rounded-full pl-9 pr-3.5 text-xs"
                 />
               </div>
             </div>
 
-            {/* Category Filter Pills */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-thin">
+            {/* Category Filter Tabs */}
+            <div className="kuro-segment-track no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto rounded-full p-1">
               {BANNER_CATEGORIES.map((cat) => (
                 <button
                   key={cat}
                   type="button"
                   onClick={() => setAdminCategoryFilter(cat)}
-                  className={`whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
+                  className={`shrink-0 whitespace-nowrap min-h-[36px] rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
                     adminCategoryFilter === cat
-                      ? 'border border-violet-400 bg-violet-600/40 text-white shadow'
-                      : 'border border-white/[0.08] bg-white/[0.04] text-slate-300 hover:bg-white/[0.08]'
+                      ? 'kuro-segment-active text-white'
+                      : 'kuro-segment-idle text-slate-300 hover:text-white'
                   }`}
                 >
                   {cat}
@@ -1540,10 +1544,10 @@ export const AdminDashboardSection: React.FC = () => {
                 return (
                   <div
                     key={banner.id}
-                    className="flex flex-col justify-between overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0c0e18] p-3 space-y-3"
+                    className="kuro-card-glass-rim flex flex-col justify-between overflow-hidden rounded-3xl p-3 space-y-3"
                   >
                     {/* Top Aspect Preview using OptimizedBannerImage */}
-                    <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl bg-[#141728]">
+                    <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl bg-[#06070c]">
                       <OptimizedBannerImage
                         src={banner.imageUrl}
                         thumbnailUrl={banner.thumbnailUrl}
@@ -1551,23 +1555,24 @@ export const AdminDashboardSection: React.FC = () => {
                         className="h-full w-full"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-                      <div className="absolute top-2 left-2 right-2 flex items-center justify-between">
-                        <span className="rounded-lg bg-black/70 px-2 py-0.5 text-[10px] font-semibold text-violet-300 backdrop-blur-md border border-white/[0.08]">
+                      <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
+                        <span className="kuro-liquid-pill rounded-full bg-black/70 px-2.5 py-0.5 text-[10px] font-semibold text-purple-200 backdrop-blur-md">
                           {banner.category}
                         </span>
 
                         <span
-                          className={`rounded-lg px-2 py-0.5 text-[10px] font-bold backdrop-blur-md border ${
+                          className={`kuro-liquid-pill inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold backdrop-blur-md ${
                             unlocked
-                              ? 'border-emerald-500/40 bg-emerald-950/70 text-emerald-300'
-                              : 'border-amber-500/40 bg-amber-950/70 text-amber-300'
+                              ? 'border-emerald-500/40 bg-emerald-950/75 text-emerald-300'
+                              : 'border-amber-500/40 bg-amber-950/75 text-amber-300'
                           }`}
                         >
-                          {unlocked ? 'Unlocked' : 'Locked 🔒'}
+                          {unlocked ? <Unlock className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
+                          <span>{unlocked ? 'Unlocked' : 'Locked'}</span>
                         </span>
                       </div>
 
-                      <div className="absolute bottom-2 left-2 right-2">
+                      <div className="absolute bottom-2.5 left-2.5 right-2.5">
                         <p className="truncate text-xs font-bold text-white drop-shadow">
                           {banner.title}
                         </p>
@@ -1575,13 +1580,13 @@ export const AdminDashboardSection: React.FC = () => {
                     </div>
 
                     {/* Action Bar */}
-                    <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-white/[0.06]">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5 pt-2 border-t border-white/[0.06]">
                       <div className="flex items-center gap-1.5">
                         {/* Lock / Unlock Toggle */}
                         <button
                           type="button"
                           onClick={() => handleTogglePbLock(banner)}
-                          className={`kuro-btn-glass inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-semibold ${
+                          className={`kuro-btn-glass inline-flex min-h-[34px] items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold whitespace-nowrap ${
                             unlocked ? 'text-amber-300 hover:text-amber-200' : 'text-emerald-300 hover:text-emerald-200'
                           }`}
                         >
@@ -1593,7 +1598,7 @@ export const AdminDashboardSection: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleTogglePbEnabled(banner)}
-                          className={`kuro-btn-glass inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-semibold ${
+                          className={`kuro-btn-glass inline-flex min-h-[34px] items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold whitespace-nowrap ${
                             banner.enabled ? 'text-slate-300' : 'text-rose-400'
                           }`}
                         >
@@ -1606,7 +1611,7 @@ export const AdminDashboardSection: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleStartEditProfileBanner(banner)}
-                          className="kuro-btn-glass inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-semibold text-violet-300"
+                          className="kuro-btn-glass inline-flex min-h-[34px] items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold text-purple-300 whitespace-nowrap"
                         >
                           <Edit3 className="h-3 w-3" />
                           <span>Edit</span>
@@ -1617,25 +1622,27 @@ export const AdminDashboardSection: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => handleDeletePb(banner)}
-                              className="rounded-lg bg-rose-600/30 border border-rose-500/50 px-2 py-0.5 text-[10px] font-bold text-rose-200"
+                              className="min-h-[34px] rounded-full bg-rose-600/30 border border-rose-500/50 px-3 py-1 text-[10px] font-bold text-rose-200 whitespace-nowrap"
                             >
                               Confirm
                             </button>
                             <button
                               type="button"
                               onClick={() => setConfirmDeletePbId(null)}
-                              className="rounded-lg bg-white/[0.08] px-1.5 py-0.5 text-[10px] text-slate-300"
+                              aria-label="Cancel delete"
+                              className="kuro-btn-glass flex h-[34px] w-[34px] items-center justify-center rounded-full text-slate-300"
                             >
-                              ✕
+                              <X className="h-3.5 w-3.5" />
                             </button>
                           </div>
                         ) : (
                           <button
                             type="button"
                             onClick={() => setConfirmDeletePbId(banner.id)}
-                            className="kuro-btn-glass inline-flex items-center rounded-xl p-1.5 text-rose-400 hover:text-rose-200"
+                            aria-label={`Delete ${banner.title}`}
+                            className="kuro-btn-glass inline-flex h-[34px] w-[34px] items-center justify-center rounded-full text-rose-400 hover:text-rose-200"
                           >
-                            <Trash2 className="h-3 w-3" />
+                            <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         )}
                       </div>
@@ -1647,10 +1654,10 @@ export const AdminDashboardSection: React.FC = () => {
           </section>
 
           {/* Manage Popular Avatars Lock Section */}
-          <section className="kuro-glass rounded-3xl p-5 sm:p-6 border border-white/[0.08] space-y-4">
+          <section className="kuro-liquid-glass rounded-[28px] p-5 sm:p-6 space-y-4">
             <div>
-              <h3 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-                <User className="h-5 w-5 text-fuchsia-400" />
+              <h3 className="font-display text-base sm:text-lg font-bold text-white flex items-center gap-2 text-balance">
+                <User className="h-5 w-5 text-pink-400" />
                 <span>Anime Avatars Individual Unlock Management</span>
               </h3>
               <p className="text-xs text-slate-400">
@@ -1662,16 +1669,17 @@ export const AdminDashboardSection: React.FC = () => {
               {POPULAR_AVATARS_FOR_MANAGEMENT.map((char) => {
                 const unlocked = isAvatarUnlocked(char.id, customizationSettings, false);
                 return (
-                  <div
+                  <button
                     key={char.id}
+                    type="button"
                     onClick={() => handleToggleAvatarLock(char.id)}
-                    className={`group relative cursor-pointer overflow-hidden rounded-2xl border p-2 flex flex-col items-center text-center transition-all ${
+                    className={`kuro-card-glass-rim group relative cursor-pointer overflow-hidden rounded-2xl p-2.5 flex flex-col items-center text-center transition-all ${
                       unlocked
-                        ? 'border-white/[0.08] bg-[#0c0e18] hover:border-violet-500/50'
+                        ? 'hover:border-purple-500/50'
                         : 'border-amber-500/40 bg-amber-950/20'
                     }`}
                   >
-                    <div className="relative h-14 w-14 overflow-hidden rounded-full border-2 border-violet-500/50 bg-[#121422] mb-1.5">
+                    <div className="relative h-14 w-14 overflow-hidden rounded-full border-2 border-purple-500/50 bg-[#06070c] mb-1.5">
                       <img
                         src={char.imageUrl}
                         alt={char.name}
@@ -1688,7 +1696,7 @@ export const AdminDashboardSection: React.FC = () => {
                     <p className="truncate w-full text-[9px] text-slate-400">{char.anime}</p>
 
                     <span
-                      className={`mt-1 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[9px] font-semibold ${
+                      className={`mt-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-semibold ${
                         unlocked
                           ? 'bg-emerald-500/20 text-emerald-300'
                           : 'bg-amber-500/20 text-amber-300'
@@ -1696,7 +1704,7 @@ export const AdminDashboardSection: React.FC = () => {
                     >
                       {unlocked ? 'Unlocked' : 'Locked'}
                     </span>
-                  </div>
+                  </button>
                 );
               })}
             </div>
@@ -1708,14 +1716,14 @@ export const AdminDashboardSection: React.FC = () => {
           TAB 2: USER ANALYTICS & LIVE PRESENCE
           ======================================================== */}
       {adminActiveTab === 'analytics' && (
-        <section className="kuro-glass rounded-3xl p-5 sm:p-6 space-y-6 border border-white/[0.08]">
+        <section className="kuro-liquid-glass rounded-[28px] p-5 sm:p-6 space-y-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-xl border border-violet-400/25 bg-violet-500/10 px-2.5 py-1 text-[11px] font-semibold text-violet-300">
+              <div className="kuro-liquid-pill inline-flex items-center gap-2 rounded-full border-purple-400/25 bg-purple-500/10 px-3 py-1 text-[11px] font-semibold text-purple-200">
                 <Activity className="h-3.5 w-3.5" />
                 <span>Live Audience Telemetry</span>
               </div>
-              <h2 className="mt-2 text-lg sm:text-xl font-bold text-white">
+              <h2 className="font-display mt-2 text-lg sm:text-xl font-bold text-white text-balance">
                 User Statistics &amp; Real-Time Presence
               </h2>
               <p className="mt-0.5 text-xs sm:text-sm text-slate-400">
@@ -1733,7 +1741,7 @@ export const AdminDashboardSection: React.FC = () => {
                 type="button"
                 onClick={loadAnalytics}
                 disabled={statsLoading}
-                className="kuro-btn-glass inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold"
+                className="kuro-btn-glass inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold whitespace-nowrap"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${statsLoading ? 'animate-spin' : ''}`} />
                 <span>Refresh</span>
@@ -1748,7 +1756,7 @@ export const AdminDashboardSection: React.FC = () => {
                 <button
                   type="button"
                   onClick={openAuthModal}
-                  className="kuro-btn-primary inline-flex min-h-[36px] shrink-0 items-center justify-center rounded-xl px-3.5 py-1.5 text-xs font-semibold"
+                  className="kuro-btn-primary inline-flex min-h-[38px] shrink-0 items-center justify-center rounded-full px-4 py-1.5 text-xs font-semibold whitespace-nowrap"
                 >
                   Sign In Again
                 </button>
@@ -1759,7 +1767,7 @@ export const AdminDashboardSection: React.FC = () => {
           {/* 5 Real-Data KPI Cards */}
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
             <StatKpiCard
-              icon={<Users className="h-4.5 w-4.5 text-violet-300" />}
+              icon={<Users className="h-4.5 w-4.5 text-purple-300" />}
               label="Total Registered Users"
               value={registeredStats ? String(registeredStats.totalRegisteredUsers) : '—'}
               subtext={
@@ -1769,7 +1777,7 @@ export const AdminDashboardSection: React.FC = () => {
               }
             />
             <StatKpiCard
-              icon={<UserCheck className="h-4.5 w-4.5 text-fuchsia-300" />}
+              icon={<UserCheck className="h-4.5 w-4.5 text-pink-300" />}
               label="Total Active Users"
               value={registeredStats ? String(registeredStats.totalActiveRegisteredUsers || 0) : '—'}
               subtext={
@@ -1810,21 +1818,21 @@ export const AdminDashboardSection: React.FC = () => {
           {/* Real-Data Charts Grid */}
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
             {/* 7-Day Real Visits & Active Users Chart */}
-            <div className="lg:col-span-2 rounded-2xl border border-white/[0.08] bg-[#090b12]/80 p-4 sm:p-5">
+            <div className="kuro-card-glass-rim lg:col-span-2 rounded-3xl p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <div className="flex items-center gap-2">
-                  <BarChart3 className="h-4 w-4 text-violet-400" />
-                  <h3 className="text-sm font-semibold text-white">
+                  <BarChart3 className="h-4 w-4 text-purple-400" />
+                  <h3 className="font-display text-sm font-semibold text-white">
                     7-Day Website Visits &amp; Daily Active Users
                   </h3>
                 </div>
                 <div className="flex items-center gap-4 text-[11px] text-slate-300">
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-sm bg-violet-500" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-purple-500" />
                     Visits
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-sm bg-fuchsia-400" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-pink-400" />
                     Active Users
                   </span>
                 </div>
@@ -1849,18 +1857,18 @@ export const AdminDashboardSection: React.FC = () => {
                           className="relative flex h-full flex-col items-center justify-end gap-1.5"
                         >
                           {isHovered && (
-                            <div className="pointer-events-none absolute -top-3 z-10 whitespace-nowrap rounded-xl border border-violet-400/35 bg-[#121526] px-2.5 py-1 text-[10px] font-medium text-white shadow-xl">
+                            <div className="kuro-liquid-sheet pointer-events-none absolute -top-3 z-10 whitespace-nowrap rounded-full px-3 py-1 text-[10px] font-medium text-white shadow-xl tabular-nums">
                               {point.date}: {point.visits} visits · {point.activeUsers} active
                             </div>
                           )}
-                          <div className="flex w-full max-w-[44px] flex-1 items-end justify-center gap-1 rounded-xl bg-white/[0.02] px-1 pt-2">
+                          <div className="flex w-full max-w-[44px] flex-1 items-end justify-center gap-1 rounded-xl bg-white/[0.03] px-1 pt-2">
                             <div
-                              className="w-1/2 rounded-t-md bg-gradient-to-t from-violet-700 to-violet-400 transition-all duration-300"
+                              className="w-1/2 rounded-t-md bg-gradient-to-t from-purple-700 to-purple-400 transition-all duration-300"
                               style={{ height: `${Math.max(point.visits > 0 ? 8 : 2, visitPct)}%` }}
                               title={`${point.date}: ${point.visits} visits`}
                             />
                             <div
-                              className="w-1/2 rounded-t-md bg-gradient-to-t from-fuchsia-700 to-fuchsia-400 transition-all duration-300"
+                              className="w-1/2 rounded-t-md bg-gradient-to-t from-pink-700 to-pink-400 transition-all duration-300"
                               style={{ height: `${Math.max(point.activeUsers > 0 ? 8 : 2, activePct)}%` }}
                               title={`${point.date}: ${point.activeUsers} active users`}
                             />
@@ -1877,9 +1885,9 @@ export const AdminDashboardSection: React.FC = () => {
             </div>
 
             {/* Live Audience & Retention Breakdown */}
-            <div className="rounded-2xl border border-white/[0.08] bg-[#090b12]/80 p-4 sm:p-5 flex flex-col justify-between gap-4">
+            <div className="kuro-card-glass-rim rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-4">
               <div>
-                <h3 className="text-sm font-semibold text-white">Real Audience Composition</h3>
+                <h3 className="font-display text-sm font-semibold text-white">Real Audience Composition</h3>
                 <p className="mt-0.5 text-xs text-slate-400">
                   Computed directly from live presence and Firestore user timestamps.
                 </p>
@@ -1897,7 +1905,7 @@ export const AdminDashboardSection: React.FC = () => {
                       style={{ width: `${onlineRegPct}%` }}
                     />
                   </div>
-                  <p className="mt-1 text-[11px] text-slate-500 tabular-nums">
+                  <p className="mt-1 text-[11px] text-slate-400 tabular-nums">
                     {serverStats?.onlineRegisteredUsers || 0} signed-in /{' '}
                     {serverStats?.currentlyOnlineUsers || 0} online
                   </p>
@@ -1910,18 +1918,18 @@ export const AdminDashboardSection: React.FC = () => {
                   </div>
                   <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-500 transition-all duration-300"
+                      className="h-full rounded-full bg-gradient-to-r from-purple-600 to-pink-500 transition-all duration-300"
                       style={{ width: `${activeRetentionPct}%` }}
                     />
                   </div>
-                  <p className="mt-1 text-[11px] text-slate-500 tabular-nums">
+                  <p className="mt-1 text-[11px] text-slate-400 tabular-nums">
                     {registeredStats?.registeredLast7Days || 0} of{' '}
                     {registeredStats?.totalRegisteredUsers || 0} registered users
                   </p>
                 </div>
               </div>
 
-              <div className="rounded-xl border border-white/[0.06] bg-white/[0.03] px-3 py-2.5 text-[11px] text-slate-300 tabular-nums">
+              <div className="kuro-card-glass-rim rounded-2xl px-3.5 py-2.5 text-[11px] text-slate-300 tabular-nums">
                 Active Today Breakdown:{' '}
                 <span className="font-semibold text-white">
                   {Math.max(
@@ -1941,14 +1949,14 @@ export const AdminDashboardSection: React.FC = () => {
           TAB 3: POPUP BANNER SYSTEM
           ======================================================== */}
       {adminActiveTab === 'popups' && (
-        <section className="kuro-glass rounded-3xl p-5 sm:p-6 space-y-6 border border-white/[0.08]">
+        <section className="kuro-liquid-glass rounded-[28px] p-5 sm:p-6 space-y-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-xl border border-fuchsia-400/25 bg-fuchsia-500/10 px-2.5 py-1 text-[11px] font-semibold text-fuchsia-300">
+              <div className="kuro-liquid-pill inline-flex items-center gap-2 rounded-full border-pink-400/25 bg-pink-500/10 px-3 py-1 text-[11px] font-semibold text-pink-200">
                 <Megaphone className="h-3.5 w-3.5" />
                 <span>Popup Banner System</span>
               </div>
-              <h2 className="mt-2 text-lg sm:text-xl font-bold text-white">
+              <h2 className="font-display mt-2 text-lg sm:text-xl font-bold text-white text-balance">
                 {editingPopupId ? 'Edit Popup Banner' : 'Create & Manage Popup Banners'}
               </h2>
               <p className="mt-0.5 text-xs sm:text-sm text-slate-400">
@@ -1960,9 +1968,9 @@ export const AdminDashboardSection: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowPopupLivePreview(true)}
-                className="kuro-btn-glass inline-flex min-h-[40px] items-center gap-1.5 rounded-2xl px-4 py-2 text-xs font-semibold"
+                className="kuro-btn-glass inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold whitespace-nowrap"
               >
-                <Eye className="h-4 w-4 text-violet-300" />
+                <Eye className="h-4 w-4 text-purple-300" />
                 <span>Preview Popup</span>
               </button>
             )}
@@ -1987,7 +1995,7 @@ export const AdminDashboardSection: React.FC = () => {
           {/* Create / Edit Banner Form */}
           <form
             onSubmit={handleSavePopupBanner}
-            className="grid grid-cols-1 gap-6 rounded-2xl border border-white/[0.08] bg-[#090b12]/80 p-4 sm:p-5 lg:grid-cols-5"
+            className="kuro-card-glass-rim grid grid-cols-1 gap-6 rounded-3xl p-4 sm:p-5 lg:grid-cols-5"
           >
             {/* Left Column: Image Upload + Thumbnail */}
             <div className="lg:col-span-2 space-y-3">
@@ -2003,7 +2011,7 @@ export const AdminDashboardSection: React.FC = () => {
                 className="hidden"
               />
 
-              <div className="relative overflow-hidden rounded-2xl border border-dashed border-violet-400/35 bg-[#0e111d]">
+              <div className="kuro-card-glass-rim relative overflow-hidden rounded-2xl border-dashed border-purple-400/35">
                 {popupForm.imageUrl ? (
                   <div className="relative aspect-[16/9] w-full">
                     <img
@@ -2017,7 +2025,7 @@ export const AdminDashboardSection: React.FC = () => {
                         type="button"
                         onClick={() => popupFileInputRef.current?.click()}
                         disabled={uploadingPopupImage}
-                        className="kuro-btn-glass inline-flex min-h-[34px] items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-semibold"
+                        className="kuro-btn-glass inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold whitespace-nowrap"
                       >
                         <Upload className="h-3.5 w-3.5" />
                         <span>Replace</span>
@@ -2025,7 +2033,7 @@ export const AdminDashboardSection: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setPopupForm((p) => ({ ...p, imageUrl: '' }))}
-                        className="kuro-btn-glass inline-flex min-h-[34px] items-center rounded-xl px-2.5 py-1 text-xs font-semibold text-rose-300"
+                        className="kuro-btn-glass inline-flex min-h-[36px] items-center rounded-full px-3.5 py-1 text-xs font-semibold text-rose-300 whitespace-nowrap"
                       >
                         Clear
                       </button>
@@ -2036,18 +2044,18 @@ export const AdminDashboardSection: React.FC = () => {
                     type="button"
                     onClick={() => popupFileInputRef.current?.click()}
                     disabled={uploadingPopupImage}
-                    className="flex aspect-[16/9] w-full flex-col items-center justify-center gap-2 p-6 text-center transition-colors hover:bg-violet-500/5"
+                    className="flex aspect-[16/9] w-full flex-col items-center justify-center gap-2 p-6 text-center transition-colors hover:bg-purple-500/5"
                   >
                     {uploadingPopupImage ? (
                       <>
-                        <Loader2 className="h-7 w-7 animate-spin text-violet-400" />
+                        <Loader2 className="h-7 w-7 animate-spin text-purple-400" />
                         <span className="text-xs font-medium text-slate-300">
                           Uploading &amp; validating image...
                         </span>
                       </>
                     ) : (
                       <>
-                        <ImagePlus className="h-7 w-7 text-violet-400" />
+                        <ImagePlus className="h-7 w-7 text-purple-400" />
                         <span className="text-xs font-semibold text-white">Click to Upload Banner Image</span>
                         <span className="text-[11px] text-slate-400">16:9 recommended · Max 5 MB</span>
                       </>
@@ -2066,7 +2074,7 @@ export const AdminDashboardSection: React.FC = () => {
                   value={popupForm.imageUrl}
                   onChange={(e) => setPopupForm((p) => ({ ...p, imageUrl: e.target.value }))}
                   placeholder="https://... or /api/banners/image/..."
-                  className="h-10 w-full rounded-xl border border-white/[0.1] bg-[#07080d] px-3 text-xs text-white focus:border-violet-500 focus:outline-none"
+                  className="kuro-liquid-input h-10 w-full rounded-2xl px-3.5 text-xs"
                 />
               </div>
             </div>
@@ -2085,7 +2093,7 @@ export const AdminDashboardSection: React.FC = () => {
                     value={popupForm.title}
                     onChange={(e) => setPopupForm((p) => ({ ...p, title: e.target.value }))}
                     placeholder="e.g. Solo Leveling Season 2 Now Streaming in Hindi!"
-                    className="h-10 w-full rounded-xl border border-white/[0.1] bg-[#07080d] px-3 text-sm text-white focus:border-violet-500 focus:outline-none"
+                    className="kuro-liquid-input h-10 w-full rounded-2xl px-3.5 text-sm"
                   />
                 </div>
 
@@ -2099,7 +2107,7 @@ export const AdminDashboardSection: React.FC = () => {
                     value={popupForm.description}
                     onChange={(e) => setPopupForm((p) => ({ ...p, description: e.target.value }))}
                     placeholder="Short announcement or callout shown inside the popup..."
-                    className="w-full rounded-xl border border-white/[0.1] bg-[#07080d] px-3 py-2 text-sm text-white focus:border-violet-500 focus:outline-none"
+                    className="kuro-liquid-input w-full rounded-2xl px-3.5 py-2.5 text-sm"
                   />
                 </div>
 
@@ -2113,7 +2121,7 @@ export const AdminDashboardSection: React.FC = () => {
                     value={popupForm.buttonText || ''}
                     onChange={(e) => setPopupForm((p) => ({ ...p, buttonText: e.target.value }))}
                     placeholder="e.g. Watch Now"
-                    className="h-10 w-full rounded-xl border border-white/[0.1] bg-[#07080d] px-3 text-sm text-white focus:border-violet-500 focus:outline-none"
+                    className="kuro-liquid-input h-10 w-full rounded-2xl px-3.5 text-sm"
                   />
                 </div>
 
@@ -2122,14 +2130,14 @@ export const AdminDashboardSection: React.FC = () => {
                     Destination URL (optional)
                   </label>
                   <div className="relative">
-                    <Link2 className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
+                    <Link2 className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
                     <input
                       type="text"
                       maxLength={500}
                       value={popupForm.destinationUrl || ''}
                       onChange={(e) => setPopupForm((p) => ({ ...p, destinationUrl: e.target.value }))}
                       placeholder="/anime/151807 or https://..."
-                      className="h-10 w-full rounded-xl border border-white/[0.1] bg-[#07080d] pl-8 pr-3 text-sm text-white focus:border-violet-500 focus:outline-none"
+                      className="kuro-liquid-input h-10 w-full rounded-2xl pl-9 pr-3.5 text-sm"
                     />
                   </div>
                 </div>
@@ -2143,7 +2151,7 @@ export const AdminDashboardSection: React.FC = () => {
                     onChange={(e) =>
                       setPopupForm((p) => ({ ...p, frequency: e.target.value as BannerFrequency }))
                     }
-                    className="h-10 w-full rounded-xl border border-white/[0.1] bg-[#07080d] px-3 text-xs text-white focus:border-violet-500 focus:outline-none"
+                    className="kuro-liquid-input h-10 w-full rounded-2xl px-3.5 text-xs"
                   >
                     <option value="once_per_session">Once per session</option>
                     <option value="once_per_day">Once per day</option>
@@ -2158,7 +2166,7 @@ export const AdminDashboardSection: React.FC = () => {
                       type="checkbox"
                       checked={popupForm.enabled}
                       onChange={(e) => setPopupForm((p) => ({ ...p, enabled: e.target.checked }))}
-                      className="h-4 w-4 rounded border-white/20 bg-[#07080d] text-violet-500 focus:ring-violet-500"
+                      className="h-4 w-4 rounded border-white/20 bg-white/[0.06] text-purple-500 focus:ring-purple-500"
                     />
                     <span>Banner Enabled</span>
                   </label>
@@ -2174,7 +2182,7 @@ export const AdminDashboardSection: React.FC = () => {
                       setPopupForm(EMPTY_POPUP_FORM);
                       setPopupFormError(null);
                     }}
-                    className="kuro-btn-glass inline-flex min-h-[42px] items-center rounded-2xl px-4 py-2 text-xs font-semibold"
+                    className="kuro-btn-glass inline-flex min-h-[42px] items-center rounded-full px-4 py-2 text-xs font-semibold whitespace-nowrap"
                   >
                     Cancel Edit
                   </button>
@@ -2182,15 +2190,15 @@ export const AdminDashboardSection: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowPopupLivePreview(true)}
-                  className="kuro-btn-glass inline-flex min-h-[42px] items-center gap-1.5 rounded-2xl px-4 py-2 text-xs font-semibold"
+                  className="kuro-btn-glass inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold whitespace-nowrap"
                 >
-                  <Eye className="h-4 w-4 text-violet-300" />
+                  <Eye className="h-4 w-4 text-purple-300" />
                   <span>Live Preview</span>
                 </button>
                 <button
                   type="submit"
                   disabled={savingPopup || uploadingPopupImage}
-                  className="kuro-btn-primary inline-flex min-h-[42px] items-center gap-1.5 rounded-2xl px-5 py-2 text-xs sm:text-sm font-semibold"
+                  className="kuro-btn-primary inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap"
                 >
                   {savingPopup ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -2207,13 +2215,13 @@ export const AdminDashboardSection: React.FC = () => {
 
           {/* Existing Popup Banners List */}
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold text-white">
+            <h3 className="font-display text-sm font-semibold text-white tabular-nums">
               Published &amp; Scheduled Popups ({popupBanners.length})
             </h3>
 
             {popupBanners.length === 0 ? (
-              <div className="rounded-2xl border border-white/[0.06] bg-[#090b12]/60 p-8 text-center">
-                <Sparkles className="mx-auto h-7 w-7 text-violet-400/70" />
+              <div className="kuro-card-glass-rim rounded-3xl p-8 text-center">
+                <Sparkles className="mx-auto h-7 w-7 text-purple-400/70" />
                 <p className="mt-2 text-sm font-medium text-slate-200">No popup banners created yet</p>
               </div>
             ) : (
@@ -2223,10 +2231,10 @@ export const AdminDashboardSection: React.FC = () => {
                   return (
                     <div
                       key={banner.id}
-                      className="flex flex-col justify-between gap-3 rounded-2xl border border-white/[0.08] bg-[#090b12]/80 p-3.5"
+                      className="kuro-card-glass-rim flex flex-col justify-between gap-3 rounded-3xl p-4"
                     >
                       <div className="flex items-start gap-3.5">
-                        <div className="h-20 w-32 shrink-0 overflow-hidden rounded-xl border border-white/[0.08] bg-[#141728]">
+                        <div className="h-20 w-32 shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-[#06070c]">
                           <img
                             src={banner.imageUrl}
                             alt={banner.title}
@@ -2234,7 +2242,7 @@ export const AdminDashboardSection: React.FC = () => {
                           />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <span className="inline-flex items-center rounded-lg border px-2 py-0.5 text-[10px] font-semibold text-emerald-300 border-emerald-500/30 bg-emerald-500/10">
+                          <span className="kuro-liquid-pill inline-flex items-center rounded-full border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-300">
                             {status}
                           </span>
                           <p className="mt-1 truncate text-sm font-semibold text-white">{banner.title}</p>
@@ -2250,24 +2258,24 @@ export const AdminDashboardSection: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleTogglePopupEnabled(banner)}
-                          className="kuro-btn-glass rounded-xl px-3 py-1 text-xs font-semibold text-slate-300"
+                          className="kuro-btn-glass inline-flex min-h-[34px] items-center gap-1 rounded-full px-3.5 py-1 text-xs font-semibold text-slate-300 whitespace-nowrap"
                         >
-                          <Power className="h-3.5 w-3.5 mr-1 inline" />
+                          <Power className="h-3.5 w-3.5" />
                           <span>{banner.enabled ? 'Disable' : 'Enable'}</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => handleStartEditPopup(banner)}
-                          className="kuro-btn-glass rounded-xl px-3 py-1 text-xs font-semibold text-violet-300"
+                          className="kuro-btn-glass inline-flex min-h-[34px] items-center gap-1 rounded-full px-3.5 py-1 text-xs font-semibold text-purple-300 whitespace-nowrap"
                         >
-                          <Edit3 className="h-3.5 w-3.5 mr-1 inline" />
+                          <Edit3 className="h-3.5 w-3.5" />
                           <span>Edit</span>
                         </button>
                         {confirmDeletePopupId === banner.id ? (
                           <button
                             type="button"
                             onClick={() => handleDeletePopupBanner(banner)}
-                            className="rounded-xl border border-rose-500/40 bg-rose-600/25 px-3 py-1 text-xs font-semibold text-rose-200"
+                            className="min-h-[34px] rounded-full border border-rose-500/40 bg-rose-600/25 px-3.5 py-1 text-xs font-semibold text-rose-200 whitespace-nowrap"
                           >
                             Confirm Delete
                           </button>
@@ -2275,9 +2283,9 @@ export const AdminDashboardSection: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setConfirmDeletePopupId(banner.id)}
-                            className="kuro-btn-glass rounded-xl px-3 py-1 text-xs font-semibold text-rose-300"
+                            className="kuro-btn-glass inline-flex min-h-[34px] items-center gap-1 rounded-full px-3.5 py-1 text-xs font-semibold text-rose-300 whitespace-nowrap"
                           >
-                            <Trash2 className="h-3.5 w-3.5 mr-1 inline" />
+                            <Trash2 className="h-3.5 w-3.5" />
                             <span>Delete</span>
                           </button>
                         )}
@@ -2295,15 +2303,15 @@ export const AdminDashboardSection: React.FC = () => {
           TAB 4: APP UPDATE MANAGER
           ======================================================== */}
       {adminActiveTab === 'updates' && (
-        <form onSubmit={handleSaveAppUpdate} className="kuro-glass rounded-3xl p-6 sm:p-8 border border-white/[0.08] space-y-6">
+        <form onSubmit={handleSaveAppUpdate} className="kuro-liquid-glass rounded-[28px] p-6 sm:p-8 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
             <div>
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-10 w-10 items-center justify-center rounded-2xl border border-cyan-400/40 bg-cyan-500/20 text-cyan-300">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full border border-cyan-400/40 bg-cyan-500/20 text-cyan-300">
                   <Smartphone className="h-5 w-5" />
                 </span>
                 <div>
-                  <h2 className="text-lg font-bold text-white">App Update Manager</h2>
+                  <h2 className="font-display text-lg font-bold text-white text-balance">App Update Manager</h2>
                   <p className="text-xs text-slate-400">
                     Control Android APK update notifications, version codes, release notes, and download links
                   </p>
@@ -2312,12 +2320,12 @@ export const AdminDashboardSection: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-3">
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border border-white/[0.1] bg-[#070912] px-4 py-2 text-xs font-semibold text-white">
+              <label className="kuro-card-glass-rim inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold text-white">
                 <input
                   type="checkbox"
                   checked={updateForm.enabled}
                   onChange={(e) => setUpdateForm((p) => ({ ...p, enabled: e.target.checked }))}
-                  className="h-4 w-4 rounded border-white/20 bg-[#07080d] text-cyan-500 focus:ring-cyan-500"
+                  className="h-4 w-4 rounded border-white/20 bg-white/[0.06] text-cyan-500 focus:ring-cyan-500"
                 />
                 <span>Notifications Enabled</span>
               </label>
@@ -2347,7 +2355,7 @@ export const AdminDashboardSection: React.FC = () => {
                 required
                 value={updateForm.latestVersion}
                 onChange={(e) => setUpdateForm((p) => ({ ...p, latestVersion: e.target.value }))}
-                className="h-11 w-full rounded-xl border border-white/[0.1] bg-[#07080d] px-3.5 text-sm text-white focus:border-cyan-500 focus:outline-none"
+                className="kuro-liquid-input h-11 w-full rounded-2xl px-3.5 text-sm"
               />
             </div>
 
@@ -2361,7 +2369,7 @@ export const AdminDashboardSection: React.FC = () => {
                 required
                 value={updateForm.versionCode}
                 onChange={(e) => setUpdateForm((p) => ({ ...p, versionCode: Number(e.target.value) || 200 }))}
-                className="h-11 w-full rounded-xl border border-white/[0.1] bg-[#07080d] px-3.5 text-sm text-white focus:border-cyan-500 focus:outline-none tabular-nums"
+                className="kuro-liquid-input h-11 w-full rounded-2xl px-3.5 text-sm tabular-nums"
               />
             </div>
 
@@ -2372,7 +2380,7 @@ export const AdminDashboardSection: React.FC = () => {
               <select
                 value={updateForm.mandatory ? 'mandatory' : 'optional'}
                 onChange={(e) => setUpdateForm((p) => ({ ...p, mandatory: e.target.value === 'mandatory' }))}
-                className="h-11 w-full rounded-xl border border-white/[0.1] bg-[#07080d] px-3.5 text-sm text-white focus:border-cyan-500 focus:outline-none"
+                className="kuro-liquid-input h-11 w-full rounded-2xl px-3.5 text-sm"
               >
                 <option value="optional">Optional Update (Shows Later button)</option>
                 <option value="mandatory">Mandatory Update (Hides Later button)</option>
@@ -2391,7 +2399,7 @@ export const AdminDashboardSection: React.FC = () => {
               value={updateForm.apkUrl}
               onChange={(e) => setUpdateForm((p) => ({ ...p, apkUrl: e.target.value }))}
               placeholder="https://github.com/.../kurostream-v2.1.0.apk"
-              className="h-11 w-full rounded-xl border border-white/[0.1] bg-[#07080d] px-3.5 text-sm text-white focus:border-cyan-500 focus:outline-none"
+              className="kuro-liquid-input h-11 w-full rounded-2xl px-3.5 text-sm"
             />
           </div>
 
@@ -2406,7 +2414,7 @@ export const AdminDashboardSection: React.FC = () => {
                 required
                 value={updateForm.title}
                 onChange={(e) => setUpdateForm((p) => ({ ...p, title: e.target.value }))}
-                className="h-11 w-full rounded-xl border border-white/[0.1] bg-[#07080d] px-3.5 text-sm text-white focus:border-cyan-500 focus:outline-none"
+                className="kuro-liquid-input h-11 w-full rounded-2xl px-3.5 text-sm"
               />
             </div>
 
@@ -2420,7 +2428,7 @@ export const AdminDashboardSection: React.FC = () => {
                 required
                 value={updateForm.buttonText}
                 onChange={(e) => setUpdateForm((p) => ({ ...p, buttonText: e.target.value }))}
-                className="h-11 w-full rounded-xl border border-white/[0.1] bg-[#07080d] px-3.5 text-sm text-white focus:border-cyan-500 focus:outline-none"
+                className="kuro-liquid-input h-11 w-full rounded-2xl px-3.5 text-sm"
               />
             </div>
           </div>
@@ -2434,7 +2442,7 @@ export const AdminDashboardSection: React.FC = () => {
               maxLength={1000}
               value={updateForm.description || ''}
               onChange={(e) => setUpdateForm((p) => ({ ...p, description: e.target.value }))}
-              className="w-full rounded-xl border border-white/[0.1] bg-[#07080d] p-3 text-sm text-white focus:border-cyan-500 focus:outline-none"
+              className="kuro-liquid-input w-full rounded-2xl p-3.5 text-sm"
             />
           </div>
 
@@ -2448,7 +2456,7 @@ export const AdminDashboardSection: React.FC = () => {
               value={updateForm.releaseNotes || ''}
               onChange={(e) => setUpdateForm((p) => ({ ...p, releaseNotes: e.target.value }))}
               placeholder="- Enhanced performance&#10;- Bug fixes"
-              className="w-full rounded-xl border border-white/[0.1] bg-[#07080d] p-3 font-mono text-xs text-white focus:border-cyan-500 focus:outline-none"
+              className="kuro-liquid-input w-full rounded-2xl p-3.5 font-mono text-xs"
             />
           </div>
 
@@ -2456,7 +2464,7 @@ export const AdminDashboardSection: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowUpdatePreview(true)}
-              className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-2 rounded-2xl px-5 py-2.5 text-xs font-semibold text-cyan-200"
+              className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold text-cyan-200 whitespace-nowrap"
             >
               <Eye className="h-4 w-4" />
               <span>Preview Popup</span>
@@ -2464,7 +2472,7 @@ export const AdminDashboardSection: React.FC = () => {
             <button
               type="submit"
               disabled={savingUpdate}
-              className="kuro-btn-primary inline-flex min-h-[44px] items-center gap-2 rounded-2xl px-6 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-lg shadow-cyan-950/50"
+              className="kuro-btn-primary inline-flex min-h-[44px] items-center gap-2 rounded-full px-6 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-lg whitespace-nowrap"
             >
               {savingUpdate ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -2491,7 +2499,7 @@ export const AdminDashboardSection: React.FC = () => {
           onClick={(e) => {
             if (e.target === e.currentTarget) setShowPopupLivePreview(false);
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
         >
           <PopupBannerCard
             banner={popupForm}
@@ -2519,15 +2527,15 @@ const StatKpiCard: React.FC<StatKpiCardProps> = ({
   subtext,
   liveDot,
 }) => (
-  <div className="rounded-2xl border border-white/[0.08] bg-[#090b12]/85 p-4 flex flex-col justify-between gap-2.5">
+  <div className="kuro-card-glass-rim rounded-3xl p-4 flex flex-col justify-between gap-2.5">
     <div className="flex items-center justify-between gap-2">
       <span className="text-xs font-medium text-slate-400">{label}</span>
-      <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.04]">
+      <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-white/[0.06]">
         {icon}
       </span>
     </div>
     <div className="flex items-center gap-2">
-      <span className="text-2xl font-extrabold tracking-tight text-white tabular-nums">
+      <span className="font-display text-2xl font-extrabold tracking-tight text-white tabular-nums">
         {value}
       </span>
       {liveDot && (

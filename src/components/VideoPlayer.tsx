@@ -156,6 +156,7 @@ interface VideoPlayerProps {
     failedServer: string;
     errorType?: string;
   }) => void;
+  preferredQuality?: 'auto' | '360p' | '480p' | '720p' | '1080p';
 }
 
 const PLAYBACK_RATES = [0.5, 0.75, 1, 1.25, 1.5, 2];
@@ -219,6 +220,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   onPlaybackPlayable,
   onPlaybackIssueChange,
   onPlaybackFailure,
+  preferredQuality = 'auto',
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -277,6 +279,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const iframeFailTimerRef = useRef<number | null>(null);
   const iframeLoadedRef = useRef(false);
   const lastAutoAppliedAudioKeyRef = useRef<string | null>(null);
+  const preferredQualityRef = useRef(preferredQuality);
+  preferredQualityRef.current = preferredQuality;
 
   const clearIframeTimers = useCallback(() => {
     if (iframeSlowTimerRef.current !== null) {
@@ -343,6 +347,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const [hindiAudioWarning, setHindiAudioWarning] = useState<string | null>(null);
   const [audioTracks, setAudioTracks] = useState<Array<{ id: number; name: string; lang: string }>>([]);
   const [selectedAudioTrackIndex, setSelectedAudioTrackIndex] = useState<number>(-1);
+  const [hlsLevels, setHlsLevels] = useState<Array<{ index: number; height: number; label: string }>>([]);
+  const [selectedHlsLevel, setSelectedHlsLevel] = useState<number>(-1);
   const [iframeLoading, setIframeLoading] = useState(false);
   const [iframeSlowWarning, setIframeSlowWarning] = useState(false);
 
@@ -472,6 +478,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     setHindiAudioWarning(null);
     setAudioTracks([]);
     setSelectedAudioTrackIndex(-1);
+    setHlsLevels([]);
+    setSelectedHlsLevel(-1);
     networkRetryCountRef.current = 0;
     mediaRetryCountRef.current = 0;
     consecutiveFragErrorRef.current = 0;
@@ -1006,6 +1014,38 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           hlsRef.current = hls;
           hls.loadSource(playbackUrl);
           hls.attachMedia(video);
+          hls.on(Hls.Events.MANIFEST_PARSED, (_, data) => {
+            if (cancelled) return;
+            const rawLevels = data.levels || hls.levels || [];
+            const seenHeights = new Set<number>();
+            const parsedLevels: Array<{ index: number; height: number; label: string }> = [];
+            rawLevels.forEach((lvl, idx) => {
+              const h = typeof lvl.height === 'number' && lvl.height > 0 ? lvl.height : 0;
+              if (h > 0 && !seenHeights.has(h)) {
+                seenHeights.add(h);
+                parsedLevels.push({ index: idx, height: h, label: `${h}p` });
+              }
+            });
+            parsedLevels.sort((a, b) => b.height - a.height);
+            setHlsLevels(parsedLevels);
+
+            const prefQ = preferredQualityRef.current;
+            if (parsedLevels.length > 1 && prefQ && prefQ !== 'auto') {
+              const targetHeight = Number.parseInt(prefQ, 10);
+              if (Number.isFinite(targetHeight)) {
+                const exact = parsedLevels.find((l) => l.height === targetHeight);
+                const closestUnder = parsedLevels.find((l) => l.height <= targetHeight);
+                const chosen = exact || closestUnder || parsedLevels[parsedLevels.length - 1];
+                if (chosen) {
+                  hls.currentLevel = chosen.index;
+                  setSelectedHlsLevel(chosen.index);
+                  return;
+                }
+              }
+            }
+            hls.currentLevel = -1;
+            setSelectedHlsLevel(-1);
+          });
           hls.on(Hls.Events.FRAG_BUFFERED, () => {
             consecutiveFragErrorRef.current = 0;
           });
@@ -1180,6 +1220,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         hlsRef.current.destroy();
         hlsRef.current = null;
       }
+      setHlsLevels([]);
+      setSelectedHlsLevel(-1);
       if (video) {
         try {
           video.pause();
@@ -1685,7 +1727,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           ? 'fixed inset-0 z-[9999] flex h-[100dvh] w-[100vw] flex-col justify-center rounded-none border-0 bg-black'
           : isFullscreen
             ? 'relative flex h-full w-full flex-col justify-center rounded-none border-0 bg-black'
-            : 'relative rounded-none border-y border-white/[0.1] sm:rounded-3xl sm:border'
+            : 'relative rounded-none border-y border-white/[0.12] sm:rounded-[28px] sm:border'
       }`}
     >
       <div
@@ -1714,75 +1756,77 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             subMessage={episodeTitle}
           />
         ) : streamError || mediaError ? (
-          <div className="flex h-full w-full flex-col items-center justify-center overflow-y-auto bg-gradient-to-br from-[#0b0d16] via-[#130d1d] to-[#160b14] p-4 sm:p-6 text-center">
-            <div className="flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-2xl border border-rose-500/30 bg-rose-500/15 text-rose-400">
-              <AlertTriangle className="h-5 w-5 sm:h-6 sm:w-6" />
-            </div>
-            <h3 className="mt-3 text-sm sm:text-lg font-bold text-white">
-              Stream Currently Unavailable
-            </h3>
-            <p className="mt-1.5 max-w-lg break-words text-xs sm:text-sm text-slate-300">
-              {extractErrorMessage(
-                mediaError || streamError?.message || streamError,
-                'Unable to load stream from AnimeWorld India.'
-              )}
-            </p>
-            {(streamError?.statusCode || streamError?.detail) && (
-              <p className="mt-1.5 max-w-full sm:max-w-xl truncate font-mono text-[11px] text-rose-300/80">
-                {streamError?.statusCode ? `HTTP ${streamError.statusCode}` : ''}
-                {streamError?.statusCode && streamError?.detail ? ' · ' : ''}
-                {streamError?.detail ? extractErrorMessage(streamError.detail, '') : ''}
-              </p>
-            )}
-            {streamError?.endpointUrl && (
-              <p className="mt-1 max-w-full sm:max-w-xl truncate font-mono text-[11px] text-slate-500">
-                Endpoint: {streamError.endpointUrl}
-              </p>
-            )}
-
-            <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2">
-              <button
-                type="button"
-                onClick={onRetry}
-                className="kuro-btn-primary inline-flex min-h-[44px] items-center gap-2 rounded-2xl px-4 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap"
-              >
-                <RefreshCw className="h-4 w-4" />
-                <span>Retry Stream</span>
-              </button>
-            </div>
-
-            {onSelectAudioMode && (
-              <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-                <span className="text-xs text-slate-400 mr-1">Switch Audio:</span>
-                {audioMode !== 'sub' && (
-                  <button
-                    type="button"
-                    onClick={() => onSelectAudioMode('sub')}
-                    className="kuro-btn-glass min-h-[34px] rounded-xl px-3 py-1 text-xs font-semibold"
-                  >
-                    Japanese (SUB)
-                  </button>
-                )}
-                {audioMode !== 'dub' && (
-                  <button
-                    type="button"
-                    onClick={() => onSelectAudioMode('dub')}
-                    className="kuro-btn-glass min-h-[34px] rounded-xl px-3 py-1 text-xs font-semibold"
-                  >
-                    English (DUB)
-                  </button>
-                )}
-                {audioMode !== 'hindi' && (
-                  <button
-                    type="button"
-                    onClick={() => onSelectAudioMode('hindi')}
-                    className="kuro-btn-glass min-h-[34px] rounded-xl px-3 py-1 text-xs font-semibold"
-                  >
-                    Hindi (DUB)
-                  </button>
-                )}
+          <div className="flex h-full w-full flex-col items-center justify-center overflow-y-auto bg-gradient-to-br from-[#080912] via-[#120c1c] to-[#140a14] p-4 sm:p-6 text-center">
+            <div className="kuro-liquid-sheet flex w-full max-w-lg flex-col items-center rounded-[28px] p-5 sm:p-6">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-rose-500/30 bg-rose-500/15 text-rose-400">
+                <AlertTriangle className="h-6 w-6" />
               </div>
-            )}
+              <h3 className="font-display mt-3 text-base sm:text-lg font-bold text-white text-balance">
+                Stream Currently Unavailable
+              </h3>
+              <p className="mt-1.5 max-w-md break-words text-xs sm:text-sm text-slate-300">
+                {extractErrorMessage(
+                  mediaError || streamError?.message || streamError,
+                  'Unable to load stream from AnimeWorld India.'
+                )}
+              </p>
+              {(streamError?.statusCode || streamError?.detail) && (
+                <p className="mt-2 max-w-full truncate rounded-full border border-rose-500/20 bg-rose-500/10 px-3 py-0.5 font-mono text-[11px] text-rose-300/90 tabular-nums">
+                  {streamError?.statusCode ? `HTTP ${streamError.statusCode}` : ''}
+                  {streamError?.statusCode && streamError?.detail ? ' · ' : ''}
+                  {streamError?.detail ? extractErrorMessage(streamError.detail, '') : ''}
+                </p>
+              )}
+              {streamError?.endpointUrl && (
+                <p className="mt-1.5 max-w-full truncate font-mono text-[11px] text-slate-500">
+                  Endpoint: {streamError.endpointUrl}
+                </p>
+              )}
+
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={onRetry}
+                  className="kuro-btn-primary inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap"
+                >
+                  <RefreshCw className="h-4 w-4" />
+                  <span>Retry Stream</span>
+                </button>
+              </div>
+
+              {onSelectAudioMode && (
+                <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2">
+                  <span className="text-xs text-slate-400 mr-1">Switch Audio:</span>
+                  {audioMode !== 'sub' && (
+                    <button
+                      type="button"
+                      onClick={() => onSelectAudioMode('sub')}
+                      className="kuro-btn-glass min-h-[38px] rounded-full px-3.5 py-1 text-xs font-semibold"
+                    >
+                      Japanese (SUB)
+                    </button>
+                  )}
+                  {audioMode !== 'dub' && (
+                    <button
+                      type="button"
+                      onClick={() => onSelectAudioMode('dub')}
+                      className="kuro-btn-glass min-h-[38px] rounded-full px-3.5 py-1 text-xs font-semibold"
+                    >
+                      English (DUB)
+                    </button>
+                  )}
+                  {audioMode !== 'hindi' && (
+                    <button
+                      type="button"
+                      onClick={() => onSelectAudioMode('hindi')}
+                      className="kuro-btn-glass min-h-[38px] rounded-full px-3.5 py-1 text-xs font-semibold"
+                    >
+                      Hindi (DUB)
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         ) : !activeSource ? (
           <div className="flex h-full w-full items-center justify-center text-sm text-slate-400">
@@ -2087,8 +2131,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                         'conic-gradient(from 0deg, transparent 15%, #8b5cf6 60%, #ec4899 100%)',
                     }}
                   />
-                  <div className="relative flex h-11 w-11 items-center justify-center rounded-full bg-[#07080d]/95">
-                    <div className="h-2.5 w-2.5 rounded-full bg-gradient-to-tr from-violet-400 to-pink-400" />
+                  <div className="relative flex h-11 w-11 items-center justify-center rounded-full bg-[#04050a]/95">
+                    <div className="h-2.5 w-2.5 rounded-full bg-gradient-to-tr from-purple-400 to-pink-400" />
                   </div>
                 </div>
               </div>
@@ -2098,7 +2142,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             {seekFlash && (
               <div
                 key={seekFlash.key}
-                className={`kuro-player-seek-flash pointer-events-none absolute top-1/2 z-20 -translate-y-1/2 flex flex-col items-center gap-1 rounded-2xl border border-white/20 bg-black/65 px-4 py-2.5 text-white backdrop-blur-md ${
+                className={`kuro-player-seek-flash kuro-liquid-sheet pointer-events-none absolute top-1/2 z-20 -translate-y-1/2 flex flex-col items-center gap-1 rounded-2xl px-4 py-2.5 text-white ${
                   seekFlash.direction === 'back' ? 'left-[14%] sm:left-[20%]' : 'right-[14%] sm:right-[20%]'
                 }`}
               >
@@ -2123,7 +2167,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 <div className="bg-gradient-to-b from-black/80 via-black/35 to-transparent px-3 pt-2.5 pb-6 sm:px-5 sm:pt-3.5">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="truncate text-xs sm:text-sm font-bold text-white drop-shadow-sm">
+                      <p className="font-display truncate text-xs sm:text-sm font-bold text-white drop-shadow-sm">
                         {resolvedAnimeTitle}
                       </p>
                       {(resolvedEpisodeLabel || activeServerLabel) && (
@@ -2241,7 +2285,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                     videoRef.current.currentTime = activeIntro.end;
                   }
                 }}
-                className="kuro-btn-glass absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-30 inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-white"
+                className="kuro-liquid-pill absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-30 inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4.5 py-2 text-xs font-semibold text-white hover:border-violet-400/60"
               >
                 <SkipForward className="h-3.5 w-3.5 text-violet-300" />
                 <span>Skip Intro</span>
@@ -2257,7 +2301,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                     videoRef.current.currentTime = activeOutro.end;
                   }
                 }}
-                className="kuro-btn-glass absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-30 inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-white"
+                className="kuro-liquid-pill absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-30 inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4.5 py-2 text-xs font-semibold text-white hover:border-violet-400/60"
               >
                 <SkipForward className="h-3.5 w-3.5 text-violet-300" />
                 <span>Skip Outro</span>
@@ -2273,7 +2317,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                     videoRef.current.currentTime = activeRecap.end;
                   }
                 }}
-                className="kuro-btn-glass absolute bottom-15 right-3 sm:bottom-16 sm:right-4 z-30 inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-white"
+                className="kuro-liquid-pill absolute bottom-16 right-3 sm:bottom-17 sm:right-4 z-30 inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4.5 py-2 text-xs font-semibold text-white hover:border-violet-400/60"
               >
                 <SkipForward className="h-3.5 w-3.5 text-violet-300" />
                 <span>Skip Recap</span>
@@ -2287,7 +2331,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                   e.stopPropagation();
                   onNextEpisode();
                 }}
-                className={`kuro-btn-primary absolute right-3 sm:right-4 z-30 inline-flex min-h-[42px] items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-white shadow-lg ${
+                className={`kuro-btn-primary absolute right-3 sm:right-4 z-30 inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-5 py-2 text-xs font-bold text-white shadow-lg ${
                   isIntroVisible || isOutroVisible ? 'bottom-16 sm:bottom-17' : 'bottom-3 sm:bottom-4'
                 }`}
               >
@@ -2320,7 +2364,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                     {/* Fullscreen Top Bar: Title + Exit */}
                     <div className="pointer-events-auto flex items-center justify-between gap-3 pt-[max(0.85rem,env(safe-area-inset-top))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]">
                       <div className="min-w-0">
-                        <p className="truncate text-sm sm:text-base font-bold text-white drop-shadow">
+                        <p className="font-display truncate text-sm sm:text-base font-bold text-white drop-shadow">
                           {resolvedAnimeTitle}
                         </p>
                         {resolvedEpisodeLabel && (
@@ -2426,7 +2470,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                                 if (videoRef.current) videoRef.current.currentTime = activeIntro.end;
                                 revealFullscreenControls();
                               }}
-                              className="kuro-btn-glass inline-flex min-h-[36px] items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-semibold text-white"
+                              className="kuro-liquid-pill inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-1 text-xs font-semibold text-white"
                             >
                               <SkipForward className="h-3.5 w-3.5 text-violet-300" />
                               <span>Skip Intro</span>
@@ -2436,7 +2480,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                             <button
                               type="button"
                               onClick={() => onNextEpisode()}
-                              className="kuro-btn-primary inline-flex min-h-[36px] items-center gap-1 rounded-xl px-3.5 py-1 text-xs font-bold text-white"
+                              className="kuro-btn-primary inline-flex min-h-[40px] items-center gap-1 rounded-full px-4 py-1 text-xs font-bold text-white"
                             >
                               <span>Next Episode</span>
                               <ChevronRight className="h-3.5 w-3.5" />
@@ -2452,29 +2496,34 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             )}
 
             {autoNextCountdown !== null && (
-              <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-black/80 backdrop-blur-md">
-                <p className="text-sm font-medium text-slate-300">
-                  Up Next in <span className="font-mono font-bold text-white tabular-nums">{autoNextCountdown}s</span>
-                </p>
-                <div className="mt-4 flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAutoNextCountdown(null);
-                      onNextEpisode?.();
-                    }}
-                    className="kuro-btn-primary inline-flex min-h-[44px] items-center gap-2 rounded-2xl px-5 py-2 text-sm font-semibold"
-                  >
-                    <SkipForward className="h-4 w-4" />
-                    <span>Play Next Now</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setAutoNextCountdown(null)}
-                    className="kuro-btn-glass min-h-[44px] rounded-2xl px-5 py-2 text-sm font-semibold"
-                  >
-                    Cancel
-                  </button>
+              <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md">
+                <div className="kuro-liquid-sheet flex w-full max-w-sm flex-col items-center rounded-[28px] p-6 text-center">
+                  <p className="text-sm font-medium text-slate-200">
+                    Up Next in{' '}
+                    <span className="font-mono text-base font-bold text-white tabular-nums">
+                      {autoNextCountdown}s
+                    </span>
+                  </p>
+                  <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAutoNextCountdown(null);
+                        onNextEpisode?.();
+                      }}
+                      className="kuro-btn-primary inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2 text-sm font-semibold"
+                    >
+                      <SkipForward className="h-4 w-4" />
+                      <span>Play Next Now</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setAutoNextCountdown(null)}
+                      className="kuro-btn-glass min-h-[44px] rounded-full px-5 py-2 text-sm font-semibold"
+                    >
+                      Cancel
+                    </button>
+                  </div>
                 </div>
               </div>
             )}
@@ -2496,7 +2545,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                   revealNormalControls();
                 }}
                 aria-label={isPlaying ? 'Pause' : 'Play'}
-                className="kuro-player-play-orb flex h-10 w-10 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl text-white"
+                className="kuro-player-play-orb flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white"
               >
                 {isPlaying ? (
                   <Pause className="h-4 w-4 fill-white" />
@@ -2509,7 +2558,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 type="button"
                 onClick={() => seekBySeconds(-10)}
                 aria-label="Rewind 10 seconds"
-                className="kuro-player-control-chip flex h-10 min-w-[40px] shrink-0 items-center justify-center gap-0.5 rounded-xl px-2 text-xs font-semibold text-slate-200"
+                className="kuro-player-control-chip flex h-10 min-w-[40px] shrink-0 items-center justify-center gap-0.5 rounded-full px-2.5 text-xs font-semibold text-slate-200"
               >
                 <RotateCcw className="h-3.5 w-3.5 text-violet-300" />
                 <span className="font-mono text-[10px] tabular-nums">10</span>
@@ -2519,7 +2568,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 type="button"
                 onClick={() => seekBySeconds(10)}
                 aria-label="Forward 10 seconds"
-                className="kuro-player-control-chip flex h-10 min-w-[40px] shrink-0 items-center justify-center gap-0.5 rounded-xl px-2 text-xs font-semibold text-slate-200"
+                className="kuro-player-control-chip flex h-10 min-w-[40px] shrink-0 items-center justify-center gap-0.5 rounded-full px-2.5 text-xs font-semibold text-slate-200"
               >
                 <RotateCw className="h-3.5 w-3.5 text-pink-300" />
                 <span className="font-mono text-[10px] tabular-nums">10</span>
@@ -2531,7 +2580,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 onClick={() => onPreviousEpisode?.()}
                 aria-label="Previous episode"
                 title="Previous Episode"
-                className="kuro-player-control-chip hidden sm:flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-200 disabled:opacity-35 disabled:pointer-events-none"
+                className="kuro-player-control-chip hidden sm:flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-200 disabled:opacity-35 disabled:pointer-events-none"
               >
                 <SkipBack className="h-4 w-4" />
               </button>
@@ -2542,7 +2591,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 onClick={() => onNextEpisode?.()}
                 aria-label="Next episode"
                 title="Next Episode"
-                className="kuro-player-control-chip flex h-10 shrink-0 items-center justify-center gap-1 rounded-xl px-2.5 text-xs font-semibold text-slate-100 disabled:opacity-35 disabled:pointer-events-none"
+                className="kuro-player-control-chip flex h-10 shrink-0 items-center justify-center gap-1 rounded-full px-3 text-xs font-semibold text-slate-100 disabled:opacity-35 disabled:pointer-events-none"
               >
                 <SkipForward className="h-3.5 w-3.5 text-violet-300" />
                 <span className="hidden sm:inline">Next Ep</span>
@@ -2557,7 +2606,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                     setIsMuted(videoRef.current.muted);
                   }}
                   aria-label={isMuted ? 'Unmute' : 'Mute'}
-                  className="kuro-player-control-chip flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-200"
+                  className="kuro-player-control-chip flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-200"
                 >
                   {isMuted || volume === 0 ? (
                     <VolumeX className="h-4 w-4 text-rose-300" />
@@ -2595,7 +2644,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
               type="button"
               onClick={toggleFullscreen}
               aria-label={effectiveFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
-              className="kuro-player-control-chip flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl px-2.5 sm:px-3 text-xs font-semibold text-white"
+              className="kuro-player-control-chip flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 sm:px-3.5 text-xs font-semibold text-white"
             >
               {effectiveFullscreen ? (
                 <Minimize className="h-4 w-4 text-violet-300" />
@@ -2609,7 +2658,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           {/* Compact Liquid Glass Settings Strip: Audio, Subtitles, Server, Quality, Speed, Download */}
           <div className="mt-2 flex flex-wrap items-center gap-1.5 sm:gap-2 border-t border-white/[0.06] pt-2">
             {onSelectAudioMode && (
-              <label className="kuro-player-control-chip inline-flex h-10 sm:h-9 items-center gap-1.5 rounded-xl px-2.5 text-xs font-medium text-slate-100">
+              <label className="kuro-player-control-chip inline-flex h-10 sm:h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-slate-100">
                 <Languages className="h-3.5 w-3.5 shrink-0 text-violet-300" />
                 <select
                   value={audioMode || 'sub'}
@@ -2619,13 +2668,13 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                   aria-label="Audio language"
                   className="bg-transparent text-xs font-medium text-slate-100 focus:outline-none cursor-pointer"
                 >
-                  <option value="sub" className="bg-[#10121c] text-slate-100">
+                  <option value="sub" className="bg-[#080910] text-slate-100">
                     Japanese (SUB){audioAvailability?.sub === false ? ' · N/A' : ''}
                   </option>
-                  <option value="dub" className="bg-[#10121c] text-slate-100">
+                  <option value="dub" className="bg-[#080910] text-slate-100">
                     English (DUB){audioAvailability?.dub === false ? ' · N/A' : ''}
                   </option>
-                  <option value="hindi" className="bg-[#10121c] text-slate-100">
+                  <option value="hindi" className="bg-[#080910] text-slate-100">
                     Hindi (DUB){audioAvailability?.hindi === false ? ' · N/A' : ''}
                   </option>
                 </select>
@@ -2633,7 +2682,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             )}
 
             {audioTracks.length > 1 && (
-              <label className="kuro-player-control-chip inline-flex h-10 sm:h-9 items-center gap-1.5 rounded-xl px-2.5 text-xs font-medium text-slate-100">
+              <label className="kuro-player-control-chip inline-flex h-10 sm:h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-slate-100">
                 <Languages className="h-3.5 w-3.5 shrink-0 text-pink-300" />
                 <select
                   value={selectedAudioTrackIndex}
@@ -2649,7 +2698,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                   aria-label="Embedded audio track"
                 >
                   {audioTracks.map((tr) => (
-                    <option key={tr.id} value={tr.id} className="bg-[#10121c]">
+                    <option key={tr.id} value={tr.id} className="bg-[#080910]">
                       {tr.name} ({tr.lang})
                     </option>
                   ))}
@@ -2658,7 +2707,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             )}
 
             {subtitles.length > 0 && (
-              <label className="kuro-player-control-chip inline-flex h-10 sm:h-9 items-center gap-1.5 rounded-xl px-2.5 text-xs font-medium text-slate-100">
+              <label className="kuro-player-control-chip inline-flex h-10 sm:h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-slate-100">
                 <Captions className="h-3.5 w-3.5 shrink-0 text-violet-300" />
                 <select
                   value={selectedSubtitleIndex}
@@ -2679,19 +2728,46 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                   aria-label="Subtitle track"
                 >
                   {subtitles.map((sub, i) => (
-                    <option key={`${sub.url}-${i}`} value={i} className="bg-[#10121c]">
+                    <option key={`${sub.url}-${i}`} value={i} className="bg-[#080910]">
                       {sub.label}
                     </option>
                   ))}
-                  <option value={-1} className="bg-[#10121c]">
+                  <option value={-1} className="bg-[#080910]">
                     Subtitles Off
                   </option>
                 </select>
               </label>
             )}
 
+            {hlsLevels.length > 1 && (
+              <label className="kuro-player-control-chip inline-flex h-10 sm:h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-slate-100">
+                <SlidersHorizontal className="h-3.5 w-3.5 shrink-0 text-purple-300" />
+                <select
+                  value={selectedHlsLevel}
+                  onChange={(e) => {
+                    const lvl = Number(e.target.value);
+                    setSelectedHlsLevel(lvl);
+                    if (hlsRef.current) {
+                      hlsRef.current.currentLevel = lvl;
+                    }
+                  }}
+                  aria-label="Stream resolution"
+                  className="bg-transparent text-xs font-medium text-slate-100 focus:outline-none cursor-pointer"
+                >
+                  <option value={-1} className="bg-[#080910]">
+                    Auto
+                  </option>
+                  {hlsLevels.map((lvl) => (
+                    <option key={lvl.index} value={lvl.index} className="bg-[#080910]">
+                      {lvl.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+
             {sources.length > 1 && (
-              <label className="kuro-player-control-chip inline-flex h-10 sm:h-9 items-center gap-1.5 rounded-xl px-2.5 text-xs font-medium text-slate-100">
+              <label className="kuro-player-control-chip inline-flex h-10 sm:h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-slate-100">
                 <SlidersHorizontal className="h-3.5 w-3.5 shrink-0 text-violet-300" />
                 <select
                   value={selectedSourceIndex}
@@ -2714,7 +2790,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                   className="bg-transparent text-xs font-medium text-slate-100 focus:outline-none cursor-pointer"
                 >
                   {sources.map((src, i) => (
-                    <option key={`${src.url}-${i}`} value={i} className="bg-[#10121c]">
+                    <option key={`${src.url}-${i}`} value={i} className="bg-[#080910]">
                       {src.quality}
                     </option>
                   ))}
@@ -2722,7 +2798,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
               </label>
             )}
 
-            <label className="kuro-player-control-chip inline-flex h-10 sm:h-9 items-center gap-1.5 rounded-xl px-2.5 text-xs font-medium text-slate-100">
+            <label className="kuro-player-control-chip inline-flex h-10 sm:h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-slate-100">
               <Gauge className="h-3.5 w-3.5 shrink-0 text-pink-300" />
               <select
                 value={playbackRate}
@@ -2731,7 +2807,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 className="bg-transparent text-xs font-medium text-slate-100 focus:outline-none cursor-pointer"
               >
                 {PLAYBACK_RATES.map((rate) => (
-                  <option key={rate} value={rate} className="bg-[#10121c]">
+                  <option key={rate} value={rate} className="bg-[#080910]">
                     {rate}x
                   </option>
                 ))}
@@ -2744,7 +2820,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 onClick={onDownload}
                 aria-label={downloadStatusLabel || 'Download episode'}
                 title={downloadStatusLabel || 'Download episode'}
-                className="kuro-player-control-chip inline-flex h-10 sm:h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-violet-200"
+                className="kuro-player-control-chip inline-flex h-10 sm:h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold text-violet-200"
               >
                 {isDownloading ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin text-violet-300" />
@@ -2812,7 +2888,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                   type="button"
                   onClick={onPreviousEpisode}
                   aria-label="Previous episode"
-                  className="kuro-player-control-chip inline-flex h-10 sm:h-9 items-center gap-1 rounded-xl px-2.5 text-xs font-semibold text-slate-200"
+                  className="kuro-player-control-chip inline-flex h-10 sm:h-9 items-center gap-1 rounded-full px-3 text-xs font-semibold text-slate-200"
                 >
                   <SkipBack className="h-3.5 w-3.5" />
                   <span className="hidden sm:inline">Prev</span>
@@ -2824,7 +2900,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                   type="button"
                   onClick={onNextEpisode}
                   aria-label="Next episode"
-                  className="kuro-player-control-chip inline-flex h-10 sm:h-9 items-center gap-1 rounded-xl px-2.5 text-xs font-semibold text-slate-100"
+                  className="kuro-player-control-chip inline-flex h-10 sm:h-9 items-center gap-1 rounded-full px-3 text-xs font-semibold text-slate-100"
                 >
                   <SkipForward className="h-3.5 w-3.5 text-violet-300" />
                   <span className="hidden sm:inline">Next Ep</span>
@@ -2832,7 +2908,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
               )}
 
               {onSelectAudioMode && (
-                <label className="kuro-player-control-chip inline-flex h-10 sm:h-9 items-center gap-1.5 rounded-xl px-2.5 text-xs font-medium text-slate-100">
+                <label className="kuro-player-control-chip inline-flex h-10 sm:h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-slate-100">
                   <Languages className="h-3.5 w-3.5 shrink-0 text-violet-300" />
                   <select
                     value={audioMode || 'sub'}
@@ -2842,13 +2918,13 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                     aria-label="Audio language"
                     className="bg-transparent text-xs font-medium text-slate-100 focus:outline-none cursor-pointer"
                   >
-                    <option value="sub" className="bg-[#10121c]">
+                    <option value="sub" className="bg-[#080910]">
                       Japanese (SUB)
                     </option>
-                    <option value="dub" className="bg-[#10121c]">
+                    <option value="dub" className="bg-[#080910]">
                       English (DUB)
                     </option>
-                    <option value="hindi" className="bg-[#10121c]">
+                    <option value="hindi" className="bg-[#080910]">
                       Hindi (DUB)
                     </option>
                   </select>
@@ -2856,7 +2932,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
               )}
 
               {sources.length > 1 && (
-                <label className="kuro-player-control-chip inline-flex h-10 sm:h-9 items-center gap-1.5 rounded-xl px-2.5 text-xs font-medium text-slate-100">
+                <label className="kuro-player-control-chip inline-flex h-10 sm:h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-slate-100">
                   <SlidersHorizontal className="h-3.5 w-3.5 shrink-0 text-pink-300" />
                   <select
                     value={selectedSourceIndex}
@@ -2865,7 +2941,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                     className="max-w-[140px] bg-transparent text-xs font-medium text-slate-100 focus:outline-none cursor-pointer"
                   >
                     {sources.map((src, i) => (
-                      <option key={`${src.url}-${i}`} value={i} className="bg-[#10121c]">
+                      <option key={`${src.url}-${i}`} value={i} className="bg-[#080910]">
                         {src.language ? `${src.language} — ${src.quality}` : src.quality}
                       </option>
                     ))}
@@ -2877,7 +2953,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 <button
                   type="button"
                   onClick={onDownload}
-                  className="kuro-player-control-chip inline-flex h-10 sm:h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-violet-200"
+                  className="kuro-player-control-chip inline-flex h-10 sm:h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold text-violet-200"
                 >
                   {isDownloading ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin text-violet-300" />
@@ -2891,7 +2967,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                   href={streamData.downloadUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="kuro-player-control-chip inline-flex h-10 sm:h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-violet-200"
+                  className="kuro-player-control-chip inline-flex h-10 sm:h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold text-violet-200"
                 >
                   <Download className="h-3.5 w-3.5 text-violet-300" />
                   <span>Download</span>
@@ -2902,7 +2978,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 type="button"
                 onClick={toggleFullscreen}
                 aria-label={effectiveFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
-                className="kuro-player-control-chip flex h-10 sm:h-9 w-10 sm:w-9 items-center justify-center rounded-xl text-white"
+                className="kuro-player-control-chip flex h-10 sm:h-9 w-10 sm:w-9 items-center justify-center rounded-full text-white"
               >
                 {effectiveFullscreen ? (
                   <Minimize className="h-4 w-4 text-violet-300" />

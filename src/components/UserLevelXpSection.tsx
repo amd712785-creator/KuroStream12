@@ -26,7 +26,7 @@ export const UserLevelBadge: React.FC<{ className?: string }> = ({ className = '
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1 text-[11px] font-bold tracking-wide shadow-sm ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold tracking-wide shadow-sm ${className}`}
       style={{
         borderColor: `${tier.accentHex}70`,
         background: `linear-gradient(135deg, ${tier.accentHex}24 0%, ${tier.secondaryHex}14 100%)`,
@@ -75,7 +75,7 @@ export const UserLevelXpSection: React.FC = () => {
 
   return (
     <section
-      className="kuro-glass relative overflow-hidden rounded-3xl border p-5 sm:p-6 space-y-5"
+      className="kuro-liquid-glass relative overflow-hidden rounded-[28px] p-5 sm:p-6 space-y-5"
       style={{
         borderColor: `${tier.accentHex}55`,
         boxShadow: `0 0 42px -14px ${tier.accentHex}50`,
@@ -94,7 +94,7 @@ export const UserLevelXpSection: React.FC = () => {
             className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl border shadow-lg"
             style={{
               borderColor: `${tier.secondaryHex}99`,
-              background: `linear-gradient(155deg, ${tier.accentHex}35 0%, rgba(10,12,22,0.96) 80%)`,
+              background: `linear-gradient(155deg, ${tier.accentHex}35 0%, rgba(5,6,11,0.96) 80%)`,
               boxShadow: `0 0 24px -6px ${tier.accentHex}`,
             }}
           >
@@ -102,8 +102,8 @@ export const UserLevelXpSection: React.FC = () => {
               <Crown className="h-6 w-6 text-cyan-300" />
             ) : (
               <>
-                <span className="text-[9px] font-bold uppercase tracking-wider text-slate-300">
-                  LVL
+                <span className="text-[9px] font-bold text-slate-300">
+                  Lvl
                 </span>
                 <span className="text-xl font-black leading-none text-white tabular-nums">
                   {levelInfo.level}
@@ -114,11 +114,11 @@ export const UserLevelXpSection: React.FC = () => {
 
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-base sm:text-lg font-extrabold text-white">
+              <h2 className="font-display text-base sm:text-lg font-extrabold text-white">
                 {levelInfo.title}
               </h2>
               {levelInfo.isUnlimitedAdmin && (
-                <span className="inline-flex items-center gap-1 rounded-lg border border-cyan-400/40 bg-cyan-500/15 px-2 py-0.5 text-[10px] font-bold text-cyan-200">
+                <span className="kuro-liquid-pill inline-flex items-center gap-1 rounded-full border-cyan-400/40 bg-cyan-500/15 px-2.5 py-0.5 text-[10px] font-bold text-cyan-200">
                   <ShieldCheck className="h-3 w-3" />
                   Admin Elite Showcase
                 </span>
@@ -143,7 +143,7 @@ export const UserLevelXpSection: React.FC = () => {
         </div>
 
         {/* Daily Watch Goal Pill */}
-        <div className="rounded-2xl border border-white/[0.08] bg-[#080a14]/85 px-4 py-2.5 min-w-[200px]">
+        <div className="kuro-card-glass-rim rounded-2xl px-4 py-2.5 min-w-[200px]">
           <div className="flex items-center justify-between gap-2 text-[11px] font-semibold">
             <span className="text-slate-300">Daily Watch Goal</span>
             <span className="text-emerald-300 tabular-nums">
@@ -160,7 +160,7 @@ export const UserLevelXpSection: React.FC = () => {
       </div>
 
       {/* Animated Level XP Progress Bar */}
-      <div className="relative z-10 rounded-2xl border border-white/[0.08] bg-[#080a14]/85 p-4 space-y-2">
+      <div className="kuro-card-glass-rim relative z-10 rounded-2xl p-4 space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold tabular-nums">
           <span className="text-slate-200">
             {levelInfo.isUnlimitedAdmin
@@ -195,7 +195,7 @@ export const UserLevelXpSection: React.FC = () => {
 
       {/* Rank Tier Roadmap */}
       <div className="relative z-10 space-y-2">
-        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+        <p className="text-xs font-bold text-slate-300">
           Rank Progression Tiers
         </p>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
@@ -207,7 +207,7 @@ export const UserLevelXpSection: React.FC = () => {
                 className={`rounded-2xl border px-3 py-2.5 transition-colors ${
                   reached
                     ? 'bg-white/[0.05] text-white'
-                    : 'border-white/[0.06] bg-[#080a13]/70 text-slate-500'
+                    : 'kuro-card-glass-rim text-slate-500'
                 }`}
                 style={
                   reached
@@ -233,8 +233,8 @@ export const UserLevelXpSection: React.FC = () => {
 
       {/* How to Earn XP & Recent Verified History */}
       <div className="relative z-10 grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="rounded-2xl border border-white/[0.08] bg-[#080a14]/80 p-4 space-y-2.5">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-violet-300 flex items-center gap-1.5">
+        <div className="kuro-card-glass-rim rounded-2xl p-4 space-y-2.5">
+          <h3 className="font-display text-xs font-bold text-purple-300 flex items-center gap-1.5">
             <TrendingUp className="h-3.5 w-3.5" />
             <span>Verified XP Rules</span>
           </h3>
@@ -245,7 +245,7 @@ export const UserLevelXpSection: React.FC = () => {
             </li>
             <li className="flex items-center justify-between">
               <span>Each new episode completed</span>
-              <span className="font-bold text-violet-300">+{XP_REWARDS_CONFIG.episode_complete} XP</span>
+              <span className="font-bold text-purple-300">+{XP_REWARDS_CONFIG.episode_complete} XP</span>
             </li>
             <li className="flex items-center justify-between">
               <span>Daily watch goal (15+ min)</span>
@@ -257,13 +257,13 @@ export const UserLevelXpSection: React.FC = () => {
             </li>
             <li className="flex items-center justify-between">
               <span>Streak milestones (3d / 7d / 15d / 30d / 100d)</span>
-              <span className="font-bold text-fuchsia-300">+25 to +500 XP</span>
+              <span className="font-bold text-pink-300">+25 to +500 XP</span>
             </li>
           </ul>
         </div>
 
-        <div className="rounded-2xl border border-white/[0.08] bg-[#080a14]/80 p-4 space-y-2.5">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-violet-300 flex items-center gap-1.5">
+        <div className="kuro-card-glass-rim rounded-2xl p-4 space-y-2.5">
+          <h3 className="font-display text-xs font-bold text-purple-300 flex items-center gap-1.5">
             <Star className="h-3.5 w-3.5" />
             <span>Recent XP History</span>
           </h3>
@@ -280,7 +280,7 @@ export const UserLevelXpSection: React.FC = () => {
               {xpHistory.slice(0, 12).map((entry) => (
                 <div
                   key={entry.id}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-white/[0.05] bg-white/[0.02] px-3 py-2 text-xs"
+                  className="flex items-center justify-between gap-2 rounded-2xl border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-xs"
                 >
                   <div className="min-w-0">
                     <p className="truncate font-semibold text-white">
@@ -296,7 +296,7 @@ export const UserLevelXpSection: React.FC = () => {
                       })}
                     </p>
                   </div>
-                  <span className="shrink-0 rounded-lg bg-emerald-500/15 px-2 py-0.5 text-[11px] font-bold text-emerald-300 tabular-nums">
+                  <span className="shrink-0 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300 tabular-nums">
                     +{entry.xpDelta} XP
                   </span>
                 </div>
@@ -326,7 +326,7 @@ export const LevelUpModal: React.FC = () => {
       aria-label="Level Up Celebration"
     >
       <div
-        className="relative w-full max-w-sm overflow-hidden rounded-3xl border bg-[#0c0e1a] p-6 text-center shadow-2xl"
+        className="kuro-liquid-sheet relative w-full max-w-sm overflow-hidden rounded-[28px] p-6 text-center shadow-2xl"
         style={{
           borderColor: `${tier.accentHex}88`,
           boxShadow: `0 0 60px -10px ${tier.accentHex}99`,
@@ -342,12 +342,12 @@ export const LevelUpModal: React.FC = () => {
           <Trophy className="h-8 w-8" style={{ color: tier.secondaryHex }} />
         </div>
 
-        <div className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-white/[0.06] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-violet-200">
+        <div className="kuro-liquid-pill mt-4 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-[11px] font-bold text-purple-200">
           <Sparkles className="h-3.5 w-3.5 text-amber-300" />
           <span>Level Up!</span>
         </div>
 
-        <h2 className="mt-2 text-2xl font-black text-white tabular-nums">
+        <h2 className="font-display mt-2 text-2xl font-black text-white tabular-nums">
           Level {levelUpEvent.toLevel}
         </h2>
         <p className="mt-0.5 text-sm font-bold" style={{ color: tier.secondaryHex }}>
@@ -367,7 +367,7 @@ export const LevelUpModal: React.FC = () => {
         <button
           type="button"
           onClick={dismissLevelUp}
-          className="kuro-btn-primary mt-6 min-h-[42px] w-full rounded-2xl px-5 py-2.5 text-sm font-bold text-white"
+          className="kuro-btn-primary mt-6 min-h-[44px] w-full rounded-full px-5 py-2.5 text-sm font-bold text-white"
         >
           Awesome!
         </button>

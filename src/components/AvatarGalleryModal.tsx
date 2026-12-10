@@ -271,7 +271,7 @@ export const AvatarGalleryModal: React.FC<AvatarGalleryModalProps> = ({
             onClick={(e) => {
               if (e.target === e.currentTarget && !saving) onClose();
             }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-2 sm:p-4 backdrop-blur-2xl"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-2 sm:p-4 backdrop-blur-xl"
             role="dialog"
             aria-modal="true"
             aria-labelledby="avatar-gallery-title"
@@ -282,7 +282,7 @@ export const AvatarGalleryModal: React.FC<AvatarGalleryModalProps> = ({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
               transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="relative flex h-[92vh] max-h-[860px] w-full max-w-6xl flex-col overflow-hidden rounded-[28px] border border-white/[0.14] bg-[#0d0f18]/90 shadow-[0_32px_100px_-16px_rgba(124,58,237,0.4)] backdrop-blur-3xl"
+              className="kuro-liquid-sheet relative flex h-[92vh] max-h-[860px] w-full max-w-6xl flex-col overflow-hidden rounded-[28px]"
             >
               {/* Subtle iOS 26 top specular glass sheen */}
               <div
@@ -295,7 +295,7 @@ export const AvatarGalleryModal: React.FC<AvatarGalleryModalProps> = ({
                 <div className="min-w-0">
                   <h2
                     id="avatar-gallery-title"
-                    className="text-lg font-bold tracking-tight text-white sm:text-xl text-balance"
+                    className="font-display text-lg font-bold tracking-tight text-white sm:text-xl text-balance"
                   >
                     Anime Character Avatar Gallery
                   </h2>
@@ -309,9 +309,9 @@ export const AvatarGalleryModal: React.FC<AvatarGalleryModalProps> = ({
                   onClick={onClose}
                   disabled={saving}
                   aria-label="Close avatar gallery"
-                  className="kuro-btn-glass flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                  className="kuro-btn-glass flex h-11 w-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="h-4.5 w-4.5" />
                 </button>
               </div>
 
@@ -319,21 +319,21 @@ export const AvatarGalleryModal: React.FC<AvatarGalleryModalProps> = ({
               <div className="relative space-y-3 border-b border-white/[0.07] bg-white/[0.02] px-5 py-3.5 sm:px-6">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="relative flex-1 max-w-md">
-                    <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                     <input
                       type="search"
                       value={searchInput}
                       onChange={(e) => setSearchInput(e.target.value)}
                       placeholder="Search character (e.g. Gojo, Naruto, Luffy, Jinwoo)..."
                       aria-label="Search anime characters by name"
-                      className="h-10 w-full rounded-2xl border border-white/[0.1] bg-[#08090d]/80 pl-10 pr-9 text-sm text-slate-100 placeholder:text-slate-500 focus:border-violet-500/70 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
+                      className="kuro-liquid-input h-11 w-full rounded-full pl-10 pr-10 text-sm"
                     />
                     {searchInput && (
                       <button
                         type="button"
                         onClick={() => setSearchInput('')}
                         aria-label="Clear search"
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 hover:text-white"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:text-white"
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>
@@ -344,7 +344,7 @@ export const AvatarGalleryModal: React.FC<AvatarGalleryModalProps> = ({
                   <div
                     role="tablist"
                     aria-label="Character category"
-                    className="kuro-segment-track inline-flex shrink-0 items-center gap-1 rounded-2xl p-1"
+                    className="kuro-segment-track inline-flex shrink-0 items-center gap-1 rounded-full p-1"
                   >
                     {CATEGORY_TABS.map((tabItem) => {
                       const active = category === tabItem.id;
@@ -355,7 +355,7 @@ export const AvatarGalleryModal: React.FC<AvatarGalleryModalProps> = ({
                           role="tab"
                           aria-selected={active}
                           onClick={() => setCategory(tabItem.id)}
-                          className={`whitespace-nowrap shrink-0 rounded-xl px-3.5 py-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${
+                          className={`min-h-[40px] whitespace-nowrap shrink-0 rounded-full px-4 py-2 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${
                             active ? 'kuro-segment-active' : 'kuro-segment-idle'
                           }`}
                         >
@@ -368,7 +368,7 @@ export const AvatarGalleryModal: React.FC<AvatarGalleryModalProps> = ({
 
                 {/* Anime Series Filter Row */}
                 <div
-                  className="flex items-center gap-2 overflow-x-auto pb-1"
+                  className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1"
                   aria-label="Filter characters by anime series"
                 >
                   {ANIME_SERIES_FILTERS.map((series) => {
@@ -378,7 +378,7 @@ export const AvatarGalleryModal: React.FC<AvatarGalleryModalProps> = ({
                         key={series.id}
                         type="button"
                         onClick={() => setSeriesId(series.id)}
-                        className={`whitespace-nowrap shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${
+                        className={`min-h-[38px] whitespace-nowrap shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${
                           active ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-300'
                         }`}
                       >
@@ -394,7 +394,7 @@ export const AvatarGalleryModal: React.FC<AvatarGalleryModalProps> = ({
                 {/* Preview & Save Panel */}
                 <aside className="flex flex-col justify-between gap-4 border-b border-white/[0.08] bg-white/[0.025] p-4 sm:p-5 lg:w-72 lg:shrink-0 lg:border-b-0 lg:border-r">
                   <div className="flex items-center gap-4 lg:flex-col lg:items-center lg:text-center">
-                    <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-3xl border border-white/[0.16] bg-[#141726] shadow-lg shadow-violet-950/30 lg:h-36 lg:w-36">
+                    <div className="kuro-card-glass-rim relative h-20 w-20 shrink-0 overflow-hidden rounded-3xl lg:h-36 lg:w-36">
                       <CharacterPortraitImg
                         src={selectedAvatar.url}
                         alt={selectedAvatar.name}
@@ -404,7 +404,7 @@ export const AvatarGalleryModal: React.FC<AvatarGalleryModalProps> = ({
 
                     <div className="min-w-0 flex-1 lg:w-full">
                       <p className="text-xs font-medium text-violet-300">Live Preview</p>
-                      <h3 className="mt-0.5 truncate text-base font-bold text-white">
+                      <h3 className="font-display mt-0.5 truncate text-base font-bold text-white">
                         {selectedAvatar.name}
                       </h3>
                       <p className="mt-0.5 truncate text-xs text-slate-400">
@@ -412,7 +412,7 @@ export const AvatarGalleryModal: React.FC<AvatarGalleryModalProps> = ({
                       </p>
 
                       {/* Mini header chip preview */}
-                      <div className="mt-3 hidden items-center justify-center gap-2 rounded-xl border border-white/[0.08] bg-[#08090d]/70 px-3 py-2 lg:inline-flex">
+                      <div className="kuro-liquid-pill mt-3 hidden items-center justify-center gap-2 rounded-full px-3 py-1.5 lg:inline-flex">
                         <CharacterPortraitImg
                           src={selectedAvatar.url}
                           alt={displayName}
@@ -435,7 +435,7 @@ export const AvatarGalleryModal: React.FC<AvatarGalleryModalProps> = ({
                     />
 
                     {saveError && (
-                      <p className="w-full rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
+                      <p className="w-full rounded-2xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
                         {saveError}
                       </p>
                     )}
@@ -459,7 +459,7 @@ export const AvatarGalleryModal: React.FC<AvatarGalleryModalProps> = ({
                       type="button"
                       onClick={handleSave}
                       disabled={saving}
-                      className="kuro-btn-primary inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-semibold disabled:opacity-60 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+                      className="kuro-btn-primary inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold disabled:opacity-60 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
                     >
                       {saving ? (
                         <>
@@ -480,7 +480,7 @@ export const AvatarGalleryModal: React.FC<AvatarGalleryModalProps> = ({
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
                       disabled={saving}
-                      className="kuro-btn-glass inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-2xl border-violet-400/30 px-3.5 py-2 text-xs font-semibold text-violet-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                      className="kuro-btn-glass inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border-violet-400/30 px-3.5 py-2 text-xs font-semibold text-violet-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
                     >
                       <Upload className="h-3.5 w-3.5" />
                       <span>Upload from Phone</span>
@@ -490,7 +490,7 @@ export const AvatarGalleryModal: React.FC<AvatarGalleryModalProps> = ({
                       type="button"
                       onClick={handleUseDefault}
                       disabled={saving}
-                      className="kuro-btn-glass inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-2xl px-3.5 py-2 text-xs font-semibold whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                      className="kuro-btn-glass inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
                       <span>Default Picture</span>
@@ -518,27 +518,27 @@ export const AvatarGalleryModal: React.FC<AvatarGalleryModalProps> = ({
                       {Array.from({ length: 15 }).map((_, i) => (
                         <div
                           key={i}
-                          className="overflow-hidden rounded-2xl border border-white/[0.06] bg-white/[0.03] p-2"
+                          className="kuro-card-glass-rim overflow-hidden rounded-3xl p-2"
                         >
-                          <div className="aspect-square w-full animate-pulse rounded-xl bg-white/[0.06]" />
-                          <div className="mt-2.5 h-3.5 w-3/4 animate-pulse rounded bg-white/[0.06]" />
-                          <div className="mt-1.5 h-3 w-1/2 animate-pulse rounded bg-white/[0.04]" />
+                          <div className="kuro-skeleton aspect-square w-full rounded-2xl" />
+                          <div className="kuro-skeleton mt-2.5 h-3.5 w-3/4 rounded-full" />
+                          <div className="kuro-skeleton mt-1.5 h-3 w-1/2 rounded-full" />
                         </div>
                       ))}
                     </div>
                   ) : error ? (
-                    <div className="flex flex-col items-center justify-center rounded-2xl border border-white/[0.08] bg-white/[0.02] p-10 text-center">
+                    <div className="kuro-card-glass-rim flex flex-col items-center justify-center rounded-3xl p-10 text-center">
                       <p className="text-sm font-medium text-rose-300">{error}</p>
                       <button
                         type="button"
                         onClick={() => loadCharacters(1, false)}
-                        className="kuro-btn-primary mt-4 min-h-[40px] rounded-xl px-4.5 py-2 text-xs font-semibold"
+                        className="kuro-btn-primary mt-4 min-h-[44px] rounded-full px-5 py-2 text-xs font-semibold"
                       >
                         Retry
                       </button>
                     </div>
                   ) : characters.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center rounded-2xl border border-white/[0.08] bg-white/[0.02] p-10 text-center">
+                    <div className="kuro-card-glass-rim flex flex-col items-center justify-center rounded-3xl p-10 text-center">
                       <User className="h-8 w-8 text-slate-500" />
                       <p className="mt-3 text-sm font-semibold text-white">
                         No matching characters found
@@ -553,7 +553,7 @@ export const AvatarGalleryModal: React.FC<AvatarGalleryModalProps> = ({
                           setSeriesId('all');
                           setCategory('ALL');
                         }}
-                        className="kuro-btn-glass mt-4 min-h-[40px] rounded-xl px-4.5 py-2 text-xs font-semibold"
+                        className="kuro-btn-glass mt-4 min-h-[44px] rounded-full px-5 py-2 text-xs font-semibold"
                       >
                         Reset Filters
                       </button>
@@ -577,13 +577,13 @@ export const AvatarGalleryModal: React.FC<AvatarGalleryModalProps> = ({
                                 });
                                 setSaveError(null);
                               }}
-                              className={`group relative flex flex-col overflow-hidden rounded-2xl border p-2 text-left transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${
+                              className={`kuro-card-glass-rim group relative flex flex-col overflow-hidden rounded-3xl p-2 text-left transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${
                                 isSelected
-                                  ? 'border-violet-400 bg-violet-600/20 ring-2 ring-violet-500/70'
-                                  : 'border-white/[0.08] bg-white/[0.03] hover:border-white/20 hover:bg-white/[0.06]'
+                                  ? '!border-violet-400 bg-violet-600/20 ring-2 ring-violet-500/70'
+                                  : ''
                               }`}
                             >
-                              <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-[#141726]">
+                              <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-[#10121e]">
                                 <CharacterPortraitImg
                                   src={ch.imageUrl}
                                   alt={ch.name}
@@ -592,13 +592,13 @@ export const AvatarGalleryModal: React.FC<AvatarGalleryModalProps> = ({
                                 {isSelected && (
                                   <span
                                     aria-label="Selected avatar"
-                                    className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-violet-600 text-white shadow-md"
+                                    className="kuro-btn-primary absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full text-white shadow-md"
                                   >
                                     <Check className="h-3.5 w-3.5" />
                                   </span>
                                 )}
                               </div>
-                              <div className="mt-2 min-w-0 px-0.5">
+                              <div className="mt-2 min-w-0 px-1">
                                 <p className="truncate text-xs font-semibold text-white">
                                   {ch.name}
                                 </p>
@@ -618,7 +618,7 @@ export const AvatarGalleryModal: React.FC<AvatarGalleryModalProps> = ({
                             type="button"
                             onClick={() => loadCharacters(page + 1, true)}
                             disabled={loadingMore}
-                            className="kuro-btn-glass inline-flex min-h-[42px] items-center gap-2 rounded-2xl px-5 py-2 text-xs font-semibold disabled:opacity-60"
+                            className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2 text-xs font-semibold disabled:opacity-60"
                           >
                             {loadingMore ? (
                               <>

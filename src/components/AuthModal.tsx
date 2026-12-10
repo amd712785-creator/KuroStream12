@@ -256,7 +256,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mandatory = false }) => {
               type="button"
               onClick={closeAuthModal}
               aria-label="Close sign in dialog"
-              className="kuro-btn-glass absolute right-4 top-4 z-20 flex h-11 w-11 items-center justify-center rounded-2xl text-slate-300 hover:text-white"
+              className="kuro-btn-glass absolute right-4 top-4 z-20 flex h-11 w-11 items-center justify-center rounded-full text-slate-300 hover:text-white"
             >
               <X className="h-4.5 w-4.5" />
             </button>
@@ -357,7 +357,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mandatory = false }) => {
 
           {/* Pending Email Verification State */}
           {firebaseEnabled && isPendingEmailVerification && user && (
-            <div className="kuro-auth-feedback-enter mt-6 rounded-2xl border border-amber-400/30 bg-amber-500/10 p-4 text-xs text-amber-100">
+            <div className="kuro-auth-feedback-enter kuro-card-glass-rim mt-6 rounded-3xl border-amber-400/30 bg-amber-500/10 p-4.5 text-xs text-amber-100">
               <p className="font-semibold text-amber-200">Email verification pending</p>
               <p className="mt-1 leading-relaxed text-amber-100/85">
                 Signed in as <span className="font-semibold text-white">{user.email}</span>. Open the
@@ -368,7 +368,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mandatory = false }) => {
                   type="button"
                   disabled={authLoading}
                   onClick={refreshEmailVerification}
-                  className="kuro-auth-cta inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl px-4 text-sm font-semibold disabled:opacity-60"
+                  className="kuro-auth-cta inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold disabled:opacity-60"
                 >
                   <RefreshCw className={`h-4 w-4 ${authLoading ? 'animate-spin' : ''}`} />
                   <span>I&apos;ve Verified — Continue</span>
@@ -378,7 +378,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mandatory = false }) => {
                     type="button"
                     disabled={authLoading}
                     onClick={resendVerificationEmail}
-                    className="kuro-btn-glass inline-flex min-h-[44px] items-center justify-center rounded-2xl px-3 text-xs font-semibold disabled:opacity-60"
+                    className="kuro-btn-glass inline-flex min-h-[44px] items-center justify-center rounded-full px-3 text-xs font-semibold disabled:opacity-60"
                   >
                     <span>Resend Email</span>
                   </button>
@@ -386,7 +386,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mandatory = false }) => {
                     type="button"
                     disabled={authLoading}
                     onClick={signOut}
-                    className="kuro-btn-glass inline-flex min-h-[44px] items-center justify-center rounded-2xl px-3 text-xs font-semibold text-slate-200"
+                    className="kuro-btn-glass inline-flex min-h-[44px] items-center justify-center rounded-full px-3 text-xs font-semibold text-slate-200"
                   >
                     <span>Sign Out</span>
                   </button>
@@ -400,13 +400,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mandatory = false }) => {
             <div className="mt-6 space-y-4">
               {/* iOS 26 Segmented Switcher */}
               <div
-                className="relative grid grid-cols-2 rounded-2xl border border-white/[0.1] bg-black/45 p-1 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)]"
+                className="kuro-segment-track relative grid grid-cols-2 rounded-full p-1"
                 role="tablist"
                 aria-label="Authentication mode"
               >
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-[12px] border border-violet-300/30 bg-gradient-to-r from-violet-600/90 via-purple-600/90 to-rose-600/80 shadow-[0_4px_16px_-4px_rgba(139,92,246,0.65)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  className="kuro-segment-active pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
                   style={{
                     transform:
                       authTab === 'signin'
@@ -420,7 +420,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mandatory = false }) => {
                   aria-selected={authTab === 'signin'}
                   disabled={authLoading}
                   onClick={() => handleTabSwitch('signin')}
-                  className={`relative z-10 min-h-[40px] rounded-[12px] text-xs sm:text-sm font-semibold transition-colors duration-200 whitespace-nowrap ${
+                  className={`relative z-10 min-h-[40px] rounded-full text-xs sm:text-sm font-semibold transition-colors duration-200 whitespace-nowrap ${
                     authTab === 'signin' ? 'text-white' : 'text-slate-400 hover:text-slate-200'
                   }`}
                 >
@@ -432,7 +432,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mandatory = false }) => {
                   aria-selected={authTab === 'register'}
                   disabled={authLoading}
                   onClick={() => handleTabSwitch('register')}
-                  className={`relative z-10 min-h-[40px] rounded-[12px] text-xs sm:text-sm font-semibold transition-colors duration-200 whitespace-nowrap ${
+                  className={`relative z-10 min-h-[40px] rounded-full text-xs sm:text-sm font-semibold transition-colors duration-200 whitespace-nowrap ${
                     authTab === 'register' ? 'text-white' : 'text-slate-400 hover:text-slate-200'
                   }`}
                 >
@@ -499,7 +499,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mandatory = false }) => {
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-1.5 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-xl text-slate-400 transition-colors hover:text-white"
+                    className="absolute right-1.5 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-white"
                   >
                     {showPassword ? (
                       <EyeOff className="h-4.5 w-4.5" />
@@ -515,7 +515,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mandatory = false }) => {
                       type="button"
                       disabled={authLoading}
                       onClick={handleResetClick}
-                      className="inline-flex min-h-[36px] items-center rounded-lg px-1 text-xs font-medium text-violet-300 transition-colors hover:text-violet-200 disabled:opacity-50"
+                      className="inline-flex min-h-[40px] items-center rounded-full px-2 text-xs font-medium text-violet-300 transition-colors hover:text-violet-200 disabled:opacity-50"
                     >
                       {authLoading && pendingAction === 'reset'
                         ? 'Sending reset link...'
@@ -532,7 +532,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mandatory = false }) => {
                 <button
                   type="submit"
                   disabled={authLoading}
-                  className="kuro-auth-cta relative flex min-h-[50px] w-full items-center justify-center gap-2.5 overflow-hidden rounded-2xl px-5 py-3 text-sm font-semibold tracking-wide disabled:opacity-65"
+                  className="kuro-auth-cta relative flex min-h-[50px] w-full items-center justify-center gap-2.5 overflow-hidden rounded-full px-5 py-3 text-sm font-semibold tracking-wide disabled:opacity-65"
                 >
                   {!reducedMotion && !authLoading && (
                     <span
@@ -567,7 +567,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mandatory = false }) => {
                 type="button"
                 disabled={authLoading}
                 onClick={handleGoogleClick}
-                className="kuro-auth-google-btn flex min-h-[50px] w-full items-center justify-center gap-3 rounded-2xl px-5 py-3 text-sm font-semibold disabled:opacity-65"
+                className="kuro-auth-google-btn flex min-h-[50px] w-full items-center justify-center gap-3 rounded-full px-5 py-3 text-sm font-semibold disabled:opacity-65"
               >
                 {authLoading && pendingAction === 'google' ? (
                   <Loader2 className="h-5 w-5 animate-spin text-violet-600" />

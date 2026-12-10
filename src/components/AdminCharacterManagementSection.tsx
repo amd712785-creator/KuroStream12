@@ -27,6 +27,8 @@ export const AdminCharacterManagementSection: React.FC = () => {
   const [isCreating, setIsCreating] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ type: 'error' | 'success'; text: string } | null>(null);
 
   // Form states
   const [formName, setFormName] = useState('');
@@ -78,6 +80,7 @@ export const AdminCharacterManagementSection: React.FC = () => {
   }, []);
 
   const openCreateModal = () => {
+    setFeedback(null);
     setEditingChar(null);
     setFormName('');
     setFormNativeName('');
@@ -92,6 +95,7 @@ export const AdminCharacterManagementSection: React.FC = () => {
   };
 
   const openEditModal = (ch: CharacterProfile) => {
+    setFeedback(null);
     setEditingChar(ch);
     setFormName(ch.name);
     setFormNativeName(ch.nativeName || '');
@@ -109,6 +113,7 @@ export const AdminCharacterManagementSection: React.FC = () => {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploadingImage(true);
+    setFeedback(null);
     try {
       const kind = isBanner ? 'character_banner' : 'character_portrait';
       const uploadResult = await uploadUserProfileMedia(file, kind);
@@ -118,7 +123,10 @@ export const AdminCharacterManagementSection: React.FC = () => {
         setFormImageUrl(uploadResult.imageUrl);
       }
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to upload image.');
+      setFeedback({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Failed to upload image.',
+      });
     } finally {
       setUploadingImage(false);
     }
@@ -127,10 +135,14 @@ export const AdminCharacterManagementSection: React.FC = () => {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formName.trim() || !formImageUrl.trim()) {
-      alert('Character Name and Portrait Image URL are required.');
+      setFeedback({
+        type: 'error',
+        text: 'Character Name and Portrait Image URL are required.',
+      });
       return;
     }
     setSaving(true);
+    setFeedback(null);
     try {
       await saveAdminCharacter(
         editingChar?.customId || null,
@@ -148,9 +160,16 @@ export const AdminCharacterManagementSection: React.FC = () => {
         user?.uid || 'admin'
       );
       setIsCreating(false);
+      setFeedback({
+        type: 'success',
+        text: editingChar ? 'Character updated successfully.' : 'Character created successfully.',
+      });
       await loadCharacters();
     } catch (err) {
-      alert(formatFirestoreUiError(err, 'Failed to save character.'));
+      setFeedback({
+        type: 'error',
+        text: formatFirestoreUiError(err, 'Failed to save character.'),
+      });
     } finally {
       setSaving(false);
     }
@@ -158,54 +177,86 @@ export const AdminCharacterManagementSection: React.FC = () => {
 
   const handleDelete = async (customId?: string | null) => {
     if (!customId) return;
-    if (!window.confirm('Are you sure you want to delete this character?')) return;
+    setFeedback(null);
     try {
       await deleteAdminCharacter(customId);
+      setConfirmDeleteId(null);
+      setFeedback({ type: 'success', text: 'Character removed from database.' });
       await loadCharacters();
     } catch (err) {
-      alert(formatFirestoreUiError(err, 'Failed to delete character.'));
+      setFeedback({
+        type: 'error',
+        text: formatFirestoreUiError(err, 'Failed to delete character.'),
+      });
     }
   };
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-base font-bold text-white">Character Database Management</h3>
+          <h3 className="font-display text-lg font-bold text-white text-balance">Character Database Management</h3>
           <p className="text-xs text-slate-400">Add, edit, and feature characters in Firebase.</p>
         </div>
         <button
           type="button"
           onClick={openCreateModal}
-          className="kuro-btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold text-white"
+          className="kuro-btn-primary inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-full px-5 py-2 text-xs font-semibold text-white"
         >
           <Plus className="h-4 w-4" />
           <span>Add Character</span>
         </button>
       </div>
 
+      {feedback && (
+        <div
+          className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs font-semibold ${
+            feedback.type === 'error'
+              ? 'border-rose-500/35 bg-rose-950/30 text-rose-200'
+              : 'border-emerald-500/35 bg-emerald-950/30 text-emerald-200'
+          }`}
+        >
+          <span>{feedback.text}</span>
+          <button
+            type="button"
+            onClick={() => setFeedback(null)}
+            className="kuro-btn-glass rounded-full px-3 py-1 text-[11px] text-white/80 hover:text-white"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
       {loading ? (
-        <div className="flex justify-center py-12">
-          <Loader2 className="h-8 w-8 animate-spin text-violet-400" />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, idx) => (
+            <div key={idx} className="kuro-card-glass-rim rounded-3xl p-4 flex gap-4 items-center">
+              <div className="kuro-skeleton h-16 w-14 rounded-2xl shrink-0" />
+              <div className="flex-1 space-y-2">
+                <div className="kuro-skeleton h-4 w-2/3 rounded-full" />
+                <div className="kuro-skeleton h-3 w-1/2 rounded-full" />
+              </div>
+            </div>
+          ))}
         </div>
       ) : characters.length === 0 ? (
-        <div className="kuro-glass rounded-3xl p-8 text-center text-slate-400 text-sm">
+        <div className="kuro-liquid-glass rounded-[28px] p-8 text-center text-slate-400 text-sm">
           No custom characters added yet. Click &ldquo;Add Character&rdquo; to create one.
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {characters.map((ch) => (
-            <div key={ch.key} className="kuro-glass rounded-2xl p-4 flex gap-4 items-center">
+            <div key={ch.key} className="kuro-card-glass-rim rounded-3xl p-4 flex gap-4 items-center">
               <AnimeImage
                 src={ch.imageUrl}
                 alt={ch.name}
-                className="h-16 w-14 rounded-xl object-cover shrink-0"
+                className="h-16 w-14 rounded-2xl object-cover shrink-0 border border-white/[0.1]"
               />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <p className="truncate text-sm font-bold text-white">{ch.name}</p>
                   {ch.featured && (
-                    <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
+                    <span className="kuro-liquid-pill rounded-full border-amber-400/35 bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-300 shrink-0">
                       Featured
                     </span>
                   )}
@@ -213,23 +264,42 @@ export const AdminCharacterManagementSection: React.FC = () => {
                 <p className="truncate text-xs text-slate-400">
                   {[ch.animeTitle, ch.role].filter(Boolean).join(' · ')}
                 </p>
-                <div className="mt-2 flex items-center gap-2">
+                <div className="mt-2.5 flex flex-wrap items-center gap-2">
                   <button
                     type="button"
                     onClick={() => openEditModal(ch)}
-                    className="kuro-btn-glass inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium text-violet-300"
+                    className="kuro-btn-glass inline-flex min-h-[36px] shrink-0 whitespace-nowrap items-center gap-1 rounded-full px-3 py-1 text-xs font-medium text-purple-200"
                   >
                     <Edit className="h-3.5 w-3.5" />
                     <span>Edit</span>
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(ch.customId)}
-                    aria-label="Delete character"
-                    className="kuro-btn-glass inline-flex items-center justify-center rounded-lg p-1 text-rose-300 hover:text-rose-200"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
+                  {confirmDeleteId === ch.customId ? (
+                    <div className="inline-flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => void handleDelete(ch.customId)}
+                        className="inline-flex min-h-[36px] shrink-0 whitespace-nowrap items-center rounded-full border border-rose-500/40 bg-rose-500/20 px-3 py-1 text-[11px] font-semibold text-rose-200 hover:bg-rose-500/30"
+                      >
+                        Confirm
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(null)}
+                        className="kuro-btn-glass inline-flex min-h-[36px] shrink-0 whitespace-nowrap items-center rounded-full px-3 py-1 text-[11px] text-slate-300"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => ch.customId && setConfirmDeleteId(ch.customId)}
+                      aria-label="Delete character"
+                      className="kuro-btn-glass inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full p-1.5 text-rose-300 hover:text-rose-200"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
@@ -240,52 +310,58 @@ export const AdminCharacterManagementSection: React.FC = () => {
       {/* Create / Edit Modal */}
       {isCreating && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
-          <div className="kuro-glass max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl p-6 sm:p-8 space-y-6">
-            <h3 className="text-lg font-bold text-white">
+          <div className="kuro-liquid-sheet max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-[28px] p-6 sm:p-8 space-y-6">
+            <h3 className="font-display text-lg font-bold text-white text-balance">
               {editingChar ? 'Edit Character' : 'Add New Character'}
             </h3>
 
+            {feedback?.type === 'error' && (
+              <div className="rounded-2xl border border-rose-500/35 bg-rose-950/35 px-3.5 py-2.5 text-xs font-medium text-rose-200">
+                {feedback.text}
+              </div>
+            )}
+
             <form onSubmit={handleSave} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Character Name *</label>
+                <label className="block text-xs font-semibold text-slate-300 mb-1.5">Character Name *</label>
                 <input
                   type="text"
                   required
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
                   placeholder="e.g. Sung Jin-Woo"
-                  className="h-10 w-full rounded-xl border border-white/[0.1] bg-[#07080d] px-3 text-sm text-white focus:border-violet-500 focus:outline-none"
+                  className="kuro-liquid-input h-11 w-full rounded-2xl px-3.5 text-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Japanese / Native Name</label>
+                <label className="block text-xs font-semibold text-slate-300 mb-1.5">Japanese / Native Name</label>
                 <input
                   type="text"
                   value={formNativeName}
                   onChange={(e) => setFormNativeName(e.target.value)}
                   placeholder="e.g. 成振宇"
-                  className="h-10 w-full rounded-xl border border-white/[0.1] bg-[#07080d] px-3 text-sm text-white focus:border-violet-500 focus:outline-none"
+                  className="kuro-liquid-input h-11 w-full rounded-2xl px-3.5 text-sm"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">Anime Title</label>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">Anime Title</label>
                   <input
                     type="text"
                     value={formAnimeTitle}
                     onChange={(e) => setFormAnimeTitle(e.target.value)}
                     placeholder="e.g. Solo Leveling"
-                    className="h-10 w-full rounded-xl border border-white/[0.1] bg-[#07080d] px-3 text-sm text-white focus:border-violet-500 focus:outline-none"
+                    className="kuro-liquid-input h-11 w-full rounded-2xl px-3.5 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">Character Role</label>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">Character Role</label>
                   <select
                     value={formRole}
                     onChange={(e) => setFormRole(e.target.value as CharacterRole)}
-                    className="h-10 w-full rounded-xl border border-white/[0.1] bg-[#07080d] px-3 text-sm text-white focus:border-violet-500 focus:outline-none"
+                    className="kuro-liquid-input h-11 w-full rounded-2xl px-3.5 text-sm"
                   >
                     <option value="Main">Main</option>
                     <option value="Supporting">Supporting</option>
@@ -296,7 +372,7 @@ export const AdminCharacterManagementSection: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Portrait Image URL *</label>
+                <label className="block text-xs font-semibold text-slate-300 mb-1.5">Portrait Image URL *</label>
                 <div className="flex gap-2">
                   <input
                     type="url"
@@ -304,9 +380,9 @@ export const AdminCharacterManagementSection: React.FC = () => {
                     value={formImageUrl}
                     onChange={(e) => setFormImageUrl(e.target.value)}
                     placeholder="https://..."
-                    className="h-10 flex-1 rounded-xl border border-white/[0.1] bg-[#07080d] px-3 text-sm text-white focus:border-violet-500 focus:outline-none"
+                    className="kuro-liquid-input h-11 flex-1 rounded-2xl px-3.5 text-sm"
                   />
-                  <label className="kuro-btn-glass inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-slate-200">
+                  <label className="kuro-btn-glass inline-flex min-h-[44px] shrink-0 whitespace-nowrap cursor-pointer items-center gap-1.5 rounded-full px-4 text-xs font-semibold text-slate-200">
                     <ImageIcon className="h-4 w-4" />
                     <span>{uploadingImage ? 'Uploading...' : 'Upload'}</span>
                     <input type="file" accept="image/*" onChange={(e) => handleImageUpload(e, false)} className="hidden" />
@@ -315,16 +391,16 @@ export const AdminCharacterManagementSection: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Banner Image URL</label>
+                <label className="block text-xs font-semibold text-slate-300 mb-1.5">Banner Image URL</label>
                 <div className="flex gap-2">
                   <input
                     type="url"
                     value={formBannerUrl}
                     onChange={(e) => setFormBannerUrl(e.target.value)}
                     placeholder="https://..."
-                    className="h-10 flex-1 rounded-xl border border-white/[0.1] bg-[#07080d] px-3 text-sm text-white focus:border-violet-500 focus:outline-none"
+                    className="kuro-liquid-input h-11 flex-1 rounded-2xl px-3.5 text-sm"
                   />
-                  <label className="kuro-btn-glass inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-slate-200">
+                  <label className="kuro-btn-glass inline-flex min-h-[44px] shrink-0 whitespace-nowrap cursor-pointer items-center gap-1.5 rounded-full px-4 text-xs font-semibold text-slate-200">
                     <ImageIcon className="h-4 w-4" />
                     <span>Upload</span>
                     <input type="file" accept="image/*" onChange={(e) => handleImageUpload(e, true)} className="hidden" />
@@ -333,23 +409,23 @@ export const AdminCharacterManagementSection: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Biography</label>
+                <label className="block text-xs font-semibold text-slate-300 mb-1.5">Biography</label>
                 <textarea
                   rows={4}
                   value={formDescription}
                   onChange={(e) => setFormDescription(e.target.value)}
                   placeholder="Character biography and backstory..."
-                  className="w-full rounded-xl border border-white/[0.1] bg-[#07080d] p-3 text-sm text-white focus:border-violet-500 focus:outline-none"
+                  className="kuro-liquid-input w-full rounded-2xl p-3.5 text-sm"
                 />
               </div>
 
-              <div className="flex items-center gap-6 pt-2">
+              <div className="flex flex-wrap items-center gap-6 pt-2">
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={formVisible}
                     onChange={(e) => setFormVisible(e.target.checked)}
-                    className="rounded border-white/20 bg-black text-violet-600 focus:ring-0"
+                    className="h-4 w-4 rounded border-white/20 bg-black accent-purple-500 focus:ring-0"
                   />
                   <span className="text-xs font-medium text-slate-200">Visible in Database</span>
                 </label>
@@ -358,24 +434,24 @@ export const AdminCharacterManagementSection: React.FC = () => {
                     type="checkbox"
                     checked={formFeatured}
                     onChange={(e) => setFormFeatured(e.target.checked)}
-                    className="rounded border-white/20 bg-black text-violet-600 focus:ring-0"
+                    className="h-4 w-4 rounded border-white/20 bg-black accent-purple-500 focus:ring-0"
                   />
                   <span className="text-xs font-medium text-slate-200">Feature on Home Page</span>
                 </label>
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-4">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-white/[0.08]">
                 <button
                   type="button"
                   onClick={() => setIsCreating(false)}
-                  className="kuro-btn-glass rounded-xl px-4 py-2.5 text-xs font-semibold text-slate-300"
+                  className="kuro-btn-glass min-h-[44px] shrink-0 whitespace-nowrap rounded-full px-5 py-2 text-xs font-semibold text-slate-300"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="kuro-btn-primary inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-semibold text-white disabled:opacity-60"
+                  className="kuro-btn-primary inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-full px-6 py-2 text-xs font-semibold text-white disabled:opacity-60"
                 >
                   {saving && <Loader2 className="h-4 w-4 animate-spin text-white" />}
                   <span>Save Character</span>

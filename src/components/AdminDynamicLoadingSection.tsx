@@ -15,6 +15,7 @@ export const AdminDynamicLoadingSection: React.FC = () => {
   const [config, setConfig] = useState<DynamicLoadingConfig>(DEFAULT_DYNAMIC_LOADING_CONFIG);
   const [saving, setSaving] = useState(false);
   const [savedToast, setSavedToast] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [previewStyle, setPreviewStyle] = useState<DynamicLoadingStyleId | null>(null);
 
   useEffect(() => {
@@ -26,12 +27,13 @@ export const AdminDynamicLoadingSection: React.FC = () => {
 
   const handleSave = async (patch: Partial<DynamicLoadingConfig>) => {
     setSaving(true);
+    setErrorMsg(null);
     try {
       await saveDynamicLoadingConfigInFirestore(patch, user?.uid || 'admin');
       setSavedToast(true);
       window.setTimeout(() => setSavedToast(false), 2500);
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to save loading configuration.');
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to save loading configuration.');
     } finally {
       setSaving(false);
     }
@@ -52,23 +54,24 @@ export const AdminDynamicLoadingSection: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-base font-bold text-white">Dynamic Loading Themes Management</h3>
+        <h3 className="font-display text-lg font-bold text-white text-balance">Dynamic Loading Themes Management</h3>
         <p className="text-xs text-slate-400">
           Configure default loading themes, animation duration, and enabled styles across KuroStream.
         </p>
       </div>
 
-      <div className="kuro-glass rounded-3xl p-6 space-y-6">
+      <div className="kuro-liquid-glass rounded-[28px] p-5 sm:p-6 space-y-6">
         {/* Global Enable Toggle */}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h4 className="text-sm font-bold text-white">Global Dynamic Loading</h4>
+            <h4 className="font-display text-sm font-bold text-white">Global Dynamic Loading</h4>
             <p className="text-xs text-slate-400">Enable anime artwork-based loading themes globally.</p>
           </div>
           <button
             type="button"
+            disabled={saving}
             onClick={() => handleSave({ globalEnabled: !config.globalEnabled })}
-            className={`rounded-xl px-4 py-2 text-xs font-semibold ${
+            className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-full px-5 py-2 text-xs font-semibold ${
               config.globalEnabled ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-300'
             }`}
           >
@@ -78,42 +81,52 @@ export const AdminDynamicLoadingSection: React.FC = () => {
 
         {/* Default Theme Selector */}
         <div className="border-t border-white/[0.08] pt-5 space-y-3">
-          <h4 className="text-sm font-bold text-white">Default Loading Theme Style</h4>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <h4 className="font-display text-sm font-bold text-white">Default Loading Theme Style</h4>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
             {LOADING_STYLE_DEFINITIONS.map((style) => {
               const isDefault = config.defaultStyle === style.id;
               const isEnabled = config.enabledStyles.includes(style.id);
               return (
                 <div
                   key={style.id}
-                  className={`rounded-2xl border p-4 space-y-2 transition-all ${
-                    isDefault
-                      ? 'border-violet-500 bg-violet-600/15'
-                      : 'border-white/[0.08] bg-white/[0.03]'
+                  className={`kuro-card-glass-rim rounded-3xl p-4 space-y-3 transition-all ${
+                    isDefault ? 'kuro-glow-border' : ''
                   }`}
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-bold text-white">{style.name}</span>
-                    {isDefault && (
-                      <span className="rounded-full bg-violet-500 px-2 py-0.5 text-[10px] font-bold text-white">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-display text-sm font-bold text-white truncate">{style.name}</span>
+                    {isDefault ? (
+                      <span className="kuro-liquid-pill rounded-full border-purple-400/40 bg-purple-500/20 px-2.5 py-0.5 text-[10px] font-bold text-purple-200 shrink-0">
                         Default
                       </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => toggleStyleEnabled(style.id)}
+                        className={`kuro-liquid-pill rounded-full px-2.5 py-0.5 text-[10px] font-semibold transition-colors shrink-0 ${
+                          isEnabled
+                            ? 'border-emerald-400/30 bg-emerald-500/15 text-emerald-200'
+                            : 'text-slate-400'
+                        }`}
+                      >
+                        {isEnabled ? 'Active' : 'Disabled'}
+                      </button>
                     )}
                   </div>
                   <p className="text-xs text-slate-300 line-clamp-2">{style.tagline}</p>
-                  <div className="flex items-center justify-between pt-2">
+                  <div className="flex items-center justify-between gap-2 pt-2">
                     <button
                       type="button"
                       onClick={() => handleSave({ defaultStyle: style.id })}
-                      disabled={!isEnabled}
-                      className="kuro-btn-glass rounded-xl px-3 py-1.5 text-xs font-semibold disabled:opacity-40"
+                      disabled={!isEnabled || saving}
+                      className="kuro-btn-glass min-h-[38px] shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold disabled:opacity-40"
                     >
                       {isDefault ? 'Current Default' : 'Set as Default'}
                     </button>
                     <button
                       type="button"
                       onClick={() => setPreviewStyle(style.id)}
-                      className="kuro-btn-glass inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold text-violet-200"
+                      className="kuro-btn-glass inline-flex min-h-[38px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-purple-200"
                     >
                       <Play className="h-3.5 w-3.5" />
                       <span>Preview</span>
@@ -129,10 +142,10 @@ export const AdminDynamicLoadingSection: React.FC = () => {
         <div className="border-t border-white/[0.08] pt-5 space-y-3">
           <div className="flex items-center justify-between">
             <div>
-              <h4 className="text-sm font-bold text-white">Animation Duration</h4>
+              <h4 className="font-display text-sm font-bold text-white">Animation Duration</h4>
               <p className="text-xs text-slate-400">Minimum loading screen display duration.</p>
             </div>
-            <span className="text-xs font-bold text-violet-300 tabular-nums">
+            <span className="kuro-liquid-pill rounded-full px-3 py-1 text-xs font-bold text-purple-300 tabular-nums">
               {config.durationMs}ms
             </span>
           </div>
@@ -145,9 +158,15 @@ export const AdminDynamicLoadingSection: React.FC = () => {
             onChange={(e) => setConfig((prev) => ({ ...prev, durationMs: Number(e.target.value) }))}
             onMouseUp={(e) => handleSave({ durationMs: Number((e.target as HTMLInputElement).value) })}
             onTouchEnd={(e) => handleSave({ durationMs: Number((e.target as HTMLInputElement).value) })}
-            className="w-full accent-violet-500"
+            className="w-full accent-purple-500"
           />
         </div>
+
+        {errorMsg && (
+          <p className="rounded-2xl border border-rose-500/35 bg-rose-950/30 px-3.5 py-2.5 text-xs font-semibold text-rose-200">
+            {errorMsg}
+          </p>
+        )}
 
         {savedToast && (
           <p className="text-xs font-semibold text-emerald-400">
@@ -158,8 +177,8 @@ export const AdminDynamicLoadingSection: React.FC = () => {
 
       {/* Preview Modal */}
       {previewStyle && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4">
-          <div className="relative h-[480px] w-full max-w-lg overflow-hidden rounded-3xl border border-white/[0.2]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
+          <div className="kuro-liquid-sheet relative h-[480px] w-full max-w-lg overflow-hidden rounded-[28px]">
             <DynamicLoadingScreen
               mode="embedded"
               styleOverride={previewStyle}
@@ -171,7 +190,7 @@ export const AdminDynamicLoadingSection: React.FC = () => {
             <button
               type="button"
               onClick={() => setPreviewStyle(null)}
-              className="absolute top-4 right-4 z-40 rounded-full bg-black/70 px-4 py-2 text-xs font-bold text-white backdrop-blur-md"
+              className="kuro-btn-glass absolute top-4 right-4 z-40 min-h-[40px] shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-xs font-bold text-white"
             >
               Close Preview
             </button>

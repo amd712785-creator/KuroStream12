@@ -402,16 +402,16 @@ export const ProfileEditPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#07080d] text-slate-100 pb-24">
+    <div className="min-h-screen bg-[var(--theme-bg,#020205)] text-slate-100 pb-24">
       {/* 1. Large Customizable Banner with Live Preview */}
-      <div className="relative h-56 sm:h-72 lg:h-80 w-full overflow-hidden bg-[#121422]">
+      <div className="relative h-56 sm:h-72 lg:h-80 w-full overflow-hidden bg-[#080910]">
         <OptimizedBannerImage
           src={selectedBannerUrl}
           alt="Profile Banner Live Preview"
           priority
           className="h-full w-full object-cover filter brightness-95 transition-all duration-300"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#07080d] via-black/40 to-black/20 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#020205] via-black/45 to-black/20 pointer-events-none" />
 
         {/* Top Header Controls */}
         <div
@@ -422,7 +422,7 @@ export const ProfileEditPage: React.FC = () => {
             type="button"
             onClick={() => navigate('/profile')}
             aria-label="Back to profile"
-            className="kuro-btn-glass flex h-11 w-11 items-center justify-center rounded-2xl text-white backdrop-blur-2xl transition-transform hover:scale-105 active:scale-95"
+            className="kuro-btn-glass flex h-11 w-11 items-center justify-center rounded-full text-white transition-transform hover:scale-105 active:scale-95"
           >
             <ArrowLeft className="h-5 w-5" />
           </button>
@@ -431,8 +431,8 @@ export const ProfileEditPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setActiveTab('banners')}
-              className={`kuro-btn-glass inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-semibold backdrop-blur-2xl transition-all ${
-                activeTab === 'banners' ? 'border-violet-400/80 bg-violet-600/30 text-white' : 'text-slate-200'
+              className={`inline-flex min-h-[42px] items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-all ${
+                activeTab === 'banners' ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-200'
               }`}
             >
               <ImageIcon className="h-4 w-4 text-violet-300" />
@@ -441,8 +441,8 @@ export const ProfileEditPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setActiveTab('avatars')}
-              className={`kuro-btn-glass inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-semibold backdrop-blur-2xl transition-all ${
-                activeTab === 'avatars' ? 'border-violet-400/80 bg-violet-600/30 text-white' : 'text-slate-200'
+              className={`inline-flex min-h-[42px] items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-all ${
+                activeTab === 'avatars' ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-200'
               }`}
             >
               <Camera className="h-4 w-4 text-fuchsia-300" />
@@ -455,9 +455,9 @@ export const ProfileEditPage: React.FC = () => {
       {/* Profile Info Header overlapping Banner */}
       <div className="mx-auto max-w-5xl px-4 sm:px-6">
         <div className="relative -mt-20 sm:-mt-24 flex flex-col items-center text-center">
-          {/* Avatar with glowing purple neon border */}
+          {/* Avatar with glowing purple/pink neon border */}
           <div className="relative group">
-            <div className="relative h-32 w-32 sm:h-40 sm:w-40 overflow-hidden rounded-full border-4 border-violet-500 bg-[#121422] shadow-[0_0_35px_rgba(168,85,247,0.75)] ring-4 ring-violet-500/25 transition-transform duration-200 group-hover:scale-105">
+            <div className="relative h-32 w-32 sm:h-40 sm:w-40 overflow-hidden rounded-full border-4 border-purple-500 bg-[#080910] shadow-[0_0_38px_rgba(168,85,247,0.68),0_0_24px_rgba(236,72,153,0.3)] ring-4 ring-purple-500/20 transition-transform duration-200 group-hover:scale-105">
               <AnimeImage
                 src={selectedPhotoUrl}
                 alt={displayNameInput}
@@ -469,7 +469,7 @@ export const ProfileEditPage: React.FC = () => {
               type="button"
               onClick={() => setActiveTab('avatars')}
               aria-label="Change Avatar"
-              className="absolute bottom-1 right-1 flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#07080d] bg-violet-600 text-white shadow-lg transition-transform hover:scale-110 active:scale-95"
+              className="absolute bottom-1 right-1 flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#020205] bg-gradient-to-br from-purple-600 to-pink-600 text-white shadow-lg transition-transform hover:scale-110 active:scale-95"
             >
               <Camera className="h-5 w-5" />
             </button>
@@ -488,7 +488,7 @@ export const ProfileEditPage: React.FC = () => {
                     if (saveError) setSaveError(null);
                   }}
                   placeholder="Enter display name (2-60 chars)"
-                  className="h-11 flex-1 rounded-xl border border-violet-500/60 bg-[#10121c] px-4 text-center text-base font-bold text-white focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  className="kuro-liquid-input h-11 flex-1 rounded-full px-4 text-center text-base font-bold text-white"
                   autoFocus
                 />
                 <button
@@ -502,20 +502,20 @@ export const ProfileEditPage: React.FC = () => {
                     setDisplayNameInput(trimmed);
                     setIsEditingName(false);
                   }}
-                  className="kuro-btn-primary h-11 rounded-xl px-4 text-xs font-semibold"
+                  className="kuro-btn-primary h-11 rounded-full px-5 text-xs font-semibold"
                 >
                   Done
                 </button>
               </div>
             ) : (
               <div className="flex items-center gap-2.5">
-                <h1 className="text-xl sm:text-2xl font-black text-white">
+                <h1 className="font-display text-xl sm:text-2xl font-black text-white">
                   {displayNameInput || 'Unnamed User'}
                 </h1>
                 <button
                   type="button"
                   onClick={() => setIsEditingName(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.1] bg-white/[0.08] px-2.5 py-1 text-xs font-semibold text-violet-300 hover:bg-white/[0.14] transition-colors"
+                  className="kuro-btn-glass inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-violet-300"
                 >
                   <Edit3 className="h-3 w-3" />
                   <span>Edit Name</span>
@@ -523,16 +523,16 @@ export const ProfileEditPage: React.FC = () => {
               </div>
             )}
             <p className="text-xs text-slate-400">
-              {user?.email || 'Guest Profile'} ·{' '}
+              {user?.email || 'Guest Profile'}
               {isAdmin && (
-                <span className="font-semibold text-violet-400">Administrator (All Customizations Unlocked)</span>
+                <span className="ml-1.5 font-semibold text-violet-400">· Administrator (All Customizations Unlocked)</span>
               )}
             </p>
           </div>
         </div>
 
         {/* Action Save Bar */}
-        <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-white/[0.1] bg-[#10121d]/90 p-4 backdrop-blur-xl shadow-xl">
+        <div className="kuro-liquid-sheet mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-3xl p-4 sm:p-5">
           <div className="text-xs text-slate-300 w-full sm:w-auto">
             {saveSuccess ? (
               <span className="font-semibold text-emerald-400 flex items-center gap-1.5">
@@ -542,7 +542,7 @@ export const ProfileEditPage: React.FC = () => {
               <span className="font-semibold text-rose-400">{saveError}</span>
             ) : saving && uploadStageLabel ? (
               <div className="space-y-1.5">
-                <span className="font-semibold text-violet-300 flex items-center gap-1.5">
+                <span className="font-semibold text-violet-300 flex items-center gap-1.5 tabular-nums">
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   {uploadStageLabel} {uploadProgress !== null ? `(${uploadProgress}%)` : ''}
                 </span>
@@ -576,7 +576,7 @@ export const ProfileEditPage: React.FC = () => {
               type="button"
               onClick={() => navigate('/profile')}
               disabled={saving}
-              className="kuro-btn-glass rounded-xl px-4 py-2 text-xs font-semibold"
+              className="kuro-btn-glass min-h-[42px] rounded-full px-5 py-2 text-xs font-semibold"
             >
               Cancel
             </button>
@@ -584,7 +584,7 @@ export const ProfileEditPage: React.FC = () => {
               type="button"
               onClick={handleSaveAll}
               disabled={saving}
-              className="kuro-btn-primary inline-flex min-h-[42px] items-center gap-2 rounded-xl px-6 py-2 text-xs sm:text-sm font-bold shadow-[0_0_20px_rgba(168,85,247,0.5)] transition-transform hover:scale-[1.02] active:scale-95 disabled:opacity-60"
+              className="kuro-btn-primary inline-flex min-h-[42px] items-center gap-2 rounded-full px-6 py-2 text-xs sm:text-sm font-bold disabled:opacity-60"
             >
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
               <span>
@@ -601,29 +601,29 @@ export const ProfileEditPage: React.FC = () => {
         {/* Tabs: Banners / Avatars */}
         <div className="mt-8 space-y-6">
           <div className="flex justify-center">
-            <div className="kuro-segment-track inline-flex rounded-2xl p-1 gap-1 border border-white/[0.08] bg-black/40 backdrop-blur-xl">
+            <div className="kuro-segment-track inline-flex rounded-full p-1 gap-1">
               <button
                 type="button"
                 onClick={() => setActiveTab('banners')}
-                className={`flex items-center gap-2 rounded-xl px-7 py-3 text-xs sm:text-sm font-bold transition-all ${
+                className={`flex items-center gap-2 rounded-full px-7 py-3 text-xs sm:text-sm font-bold transition-all ${
                   activeTab === 'banners'
-                    ? 'kuro-segment-active shadow-[0_0_20px_rgba(168,85,247,0.4)] text-white'
-                    : 'kuro-segment-idle text-slate-400 hover:text-white'
+                    ? 'kuro-segment-active text-white'
+                    : 'kuro-segment-idle'
                 }`}
               >
-                <ImageIcon className="h-4 w-4 text-violet-400" />
-                <span>Anime Banners ({banners.length})</span>
+                <ImageIcon className="h-4 w-4 text-violet-300" />
+                <span className="tabular-nums">Anime Banners ({banners.length})</span>
               </button>
               <button
                 type="button"
                 onClick={() => setActiveTab('avatars')}
-                className={`flex items-center gap-2 rounded-xl px-7 py-3 text-xs sm:text-sm font-bold transition-all ${
+                className={`flex items-center gap-2 rounded-full px-7 py-3 text-xs sm:text-sm font-bold transition-all ${
                   activeTab === 'avatars'
-                    ? 'kuro-segment-active shadow-[0_0_20px_rgba(168,85,247,0.4)] text-white'
-                    : 'kuro-segment-idle text-slate-400 hover:text-white'
+                    ? 'kuro-segment-active text-white'
+                    : 'kuro-segment-idle'
                 }`}
               >
-                <User className="h-4 w-4 text-fuchsia-400" />
+                <User className="h-4 w-4 text-fuchsia-300" />
                 <span>Anime Avatars</span>
               </button>
             </div>
@@ -636,7 +636,7 @@ export const ProfileEditPage: React.FC = () => {
               <div className="space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                    <h2 className="font-display text-base sm:text-lg font-bold text-white flex items-center gap-2">
                       <Sparkles className="h-4 w-4 text-violet-400" />
                       <span>Anime Banner Gallery</span>
                     </h2>
@@ -646,13 +646,13 @@ export const ProfileEditPage: React.FC = () => {
                   </div>
 
                   <div className="relative w-full sm:w-64">
-                    <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                    <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
                     <input
                       type="search"
                       value={bannerSearchQuery}
                       onChange={(e) => setBannerSearchQuery(e.target.value)}
                       placeholder="Search anime banners..."
-                      className="h-9 w-full rounded-xl border border-white/[0.1] bg-[#10121d] pl-9 pr-3 text-xs text-white placeholder:text-slate-500 focus:border-violet-500 focus:outline-none"
+                      className="kuro-liquid-input h-10 w-full rounded-full pl-9 pr-3.5 text-xs text-white"
                     />
                   </div>
                 </div>
@@ -663,14 +663,14 @@ export const ProfileEditPage: React.FC = () => {
                     type="button"
                     onClick={() => scrollCategories('left')}
                     aria-label="Scroll categories left"
-                    className="hidden sm:flex z-10 mr-1 h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/[0.08] bg-[#10121d] text-slate-300 hover:text-white hover:bg-white/[0.08] transition-colors"
+                    className="kuro-btn-glass hidden sm:flex z-10 mr-1.5 h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-300"
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </button>
 
                   <div
                     ref={categoryScrollRef}
-                    className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none scroll-smooth flex-1"
+                    className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar scroll-smooth flex-1"
                   >
                     {BANNER_CATEGORIES.map((cat) => {
                       const isSelected = selectedBannerCategory === cat;
@@ -679,10 +679,10 @@ export const ProfileEditPage: React.FC = () => {
                           key={cat}
                           type="button"
                           onClick={() => setSelectedBannerCategory(cat)}
-                          className={`whitespace-nowrap rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                          className={`min-h-[38px] whitespace-nowrap shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
                             isSelected
-                              ? 'border border-violet-400 bg-violet-600/40 text-white shadow-[0_0_15px_rgba(168,85,247,0.4)]'
-                              : 'border border-white/[0.08] bg-white/[0.04] text-slate-300 hover:bg-white/[0.08]'
+                              ? 'kuro-btn-active text-white'
+                              : 'kuro-btn-glass text-slate-300'
                           }`}
                         >
                           {cat}
@@ -695,7 +695,7 @@ export const ProfileEditPage: React.FC = () => {
                     type="button"
                     onClick={() => scrollCategories('right')}
                     aria-label="Scroll categories right"
-                    className="hidden sm:flex z-10 ml-1 h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/[0.08] bg-[#10121d] text-slate-300 hover:text-white hover:bg-white/[0.08] transition-colors"
+                    className="kuro-btn-glass hidden sm:flex z-10 ml-1.5 h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-300"
                   >
                     <ChevronRight className="h-4 w-4" />
                   </button>
@@ -703,9 +703,9 @@ export const ProfileEditPage: React.FC = () => {
               </div>
 
               {/* Upload & Custom URL Section */}
-              <div className="kuro-glass rounded-2xl p-4 sm:p-5 border border-white/[0.08] space-y-3">
+              <div className="kuro-liquid-glass rounded-3xl p-4 sm:p-5 space-y-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-bold text-slate-200 uppercase tracking-wider">
+                  <h3 className="font-display text-xs font-bold text-slate-200">
                     Custom Banner Upload &amp; Image Link
                   </h3>
                   {fileUploadError && (
@@ -725,7 +725,7 @@ export const ProfileEditPage: React.FC = () => {
                     type="button"
                     onClick={() => bannerFileInputRef.current?.click()}
                     disabled={saving}
-                    className="kuro-btn-glass w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold text-violet-300 hover:text-white disabled:opacity-60"
+                    className="kuro-btn-glass w-full sm:w-auto min-h-[42px] inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-purple-300 hover:text-white disabled:opacity-60 whitespace-nowrap"
                   >
                     <Upload className="h-4 w-4" />
                     <span>{pendingBannerFile ? 'Change Selected File' : 'Upload From Device'}</span>
@@ -737,7 +737,7 @@ export const ProfileEditPage: React.FC = () => {
                       value={customBannerInput}
                       onChange={(e) => setCustomBannerInput(e.target.value)}
                       placeholder="Or paste external banner image URL..."
-                      className="h-10 flex-1 rounded-xl border border-white/[0.1] bg-[#07080d] px-3.5 text-xs text-white placeholder:text-slate-500 focus:border-violet-500 focus:outline-none"
+                      className="kuro-liquid-input h-10 flex-1 rounded-full px-4 text-xs text-white"
                     />
                     <button
                       type="button"
@@ -754,7 +754,7 @@ export const ProfileEditPage: React.FC = () => {
                           setCustomBannerInput('');
                         }
                       }}
-                      className="kuro-btn-primary rounded-xl px-4 py-2 text-xs font-semibold whitespace-nowrap"
+                      className="kuro-btn-primary rounded-full px-5 py-2 text-xs font-semibold whitespace-nowrap shrink-0"
                     >
                       Apply
                     </button>
@@ -764,7 +764,7 @@ export const ProfileEditPage: React.FC = () => {
 
               {/* Banner Cards Grid: Progressive Loading, Optimized WebP Image, Glowing Purple Border on Selection */}
               {filteredBanners.length === 0 ? (
-                <div className="rounded-2xl border border-white/[0.08] bg-[#0a0c16] p-10 text-center">
+                <div className="kuro-liquid-glass rounded-3xl p-10 text-center">
                   <ImageIcon className="mx-auto h-8 w-8 text-slate-500" />
                   <p className="mt-2 text-sm font-semibold text-slate-300">No banners found</p>
                   <p className="text-xs text-slate-500">
@@ -782,10 +782,10 @@ export const ProfileEditPage: React.FC = () => {
                         <div
                           key={banner.id}
                           onClick={() => handleSelectBanner(banner)}
-                          className={`group relative aspect-[16/9] cursor-pointer overflow-hidden rounded-2xl border transition-all duration-200 ${
+                          className={`kuro-card-glass-rim group relative aspect-[16/9] cursor-pointer overflow-hidden rounded-2xl transition-all duration-200 ${
                             isSelected
-                              ? 'border-violet-400 ring-2 ring-violet-500 shadow-[0_0_25px_rgba(168,85,247,0.7)] scale-[1.02]'
-                              : 'border-white/[0.08] bg-[#121422] hover:border-violet-400/60 hover:shadow-[0_0_15px_rgba(168,85,247,0.25)]'
+                              ? 'border-purple-400 ring-2 ring-purple-500 shadow-[0_0_25px_rgba(168,85,247,0.7)] scale-[1.02]'
+                              : ''
                           }`}
                         >
                           {/* Optimized Thumbnail-First WebP Banner Loader */}
@@ -801,12 +801,12 @@ export const ProfileEditPage: React.FC = () => {
 
                           {/* Top Badges: Category & Lock Status */}
                           <div className="absolute left-2.5 top-2.5 right-2.5 flex items-center justify-between pointer-events-none">
-                            <span className="rounded-lg bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-violet-300 backdrop-blur-md border border-white/[0.08]">
+                            <span className="kuro-liquid-pill rounded-full px-2.5 py-0.5 text-[10px] font-semibold text-violet-200">
                               {normalizeBannerCategory(banner.category)}
                             </span>
 
                             {!unlocked && (
-                              <span className="inline-flex items-center gap-1 rounded-lg border border-amber-400/40 bg-amber-950/70 px-2 py-0.5 text-[10px] font-bold text-amber-300 backdrop-blur-md">
+                              <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-950/75 px-2.5 py-0.5 text-[10px] font-bold text-amber-300 backdrop-blur-md">
                                 <Lock className="h-3 w-3" />
                                 <span>Locked</span>
                               </span>
@@ -838,7 +838,7 @@ export const ProfileEditPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setVisibleBannerCount((prev) => prev + 12)}
-                        className="kuro-btn-glass rounded-2xl px-6 py-2.5 text-xs font-semibold text-slate-300 hover:text-white"
+                        className="kuro-btn-glass rounded-full px-6 py-2.5 text-xs font-semibold text-slate-300 hover:text-white"
                       >
                         Show More Banners ({filteredBanners.length - visibleBannerCount} remaining)
                       </button>
@@ -861,19 +861,19 @@ export const ProfileEditPage: React.FC = () => {
                     value={searchInput}
                     onChange={(e) => setSearchInput(e.target.value)}
                     placeholder="Search characters (Gojo, Naruto, Luffy, Tanjiro)..."
-                    className="h-10 w-full rounded-2xl border border-white/[0.1] bg-[#10121d] pl-10 pr-4 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:border-violet-500 focus:outline-none"
+                    className="kuro-liquid-input h-10 w-full rounded-full pl-10 pr-4 text-xs sm:text-sm text-white"
                   />
                 </div>
 
-                <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-thin">
+                <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
                   {ANIME_SERIES_FILTERS.slice(0, 7).map((series) => (
                     <button
                       key={series.id}
                       type="button"
                       onClick={() => setSeriesId(series.id)}
-                      className={`whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
+                      className={`min-h-[36px] whitespace-nowrap shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
                         seriesId === series.id
-                          ? 'border border-violet-400 bg-violet-600/40 text-white'
+                          ? 'kuro-btn-active text-white'
                           : 'kuro-btn-glass text-slate-300'
                       }`}
                     >
@@ -884,9 +884,9 @@ export const ProfileEditPage: React.FC = () => {
               </div>
 
               {/* Custom Avatar Upload & URL */}
-              <div className="kuro-glass rounded-2xl p-4 sm:p-5 border border-white/[0.08] space-y-3">
+              <div className="kuro-liquid-glass rounded-3xl p-4 sm:p-5 space-y-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-bold text-slate-200 uppercase tracking-wider">
+                  <h3 className="font-display text-xs font-bold text-slate-200">
                     Custom Avatar Upload &amp; Image Link
                   </h3>
                   {fileUploadError && (
@@ -906,7 +906,7 @@ export const ProfileEditPage: React.FC = () => {
                     type="button"
                     onClick={() => avatarFileInputRef.current?.click()}
                     disabled={saving}
-                    className="kuro-btn-glass w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold text-fuchsia-300 hover:text-white disabled:opacity-60"
+                    className="kuro-btn-glass w-full sm:w-auto min-h-[42px] inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-pink-300 hover:text-white disabled:opacity-60 whitespace-nowrap"
                   >
                     <Upload className="h-4 w-4" />
                     <span>{pendingAvatarFile ? 'Change Selected Photo' : 'Upload Avatar'}</span>
@@ -918,7 +918,7 @@ export const ProfileEditPage: React.FC = () => {
                       value={customAvatarInput}
                       onChange={(e) => setCustomAvatarInput(e.target.value)}
                       placeholder="Or paste external avatar image URL..."
-                      className="h-10 flex-1 rounded-xl border border-white/[0.1] bg-[#07080d] px-3.5 text-xs text-white placeholder:text-slate-500 focus:border-violet-500 focus:outline-none"
+                      className="kuro-liquid-input h-10 flex-1 rounded-full px-4 text-xs text-white"
                     />
                     <button
                       type="button"
@@ -935,7 +935,7 @@ export const ProfileEditPage: React.FC = () => {
                           setCustomAvatarInput('');
                         }
                       }}
-                      className="kuro-btn-primary rounded-xl px-4 py-2 text-xs font-semibold whitespace-nowrap"
+                      className="kuro-btn-primary rounded-full px-5 py-2 text-xs font-semibold whitespace-nowrap shrink-0"
                     >
                       Apply
                     </button>
@@ -947,7 +947,7 @@ export const ProfileEditPage: React.FC = () => {
               {loadingCharacters ? (
                 <div className="grid grid-cols-4 gap-3 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8">
                   {Array.from({ length: 16 }).map((_, i) => (
-                    <div key={i} className="aspect-square animate-pulse rounded-2xl bg-white/[0.06]" />
+                    <div key={i} className="kuro-skeleton aspect-square rounded-2xl" />
                   ))}
                 </div>
               ) : characterError ? (
@@ -965,10 +965,10 @@ export const ProfileEditPage: React.FC = () => {
                         <div
                           key={ch.id}
                           onClick={() => handleSelectAvatar(ch)}
-                          className={`group relative aspect-square cursor-pointer overflow-hidden rounded-2xl border transition-all duration-200 ${
+                          className={`kuro-card-glass-rim group relative aspect-square cursor-pointer overflow-hidden rounded-2xl transition-all duration-200 ${
                             isSelected
-                              ? 'border-violet-400 ring-2 ring-violet-500 shadow-[0_0_20px_rgba(168,85,247,0.7)] scale-105'
-                              : 'border-white/[0.08] bg-[#121422] hover:border-violet-400/50 hover:scale-[1.03]'
+                              ? 'border-purple-400 ring-2 ring-purple-500 shadow-[0_0_20px_rgba(168,85,247,0.7)] scale-105'
+                              : 'hover:scale-[1.03]'
                           }`}
                         >
                           <img
@@ -1008,7 +1008,7 @@ export const ProfileEditPage: React.FC = () => {
                         type="button"
                         onClick={() => loadCharacters(page + 1, true)}
                         disabled={loadingMoreCharacters}
-                        className="kuro-btn-glass rounded-2xl px-6 py-2.5 text-xs font-semibold text-slate-200"
+                        className="kuro-btn-glass min-h-[44px] rounded-full px-6 py-2.5 text-xs font-semibold text-slate-200"
                       >
                         {loadingMoreCharacters ? (
                           <span className="flex items-center gap-2">

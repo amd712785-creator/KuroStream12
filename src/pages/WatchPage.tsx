@@ -562,7 +562,7 @@ export const WatchPage: React.FC = () => {
         <div className="mb-2.5 hidden sm:flex flex-wrap items-center justify-between gap-2">
           <Link
             to={`/anime/${animeId}`}
-            className="kuro-btn-glass inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 py-1 text-sm font-semibold"
+            className="kuro-btn-glass inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-4 py-1 text-sm font-semibold"
           >
             <ArrowLeft className="h-4 w-4" />
             <span className="truncate max-w-md">{displayTitle}</span>
@@ -572,7 +572,7 @@ export const WatchPage: React.FC = () => {
             <button
               type="button"
               onClick={() => toggleWatchlist(anime)}
-              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 py-1 text-xs font-semibold ${
+              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-4 py-1 text-xs font-semibold ${
                 isInWatchlist(anime.id) ? 'kuro-btn-active' : 'kuro-btn-glass'
               }`}
             >
@@ -667,6 +667,7 @@ export const WatchPage: React.FC = () => {
             onDownload={handleDownloadCurrentEpisode}
             downloadStatusLabel={downloadButtonLabel}
             isDownloading={currentDownload?.status === 'downloading'}
+            preferredQuality={preferences.defaultQuality}
           />
           </div>
 
@@ -674,7 +675,7 @@ export const WatchPage: React.FC = () => {
             <div className="flex sm:hidden items-center justify-between gap-2 pt-0.5">
               <Link
                 to={`/anime/${animeId}`}
-                className="kuro-btn-glass inline-flex min-h-[38px] min-w-0 items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-semibold"
+                className="kuro-btn-glass inline-flex min-h-[38px] min-w-0 items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold"
               >
                 <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">{displayTitle}</span>
@@ -684,7 +685,7 @@ export const WatchPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => toggleWatchlist(anime)}
-                  className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-semibold ${
+                  className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold ${
                     isInWatchlist(anime.id) ? 'kuro-btn-active' : 'kuro-btn-glass'
                   }`}
                 >
@@ -700,7 +701,7 @@ export const WatchPage: React.FC = () => {
           )}
 
           {/* Facebook Community Section Banner */}
-          <div className="kuro-fb-banner relative overflow-hidden rounded-2xl px-4 py-3.5 sm:px-5 sm:py-4">
+          <div className="kuro-fb-banner relative overflow-hidden rounded-[26px] px-4 py-3.5 sm:px-5 sm:py-4">
             <div
               aria-hidden="true"
               className="kuro-fb-banner-glow pointer-events-none absolute -inset-x-6 -inset-y-4"
@@ -721,7 +722,7 @@ export const WatchPage: React.FC = () => {
                   </svg>
                 </div>
                 <div className="min-w-0 space-y-0.5">
-                  <h3 className="text-sm sm:text-base font-bold text-white tracking-tight">
+                  <h3 className="font-display text-sm sm:text-base font-bold text-white tracking-tight">
                     Join Our Facebook Group
                   </h3>
                   <p className="text-xs text-slate-300 leading-relaxed line-clamp-2">
@@ -733,7 +734,7 @@ export const WatchPage: React.FC = () => {
                 href="https://facebook.com/groups/4577806405820098/"
                 target={isNativeCapacitorRuntime() ? undefined : '_blank'}
                 rel="noopener noreferrer"
-                className="kuro-btn-primary inline-flex min-h-[40px] shrink-0 items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-blue-900/30"
+                className="kuro-btn-primary inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full px-5 py-2 text-xs font-semibold text-white shadow-lg shadow-blue-900/30"
               >
                 <span>Join Group</span>
                 <ArrowUpRight className="h-4 w-4" />
@@ -746,7 +747,7 @@ export const WatchPage: React.FC = () => {
             <div
               role="note"
               aria-label="⚠ যদি ভিডিও লোড না হয়, 1.1.1.1 VPN ব্যবহার করবেন"
-              className="kuro-vpn-notice relative overflow-hidden rounded-2xl px-4 py-3 sm:px-5 sm:py-3.5"
+              className="kuro-vpn-notice relative overflow-hidden rounded-[26px] px-4 py-3 sm:px-5 sm:py-3.5"
             >
               <div
                 aria-hidden="true"
@@ -763,7 +764,7 @@ export const WatchPage: React.FC = () => {
               <div className="relative z-10 flex items-center gap-3 sm:gap-3.5">
                 <div
                   aria-hidden="true"
-                  className="kuro-vpn-icon-pulse flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl border border-amber-400/35 bg-amber-400/15 text-amber-300 shadow-[0_0_18px_-4px_rgba(251,191,36,0.55)]"
+                  className="kuro-vpn-icon-pulse flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-amber-400/35 bg-amber-400/15 text-amber-300 shadow-[0_0_18px_-4px_rgba(251,191,36,0.55)]"
                 >
                   <AlertTriangle className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
                 </div>
@@ -780,7 +781,7 @@ export const WatchPage: React.FC = () => {
           )}
 
           {/* Episode Bar + Prev/Next + Auto Next */}
-          <div className="kuro-glass flex flex-col gap-4 rounded-3xl p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="kuro-liquid-glass flex flex-col gap-4 rounded-3xl p-4 sm:p-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-violet-300 tabular-nums">
                 <span className="font-semibold">Episode {epNumber}</span>
@@ -800,7 +801,7 @@ export const WatchPage: React.FC = () => {
                   <span className="text-amber-400">· Hindi Dub Not Available</span>
                 )}
               </div>
-              <h1 className="truncate text-base sm:text-lg font-bold text-white">{epTitle}</h1>
+              <h1 className="font-display truncate text-base sm:text-lg font-bold text-white text-balance">{epTitle}</h1>
               {currentEpisode?.description && (
                 <p className="line-clamp-2 text-xs text-slate-400 leading-relaxed">
                   {currentEpisode.description}
@@ -812,7 +813,7 @@ export const WatchPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleDownloadCurrentEpisode}
-                className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold ${
+                className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold ${
                   currentDownload?.status === 'completed'
                     ? 'kuro-btn-active text-emerald-200'
                     : downloadButtonLabel === 'Download Not Supported'
@@ -835,7 +836,7 @@ export const WatchPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowDownloadManager(true)}
-                className="kuro-btn-glass inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-300"
+                className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-slate-300"
               >
                 <Play className="h-3.5 w-3.5" />
                 <span>Queue</span>
@@ -848,7 +849,7 @@ export const WatchPage: React.FC = () => {
                   setAutoNext(next);
                   updatePreferences({ autoNext: next });
                 }}
-                className={`min-h-[40px] rounded-xl px-3.5 py-2 text-xs font-semibold ${
+                className={`min-h-[44px] rounded-full px-4 py-2 text-xs font-semibold ${
                   autoNext ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-300'
                 }`}
               >
@@ -859,7 +860,7 @@ export const WatchPage: React.FC = () => {
                 type="button"
                 disabled={!prevEpisode}
                 onClick={() => prevEpisode && goToEpisode(prevEpisode)}
-                className="kuro-btn-glass inline-flex min-h-[40px] items-center gap-1 rounded-xl px-3.5 py-2 text-xs font-semibold disabled:opacity-40 disabled:pointer-events-none"
+                className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-1 rounded-full px-4 py-2 text-xs font-semibold disabled:opacity-40 disabled:pointer-events-none"
               >
                 <ChevronLeft className="h-4 w-4" />
                 <span>Prev</span>
@@ -869,7 +870,7 @@ export const WatchPage: React.FC = () => {
                 type="button"
                 disabled={!nextEpisode}
                 onClick={() => nextEpisode && goToEpisode(nextEpisode)}
-                className="kuro-btn-primary inline-flex min-h-[40px] items-center gap-1 rounded-xl px-3.5 py-2 text-xs font-semibold disabled:opacity-40 disabled:pointer-events-none"
+                className="kuro-btn-primary inline-flex min-h-[44px] items-center gap-1 rounded-full px-4 py-2 text-xs font-semibold disabled:opacity-40 disabled:pointer-events-none"
               >
                 <span>Next</span>
                 <ChevronRight className="h-4 w-4" />
@@ -878,14 +879,14 @@ export const WatchPage: React.FC = () => {
           </div>
 
           {downloadNotice && (
-            <div className="kuro-glass flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border-amber-400/35 bg-amber-500/10 px-4 py-3 text-xs text-amber-100">
+            <div className="kuro-liquid-glass flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border-amber-400/35 bg-amber-500/10 px-4 py-3 text-xs text-amber-100">
               <p className="leading-relaxed">{downloadNotice.message}</p>
               <div className="flex items-center gap-2 shrink-0">
                 {downloadNotice.canFallbackToSub && (
                   <button
                     type="button"
                     onClick={() => handleSelectAudioMode('sub')}
-                    className="kuro-btn-primary min-h-[36px] rounded-xl px-3.5 py-1.5 text-xs font-semibold"
+                    className="kuro-btn-primary min-h-[36px] rounded-full px-4 py-1.5 text-xs font-semibold"
                   >
                     Switch to Japanese (SUB)
                   </button>
@@ -894,7 +895,7 @@ export const WatchPage: React.FC = () => {
                   type="button"
                   onClick={() => setDownloadNotice(null)}
                   aria-label="Dismiss download notice"
-                  className="kuro-btn-glass flex h-9 w-9 items-center justify-center rounded-xl"
+                  className="kuro-btn-glass flex h-9 w-9 items-center justify-center rounded-full"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -903,19 +904,19 @@ export const WatchPage: React.FC = () => {
           )}
 
           {/* Audio Language Card */}
-          <div className="kuro-glass rounded-3xl p-4 space-y-4">
+          <div className="kuro-liquid-glass rounded-3xl p-4 sm:p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2.5">
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300">
                   <Languages className="h-3.5 w-3.5 text-violet-400" />
                   <span>Audio Language:</span>
                 </span>
-                <div className="kuro-segment-track inline-flex flex-wrap rounded-xl p-1 gap-1">
+                <div className="kuro-segment-track inline-flex flex-wrap rounded-2xl sm:rounded-full p-1 gap-1">
                   <button
                     type="button"
                     onClick={() => handleSelectAudioMode('sub')}
                     title={audioAvailability?.sub.reason || 'Japanese (SUB)'}
-                    className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold ${
+                    className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold ${
                       audioMode === 'sub' ? 'kuro-segment-active' : 'kuro-segment-idle'
                     } ${hasJapaneseAvailable === false ? 'opacity-65' : ''}`}
                   >
@@ -932,7 +933,7 @@ export const WatchPage: React.FC = () => {
                     type="button"
                     onClick={() => handleSelectAudioMode('dub')}
                     title={audioAvailability?.dub.reason || 'English (DUB)'}
-                    className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold ${
+                    className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold ${
                       audioMode === 'dub' ? 'kuro-segment-active' : 'kuro-segment-idle'
                     } ${hasEnglishAvailable === false ? 'opacity-65' : ''}`}
                   >
@@ -949,7 +950,7 @@ export const WatchPage: React.FC = () => {
                     type="button"
                     onClick={() => handleSelectAudioMode('hindi')}
                     title={audioAvailability?.hindi.reason || 'Hindi (DUB)'}
-                    className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold ${
+                    className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold ${
                       audioMode === 'hindi' ? 'kuro-segment-amber' : 'kuro-segment-idle'
                     } ${hasHindiAvailable === false ? 'opacity-65' : ''}`}
                   >
@@ -970,7 +971,7 @@ export const WatchPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowShortcuts((v) => !v)}
-                className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold ${
+                className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold ${
                   showShortcuts ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-300'
                 }`}
               >
@@ -988,31 +989,31 @@ export const WatchPage: React.FC = () => {
             {showShortcuts && (
               <div className="grid grid-cols-2 gap-2 border-t border-white/[0.08] pt-3 text-xs text-slate-400 sm:grid-cols-3">
                 <p>
-                  <kbd className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-slate-200">
+                  <kbd className="rounded-lg border border-white/15 bg-white/10 px-1.5 py-0.5 font-mono text-slate-200">
                     Space / K
                   </kbd>{' '}
                   Play / Pause
                 </p>
                 <p>
-                  <kbd className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-slate-200">
+                  <kbd className="rounded-lg border border-white/15 bg-white/10 px-1.5 py-0.5 font-mono text-slate-200">
                     F
                   </kbd>{' '}
                   Fullscreen
                 </p>
                 <p>
-                  <kbd className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-slate-200">
+                  <kbd className="rounded-lg border border-white/15 bg-white/10 px-1.5 py-0.5 font-mono text-slate-200">
                     M
                   </kbd>{' '}
                   Mute / Unmute
                 </p>
                 <p>
-                  <kbd className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-slate-200">
+                  <kbd className="rounded-lg border border-white/15 bg-white/10 px-1.5 py-0.5 font-mono text-slate-200">
                     ← / →
                   </kbd>{' '}
                   Seek ±10s
                 </p>
                 <p>
-                  <kbd className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-slate-200">
+                  <kbd className="rounded-lg border border-white/15 bg-white/10 px-1.5 py-0.5 font-mono text-slate-200">
                     N / P
                   </kbd>{' '}
                   Next / Prev Ep
@@ -1023,9 +1024,9 @@ export const WatchPage: React.FC = () => {
         </div>
 
         {/* Episode Selector Sidebar */}
-        <aside className="kuro-glass rounded-3xl p-4 flex flex-col max-h-[680px]">
+        <aside className="kuro-liquid-sheet rounded-[28px] p-4 sm:p-5 flex flex-col max-h-[680px]">
           <div className="mb-3 flex items-center justify-between gap-2">
-            <h2 className="text-sm font-bold text-white">Episodes</h2>
+            <h2 className="font-display text-sm font-bold text-white">Episodes</h2>
             <span className="font-mono text-xs text-slate-400 tabular-nums">
               {episodes.length} total
             </span>
@@ -1033,14 +1034,14 @@ export const WatchPage: React.FC = () => {
 
           {episodes.length > 10 && (
             <div className="relative mb-3">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
               <input
                 type="search"
                 value={epFilter}
                 onChange={(e) => setEpFilter(e.target.value)}
                 placeholder="Filter episode..."
                 aria-label="Filter episodes"
-                className="h-9 w-full rounded-xl border border-white/[0.1] bg-[#07080d]/85 pl-8 pr-3 text-xs text-slate-100 placeholder:text-slate-500 focus:border-violet-500 focus:outline-none"
+                className="kuro-liquid-input h-10 w-full rounded-full pl-9 pr-4 text-xs"
               />
             </div>
           )}
@@ -1066,7 +1067,7 @@ export const WatchPage: React.FC = () => {
                     key={ep.id}
                     type="button"
                     onClick={() => goToEpisode(ep)}
-                    className={`flex w-full min-h-[50px] items-center justify-between gap-2 rounded-2xl px-3 py-2.5 text-left ${
+                    className={`flex w-full min-h-[50px] items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-left ${
                       active ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-300'
                     }`}
                   >

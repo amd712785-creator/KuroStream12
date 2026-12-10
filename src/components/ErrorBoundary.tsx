@@ -87,12 +87,12 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
 
     return (
       <div className="mx-auto flex min-h-[60vh] w-full max-w-2xl items-center justify-center px-4 py-10">
-        <div className="kuro-glass-elevated w-full rounded-3xl border border-rose-500/30 p-6 sm:p-8 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-rose-400/35 bg-rose-500/15 text-rose-300">
+        <div className="kuro-liquid-sheet w-full rounded-[28px] border-rose-500/35 p-6 sm:p-8 text-center">
+          <div className="kuro-liquid-pill mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border-rose-400/35 bg-rose-500/15 text-rose-300">
             <AlertTriangle className="h-6 w-6" />
           </div>
 
-          <h2 className="mt-4 text-xl font-bold text-white">
+          <h2 className="font-display mt-4 text-xl font-bold text-white text-balance">
             {this.props.fallbackTitle || 'Something went wrong loading this view'}
           </h2>
           <p className="mt-2 break-words text-sm text-rose-200">{message}</p>
@@ -101,7 +101,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
             <button
               type="button"
               onClick={this.handleRetry}
-              className="kuro-btn-primary inline-flex min-h-[42px] items-center gap-2 rounded-2xl px-4.5 py-2 text-xs sm:text-sm font-semibold"
+              className="kuro-btn-primary inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap"
             >
               <RotateCcw className="h-4 w-4" />
               <span>Try Again</span>
@@ -109,7 +109,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
             <button
               type="button"
               onClick={this.handleGoHome}
-              className="kuro-btn-glass inline-flex min-h-[42px] items-center gap-2 rounded-2xl px-4.5 py-2 text-xs sm:text-sm font-semibold"
+              className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap"
             >
               <Home className="h-4 w-4" />
               <span>Go Home</span>
@@ -117,7 +117,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
             <button
               type="button"
               onClick={this.handleReload}
-              className="kuro-btn-glass inline-flex min-h-[42px] items-center gap-2 rounded-2xl px-4.5 py-2 text-xs sm:text-sm font-semibold"
+              className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap"
             >
               <RefreshCw className="h-4 w-4" />
               <span>Reload</span>
@@ -134,7 +134,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
                 {this.state.showDetails ? 'Hide diagnostic details' : 'Show diagnostic details'}
               </button>
               {this.state.showDetails && (
-                <pre className="mt-2 max-h-48 overflow-auto rounded-xl border border-white/[0.08] bg-black/50 p-3 font-mono text-[11px] leading-relaxed text-slate-300 whitespace-pre-wrap break-words">
+                <pre className="kuro-liquid-input mt-2 max-h-48 overflow-auto rounded-2xl p-3 font-mono text-[11px] leading-relaxed text-slate-300 whitespace-pre-wrap break-words">
                   {[this.state.error?.stack, this.state.componentStack].filter(Boolean).join('\n\n')}
                 </pre>
               )}

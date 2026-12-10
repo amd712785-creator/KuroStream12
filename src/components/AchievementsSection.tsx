@@ -344,7 +344,7 @@ export const AchievementsSection: React.FC<AchievementsSectionProps> = ({
         className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border p-2.5 sm:p-3.5 transition-all duration-300 ${
           progress.unlocked
             ? 'bg-[#101222]/90 hover:-translate-y-0.5'
-            : 'kuro-glass border-white/[0.08] bg-[#0b0d17]/75 hover:border-violet-400/35'
+            : 'kuro-card-glass-rim hover:border-violet-400/35'
         }`}
         style={{
           borderColor: isEquipped
@@ -416,10 +416,10 @@ export const AchievementsSection: React.FC<AchievementsSectionProps> = ({
             type="button"
             disabled={isBusy}
             onClick={() => void handleEquipToggle(badge, progress.unlocked)}
-            className={`mt-2.5 inline-flex min-h-[34px] sm:min-h-[36px] w-full items-center justify-center gap-1 rounded-xl border px-2 py-1 text-[10px] sm:text-[11px] font-bold transition-all active:scale-[0.97] disabled:opacity-60 ${
+            className={`mt-2.5 inline-flex min-h-[36px] w-full items-center justify-center gap-1 rounded-full border px-2.5 py-1 text-[10px] sm:text-[11px] font-bold transition-all active:scale-[0.97] disabled:opacity-60 ${
               isEquipped
                 ? 'border-rose-400/45 bg-rose-500/15 text-rose-200 hover:bg-rose-500/25 hover:border-rose-300'
-                : 'border-violet-400/50 bg-violet-600/25 text-violet-100 hover:bg-violet-600/40 hover:border-violet-300'
+                : 'border-purple-400/50 bg-purple-600/25 text-purple-100 hover:bg-purple-600/40 hover:border-purple-300'
             }`}
           >
             {isBusy ? (
@@ -444,20 +444,20 @@ export const AchievementsSection: React.FC<AchievementsSectionProps> = ({
   return (
     <div className="space-y-5">
       {/* Header Banner */}
-      <div className="kuro-glass relative overflow-hidden rounded-3xl border border-violet-500/25 p-4 sm:p-6">
+      <div className="kuro-liquid-sheet relative overflow-hidden rounded-[28px] p-4 sm:p-6">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-violet-600/20 blur-3xl"
+          className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-purple-600/20 blur-3xl"
         />
 
         <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-violet-400/40 bg-violet-500/20 text-violet-300 shadow-[0_0_16px_rgba(139,92,246,0.35)]">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-purple-400/40 bg-purple-500/20 text-purple-200 shadow-[0_0_16px_rgba(168,85,247,0.35)]">
                 <Trophy className="h-5 w-5" />
               </span>
               <div>
-                <h2 className="text-lg sm:text-xl font-extrabold text-white">
+                <h2 className="font-display text-lg sm:text-xl font-extrabold text-white text-balance">
                   {variant === 'compact'
                     ? 'Achievement Badge Collection'
                     : 'Complete Badge Collection'}
@@ -465,14 +465,14 @@ export const AchievementsSection: React.FC<AchievementsSectionProps> = ({
                 <p className="text-xs text-slate-300 tabular-nums">
                   {unlockedCount} of {totalCount} badges unlocked ({completionPercentage}%)
                   {onToggleEquipBadge && (
-                    <span className="ml-2 font-semibold text-violet-300">
+                    <span className="ml-2 font-semibold text-purple-300">
                       · {equippedBadgeIds.length} / {maxEquipped} on My Badges
                     </span>
                   )}
                 </p>
               </div>
               {isAdmin && (
-                <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/45 bg-amber-500/15 px-2.5 py-1 text-[11px] font-bold text-amber-300">
+                <span className="kuro-liquid-pill inline-flex items-center gap-1.5 rounded-full border-amber-400/45 px-3 py-1 text-[11px] font-bold text-amber-200">
                   <ShieldCheck className="h-3.5 w-3.5" />
                   <span>Admin All-Access</span>
                 </span>
@@ -484,16 +484,16 @@ export const AchievementsSection: React.FC<AchievementsSectionProps> = ({
             <button
               type="button"
               onClick={onViewAll}
-              className="kuro-btn-active inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-lg transition-transform hover:scale-[1.02]"
+              className="kuro-btn-active inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-lg transition-transform hover:scale-[1.02] whitespace-nowrap"
             >
-              <Sparkles className="h-4 w-4 text-violet-200" />
+              <Sparkles className="h-4 w-4 text-purple-200" />
               <span>View All Badges</span>
               <ArrowRight className="h-4 w-4" />
             </button>
           ) : (
-            <div className="flex items-center gap-3 self-start rounded-2xl border border-white/[0.1] bg-[#0b0d17]/90 px-4 py-2.5 sm:self-auto">
+            <div className="kuro-card-glass-rim flex items-center gap-3 self-start rounded-2xl px-4 py-2.5 sm:self-auto">
               <div>
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <span className="block text-[10px] font-semibold text-slate-400">
                   Unlocked
                 </span>
                 <span className="text-base sm:text-lg font-black text-white tabular-nums">
@@ -503,19 +503,19 @@ export const AchievementsSection: React.FC<AchievementsSectionProps> = ({
               </div>
               <div className="h-7 w-px bg-white/10" />
               <div>
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <span className="block text-[10px] font-semibold text-slate-400">
                   Watch Time
                 </span>
-                <span className="text-base sm:text-lg font-black text-violet-300 tabular-nums">
+                <span className="text-base sm:text-lg font-black text-purple-300 tabular-nums">
                   {formatWatchDuration(stats.totalWatchSeconds || 0, 'compact')}
                 </span>
               </div>
               <div className="h-7 w-px bg-white/10" />
               <div>
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <span className="block text-[10px] font-semibold text-slate-400">
                   Episodes
                 </span>
-                <span className="text-base sm:text-lg font-black text-fuchsia-300 tabular-nums">
+                <span className="text-base sm:text-lg font-black text-pink-300 tabular-nums">
                   {stats.totalEpisodesCompleted || 0}
                 </span>
               </div>
@@ -532,21 +532,21 @@ export const AchievementsSection: React.FC<AchievementsSectionProps> = ({
                   ? 'Authorized Admin Privilege — every existing & future badge unlocked'
                   : 'Collection Mastery Progress'}
               </span>
-              <span className="text-violet-300 tabular-nums">{completionPercentage}%</span>
+              <span className="text-purple-300 tabular-nums">{completionPercentage}%</span>
             </div>
             <div className="h-2 w-full overflow-hidden rounded-full border border-white/[0.08] bg-black/50 p-0.5">
               <div
                 className="h-full rounded-full transition-all duration-500"
                 style={{
                   width: `${completionPercentage}%`,
-                  background: 'linear-gradient(90deg, #8b5cf6 0%, #d946ef 100%)',
+                  background: 'linear-gradient(90deg, #a855f7 0%, #ec4899 100%)',
                 }}
               />
             </div>
           </div>
 
           {variant === 'full' && (
-            <div className="inline-flex items-center gap-1 rounded-2xl border border-white/[0.1] bg-[#0a0c15] p-1 self-start sm:self-auto">
+            <div className="kuro-segment-track inline-flex items-center gap-1 rounded-full p-1 self-start sm:self-auto">
               {(
                 [
                   { id: 'all', label: `All (${totalCount})` },
@@ -558,10 +558,8 @@ export const AchievementsSection: React.FC<AchievementsSectionProps> = ({
                   key={tab.id}
                   type="button"
                   onClick={() => setFilter(tab.id)}
-                  className={`min-h-[38px] rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
-                    filter === tab.id
-                      ? 'bg-violet-600/35 text-white border border-violet-400/50'
-                      : 'text-slate-400 hover:text-white border border-transparent'
+                  className={`min-h-[38px] rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 tabular-nums ${
+                    filter === tab.id ? 'kuro-segment-active' : 'kuro-segment-idle'
                   }`}
                 >
                   {tab.label}
@@ -595,7 +593,7 @@ export const AchievementsSection: React.FC<AchievementsSectionProps> = ({
               type="button"
               onClick={() => setActionFeedback(null)}
               aria-label="Dismiss notification"
-              className="shrink-0 rounded-lg p-1 hover:bg-white/10"
+              className="shrink-0 rounded-full p-1.5 hover:bg-white/10"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -605,7 +603,7 @@ export const AchievementsSection: React.FC<AchievementsSectionProps> = ({
 
       {/* 3-Column Mobile Grid (expands cleanly on tablet/desktop) */}
       {displayedBadges.length === 0 ? (
-        <div className="kuro-glass rounded-3xl border border-white/[0.08] p-10 text-center">
+        <div className="kuro-liquid-glass rounded-3xl p-10 text-center">
           <p className="text-sm font-semibold text-white">
             {filter === 'unlocked'
               ? 'No badges unlocked yet'
@@ -629,7 +627,7 @@ export const AchievementsSection: React.FC<AchievementsSectionProps> = ({
           <button
             type="button"
             onClick={onViewAll}
-            className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-violet-500/35 px-5 py-2 text-xs font-semibold text-violet-200 hover:border-violet-400 hover:text-white"
+            className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-2 rounded-full border-purple-500/35 px-5 py-2 text-xs font-semibold text-purple-200 hover:border-purple-400 hover:text-white"
           >
             <span>
               View All Badges ({totalCount})
@@ -645,18 +643,18 @@ export const AchievementsSection: React.FC<AchievementsSectionProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label={selectedEntry.badge.title}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
           onClick={() => setSelectedBadgeId(null)}
         >
           <div
-            className="kuro-glass relative w-full max-w-md overflow-hidden rounded-3xl border border-violet-500/40 bg-[#0d101d] p-6 shadow-[0_25px_70px_-15px_rgba(139,92,246,0.55)]"
+            className="kuro-liquid-sheet relative w-full max-w-md overflow-hidden rounded-[28px] p-6"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setSelectedBadgeId(null)}
               aria-label="Close badge details"
-              className="kuro-btn-glass absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-xl text-slate-300 hover:text-white"
+              className="kuro-btn-glass absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full text-slate-300 hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>
@@ -674,7 +672,7 @@ export const AchievementsSection: React.FC<AchievementsSectionProps> = ({
               />
 
               <span
-                className="mt-4 text-[11px] font-bold uppercase tracking-wider"
+                className="mt-4 text-[11px] font-bold"
                 style={{
                   color: selectedEntry.progress.unlocked
                     ? selectedEntry.badge.secondaryHex
@@ -684,7 +682,7 @@ export const AchievementsSection: React.FC<AchievementsSectionProps> = ({
                 {selectedEntry.badge.tier} · {selectedEntry.badge.badgeLabel}
               </span>
 
-              <h3 className="mt-1 text-xl font-black text-white">
+              <h3 className="font-display mt-1 text-xl font-black text-white">
                 {selectedEntry.badge.emoji} {selectedEntry.badge.title}
               </h3>
 
@@ -755,10 +753,10 @@ export const AchievementsSection: React.FC<AchievementsSectionProps> = ({
                         selectedEntry.progress.unlocked
                       )
                     }
-                    className={`inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl border px-4 py-2.5 text-xs sm:text-sm font-bold transition-all disabled:opacity-60 ${
+                    className={`inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border px-4 py-2.5 text-xs sm:text-sm font-bold transition-all disabled:opacity-60 ${
                       equippedSet.has(selectedEntry.badge.id)
                         ? 'border-rose-400/50 bg-rose-500/15 text-rose-200 hover:bg-rose-500/25'
-                        : 'kuro-btn-primary border-violet-400/60 text-white shadow-lg'
+                        : 'kuro-btn-primary text-white shadow-lg'
                     }`}
                   >
                     {equippingBadgeId === selectedEntry.badge.id ? (
@@ -803,7 +801,7 @@ export const AchievementsSection: React.FC<AchievementsSectionProps> = ({
                       (selectedIndex - 1 + resolvedBadges.length) % resolvedBadges.length;
                     setSelectedBadgeId(resolvedBadges[prevIdx].badge.id);
                   }}
-                  className="kuro-btn-glass inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-slate-200"
+                  className="kuro-btn-glass inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-semibold text-slate-200"
                 >
                   <ChevronLeft className="h-4 w-4" />
                   <span>Previous</span>
@@ -817,7 +815,7 @@ export const AchievementsSection: React.FC<AchievementsSectionProps> = ({
                     const nextIdx = (selectedIndex + 1) % resolvedBadges.length;
                     setSelectedBadgeId(resolvedBadges[nextIdx].badge.id);
                   }}
-                  className="kuro-btn-glass inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-slate-200"
+                  className="kuro-btn-glass inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-semibold text-slate-200"
                 >
                   <span>Next</span>
                   <ChevronRight className="h-4 w-4" />

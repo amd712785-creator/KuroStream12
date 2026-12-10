@@ -22,7 +22,7 @@ export const FeaturedAnimeSection: React.FC<FeaturedAnimeSectionProps> = ({
     <section aria-label="Featured Anime" className="space-y-4">
       <div className="flex items-end justify-between gap-4">
         <div className="min-w-0">
-          <h2 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
+          <h2 className="font-display text-xl font-bold tracking-tight text-white sm:text-2xl text-balance">
             Featured Anime
           </h2>
           <p className="mt-0.5 text-xs sm:text-sm text-slate-400">
@@ -32,7 +32,7 @@ export const FeaturedAnimeSection: React.FC<FeaturedAnimeSectionProps> = ({
 
         <Link
           to="/anime?lang=hindi"
-          className="kuro-btn-glass inline-flex min-h-[36px] items-center gap-1 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-violet-200 whitespace-nowrap shrink-0"
+          className="kuro-btn-glass inline-flex min-h-[38px] items-center gap-1 rounded-full px-4 py-1.5 text-xs font-semibold text-violet-200 whitespace-nowrap shrink-0"
         >
           <span>Hindi Catalog</span>
           <ChevronRight className="h-3.5 w-3.5" />
@@ -43,9 +43,9 @@ export const FeaturedAnimeSection: React.FC<FeaturedAnimeSectionProps> = ({
         <div className="flex gap-4 overflow-x-auto no-scrollbar pb-2 sm:grid sm:grid-cols-3 sm:gap-6 sm:overflow-visible">
           {Array.from({ length: 3 }).map((_, i) => (
             <div key={i} className="w-[228px] sm:w-auto shrink-0 space-y-3">
-              <div className="aspect-[2/3] w-full animate-pulse rounded-2xl bg-[#121420]" />
-              <div className="h-5 w-2/3 animate-pulse rounded bg-[#121420]" />
-              <div className="h-3.5 w-full animate-pulse rounded bg-[#121420]" />
+              <div className="kuro-skeleton aspect-[2/3] w-full rounded-3xl" />
+              <div className="kuro-skeleton h-5 w-2/3 rounded-full" />
+              <div className="kuro-skeleton h-3.5 w-full rounded-full" />
             </div>
           ))}
         </div>
@@ -74,7 +74,7 @@ export const FeaturedAnimeSection: React.FC<FeaturedAnimeSectionProps> = ({
               >
                 <Link
                   to={`/anime/${anime.id}`}
-                  className="relative aspect-[2/3] w-full overflow-hidden rounded-2xl border border-white/[0.1] bg-[#10121c] shadow-[0_14px_38px_-12px_rgba(124,58,237,0.42)] transition-[transform,border-color,box-shadow] duration-200 ease-out active:scale-[0.98] group-hover:border-violet-400/60 group-hover:shadow-[0_22px_48px_-12px_rgba(139,92,246,0.58)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                  className="kuro-card-glass-rim relative aspect-[2/3] w-full overflow-hidden rounded-3xl transition-[transform,border-color,box-shadow] duration-200 ease-out active:scale-[0.98] group-hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
                 >
                   <AnimeImage
                     src={posterSrc}
@@ -83,18 +83,18 @@ export const FeaturedAnimeSection: React.FC<FeaturedAnimeSectionProps> = ({
                     priority
                     className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.05]"
                   />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#07080d]/95 via-[#07080d]/25 to-transparent opacity-80 transition-opacity duration-200 group-hover:opacity-95" />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#020205]/95 via-[#020205]/25 to-transparent opacity-80 transition-opacity duration-200 group-hover:opacity-95" />
 
                   {isHindiVerified && (
                     <div className="pointer-events-none absolute top-3 left-3 z-10">
-                      <span className="inline-flex items-center rounded-lg border border-amber-300/40 bg-amber-500/95 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-[#07080d] shadow-md">
+                      <span className="inline-flex items-center rounded-full border border-amber-300/45 bg-amber-400/90 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-[#07080d] shadow-md backdrop-blur-md">
                         Hindi Dubbed
                       </span>
                     </div>
                   )}
 
                   <div className="pointer-events-none absolute inset-0 hidden sm:flex items-center justify-center opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-                    <span className="flex h-14 w-14 items-center justify-center rounded-full border border-white/25 bg-violet-600/95 text-white shadow-xl shadow-violet-950/80">
+                    <span className="kuro-btn-primary flex h-14 w-14 items-center justify-center rounded-full">
                       <Play className="h-6 w-6 translate-x-0.5 fill-current" />
                     </span>
                   </div>
@@ -111,7 +111,7 @@ export const FeaturedAnimeSection: React.FC<FeaturedAnimeSectionProps> = ({
                     inWatchlist ? `Remove ${title} from watchlist` : `Add ${title} to watchlist`
                   }
                   title={inWatchlist ? 'In Watchlist' : 'Add to Watchlist'}
-                  className={`absolute top-3 right-3 z-10 flex h-9 w-9 items-center justify-center rounded-xl transition-[opacity,transform,filter,box-shadow] duration-150 ${
+                  className={`absolute top-3 right-3 z-10 flex h-9 w-9 items-center justify-center rounded-full transition-[opacity,transform,filter,box-shadow] duration-150 ${
                     inWatchlist
                       ? 'kuro-btn-primary'
                       : 'kuro-btn-glass opacity-95 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100'

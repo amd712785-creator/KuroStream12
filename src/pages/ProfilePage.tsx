@@ -16,6 +16,7 @@ import {
   Pause,
   Play,
   RefreshCw,
+  Search,
   Send,
   Settings2,
   ShieldCheck,
@@ -99,6 +100,58 @@ type ProfileSection =
   | 'history'
   | 'admin';
 
+type ProfileThemeAccentSpec = {
+  border: string;
+  avatarRing: string;
+  heading: string;
+  activeChip: string;
+};
+
+const PROFILE_THEME_ACCENTS: Record<string, ProfileThemeAccentSpec> = {
+  purple: {
+    border: 'border-purple-500/35 shadow-[0_0_52px_-12px_rgba(168,85,247,0.3)]',
+    avatarRing: 'border-purple-400 shadow-[0_0_28px_rgba(168,85,247,0.5)] focus-visible:ring-purple-400',
+    heading: 'text-purple-400',
+    activeChip: 'border-purple-400 bg-purple-600/30 text-white ring-2 ring-purple-500/40',
+  },
+  red: {
+    border: 'border-rose-500/35 shadow-[0_0_52px_-12px_rgba(244,63,94,0.3)]',
+    avatarRing: 'border-rose-400 shadow-[0_0_28px_rgba(244,63,94,0.5)] focus-visible:ring-rose-400',
+    heading: 'text-rose-400',
+    activeChip: 'border-rose-400 bg-rose-600/30 text-white ring-2 ring-rose-500/40',
+  },
+  blue: {
+    border: 'border-blue-500/35 shadow-[0_0_52px_-12px_rgba(59,130,246,0.3)]',
+    avatarRing: 'border-blue-400 shadow-[0_0_28px_rgba(59,130,246,0.5)] focus-visible:ring-blue-400',
+    heading: 'text-blue-400',
+    activeChip: 'border-blue-400 bg-blue-600/30 text-white ring-2 ring-blue-500/40',
+  },
+  pink: {
+    border: 'border-pink-500/35 shadow-[0_0_52px_-12px_rgba(236,72,153,0.3)]',
+    avatarRing: 'border-pink-400 shadow-[0_0_28px_rgba(236,72,153,0.5)] focus-visible:ring-pink-400',
+    heading: 'text-pink-400',
+    activeChip: 'border-pink-400 bg-pink-600/30 text-white ring-2 ring-pink-500/40',
+  },
+  gold: {
+    border: 'border-amber-500/35 shadow-[0_0_52px_-12px_rgba(245,158,11,0.3)]',
+    avatarRing: 'border-amber-400 shadow-[0_0_28px_rgba(245,158,11,0.5)] focus-visible:ring-amber-400',
+    heading: 'text-amber-400',
+    activeChip: 'border-amber-400 bg-amber-500/30 text-white ring-2 ring-amber-500/40',
+  },
+  cyan: {
+    border: 'border-cyan-500/35 shadow-[0_0_52px_-12px_rgba(6,182,212,0.3)]',
+    avatarRing: 'border-cyan-400 shadow-[0_0_28px_rgba(6,182,212,0.5)] focus-visible:ring-cyan-400',
+    heading: 'text-cyan-400',
+    activeChip: 'border-cyan-400 bg-cyan-500/30 text-white ring-2 ring-cyan-500/40',
+  },
+  emerald: {
+    border: 'border-emerald-500/35 shadow-[0_0_52px_-12px_rgba(16,185,129,0.3)]',
+    avatarRing: 'border-emerald-400 shadow-[0_0_28px_rgba(16,185,129,0.5)] focus-visible:ring-emerald-400',
+    heading: 'text-emerald-400',
+    activeChip: 'border-emerald-400 bg-emerald-600/30 text-white ring-2 ring-emerald-500/40',
+  },
+};
+
 export const ProfilePage: React.FC = () => {
   const {
     user,
@@ -116,6 +169,8 @@ export const ProfilePage: React.FC = () => {
     openAuthModal,
     signOut,
     updatePreferences,
+    toggleWatchlist,
+    toggleFavorite,
     toggleEquipBadge,
     unequipBadge,
     removeHistoryItem,
@@ -136,6 +191,11 @@ export const ProfilePage: React.FC = () => {
   const [showDownloadManager, setShowDownloadManager] = useState(false);
   const [offlinePlayerItem, setOfflinePlayerItem] = useState<DownloadItem | null>(null);
 
+  const [watchlistQuery, setWatchlistQuery] = useState('');
+  const [watchlistSort, setWatchlistSort] = useState<'recent' | 'title'>('recent');
+  const [favoritesQuery, setFavoritesQuery] = useState('');
+  const [favoritesSort, setFavoritesSort] = useState<'recent' | 'title'>('recent');
+
   const [statusInput, setStatusInput] = useState(preferences.status || '');
   const [selectedQuality, setSelectedQuality] = useState(preferences.defaultQuality || 'auto');
   const [selectedThemeColor, setSelectedThemeColor] = useState(preferences.themeColor || 'purple');
@@ -143,6 +203,9 @@ export const ProfilePage: React.FC = () => {
   const [selectedGenres, setSelectedGenres] = useState<string[]>(preferences.favoriteGenres || ['Action', 'Romance']);
   const [prefsSaving, setPrefsSaving] = useState(false);
   const [prefsSavedToast, setPrefsSavedToast] = useState(false);
+
+  const profileAccent =
+    PROFILE_THEME_ACCENTS[preferences.themeColor || 'purple'] || PROFILE_THEME_ACCENTS.purple;
 
   useEffect(() => {
     setStatusInput(preferences.status || '');
@@ -271,21 +334,25 @@ export const ProfilePage: React.FC = () => {
   return (
     <div className="mx-auto max-w-5xl space-y-8 px-4 py-6 sm:px-6 sm:py-10">
       {/* Profile Header with Custom Profile Banner */}
-      <section className="relative overflow-hidden rounded-3xl border border-violet-500/30 bg-gradient-to-br from-[#121422] via-[#0b0d17] to-[#07080d] p-6 sm:p-8 shadow-[0_0_50px_-10px_rgba(147,51,234,0.25)]">
+      <section className={`kuro-liquid-sheet relative overflow-hidden rounded-[28px] p-6 sm:p-8 ${profileAccent.border}`}>
         {preferences.bannerURL && (
           <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
             <OptimizedBannerImage
               src={preferences.bannerURL}
               alt="Profile Banner Backdrop"
               priority
-              className="h-full w-full object-cover filter brightness-[0.35] scale-105"
+              className="h-full w-full object-cover filter brightness-[0.34] scale-105"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#07080d]/95 via-[#07080d]/85 to-[#07080d]/70 pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#020205]/95 via-[#020205]/82 to-[#020205]/60 pointer-events-none" />
           </div>
         )}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-violet-600/20 blur-3xl"
+          className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-purple-600/20 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-16 -bottom-16 h-48 w-48 rounded-full bg-pink-600/15 blur-3xl"
         />
 
         <div className="relative z-10 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
@@ -294,7 +361,7 @@ export const ProfilePage: React.FC = () => {
               type="button"
               onClick={() => (user ? setShowAvatarGallery(true) : openAuthModal())}
               aria-label="Change profile picture"
-              className="group relative h-20 w-20 sm:h-24 sm:w-24 shrink-0 overflow-hidden rounded-3xl border-2 border-violet-400 bg-[#141726] shadow-[0_0_25px_rgba(168,85,247,0.5)] transition-transform duration-300 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+              className={`group relative h-20 w-20 sm:h-24 sm:w-24 shrink-0 overflow-hidden rounded-[26px] border-2 bg-[#06070d] transition-transform duration-300 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 ${profileAccent.avatarRing}`}
             >
               <AnimeImage
                 src={preferences.photoURL}
@@ -309,7 +376,7 @@ export const ProfilePage: React.FC = () => {
 
             <div className="min-w-0 space-y-1.5">
               <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="text-xl sm:text-2xl font-black text-white truncate">
+                <h1 className="font-display text-xl sm:text-2xl font-black text-white truncate">
                   {preferences.displayName}
                 </h1>
                 <UserLevelBadge />
@@ -317,6 +384,11 @@ export const ProfilePage: React.FC = () => {
               <p className="text-xs sm:text-sm text-slate-400 truncate">
                 {user ? user.email : 'Guest Session (Sign in to sync across devices)'}
               </p>
+              {preferences.status && (
+                <p className="text-xs text-slate-300/90 italic truncate max-w-md">
+                  &ldquo;{preferences.status}&rdquo;
+                </p>
+              )}
               {avatarSavedToast && (
                 <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400">
                   <Check className="h-3.5 w-3.5" />
@@ -332,7 +404,7 @@ export const ProfilePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigate('/profile/edit')}
-                  className="kuro-btn-active inline-flex min-h-[44px] items-center gap-2 rounded-2xl px-4.5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap shadow-lg"
+                  className="kuro-btn-active inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 shadow-lg"
                 >
                   <Camera className="h-4 w-4" />
                   <span>Edit Profile</span>
@@ -340,7 +412,7 @@ export const ProfilePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={signOut}
-                  className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-2 rounded-2xl px-4.5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap text-rose-300 hover:text-rose-200"
+                  className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 text-rose-300 hover:text-rose-200"
                 >
                   <span>Sign Out</span>
                 </button>
@@ -350,7 +422,7 @@ export const ProfilePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={openAuthModal}
-                  className="kuro-btn-primary inline-flex min-h-[44px] items-center gap-2 rounded-2xl px-5 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap shadow-lg shadow-violet-950/50"
+                  className="kuro-btn-primary inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 shadow-lg shadow-purple-950/50"
                 >
                   <User className="h-4 w-4" />
                   <span>Sign In / Create Account</span>
@@ -363,11 +435,11 @@ export const ProfilePage: React.FC = () => {
         {user && (
           <form
             onSubmit={handleSaveProfile}
-            className="mt-6 space-y-2 border-t border-white/[0.08] pt-5"
+            className="relative z-10 mt-6 space-y-2 border-t border-white/[0.08] pt-5"
           >
             <div className="flex flex-col sm:flex-row sm:items-end gap-3">
               <div className="w-full sm:max-w-md flex-1">
-                <label htmlFor="profile-name-input" className="block text-xs font-medium text-slate-400 mb-1">
+                <label htmlFor="profile-name-input" className="block text-xs font-medium text-slate-400 mb-1.5">
                   Display Name
                 </label>
                 <input
@@ -380,17 +452,17 @@ export const ProfilePage: React.FC = () => {
                     if (nameError) setNameError(null);
                   }}
                   placeholder="Enter display name (2-60 chars)"
-                  className="h-10 w-full rounded-xl border border-white/[0.1] bg-[#07080d]/90 px-3.5 text-sm text-white focus:border-violet-500 focus:outline-none"
+                  className="kuro-liquid-input h-11 w-full rounded-full px-4 text-sm text-white"
                 />
               </div>
               <button
                 type="submit"
                 disabled={nameSaving}
-                className="kuro-btn-glass inline-flex min-h-[40px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl px-5 text-xs font-semibold disabled:opacity-60"
+                className="kuro-btn-glass inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-full px-5 text-xs font-semibold disabled:opacity-60 whitespace-nowrap shrink-0"
               >
                 {nameSaving ? (
                   <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin text-violet-300" />
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-purple-300" />
                     <span>Saving...</span>
                   </>
                 ) : savedToast ? (
@@ -412,14 +484,14 @@ export const ProfilePage: React.FC = () => {
 
       {/* Subheader if viewing subsection */}
       {activeTab !== 'overview' && (
-        <div className="flex items-center justify-between rounded-2xl border border-violet-500/35 bg-[#10121d]/90 px-5 py-3.5">
+        <div className="kuro-liquid-glass flex items-center justify-between gap-3 rounded-2xl px-5 py-3.5">
           <div className="flex items-center gap-2.5 text-sm font-semibold text-white capitalize">
             <span>Viewing: {activeTab.replace('-', ' ')}</span>
           </div>
           <button
             type="button"
             onClick={() => selectTab('overview')}
-            className="kuro-btn-glass rounded-xl px-4 py-1.5 text-xs font-semibold text-violet-300"
+            className="kuro-btn-glass min-h-[40px] rounded-full px-4 py-1.5 text-xs font-semibold text-purple-300 whitespace-nowrap shrink-0"
           >
             ← Back to My Profile
           </button>
@@ -432,20 +504,20 @@ export const ProfilePage: React.FC = () => {
           {/* KUROSTREAM DIGITAL ID CARD & PREFERENCES CUSTOMIZATION */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
             <div>
-              <h2 className="text-xs font-bold uppercase tracking-wider text-violet-400 px-1 mb-3">
+              <h2 className={`font-display text-sm font-bold px-1 mb-3 ${profileAccent.heading}`}>
                 Digital ID Card
               </h2>
               <KuroStreamIdCard />
             </div>
 
             <div className="space-y-4">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-violet-400 px-1">
-                Profile Customization & Preferences
+              <h2 className={`font-display text-sm font-bold px-1 ${profileAccent.heading}`}>
+                Profile Customization &amp; Preferences
               </h2>
-              <form onSubmit={handleSavePreferences} className="kuro-glass space-y-4 rounded-3xl border border-violet-500/30 p-5 sm:p-6 shadow-xl">
+              <form onSubmit={handleSavePreferences} className="kuro-liquid-glass space-y-4 rounded-[28px] p-5 sm:p-6">
                 {/* Status / Bio */}
                 <div>
-                  <label htmlFor="profile-status-input" className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+                  <label htmlFor="profile-status-input" className="block text-xs font-semibold text-slate-300 mb-1.5">
                     Profile Status / Bio (Max 100 chars)
                   </label>
                   <input
@@ -455,26 +527,26 @@ export const ProfilePage: React.FC = () => {
                     value={statusInput}
                     onChange={(e) => setStatusInput(e.target.value)}
                     placeholder="e.g. Watching One Piece & solo leveling..."
-                    className="h-11 w-full rounded-xl border border-white/[0.12] bg-[#070912] px-3.5 text-xs sm:text-sm text-white focus:border-violet-500 focus:outline-none"
+                    className="kuro-liquid-input h-11 w-full rounded-full px-4 text-xs sm:text-sm text-white"
                   />
-                  <span className="mt-1 block text-[10px] text-slate-400 text-right">{statusInput.length}/100</span>
+                  <span className="mt-1 block text-[10px] text-slate-400 text-right tabular-nums">{statusInput.length}/100</span>
                 </div>
 
                 {/* Default Video Quality */}
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
                     Default Video Quality
                   </label>
-                  <div className="grid grid-cols-5 gap-2">
+                  <div className="kuro-segment-track grid grid-cols-5 gap-1 rounded-full p-1">
                     {(['auto', '360p', '480p', '720p', '1080p'] as const).map((q) => (
                       <button
                         key={q}
                         type="button"
                         onClick={() => setSelectedQuality(q)}
-                        className={`rounded-xl border py-2 text-xs font-bold uppercase transition-all ${
+                        className={`min-h-[38px] rounded-full py-1.5 text-xs font-bold uppercase transition-all ${
                           selectedQuality === q
-                            ? 'border-violet-400 bg-violet-600/30 text-white ring-2 ring-violet-500/40'
-                            : 'border-white/[0.08] bg-white/[0.03] text-slate-400 hover:bg-white/[0.06]'
+                            ? 'kuro-segment-active text-white'
+                            : 'kuro-segment-idle'
                         }`}
                       >
                         {q}
@@ -485,12 +557,12 @@ export const ProfilePage: React.FC = () => {
 
                 {/* Profile Theme Color */}
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
                     Profile Theme Color
                   </label>
                   <div className="grid grid-cols-7 gap-2">
                     {[
-                      { id: 'purple', bg: 'bg-violet-600' },
+                      { id: 'purple', bg: 'bg-purple-600' },
                       { id: 'red', bg: 'bg-rose-600' },
                       { id: 'blue', bg: 'bg-blue-600' },
                       { id: 'pink', bg: 'bg-pink-600' },
@@ -501,9 +573,9 @@ export const ProfilePage: React.FC = () => {
                       <button
                         key={c.id}
                         type="button"
-                        onClick={() => setSelectedThemeColor(c.id as any)}
-                        className={`h-9 rounded-xl ${c.bg} flex items-center justify-center transition-transform hover:scale-105 ${
-                          selectedThemeColor === c.id ? 'ring-4 ring-white shadow-lg scale-105' : 'opacity-70'
+                        onClick={() => setSelectedThemeColor(c.id as 'purple' | 'red' | 'blue' | 'pink' | 'gold' | 'cyan' | 'emerald')}
+                        className={`h-10 rounded-full ${c.bg} flex items-center justify-center transition-transform hover:scale-105 ${
+                          selectedThemeColor === c.id ? 'ring-2 ring-white shadow-lg scale-105' : 'opacity-70'
                         }`}
                         title={c.id}
                       >
@@ -515,7 +587,7 @@ export const ProfilePage: React.FC = () => {
 
                 {/* Preferred Language */}
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
                     Preferred Anime Audio / Language
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -528,11 +600,11 @@ export const ProfilePage: React.FC = () => {
                       <button
                         key={lang.id}
                         type="button"
-                        onClick={() => setSelectedLanguage(lang.id as any)}
-                        className={`rounded-xl border px-2 py-2 text-xs font-bold transition-all truncate ${
+                        onClick={() => setSelectedLanguage(lang.id as 'sub' | 'dub' | 'hindi' | 'bengali')}
+                        className={`min-h-[40px] rounded-full px-2.5 py-2 text-xs font-bold transition-all truncate ${
                           selectedLanguage === lang.id
-                            ? 'border-violet-400 bg-violet-600/30 text-white ring-2 ring-violet-500/40'
-                            : 'border-white/[0.08] bg-white/[0.03] text-slate-400 hover:bg-white/[0.06]'
+                            ? 'kuro-btn-active'
+                            : 'kuro-btn-glass text-slate-300'
                         }`}
                       >
                         {lang.label}
@@ -543,7 +615,7 @@ export const ProfilePage: React.FC = () => {
 
                 {/* Favorite Genres (Multi-select) */}
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
                     Favorite Genres (Select up to 6)
                   </label>
                   <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto pr-1">
@@ -564,10 +636,10 @@ export const ProfilePage: React.FC = () => {
                               setSelectedGenres([...selectedGenres, genre]);
                             }
                           }}
-                          className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition-all ${
+                          className={`min-h-[34px] rounded-full px-3.5 py-1.5 text-xs font-bold transition-all ${
                             isSelected
-                              ? 'border-violet-400 bg-violet-600/30 text-white ring-2 ring-violet-500/40'
-                              : 'border-white/[0.08] bg-white/[0.03] text-slate-400 hover:bg-white/[0.06]'
+                              ? 'kuro-btn-active'
+                              : 'kuro-btn-glass text-slate-300'
                           }`}
                         >
                           {genre}
@@ -578,7 +650,7 @@ export const ProfilePage: React.FC = () => {
                 </div>
 
                 {/* Save Button */}
-                <div className="pt-2 flex items-center justify-between">
+                <div className="pt-2 flex flex-wrap items-center justify-between gap-2">
                   {prefsSavedToast ? (
                     <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400">
                       <Check className="h-4 w-4" />
@@ -588,7 +660,7 @@ export const ProfilePage: React.FC = () => {
                   <button
                     type="submit"
                     disabled={prefsSaving}
-                    className="kuro-btn-primary inline-flex items-center gap-2 rounded-2xl px-6 py-2.5 text-xs font-extrabold text-white shadow-lg"
+                    className="kuro-btn-primary inline-flex min-h-[44px] items-center gap-2 rounded-full px-6 py-2.5 text-xs font-extrabold text-white shadow-lg whitespace-nowrap shrink-0"
                   >
                     {prefsSaving ? (
                       <>
@@ -611,22 +683,22 @@ export const ProfilePage: React.FC = () => {
           <UserLevelXpSection />
 
           {/* MY BADGES SHOWCASE */}
-          <section className="kuro-glass relative overflow-hidden rounded-3xl border border-violet-500/30 p-5 sm:p-6 shadow-[0_0_40px_-14px_rgba(139,92,246,0.35)]">
+          <section className="kuro-liquid-glass relative overflow-hidden rounded-[28px] p-5 sm:p-6">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -right-14 -top-14 h-44 w-44 rounded-full bg-fuchsia-600/15 blur-3xl"
+              className="pointer-events-none absolute -right-14 -top-14 h-44 w-44 rounded-full bg-pink-600/15 blur-3xl"
             />
             <div className="relative z-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-violet-400/45 bg-violet-500/20 text-violet-200 shadow-[0_0_18px_rgba(168,85,247,0.4)]">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-purple-400/45 bg-purple-500/20 text-purple-200 shadow-[0_0_18px_rgba(168,85,247,0.4)]">
                   <Award className="h-5 w-5" />
                 </span>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h2 className="text-base sm:text-lg font-extrabold text-white">
+                    <h2 className="font-display text-base sm:text-lg font-extrabold text-white">
                       My Badges
                     </h2>
-                    <span className="rounded-lg border border-violet-400/40 bg-violet-500/20 px-2 py-0.5 text-[11px] font-bold text-violet-200 tabular-nums">
+                    <span className="kuro-liquid-pill rounded-full px-2.5 py-0.5 text-[11px] font-bold text-purple-200 tabular-nums">
                       {equippedBadgeEntries.length} / {MAX_EQUIPPED_BADGES}
                     </span>
                   </div>
@@ -639,15 +711,15 @@ export const ProfilePage: React.FC = () => {
               <button
                 type="button"
                 onClick={scrollToBadgeCollection}
-                className="kuro-btn-glass inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-2xl border border-violet-400/35 px-4 py-2 text-xs font-semibold text-violet-200 hover:border-violet-300 hover:text-white"
+                className="kuro-btn-glass inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-purple-200 hover:text-white whitespace-nowrap"
               >
-                <Sparkles className="h-3.5 w-3.5 text-violet-300" />
+                <Sparkles className="h-3.5 w-3.5 text-purple-300" />
                 <span>{equippedBadgeEntries.length > 0 ? 'Customize Badges' : 'Add Badges'}</span>
               </button>
             </div>
 
             {equippedBadgeEntries.length === 0 ? (
-              <div className="relative z-10 mt-4 flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-white/15 bg-[#090b14]/70 px-4 py-6 text-center">
+              <div className="relative z-10 mt-4 flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-white/15 bg-white/[0.02] px-4 py-6 text-center">
                 <p className="text-xs sm:text-sm font-semibold text-slate-200">
                   No badges added to your profile yet
                 </p>
@@ -728,7 +800,7 @@ export const ProfilePage: React.FC = () => {
 
           {/* MY ACTIVITY */}
           <section className="space-y-4">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-violet-400 px-1">
+            <h2 className="font-display text-sm font-bold text-violet-300 px-1">
               My Activity &amp; Streaks
             </h2>
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
@@ -791,7 +863,7 @@ export const ProfilePage: React.FC = () => {
 
           {/* DAILY REWARDS & PROFILE FRAMES */}
           <section className="space-y-4">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-purple-400 px-1">
+            <h2 className="font-display text-sm font-bold text-purple-300 px-1">
               Daily Rewards &amp; Customization
             </h2>
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
@@ -815,7 +887,7 @@ export const ProfilePage: React.FC = () => {
 
           {/* APP & STREAMING SETTINGS */}
           <section className="space-y-4">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-violet-400 px-1">
+            <h2 className="font-display text-sm font-bold text-violet-300 px-1">
               App &amp; Streaming Settings &amp; Support
             </h2>
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
@@ -839,7 +911,7 @@ export const ProfilePage: React.FC = () => {
           {/* ADMINISTRATION */}
           {isAdmin && (
             <section className="space-y-4">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-amber-400 px-1">
+              <h2 className="font-display text-sm font-bold text-amber-300 px-1">
                 Administration
               </h2>
               <div className="grid grid-cols-1 gap-3.5">
@@ -858,7 +930,7 @@ export const ProfilePage: React.FC = () => {
           {/* EMBEDDED MONTHLY WATCH CALENDAR & ACHIEVEMENT BADGES INSIDE MY PROFILE */}
           <section className="space-y-4 pt-2">
             <div className="flex items-center justify-between px-1">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-violet-400">
+              <h2 className="font-display text-sm font-bold text-violet-300">
                 Daily Watch Activity &amp; Streak Calendar
               </h2>
               <button
@@ -918,12 +990,12 @@ export const ProfilePage: React.FC = () => {
       {activeTab === 'continue' && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-white">Continue Watching ({history.length})</h2>
+            <h2 className="font-display text-lg font-bold text-white">Continue Watching ({history.length})</h2>
             {history.length > 0 && (
               <button
                 type="button"
                 onClick={clearHistory}
-                className="kuro-btn-glass inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-rose-300"
+                className="kuro-btn-glass inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-rose-300"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 <span>Clear History</span>
@@ -946,7 +1018,7 @@ export const ProfilePage: React.FC = () => {
                 return (
                   <div
                     key={`${item.animeId}-${item.episodeId}`}
-                    className="kuro-glass flex items-center justify-between gap-4 rounded-2xl p-4 hover:border-violet-500/50 transition-colors"
+                    className="kuro-card-glass-rim flex items-center justify-between gap-4 rounded-2xl p-4"
                   >
                     <Link
                       to={`/watch/${item.animeId}/${encodeURIComponent(item.episodeId)}?ep=${item.episodeNumber}`}
@@ -976,7 +1048,7 @@ export const ProfilePage: React.FC = () => {
                       type="button"
                       onClick={() => removeHistoryItem(item.animeId)}
                       aria-label="Remove item"
-                      className="kuro-btn-glass flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-400 hover:text-rose-300"
+                      className="kuro-btn-glass flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-400 hover:text-rose-300"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -990,7 +1062,7 @@ export const ProfilePage: React.FC = () => {
 
       {activeTab === 'downloads' && (
         <div className="space-y-4">
-          <div className="kuro-glass flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3.5">
+          <div className="kuro-liquid-glass flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3.5">
             <div className="flex items-center gap-2.5 text-xs text-slate-300 tabular-nums">
               <HardDrive className="h-4 w-4 text-emerald-400" />
               <span>
@@ -1001,7 +1073,7 @@ export const ProfilePage: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowDownloadManager(true)}
-              className="kuro-btn-glass inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-violet-200"
+              className="kuro-btn-glass inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-violet-200"
             >
               <Download className="h-3.5 w-3.5" />
               <span>Open Download Manager</span>
@@ -1025,7 +1097,7 @@ export const ProfilePage: React.FC = () => {
                 return (
                   <div
                     key={item.id}
-                    className="kuro-glass flex flex-col justify-between gap-3 rounded-2xl p-4"
+                    className="kuro-card-glass-rim flex flex-col justify-between gap-3 rounded-2xl p-4"
                   >
                     <div className="flex items-start gap-3.5 min-w-0">
                       <AnimeImage
@@ -1059,7 +1131,7 @@ export const ProfilePage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setOfflinePlayerItem(item)}
-                          className="kuro-btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-1.5 text-xs font-semibold"
+                          className="kuro-btn-primary inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold"
                         >
                           <Play className="h-3.5 w-3.5 fill-current" />
                           <span>Play Offline</span>
@@ -1069,7 +1141,7 @@ export const ProfilePage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => pauseDownload(item.id)}
-                          className="kuro-btn-glass rounded-xl px-3 py-1.5 text-xs font-semibold"
+                          className="kuro-btn-glass min-h-[38px] rounded-full px-3.5 py-1.5 text-xs font-semibold"
                         >
                           Pause
                         </button>
@@ -1078,7 +1150,7 @@ export const ProfilePage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => resumeDownload(item.id)}
-                          className="kuro-btn-primary rounded-xl px-3 py-1.5 text-xs font-semibold"
+                          className="kuro-btn-primary min-h-[38px] rounded-full px-4 py-1.5 text-xs font-semibold"
                         >
                           Resume
                         </button>
@@ -1087,7 +1159,7 @@ export const ProfilePage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => void retryDownload(item.id)}
-                          className="kuro-btn-primary rounded-xl px-3 py-1.5 text-xs font-semibold"
+                          className="kuro-btn-primary min-h-[38px] rounded-full px-4 py-1.5 text-xs font-semibold"
                         >
                           Retry
                         </button>
@@ -1095,7 +1167,7 @@ export const ProfilePage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => void cancelOrDeleteDownload(item.id)}
-                        className="kuro-btn-glass flex h-9 w-9 items-center justify-center rounded-xl text-rose-300 hover:text-rose-200"
+                        className="kuro-btn-glass flex h-10 w-10 items-center justify-center rounded-full text-rose-300 hover:text-rose-200"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -1108,144 +1180,258 @@ export const ProfilePage: React.FC = () => {
         </div>
       )}
 
-      {activeTab === 'watchlist' && (
-        <div className="space-y-4">
-          <h2 className="text-lg font-bold text-white">Watchlist ({watchlist.length})</h2>
-          {watchlist.length === 0 ? (
-            <EmptyProfileState
-              title="Your watchlist is empty"
-              description="Bookmark series or movies while exploring the catalog."
-            />
-          ) : (
-            <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-              {watchlist.map((item) => (
-                <Link
-                  key={item.animeId}
-                  to={`/anime/${item.animeId}`}
-                  className="group flex flex-col"
-                >
-                  <div className="aspect-[2/3] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#10121c] group-hover:border-violet-500/50 transition-colors">
-                    <AnimeImage
-                      src={item.coverImage}
-                      alt={item.title}
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+      {activeTab === 'watchlist' && (() => {
+        const filteredWatchlist = watchlist
+          .filter((w) => w.title.toLowerCase().includes(watchlistQuery.trim().toLowerCase()))
+          .sort((a, b) =>
+            watchlistSort === 'title' ? a.title.localeCompare(b.title) : b.addedAt - a.addedAt
+          );
+        return (
+          <div className="space-y-5">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-2.5">
+                <h2 className="font-display text-lg font-bold text-white">Watchlist</h2>
+                <span className="font-mono text-xs font-semibold text-purple-300 tabular-nums">
+                  ({watchlist.length})
+                </span>
+              </div>
+
+              {watchlist.length > 0 && (
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="relative flex-1 sm:w-56">
+                    <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type="search"
+                      value={watchlistQuery}
+                      onChange={(e) => setWatchlistQuery(e.target.value)}
+                      placeholder="Filter watchlist..."
+                      className="kuro-liquid-input h-10 w-full rounded-full pl-9 pr-3.5 text-xs text-white"
                     />
                   </div>
-                  <p className="mt-2 truncate text-sm font-semibold text-slate-100 group-hover:text-violet-300">
-                    {item.title}
-                  </p>
-                </Link>
-              ))}
+                  <select
+                    value={watchlistSort}
+                    onChange={(e) => setWatchlistSort(e.target.value as 'recent' | 'title')}
+                    aria-label="Sort watchlist"
+                    className="kuro-liquid-input h-10 rounded-full px-3.5 text-xs font-medium text-slate-200"
+                  >
+                    <option value="recent" className="bg-[#080910]">Recently Added</option>
+                    <option value="title" className="bg-[#080910]">Title A–Z</option>
+                  </select>
+                </div>
+              )}
             </div>
-          )}
-        </div>
-      )}
 
-      {activeTab === 'favorites' && (
-        <div className="space-y-8">
-          {/* Favorite Anime */}
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold text-white">Favorite Anime ({favorites.length})</h2>
-              <Link to="/anime" className="text-xs font-semibold text-purple-400 hover:text-purple-300">
-                Explore Anime &rarr;
-              </Link>
-            </div>
-            {favorites.length === 0 ? (
+            {watchlist.length === 0 ? (
               <EmptyProfileState
-                title="No favorite anime yet"
-                description="Tap favorite on anime detail pages to keep them here."
+                title="Your watchlist is empty"
+                description="Bookmark series or movies while exploring the catalog."
               />
+            ) : filteredWatchlist.length === 0 ? (
+              <div className="kuro-liquid-glass rounded-3xl p-8 text-center">
+                <p className="text-sm text-slate-300">No watchlist titles match &ldquo;{watchlistQuery}&rdquo;.</p>
+              </div>
             ) : (
               <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-                {favorites.map((item) => (
-                  <Link
+                {filteredWatchlist.map((item) => (
+                  <div
                     key={item.animeId}
-                    to={`/anime/${item.animeId}`}
-                    className="group flex flex-col"
+                    className="kuro-card-glass-rim group relative flex flex-col overflow-hidden rounded-2xl p-2"
                   >
-                    <div className="aspect-[2/3] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#10121c] group-hover:border-rose-500/50 transition-colors">
-                      <AnimeImage
-                        src={item.coverImage}
-                        alt={item.title}
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                      />
-                    </div>
-                    <p className="mt-2 truncate text-sm font-semibold text-slate-100 group-hover:text-rose-300">
-                      {item.title}
-                    </p>
-                  </Link>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Favorite Characters */}
-          <div className="space-y-4 pt-6 border-t border-white/[0.06]">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-purple-400" />
-                <h2 className="text-lg font-bold text-white">
-                  Favorite Characters ({favoriteCharacters.length})
-                </h2>
-              </div>
-              <Link to="/characters" className="text-xs font-semibold text-purple-400 hover:text-purple-300">
-                Browse Characters &rarr;
-              </Link>
-            </div>
-            {favoriteCharacters.length === 0 ? (
-              <EmptyProfileState
-                title="No favorite characters yet"
-                description="Browse the Character Database and star your favorite heroes and waifus."
-              />
-            ) : (
-              <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-                {favoriteCharacters.map((char) => (
-                  <Link
-                    key={char.characterKey}
-                    to={`/characters/${char.characterKey}`}
-                    className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#121422]/70 p-2.5 transition hover:border-purple-500/40 hover:bg-[#16182a]"
-                  >
-                    <div className="aspect-[3/4] w-full overflow-hidden rounded-xl bg-slate-900/60">
-                      <img
-                        src={char.imageUrl}
-                        alt={char.name}
-                        loading="lazy"
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                      />
-                    </div>
-                    <div className="mt-2 min-w-0">
-                      <p className="truncate text-sm font-semibold text-white group-hover:text-purple-300">
-                        {char.name}
+                    <Link to={`/anime/${item.animeId}`} className="block">
+                      <div className="relative aspect-[2/3] overflow-hidden rounded-xl bg-[#080910]">
+                        <AnimeImage
+                          src={item.coverImage}
+                          alt={item.title}
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                      </div>
+                      <p className="mt-2 truncate px-0.5 text-sm font-semibold text-slate-100 group-hover:text-purple-300">
+                        {item.title}
                       </p>
-                      {char.animeTitle && (
-                        <p className="truncate text-xs text-slate-400">
-                          {char.animeTitle}
-                        </p>
-                      )}
-                      {char.role && (
-                        <span className="mt-1 inline-block rounded-md bg-purple-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-purple-300">
-                          {char.role}
-                        </span>
-                      )}
-                    </div>
-                  </Link>
+                    </Link>
+                    <button
+                      type="button"
+                      aria-label={`Remove ${item.title} from watchlist`}
+                      title="Remove from watchlist"
+                      onClick={() =>
+                        void toggleWatchlist({
+                          id: item.animeId,
+                          title: { romaji: item.title, english: item.title },
+                          coverImage: { large: item.coverImage },
+                        })
+                      }
+                      className="absolute right-3.5 top-3.5 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-black/75 text-slate-300 backdrop-blur-md transition-colors hover:border-rose-400/60 hover:bg-rose-500/25 hover:text-rose-200"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 ))}
               </div>
             )}
           </div>
-        </div>
-      )}
+        );
+      })()}
+
+      {activeTab === 'favorites' && (() => {
+        const filteredFavorites = favorites
+          .filter((f) => f.title.toLowerCase().includes(favoritesQuery.trim().toLowerCase()))
+          .sort((a, b) =>
+            favoritesSort === 'title' ? a.title.localeCompare(b.title) : b.addedAt - a.addedAt
+          );
+        return (
+          <div className="space-y-8">
+            {/* Favorite Anime */}
+            <div className="space-y-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-center gap-2.5">
+                  <h2 className="font-display text-lg font-bold text-white">Favorite Anime ({favorites.length})</h2>
+                  <Link to="/anime" className="text-xs font-semibold text-purple-400 hover:text-pink-300 transition-colors">
+                    Explore &rarr;
+                  </Link>
+                </div>
+
+                {favorites.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <div className="relative flex-1 sm:w-56">
+                      <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                      <input
+                        type="search"
+                        value={favoritesQuery}
+                        onChange={(e) => setFavoritesQuery(e.target.value)}
+                        placeholder="Filter favorites..."
+                        className="kuro-liquid-input h-10 w-full rounded-full pl-9 pr-3.5 text-xs text-white"
+                      />
+                    </div>
+                    <select
+                      value={favoritesSort}
+                      onChange={(e) => setFavoritesSort(e.target.value as 'recent' | 'title')}
+                      aria-label="Sort favorites"
+                      className="kuro-liquid-input h-10 rounded-full px-3.5 text-xs font-medium text-slate-200"
+                    >
+                      <option value="recent" className="bg-[#080910]">Recently Added</option>
+                      <option value="title" className="bg-[#080910]">Title A–Z</option>
+                    </select>
+                  </div>
+                )}
+              </div>
+
+              {favorites.length === 0 ? (
+                <EmptyProfileState
+                  title="No favorite anime yet"
+                  description="Tap Favorite on anime detail pages to keep them here."
+                />
+              ) : filteredFavorites.length === 0 ? (
+                <div className="kuro-liquid-glass rounded-3xl p-8 text-center">
+                  <p className="text-sm text-slate-300">No favorite anime match &ldquo;{favoritesQuery}&rdquo;.</p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+                  {filteredFavorites.map((item) => (
+                    <div
+                      key={item.animeId}
+                      className="kuro-card-glass-rim group relative flex flex-col overflow-hidden rounded-2xl p-2"
+                    >
+                      <Link to={`/anime/${item.animeId}`} className="block">
+                        <div className="relative aspect-[2/3] overflow-hidden rounded-xl bg-[#080910]">
+                          <AnimeImage
+                            src={item.coverImage}
+                            alt={item.title}
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          />
+                        </div>
+                        <p className="mt-2 truncate px-0.5 text-sm font-semibold text-slate-100 group-hover:text-pink-300">
+                          {item.title}
+                        </p>
+                      </Link>
+                      <button
+                        type="button"
+                        aria-label={`Remove ${item.title} from favorites`}
+                        title="Remove from favorites"
+                        onClick={() =>
+                          void toggleFavorite({
+                            id: item.animeId,
+                            title: { romaji: item.title, english: item.title },
+                            coverImage: { large: item.coverImage },
+                          })
+                        }
+                        className="absolute right-3.5 top-3.5 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-black/75 text-rose-300 backdrop-blur-md transition-colors hover:border-rose-400/60 hover:bg-rose-500/25 hover:text-rose-200"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Favorite Characters */}
+            <div className="space-y-4 pt-6 border-t border-white/[0.06]">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="h-4 w-4 text-purple-400" />
+                  <h2 className="font-display text-lg font-bold text-white">
+                    Favorite Characters ({favoriteCharacters.length})
+                  </h2>
+                </div>
+                <Link to="/characters" className="text-xs font-semibold text-purple-400 hover:text-pink-300 transition-colors">
+                  Browse Characters &rarr;
+                </Link>
+              </div>
+              {favoriteCharacters.length === 0 ? (
+                <EmptyProfileState
+                  title="No favorite characters yet"
+                  description="Browse the Character Database and star your favorite heroes and waifus."
+                />
+              ) : (
+                <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+                  {favoriteCharacters.map((char) => (
+                    <Link
+                      key={char.characterKey}
+                      to={`/characters/${char.characterKey}`}
+                      className="kuro-card-glass-rim group relative flex flex-col overflow-hidden rounded-2xl p-2.5"
+                    >
+                      <div className="aspect-[3/4] w-full overflow-hidden rounded-xl bg-[#080910]">
+                        <img
+                          src={char.imageUrl}
+                          alt={char.name}
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                      </div>
+                      <div className="mt-2 min-w-0">
+                        <p className="truncate text-sm font-semibold text-white group-hover:text-purple-300">
+                          {char.name}
+                        </p>
+                        {char.animeTitle && (
+                          <p className="truncate text-xs text-slate-400">
+                            {char.animeTitle}
+                          </p>
+                        )}
+                        {char.role && (
+                          <span className="mt-1 inline-block text-[10px] font-semibold text-purple-300">
+                            {char.role}
+                          </span>
+                        )}
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      })()}
 
       {activeTab === 'history' && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-white">Watch History ({history.length})</h2>
+            <h2 className="font-display text-lg font-bold text-white">Watch History ({history.length})</h2>
             {history.length > 0 && (
               <button
                 type="button"
                 onClick={clearHistory}
-                className="kuro-btn-glass inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-rose-300"
+                className="kuro-btn-glass inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-rose-300"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 <span>Clear History</span>
@@ -1262,7 +1448,7 @@ export const ProfilePage: React.FC = () => {
               {history.map((item) => (
                 <div
                   key={`${item.animeId}-${item.episodeId}`}
-                  className="kuro-glass flex items-center justify-between gap-4 rounded-2xl p-3.5"
+                  className="kuro-card-glass-rim flex items-center justify-between gap-4 rounded-2xl p-3.5"
                 >
                   <Link
                     to={`/watch/${item.animeId}/${encodeURIComponent(item.episodeId)}?ep=${item.episodeNumber}`}
@@ -1281,7 +1467,7 @@ export const ProfilePage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => removeHistoryItem(item.animeId)}
-                    className="kuro-btn-glass p-2 rounded-xl text-slate-400 hover:text-rose-300"
+                    className="kuro-btn-glass flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-400 hover:text-rose-300"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -1294,8 +1480,8 @@ export const ProfilePage: React.FC = () => {
 
       {activeTab === 'admin' && isAdmin && (
         <div className="space-y-6">
-          <h2 className="text-lg font-bold text-white">Admin Dashboard</h2>
-          <Suspense fallback={<div className="h-64 animate-pulse rounded-3xl bg-[#10121c]" />}>
+          <h2 className="font-display text-lg font-bold text-white">Admin Dashboard</h2>
+          <Suspense fallback={<div className="kuro-skeleton h-64 rounded-3xl" />}>
             <AdminDashboardSection />
           </Suspense>
         </div>
@@ -1356,31 +1542,31 @@ const ProfileCard: React.FC<ProfileCardProps> = ({
   <button
     type="button"
     onClick={onClick}
-    className={`kuro-glass group relative flex items-center justify-between gap-4 rounded-3xl p-5 text-left transition-all duration-300 hover:scale-[1.01] hover:shadow-[0_10px_30px_-10px_rgba(147,51,234,0.35)] ${
-      isAmber ? 'hover:border-amber-500/50' : 'hover:border-violet-500/50'
+    className={`kuro-card-glass-rim group relative flex items-center justify-between gap-4 rounded-3xl p-5 text-left transition-all duration-300 hover:-translate-y-0.5 ${
+      isAmber ? 'hover:border-amber-500/50' : 'hover:border-purple-500/50'
     }`}
   >
     <div className="flex items-center gap-4 min-w-0">
       <div
         className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border transition-transform duration-300 group-hover:scale-110 ${
           isAmber
-            ? 'border-amber-400/35 bg-amber-500/20 text-amber-300'
-            : 'border-violet-400/35 bg-violet-600/20 text-violet-300'
+            ? 'border-amber-400/35 bg-amber-500/15 text-amber-300'
+            : 'border-purple-400/35 bg-purple-600/20 text-purple-300'
         }`}
       >
         <Icon className="h-6 w-6" />
       </div>
       <div className="min-w-0">
         <div className="flex items-center gap-2">
-          <h3 className="truncate text-base font-bold text-white group-hover:text-violet-300 transition-colors">
+          <h3 className="font-display truncate text-base font-bold text-white group-hover:text-purple-300 transition-colors">
             {title}
           </h3>
           {count !== undefined && (
             <span
-              className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold border ${
+              className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold border tabular-nums ${
                 isAmber
                   ? 'border-amber-400/35 bg-amber-500/15 text-amber-300'
-                  : 'border-violet-400/35 bg-violet-500/20 text-violet-300'
+                  : 'border-purple-400/35 bg-purple-500/20 text-purple-300'
               }`}
             >
               {count}
@@ -1409,14 +1595,14 @@ const ProfileLinkCard: React.FC<ProfileLinkCardProps> = ({
 }) => (
   <Link
     to={to}
-    className="kuro-glass group relative flex items-center justify-between gap-4 rounded-3xl p-5 text-left transition-all duration-300 hover:scale-[1.01] hover:border-violet-500/50 hover:shadow-[0_10px_30px_-10px_rgba(147,51,234,0.35)]"
+    className="kuro-card-glass-rim group relative flex items-center justify-between gap-4 rounded-3xl p-5 text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-purple-500/50"
   >
     <div className="flex items-center gap-4 min-w-0">
-      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-violet-400/35 bg-violet-600/20 text-violet-300 transition-transform duration-300 group-hover:scale-110">
+      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-purple-400/35 bg-purple-600/20 text-purple-300 transition-transform duration-300 group-hover:scale-110">
         <Icon className="h-6 w-6" />
       </div>
       <div className="min-w-0">
-        <h3 className="truncate text-base font-bold text-white group-hover:text-violet-300 transition-colors">
+        <h3 className="font-display truncate text-base font-bold text-white group-hover:text-purple-300 transition-colors">
           {title}
         </h3>
         <p className="mt-0.5 truncate text-xs text-slate-400">{description}</p>
@@ -1430,12 +1616,12 @@ const EmptyProfileState: React.FC<{ title: string; description: string }> = ({
   title,
   description,
 }) => (
-  <div className="kuro-glass rounded-3xl p-12 text-center">
+  <div className="kuro-liquid-glass rounded-3xl p-12 text-center">
     <h3 className="text-base font-semibold text-white">{title}</h3>
     <p className="mt-1 text-sm text-slate-400">{description}</p>
     <Link
       to="/anime"
-      className="kuro-btn-primary mt-4 inline-flex items-center rounded-2xl px-5 py-2 text-sm font-semibold"
+      className="kuro-btn-primary mt-4 inline-flex min-h-[44px] items-center rounded-full px-6 py-2 text-sm font-semibold"
     >
       Explore Anime Catalog
     </Link>
