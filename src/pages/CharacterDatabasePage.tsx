@@ -124,15 +124,15 @@ export const CharacterDatabasePage: React.FC = () => {
         />
         <div className="relative z-10 space-y-2.5">
           <div className="flex items-center gap-2">
-            <span className="kuro-liquid-pill inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold text-purple-200">
-              <Users className="h-3.5 w-3.5 text-pink-300" />
+            <span className="kuro-liquid-pill inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold text-purple-700 dark:text-purple-200">
+              <Users className="h-3.5 w-3.5 text-pink-600 dark:text-pink-300" />
               <span>Official Character Database</span>
             </span>
           </div>
-          <h1 className="font-display text-balance text-2xl sm:text-4xl font-black tracking-tight text-white">
+          <h1 className="font-display text-balance text-2xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white">
             Anime Character Encyclopedia
           </h1>
-          <p className="max-w-2xl text-xs sm:text-sm text-slate-300">
+          <p className="max-w-2xl text-xs sm:text-sm text-slate-600 dark:text-slate-300">
             Explore verified character biographies, abilities, voice actors, and anime appearances.
           </p>
         </div>
@@ -141,7 +141,7 @@ export const CharacterDatabasePage: React.FC = () => {
       {/* Recently Viewed Strip */}
       {recentlyViewed.length > 0 && (
         <section className="space-y-3">
-          <h2 className="font-display text-sm sm:text-base font-bold text-white px-1">
+          <h2 className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-white px-1">
             Recently Viewed Characters
           </h2>
           <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1">
@@ -155,13 +155,13 @@ export const CharacterDatabasePage: React.FC = () => {
                 <AnimeImage
                   src={ch.imageUrl}
                   alt={ch.name}
-                  className="h-11 w-11 rounded-full object-cover object-top border border-white/[0.14]"
+                  className="h-11 w-11 rounded-full object-cover object-top border border-slate-200 dark:border-white/[0.14]"
                 />
                 <div className="min-w-0 max-w-[160px]">
-                  <p className="truncate text-xs font-bold text-white group-hover:text-purple-300 transition-colors">
+                  <p className="truncate text-xs font-bold text-slate-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-300 transition-colors">
                     {ch.name}
                   </p>
-                  <p className="truncate text-[10px] text-slate-400">
+                  <p className="truncate text-[10px] text-slate-600 dark:text-slate-400">
                     {ch.animeTitle || 'Anime'}
                   </p>
                 </div>
@@ -189,22 +189,22 @@ export const CharacterDatabasePage: React.FC = () => {
 
           {/* Sort Selector */}
           <div className="flex items-center gap-2 shrink-0">
-            <SlidersHorizontal className="h-4 w-4 text-purple-300" />
+            <SlidersHorizontal className="h-4 w-4 text-purple-600 dark:text-purple-300" />
             <select
               value={sortOption}
               onChange={(e) => setSortOption(e.target.value as 'POPULARITY' | 'ALPHABETICAL')}
               aria-label="Sort characters"
               className="kuro-liquid-input h-11 rounded-full px-4 text-xs font-semibold"
             >
-              <option value="POPULARITY">Most Popular</option>
-              <option value="ALPHABETICAL">Alphabetical (A-Z)</option>
+              <option value="POPULARITY" className="bg-white text-slate-900 dark:bg-[#080910] dark:text-slate-100">Most Popular</option>
+              <option value="ALPHABETICAL" className="bg-white text-slate-900 dark:bg-[#080910] dark:text-slate-100">Alphabetical (A-Z)</option>
             </select>
           </div>
         </div>
 
         {/* Role Filter Tabs */}
-        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-white/[0.08]">
-          <span className="text-xs font-semibold text-slate-400 mr-1">Role:</span>
+        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200 dark:border-white/[0.08]">
+          <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 mr-1">Role:</span>
           <div className="kuro-segment-track flex flex-wrap items-center gap-1 rounded-full p-1">
             {(['ALL', 'MAIN', 'SUPPORTING', 'VILLAIN'] as CharacterRoleFilter[]).map((r) => (
               <button
@@ -223,14 +223,14 @@ export const CharacterDatabasePage: React.FC = () => {
 
         {/* Anime Title Filter Selector */}
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1">
-          <span className="text-xs font-semibold text-slate-400 shrink-0 mr-1">Anime:</span>
+          <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 shrink-0 mr-1">Anime:</span>
           {POPULAR_ANIME_FILTER_OPTIONS.map((opt) => (
             <button
               key={opt}
               type="button"
               onClick={() => setAnimeFilter(opt)}
               className={`min-h-[40px] rounded-full px-4 py-1 text-xs font-semibold whitespace-nowrap transition-all shrink-0 ${
-                animeFilter === opt ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-300'
+                animeFilter === opt ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-700 dark:text-slate-300'
               }`}
             >
               {opt}
@@ -242,8 +242,8 @@ export const CharacterDatabasePage: React.FC = () => {
       {/* Character Grid Results */}
       {error ? (
         <div className="kuro-liquid-glass rounded-[28px] border-rose-500/35 bg-rose-500/10 p-8 text-center">
-          <h2 className="text-lg font-bold text-white">Failed to load characters</h2>
-          <p className="mt-2 text-sm text-rose-200">{error}</p>
+          <h2 className="text-lg font-bold text-slate-900 dark:text-white">Failed to load characters</h2>
+          <p className="mt-2 text-sm text-rose-700 dark:text-rose-200">{error}</p>
           <button
             type="button"
             onClick={() => fetchCharacters(true)}
@@ -256,9 +256,9 @@ export const CharacterDatabasePage: React.FC = () => {
       ) : loading ? (
         <CharacterGridSkeleton count={18} />
       ) : characters.length === 0 ? (
-        <div className="kuro-liquid-glass rounded-[28px] p-12 text-center text-slate-400">
-          <Users className="mx-auto h-12 w-12 text-slate-600 mb-3" />
-          <h3 className="text-base font-bold text-white">No characters found</h3>
+        <div className="kuro-liquid-glass rounded-[28px] p-12 text-center text-slate-600 dark:text-slate-400">
+          <Users className="mx-auto h-12 w-12 text-slate-400 dark:text-slate-600 mb-3" />
+          <h3 className="text-base font-bold text-slate-900 dark:text-white">No characters found</h3>
           <p className="mt-1 text-sm">Try adjusting your search query or filter options.</p>
         </div>
       ) : (
@@ -274,7 +274,7 @@ export const CharacterDatabasePage: React.FC = () => {
                   <Link
                     to={`/characters/${encodeURIComponent(ch.key)}`}
                     onClick={() => registerLoadingArtwork(`/characters/${ch.key}`, ch.imageUrl, ch.name)}
-                    className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-[#0d0e18]"
+                    className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-slate-100 dark:bg-[#0d0e18]"
                   >
                     <AnimeImage
                       src={ch.imageUrl}
@@ -282,7 +282,7 @@ export const CharacterDatabasePage: React.FC = () => {
                       className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent opacity-90" />
-                    <span className="kuro-liquid-pill absolute top-2 left-2 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold text-white">
+                    <span className="kuro-liquid-pill absolute top-2 left-2 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold text-slate-900 dark:text-white">
                       <span>{ch.role}</span>
                     </span>
                   </Link>
@@ -297,7 +297,7 @@ export const CharacterDatabasePage: React.FC = () => {
                     className={`absolute top-3.5 right-3.5 z-10 flex h-10 w-10 items-center justify-center rounded-full backdrop-blur-md transition-transform active:scale-95 ${
                       favorited
                         ? 'bg-rose-500 text-white shadow-lg shadow-rose-950/50 border border-rose-300/40'
-                        : 'kuro-liquid-pill text-white hover:bg-white/15'
+                        : 'kuro-liquid-pill text-slate-800 dark:text-white hover:bg-black/10 dark:hover:bg-white/15'
                     }`}
                   >
                     <Heart className={`h-4 w-4 ${favorited ? 'fill-current' : ''}`} />
@@ -308,10 +308,10 @@ export const CharacterDatabasePage: React.FC = () => {
                       to={`/characters/${encodeURIComponent(ch.key)}`}
                       onClick={() => registerLoadingArtwork(`/characters/${ch.key}`, ch.imageUrl, ch.name)}
                     >
-                      <p className="truncate text-xs sm:text-sm font-bold text-white group-hover:text-purple-300 transition-colors">
+                      <p className="truncate text-xs sm:text-sm font-bold text-slate-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-300 transition-colors">
                         {ch.name}
                       </p>
-                      <p className="truncate text-[11px] text-slate-400">
+                      <p className="truncate text-[11px] text-slate-600 dark:text-slate-400">
                         {ch.animeTitle || 'Anime'}
                       </p>
                     </Link>
@@ -327,9 +327,9 @@ export const CharacterDatabasePage: React.FC = () => {
                 type="button"
                 onClick={handleLoadMore}
                 disabled={loadingMore}
-                className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+                className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold text-slate-800 dark:text-white disabled:opacity-60"
               >
-                {loadingMore && <Loader2 className="h-4 w-4 animate-spin text-purple-300" />}
+                {loadingMore && <Loader2 className="h-4 w-4 animate-spin text-purple-600 dark:text-purple-300" />}
                 <span>Load More Characters</span>
               </button>
             </div>

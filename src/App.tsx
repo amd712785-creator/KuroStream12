@@ -239,7 +239,7 @@ function AppShell() {
 
   if (!authReady) {
     return (
-      <div className="relative flex min-h-screen flex-col items-center justify-center bg-[#020205] text-slate-100">
+      <div className="relative flex min-h-screen flex-col items-center justify-center bg-white text-slate-900 dark:bg-black dark:text-slate-100">
         <StartupSplashIntro />
       </div>
     );
@@ -247,7 +247,7 @@ function AppShell() {
 
   if (!isAuthenticated) {
     return (
-      <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#020205] text-slate-100">
+      <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-white text-slate-900 dark:bg-black dark:text-slate-100">
         <AuthModal mandatory />
         <StartupSplashIntro />
       </div>
@@ -256,15 +256,15 @@ function AppShell() {
 
   return (
     <div
-      className={`relative flex min-h-screen flex-col overflow-x-clip text-slate-100 ${
-        appFullscreen ? 'bg-black' : 'bg-[var(--theme-bg,#020205)]'
+      className={`relative flex min-h-screen flex-col overflow-x-clip text-slate-900 dark:text-slate-100 ${
+        appFullscreen ? 'bg-black' : 'bg-white dark:bg-[var(--theme-bg,#000000)]'
       }`}
     >
       {/* Subtle ambient purple & neon pink spotlight behind viewport */}
       {!appFullscreen && (
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-x-0 -top-44 h-[26rem] bg-[radial-gradient(ellipse_60%_100%_at_35%_0%,rgba(168,85,247,0.16),transparent_68%),radial-gradient(ellipse_55%_90%_at_75%_0%,rgba(236,72,153,0.11),transparent_70%)]"
+          className="pointer-events-none fixed inset-x-0 -top-44 h-[26rem] opacity-45 dark:opacity-100 bg-[radial-gradient(ellipse_60%_100%_at_35%_0%,rgba(124,58,237,0.12),transparent_68%),radial-gradient(ellipse_55%_90%_at_75%_0%,rgba(168,85,247,0.08),transparent_70%)] dark:bg-[radial-gradient(ellipse_60%_100%_at_35%_0%,rgba(168,85,247,0.16),transparent_68%),radial-gradient(ellipse_55%_90%_at_75%_0%,rgba(236,72,153,0.11),transparent_70%)]"
         />
       )}
       {!appFullscreen && <Navbar />}

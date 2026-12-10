@@ -431,7 +431,7 @@ export const AnimeWorldWatchPage: React.FC = () => {
           </Link>
 
           <div className="flex items-center gap-2">
-            <span className="kuro-liquid-pill inline-flex items-center gap-1.5 rounded-full border-amber-400/30 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-200">
+            <span className="kuro-liquid-pill inline-flex items-center gap-1.5 rounded-full border-amber-500/35 dark:border-amber-400/30 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-800 dark:text-amber-200">
               <Server className="h-3.5 w-3.5" />
               <span>AnimeWorld India</span>
             </span>
@@ -523,7 +523,7 @@ export const AnimeWorldWatchPage: React.FC = () => {
                 <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">{seriesTitle || 'AnimeWorld India'}</span>
               </Link>
-              <span className="kuro-liquid-pill inline-flex shrink-0 items-center gap-1.5 rounded-full border-amber-400/30 bg-amber-500/10 px-3 py-1.5 text-[11px] font-semibold text-amber-200">
+              <span className="kuro-liquid-pill inline-flex shrink-0 items-center gap-1.5 rounded-full border-amber-500/35 dark:border-amber-400/30 bg-amber-500/10 px-3 py-1.5 text-[11px] font-semibold text-amber-800 dark:text-amber-200">
                 <Server className="h-3.5 w-3.5" />
                 <span>AnimeWorld India</span>
               </span>
@@ -542,16 +542,16 @@ export const AnimeWorldWatchPage: React.FC = () => {
             />
             <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5">
               <div className="flex items-center gap-3.5 min-w-0">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-blue-400/40 bg-blue-600/20 text-blue-400">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-blue-500/35 dark:border-blue-400/40 bg-blue-500/15 dark:bg-blue-600/20 text-blue-600 dark:text-blue-400">
                   <svg className="h-6 w-6 fill-current" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
                   </svg>
                 </div>
                 <div className="min-w-0 space-y-0.5">
-                  <h3 className="font-display text-sm sm:text-base font-bold text-white tracking-tight">
+                  <h3 className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight">
                     Join Our Facebook Group
                   </h3>
-                  <p className="text-xs text-slate-300 leading-relaxed line-clamp-2">
+                  <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed line-clamp-2">
                     Join the KuroStream community for updates, announcements and support.
                   </p>
                 </div>
@@ -586,14 +586,14 @@ export const AnimeWorldWatchPage: React.FC = () => {
               <div className="relative z-10 flex items-center gap-3 sm:gap-3.5">
                 <div
                   aria-hidden="true"
-                  className="kuro-vpn-icon-pulse flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-amber-400/35 bg-amber-400/15 text-amber-300"
+                  className="kuro-vpn-icon-pulse flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-amber-500/40 dark:border-amber-400/35 bg-amber-400/20 dark:bg-amber-400/15 text-amber-600 dark:text-amber-300"
                 >
                   <AlertTriangle className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
                 </div>
-                <p className="min-w-0 flex-1 text-[13px] sm:text-sm font-medium leading-relaxed text-amber-50/95">
-                  <span className="text-amber-300 font-semibold">⚠ </span>
+                <p className="min-w-0 flex-1 text-[13px] sm:text-sm font-medium leading-relaxed text-amber-950 dark:text-amber-50/95">
+                  <span className="text-amber-600 dark:text-amber-300 font-semibold">⚠ </span>
                   যদি ভিডিও লোড না হয়,{' '}
-                  <strong className="font-bold text-sky-300 tracking-wide">1.1.1.1 VPN</strong> ব্যবহার করবেন
+                  <strong className="font-bold text-sky-700 dark:text-sky-300 tracking-wide">1.1.1.1 VPN</strong> ব্যবহার করবেন
                 </p>
               </div>
             </div>
@@ -602,21 +602,21 @@ export const AnimeWorldWatchPage: React.FC = () => {
           {/* Title & Playback Actions Card */}
           <div className="kuro-liquid-glass flex flex-col gap-4 rounded-3xl p-4 sm:p-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0 space-y-1">
-              <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-violet-300 tabular-nums">
+              <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-violet-700 dark:text-violet-300 tabular-nums">
                 <span className="font-semibold">{displayEpLabel}</span>
                 {rawStreamMeta?.year && (
-                  <span className="text-slate-400">· {rawStreamMeta.year}</span>
+                  <span className="text-slate-500 dark:text-slate-400">· {rawStreamMeta.year}</span>
                 )}
                 {rawStreamMeta?.rating && (
-                  <span className="text-amber-300">· ★ {rawStreamMeta.rating}</span>
+                  <span className="text-amber-600 dark:text-amber-300">· ★ {rawStreamMeta.rating}</span>
                 )}
                 {rawStreamMeta?.hasHindiAudio && (
-                  <span className="text-emerald-400">· Hindi Audio Verified</span>
+                  <span className="text-emerald-600 dark:text-emerald-400">· Hindi Audio Verified</span>
                 )}
               </div>
-              <h1 className="font-display truncate text-base sm:text-lg font-bold text-white text-balance">{titleText}</h1>
+              <h1 className="font-display truncate text-base sm:text-lg font-bold text-slate-900 dark:text-white text-balance">{titleText}</h1>
               {rawStreamMeta?.description && (
-                <p className="line-clamp-2 text-xs text-slate-400 leading-relaxed">
+                <p className="line-clamp-2 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                   {rawStreamMeta.description}
                 </p>
               )}
@@ -628,18 +628,18 @@ export const AnimeWorldWatchPage: React.FC = () => {
                 onClick={handleDownload}
                 className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold ${
                   currentDownload?.status === 'completed'
-                    ? 'kuro-btn-active text-emerald-200'
+                    ? 'kuro-btn-active text-emerald-700 dark:text-emerald-200'
                     : downloadLabel === 'Download Not Supported'
-                      ? 'kuro-btn-glass border-amber-400/35 text-amber-200'
-                      : 'kuro-btn-glass text-violet-200'
+                      ? 'kuro-btn-glass border-amber-500/40 dark:border-amber-400/35 text-amber-700 dark:text-amber-200'
+                      : 'kuro-btn-glass text-violet-700 dark:text-violet-200'
                 }`}
               >
                 {currentDownload?.status === 'completed' ? (
-                  <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                 ) : currentDownload?.status === 'downloading' ? (
-                  <Loader2 className="h-4 w-4 animate-spin text-violet-300" />
+                  <Loader2 className="h-4 w-4 animate-spin text-violet-600 dark:text-violet-300" />
                 ) : downloadLabel === 'Download Not Supported' ? (
-                  <AlertTriangle className="h-4 w-4 text-amber-300" />
+                  <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-300" />
                 ) : (
                   <Download className="h-4 w-4" />
                 )}
@@ -649,7 +649,7 @@ export const AnimeWorldWatchPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowDownloadManager(true)}
-                className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-slate-300"
+                className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300"
               >
                 <Play className="h-3.5 w-3.5" />
                 <span>Queue</span>
@@ -665,7 +665,7 @@ export const AnimeWorldWatchPage: React.FC = () => {
                       updatePreferences({ autoNext: next });
                     }}
                     className={`min-h-[44px] rounded-full px-4 py-2 text-xs font-semibold ${
-                      autoNext ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-300'
+                      autoNext ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-700 dark:text-slate-300'
                     }`}
                   >
                     Auto Next: {autoNext ? 'On' : 'Off'}
@@ -696,7 +696,7 @@ export const AnimeWorldWatchPage: React.FC = () => {
           </div>
 
           {downloadNotice && (
-            <div className="kuro-liquid-glass flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border-amber-400/35 bg-amber-500/10 px-4 py-3 text-xs text-amber-100">
+            <div className="kuro-liquid-glass flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border-amber-500/35 dark:border-amber-400/35 bg-amber-500/10 px-4 py-3 text-xs text-amber-900 dark:text-amber-100">
               <p className="leading-relaxed">{downloadNotice}</p>
               <div className="flex items-center gap-2 shrink-0">
                 <Link
@@ -721,8 +721,8 @@ export const AnimeWorldWatchPage: React.FC = () => {
           <div className="kuro-liquid-glass rounded-3xl p-4 sm:p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300">
-                  <Languages className="h-3.5 w-3.5 text-violet-400" />
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <Languages className="h-3.5 w-3.5 text-violet-600 dark:text-violet-400" />
                   <span>Preferred Audio:</span>
                 </span>
                 <div className="kuro-segment-track inline-flex flex-wrap rounded-2xl sm:rounded-full p-1 gap-1">
@@ -758,7 +758,7 @@ export const AnimeWorldWatchPage: React.FC = () => {
 
               <Link
                 to="/anime"
-                className="kuro-btn-glass inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-slate-300"
+                className="kuro-btn-glass inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300"
               >
                 <span>Browse Catalog</span>
               </Link>
@@ -770,8 +770,8 @@ export const AnimeWorldWatchPage: React.FC = () => {
         {!isMovie && (episodes.length > 0 || seasons.length > 0) && (
           <aside className="kuro-liquid-sheet rounded-[28px] p-4 sm:p-5 flex flex-col max-h-[700px]">
             <div className="mb-3 flex items-center justify-between gap-2">
-              <h2 className="font-display text-sm font-bold text-white">Episodes</h2>
-              <span className="font-mono text-xs text-slate-400 tabular-nums">
+              <h2 className="font-display text-sm font-bold text-slate-900 dark:text-white">Episodes</h2>
+              <span className="font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                 {episodes.length} total
               </span>
             </div>
@@ -784,7 +784,7 @@ export const AnimeWorldWatchPage: React.FC = () => {
                     type="button"
                     onClick={() => handleSeasonSwitch(s)}
                     className={`min-h-[34px] rounded-full px-3 py-1 text-[11px] font-semibold ${
-                      s.seasonId === seasonIdParam ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-300'
+                      s.seasonId === seasonIdParam ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-700 dark:text-slate-300'
                     }`}
                   >
                     {s.seasonName}
@@ -809,9 +809,9 @@ export const AnimeWorldWatchPage: React.FC = () => {
 
             <div className="flex-1 space-y-1.5 overflow-y-auto pr-1">
               {loadingEpisodes ? (
-                <p className="py-8 text-center text-xs text-slate-400">Loading episodes...</p>
+                <p className="py-8 text-center text-xs text-slate-500 dark:text-slate-400">Loading episodes...</p>
               ) : filteredEpisodes.length === 0 ? (
-                <p className="py-8 text-center text-xs text-slate-400">No episodes found.</p>
+                <p className="py-8 text-center text-xs text-slate-500 dark:text-slate-400">No episodes found.</p>
               ) : (
                 filteredEpisodes.map((ep, idx) => {
                   const active = ep.episodeId === decodedContentId;
@@ -822,17 +822,17 @@ export const AnimeWorldWatchPage: React.FC = () => {
                       type="button"
                       onClick={() => goToEpisode(ep, idx)}
                       className={`flex w-full min-h-[50px] items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-left ${
-                        active ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-300'
+                        active ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-700 dark:text-slate-300'
                       }`}
                     >
                       <div className="min-w-0">
-                        <span className="font-mono text-xs font-semibold text-violet-300 tabular-nums">
+                        <span className="font-mono text-xs font-semibold text-violet-700 dark:text-violet-300 tabular-nums">
                           {ep.episodeNumber || `EP ${num}`}
                         </span>
                         <p className="truncate text-xs font-medium mt-0.5">{ep.title}</p>
                       </div>
                       {active && (
-                        <span className="text-[11px] font-semibold text-violet-200 shrink-0">
+                        <span className="text-[11px] font-semibold text-violet-700 dark:text-violet-200 shrink-0">
                           Playing
                         </span>
                       )}

@@ -392,7 +392,7 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
             </div>
           ))}
         </div>
-        <p className="text-center text-xs sm:text-sm text-slate-400">
+        <p className="text-center text-xs sm:text-sm text-slate-600 dark:text-slate-400">
           Aggregating platform watch telemetry, user XP, and activity trends...
         </p>
       </div>
@@ -405,11 +405,11 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
       <div className="kuro-liquid-glass rounded-[28px] p-5 sm:p-6 space-y-4">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div>
-            <h2 className="font-display text-base sm:text-lg font-extrabold text-white flex items-center gap-2 text-balance">
-              <BarChart3 className="h-5 w-5 text-purple-400" />
+            <h2 className="font-display text-base sm:text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2 text-balance">
+              <BarChart3 className="h-5 w-5 text-purple-600 dark:text-purple-400" />
               <span>Advanced Platform Analytics</span>
             </h2>
-            <p className="text-xs text-slate-400 tabular-nums">
+            <p className="text-xs text-slate-600 dark:text-slate-400 tabular-nums">
               Verified Firebase user watch metrics, XP progression, and server traffic ({dateRange.label})
             </p>
           </div>
@@ -418,7 +418,7 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
             type="button"
             disabled={refreshing}
             onClick={() => void loadAll(true)}
-            className="kuro-btn-glass inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-full px-4 text-xs font-semibold text-purple-200 self-start md:self-auto"
+            className="kuro-btn-glass inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-full px-4 text-xs font-semibold text-purple-700 dark:text-purple-200 self-start md:self-auto"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
             <span>{refreshing ? 'Refreshing...' : 'Refresh Analytics'}</span>
@@ -426,7 +426,7 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
         </div>
 
         {/* Date Filter Controls */}
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between border-t border-white/[0.08] pt-3.5">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between border-t border-slate-200 dark:border-white/[0.08] pt-3.5">
           <div className="kuro-segment-track no-scrollbar inline-flex flex-nowrap sm:flex-wrap gap-1 overflow-x-auto rounded-full p-1">
             {(
               [
@@ -452,7 +452,7 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
 
           {preset === 'custom' && (
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <Calendar className="h-4 w-4 text-purple-400" />
+              <Calendar className="h-4 w-4 text-purple-600 dark:text-purple-400" />
               <input
                 type="date"
                 value={customStart}
@@ -460,7 +460,7 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
                 onChange={(e) => setCustomStart(e.target.value)}
                 className="kuro-liquid-input h-10 rounded-full px-3 text-xs"
               />
-              <span className="text-slate-400">to</span>
+              <span className="text-slate-500 dark:text-slate-400">to</span>
               <input
                 type="date"
                 value={customEnd}
@@ -474,7 +474,7 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
       </div>
 
       {error && (
-        <div className="rounded-2xl border border-rose-500/35 bg-rose-950/35 px-4 py-3 text-xs text-rose-200">
+        <div className="rounded-2xl border border-rose-500/35 bg-rose-50 dark:bg-rose-950/35 px-4 py-3 text-xs text-rose-700 dark:text-rose-200">
           {error}
         </div>
       )}
@@ -482,43 +482,43 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
       {/* 8 Overview KPI Cards */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <KpiCard
-          icon={<Users className="h-4 w-4 text-violet-300" />}
+          icon={<Users className="h-4 w-4 text-violet-600 dark:text-violet-300" />}
           label="Total Registered Users"
           value={computed.totalRegisteredUsers.toLocaleString()}
           sub={`${computed.mauCount} MAU · ${computed.wauCount} WAU`}
         />
         <KpiCard
-          icon={<UserCheck className="h-4 w-4 text-emerald-300" />}
+          icon={<UserCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-300" />}
           label="Active Users (Range)"
           value={computed.totalActiveInRange.toLocaleString()}
           sub={`Active within ${dateRange.label}`}
         />
         <KpiCard
-          icon={<Radio className="h-4 w-4 text-cyan-300" />}
+          icon={<Radio className="h-4 w-4 text-cyan-600 dark:text-cyan-300" />}
           label="Currently Online"
           value={computed.totalOnline.toLocaleString()}
           sub={`${activeSessions.length} actively watching video`}
         />
         <KpiCard
-          icon={<Activity className="h-4 w-4 text-amber-300" />}
+          icon={<Activity className="h-4 w-4 text-amber-600 dark:text-amber-300" />}
           label="Users Active Today"
           value={computed.totalUsersToday.toLocaleString()}
           sub="Real presence + watch logs"
         />
         <KpiCard
-          icon={<Clock className="h-4 w-4 text-fuchsia-300" />}
+          icon={<Clock className="h-4 w-4 text-fuchsia-600 dark:text-fuchsia-300" />}
           label="Watch Time (Range)"
           value={formatWatchDuration(computed.rangeWatchSeconds, 'compact')}
           sub={`Lifetime: ${formatWatchDuration(computed.lifetimeWatchSeconds, 'compact')}`}
         />
         <KpiCard
-          icon={<Film className="h-4 w-4 text-indigo-300" />}
+          icon={<Film className="h-4 w-4 text-indigo-600 dark:text-indigo-300" />}
           label="Episodes Watched"
           value={computed.rangeEpisodesCount.toLocaleString()}
           sub={`Lifetime: ${computed.lifetimeEpisodesCount.toLocaleString()} eps`}
         />
         <KpiCard
-          icon={<Flame className="h-4 w-4 text-rose-300" />}
+          icon={<Flame className="h-4 w-4 text-rose-600 dark:text-rose-300" />}
           label="Most Popular Anime"
           value={computed.mostPopularAnime ? computed.mostPopularAnime.title : 'No Data'}
           sub={
@@ -532,7 +532,7 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
           compactValue
         />
         <KpiCard
-          icon={<Server className="h-4 w-4 text-sky-300" />}
+          icon={<Server className="h-4 w-4 text-sky-600 dark:text-sky-300" />}
           label="Top Streaming Server"
           value={computed.mostUsedServer ? computed.mostUsedServer.serverName : 'No Data'}
           sub={
@@ -633,8 +633,8 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
         {/* 6. Anime Popularity Rankings */}
         <div className="kuro-liquid-glass rounded-[28px] p-5 space-y-4">
           <div>
-            <h3 className="font-display text-sm font-bold text-white">6. Anime Popularity Rankings</h3>
-            <p className="text-[11px] text-slate-400">
+            <h3 className="font-display text-sm font-bold text-slate-900 dark:text-white">6. Anime Popularity Rankings</h3>
+            <p className="text-[11px] text-slate-600 dark:text-slate-400">
               Top watched titles in {dateRange.label}
             </p>
           </div>
@@ -648,14 +648,14 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
                 return (
                   <div key={item.title} className="space-y-1">
                     <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="truncate font-semibold text-white">
+                      <span className="truncate font-semibold text-slate-900 dark:text-white">
                         #{idx + 1} {item.title}
                       </span>
-                      <span className="shrink-0 text-slate-300 tabular-nums">
+                      <span className="shrink-0 text-slate-600 dark:text-slate-300 tabular-nums">
                         {item.count} views · {formatWatchDuration(item.totalSeconds, 'compact')}
                       </span>
                     </div>
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.06]">
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-white/[0.06]">
                       <div
                         className="h-full rounded-full bg-gradient-to-r from-purple-500 to-pink-500"
                         style={{ width: `${pct}%` }}
@@ -671,8 +671,8 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
         {/* 7. Streaming Server Usage Statistics */}
         <div className="kuro-liquid-glass rounded-[28px] p-5 space-y-4">
           <div>
-            <h3 className="font-display text-sm font-bold text-white">7. Streaming Server Usage</h3>
-            <p className="text-[11px] text-slate-400">
+            <h3 className="font-display text-sm font-bold text-slate-900 dark:text-white">7. Streaming Server Usage</h3>
+            <p className="text-[11px] text-slate-600 dark:text-slate-400">
               Share of watch sessions and playback time by server
             </p>
           </div>
@@ -692,18 +692,18 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
                     className="kuro-card-glass-rim rounded-2xl p-3 space-y-1.5"
                   >
                     <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="font-bold text-white">{srv.serverName}</span>
-                      <span className="font-semibold text-cyan-300 tabular-nums">
+                      <span className="font-bold text-slate-900 dark:text-white">{srv.serverName}</span>
+                      <span className="font-semibold text-cyan-700 dark:text-cyan-300 tabular-nums">
                         {sharePct}% ({srv.count} streams)
                       </span>
                     </div>
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.07]">
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-white/[0.07]">
                       <div
                         className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-purple-500"
                         style={{ width: `${Math.max(4, sharePct)}%` }}
                       />
                     </div>
-                    <p className="text-[11px] text-slate-400 tabular-nums">
+                    <p className="text-[11px] text-slate-600 dark:text-slate-400 tabular-nums">
                       Watch time: {formatWatchDuration(srv.totalSeconds, 'long')}
                     </p>
                   </div>
@@ -731,15 +731,15 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="font-display text-base font-bold text-white tabular-nums">
+              <h3 className="font-display text-base font-bold text-slate-900 dark:text-white tabular-nums">
                 Registered User Directory ({filteredUsers.length})
               </h3>
-              <span className="kuro-liquid-pill inline-flex items-center gap-1 rounded-full border-purple-500/30 bg-purple-500/15 px-3 py-0.5 text-[11px] font-bold text-purple-200 tabular-nums">
+              <span className="kuro-liquid-pill inline-flex items-center gap-1 rounded-full border-purple-500/30 bg-purple-500/15 px-3 py-0.5 text-[11px] font-bold text-purple-700 dark:text-purple-200 tabular-nums">
                 <Zap className="h-3 w-3" />
                 {computed.totalPlatformXp.toLocaleString()} Total XP · Avg Lv {computed.averageLevel} ({computed.xpUsersCount} ranked)
               </span>
             </div>
-            <p className="mt-0.5 text-xs text-slate-400">
+            <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
               Click any user row to inspect watch history, daily/weekly/monthly stats, XP level, and earned badges
             </p>
           </div>
@@ -767,9 +767,15 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
               }}
               className="kuro-liquid-input h-10 rounded-full px-3.5 text-xs font-semibold"
             >
-              <option value="watch">Sort: Watch Time</option>
-              <option value="xp">Sort: Level &amp; XP</option>
-              <option value="recent">Sort: Last Active</option>
+              <option value="watch" className="bg-white text-slate-900 dark:bg-[#080910] dark:text-slate-100">
+                Sort: Watch Time
+              </option>
+              <option value="xp" className="bg-white text-slate-900 dark:bg-[#080910] dark:text-slate-100">
+                Sort: Level &amp; XP
+              </option>
+              <option value="recent" className="bg-white text-slate-900 dark:bg-[#080910] dark:text-slate-100">
+                Sort: Last Active
+              </option>
             </select>
           </div>
         </div>
@@ -777,7 +783,7 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[700px] text-left text-xs">
             <thead>
-              <tr className="border-b border-white/[0.08] text-[11px] font-bold text-slate-400">
+              <tr className="border-b border-slate-200 dark:border-white/[0.08] text-[11px] font-bold text-slate-600 dark:text-slate-400">
                 <th className="py-2.5 pr-3">User</th>
                 <th className="py-2.5 px-3">Level &amp; XP</th>
                 <th className="py-2.5 px-3">Badges</th>
@@ -787,10 +793,10 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
                 <th className="py-2.5 pl-3 text-right">Last Active</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.05]">
+            <tbody className="divide-y divide-slate-200 dark:divide-white/[0.05]">
               {pagedUsers.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-slate-400">
+                  <td colSpan={7} className="py-8 text-center text-slate-500 dark:text-slate-400">
                     No matching users found.
                   </td>
                 </tr>
@@ -802,20 +808,20 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
                     <tr
                       key={u.uid}
                       onClick={() => setSelectedUser(u)}
-                      className="cursor-pointer transition-colors hover:bg-white/[0.04]"
+                      className="cursor-pointer transition-colors hover:bg-slate-100/80 dark:hover:bg-white/[0.04]"
                     >
                       <td className="py-3 pr-3">
                         <div className="flex items-center gap-2.5">
                           <img
                             src={u.photoURL || ASSETS.officialLogo}
                             alt={u.displayName}
-                            className="h-8 w-8 rounded-full object-cover object-center border border-white/15 shrink-0"
+                            className="h-8 w-8 rounded-full object-cover object-center border border-slate-300 dark:border-white/15 shrink-0"
                           />
                           <div className="min-w-0">
-                            <p className="truncate max-w-[160px] font-semibold text-white">
+                            <p className="truncate max-w-[160px] font-semibold text-slate-900 dark:text-white">
                               {u.displayName}
                             </p>
-                            <p className="truncate max-w-[180px] text-[11px] text-slate-400">
+                            <p className="truncate max-w-[180px] text-[11px] text-slate-600 dark:text-slate-400">
                               {u.email || u.uid}
                             </p>
                           </div>
@@ -823,30 +829,30 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
                       </td>
                       <td className="py-3 px-3 tabular-nums">
                         <span
-                          className="kuro-liquid-pill inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold"
+                          className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold shadow-xs"
                           style={{
-                            borderColor: `${tier.accentHex}55`,
+                            borderColor: `${tier.accentHex}70`,
                             color: tier.secondaryHex,
-                            background: `${tier.accentHex}15`,
+                            backgroundColor: 'rgba(15, 23, 42, 0.92)',
                           }}
                         >
                           <Zap className="h-3 w-3" />
                           Lv {lvl.level} · {u.xp.toLocaleString()} XP
                         </span>
                       </td>
-                      <td className="py-3 px-3 tabular-nums text-slate-300">
+                      <td className="py-3 px-3 tabular-nums text-slate-700 dark:text-slate-300">
                         {u.unlockedAchievements.length} earned
                       </td>
-                      <td className="py-3 px-3 tabular-nums text-emerald-300">
+                      <td className="py-3 px-3 tabular-nums font-medium text-emerald-600 dark:text-emerald-300">
                         {formatWatchDuration(u.todayWatchSeconds, 'compact')}
                       </td>
-                      <td className="py-3 px-3 tabular-nums font-semibold text-white">
+                      <td className="py-3 px-3 tabular-nums font-semibold text-slate-900 dark:text-white">
                         {formatWatchDuration(u.totalWatchSeconds, 'compact')}
                       </td>
-                      <td className="py-3 px-3 tabular-nums text-slate-300">
+                      <td className="py-3 px-3 tabular-nums text-slate-700 dark:text-slate-300">
                         {u.totalEpisodesCompleted}
                       </td>
-                      <td className="py-3 pl-3 text-right tabular-nums text-slate-400">
+                      <td className="py-3 pl-3 text-right tabular-nums text-slate-600 dark:text-slate-400">
                         {u.lastActiveAt
                           ? new Date(toMillis(u.lastActiveAt)).toLocaleDateString(undefined, {
                               month: 'short',
@@ -863,7 +869,7 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
         </div>
 
         {totalPages > 1 && (
-          <div className="flex items-center justify-between pt-2 text-xs text-slate-400">
+          <div className="flex items-center justify-between pt-2 text-xs text-slate-600 dark:text-slate-400">
             <span className="tabular-nums">
               Page {page} of {totalPages}
             </span>
@@ -908,27 +914,27 @@ const KpiCard: React.FC<{
 }> = ({ icon, label, value, sub, compactValue }) => (
   <div className="kuro-card-glass-rim rounded-3xl p-4 flex flex-col justify-between gap-2">
     <div className="flex items-center justify-between gap-2">
-      <span className="text-[11px] font-medium text-slate-400 truncate">{label}</span>
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/[0.06] border border-white/10">
+      <span className="text-[11px] font-medium text-slate-600 dark:text-slate-400 truncate">{label}</span>
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10">
         {icon}
       </span>
     </div>
     <p
-      className={`font-display font-black text-white truncate tabular-nums ${
+      className={`font-display font-black text-slate-900 dark:text-white truncate tabular-nums ${
         compactValue ? 'text-sm sm:text-base' : 'text-xl sm:text-2xl'
       }`}
       title={value}
     >
       {value}
     </p>
-    <p className="text-[11px] text-slate-400 truncate tabular-nums" title={sub}>
+    <p className="text-[11px] text-slate-600 dark:text-slate-400 truncate tabular-nums" title={sub}>
       {sub}
     </p>
   </div>
 );
 
 const EmptyChartNotice: React.FC<{ text: string }> = ({ text }) => (
-  <div className="kuro-card-glass-rim flex h-40 items-center justify-center rounded-2xl border-dashed border-white/15 text-xs text-slate-400">
+  <div className="kuro-card-glass-rim flex h-40 items-center justify-center rounded-2xl border-dashed border-slate-300 dark:border-white/15 text-xs text-slate-600 dark:text-slate-400">
     {text}
   </div>
 );
@@ -948,11 +954,11 @@ const BarChartCard: React.FC<{
     <div className="kuro-liquid-glass rounded-[28px] p-5 space-y-4">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h3 className="font-display text-sm font-bold text-white text-balance">{title}</h3>
-          <p className="text-[11px] text-slate-400">{subtitle}</p>
+          <h3 className="font-display text-sm font-bold text-slate-900 dark:text-white text-balance">{title}</h3>
+          <p className="text-[11px] text-slate-600 dark:text-slate-400">{subtitle}</p>
         </div>
         {hovered !== null && data[hovered] && (
-          <span className="kuro-liquid-pill rounded-full border-purple-500/35 bg-purple-500/15 px-3 py-1 text-[11px] font-semibold text-white tabular-nums">
+          <span className="kuro-liquid-pill rounded-full border-purple-500/35 bg-purple-500/15 px-3 py-1 text-[11px] font-semibold text-purple-800 dark:text-white tabular-nums">
             {data[hovered].tooltip}
           </span>
         )}
@@ -977,14 +983,14 @@ const BarChartCard: React.FC<{
                     className="w-full rounded-t-md transition-all duration-300 group-hover:brightness-125"
                     style={{
                       height: `${pct}%`,
-                      backgroundColor: pt.value > 0 ? barColor : 'rgba(255,255,255,0.08)',
+                      backgroundColor: pt.value > 0 ? barColor : 'rgba(148,163,184,0.28)',
                     }}
                   />
                 </div>
               );
             })}
           </div>
-          <div className="flex items-center justify-between text-[10px] text-slate-400 tabular-nums px-1">
+          <div className="flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400 tabular-nums px-1">
             <span>{data[0]?.label}</span>
             <span>Peak: {valueFormatter(maxVal)}</span>
             {stepLabel > 0 && <span>{data[data.length - 1]?.label}</span>}
@@ -1021,13 +1027,13 @@ const LineChartCard: React.FC<{
     <div className="kuro-liquid-glass rounded-[28px] p-5 space-y-4">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h3 className="font-display text-sm font-bold text-white flex items-center gap-1.5 text-balance">
-            <TrendingUp className="h-4 w-4 text-cyan-400" />
+          <h3 className="font-display text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5 text-balance">
+            <TrendingUp className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
             <span>{title}</span>
           </h3>
-          <p className="text-[11px] text-slate-400">{subtitle}</p>
+          <p className="text-[11px] text-slate-600 dark:text-slate-400">{subtitle}</p>
         </div>
-        <span className="kuro-liquid-pill rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-cyan-300 tabular-nums">
+        <span className="kuro-liquid-pill rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-cyan-700 dark:text-cyan-300 tabular-nums">
           Peak: {maxVal}m/user
         </span>
       </div>
@@ -1062,7 +1068,7 @@ const LineChartCard: React.FC<{
               </circle>
             ))}
           </svg>
-          <div className="mt-1 flex justify-between text-[10px] text-slate-400 tabular-nums">
+          <div className="mt-1 flex justify-between text-[10px] text-slate-500 dark:text-slate-400 tabular-nums">
             <span>{data[0]?.label}</span>
             <span>{data[data.length - 1]?.label}</span>
           </div>
@@ -1082,8 +1088,8 @@ const ComparisonChartCard: React.FC<{
   return (
     <div className="kuro-liquid-glass rounded-[28px] p-5 space-y-4">
       <div>
-        <h3 className="font-display text-sm font-bold text-white text-balance">{title}</h3>
-        <p className="text-[11px] text-slate-400">{subtitle}</p>
+        <h3 className="font-display text-sm font-bold text-slate-900 dark:text-white text-balance">{title}</h3>
+        <p className="text-[11px] text-slate-600 dark:text-slate-400">{subtitle}</p>
       </div>
       <div className="space-y-3">
         {rows.map((r) => {
@@ -1091,12 +1097,12 @@ const ComparisonChartCard: React.FC<{
           return (
             <div key={r.label} className="space-y-1">
               <div className="flex items-center justify-between text-xs tabular-nums">
-                <span className="font-semibold text-slate-200">{r.label}</span>
-                <span className="font-bold text-white">
+                <span className="font-semibold text-slate-700 dark:text-slate-200">{r.label}</span>
+                <span className="font-bold text-slate-900 dark:text-white">
                   {r.value.toLocaleString()} {unit}
                 </span>
               </div>
-              <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
+              <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-white/[0.06]">
                 <div
                   className="h-full rounded-full transition-all duration-500"
                   style={{ width: `${pct}%`, backgroundColor: r.color }}
@@ -1124,36 +1130,36 @@ const UserDetailsModal: React.FC<{
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-4 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 dark:bg-black/80 p-3 sm:p-4 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
     >
       <div className="kuro-liquid-sheet max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-[28px] p-5 sm:p-6 shadow-2xl space-y-5">
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-white/[0.08] pb-4">
+        <div className="flex items-start justify-between gap-3 border-b border-slate-200 dark:border-white/[0.08] pb-4">
           <div className="flex items-center gap-3.5 min-w-0">
             <img
               src={user.photoURL || ASSETS.officialLogo}
               alt={user.displayName}
-              className="h-14 w-14 rounded-full object-cover object-center border border-purple-400/40 shrink-0"
+              className="h-14 w-14 rounded-full object-cover object-center border border-purple-500/40 dark:border-purple-400/40 shrink-0"
             />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="font-display text-lg font-extrabold text-white truncate">{user.displayName}</h3>
+                <h3 className="font-display text-lg font-extrabold text-slate-900 dark:text-white truncate">{user.displayName}</h3>
                 <span
-                  className="kuro-liquid-pill inline-flex items-center gap-1 rounded-full border px-3 py-0.5 text-[11px] font-bold"
+                  className="inline-flex items-center gap-1 rounded-full border px-3 py-0.5 text-[11px] font-bold shadow-xs"
                   style={{
                     borderColor: `${tier.accentHex}70`,
                     color: tier.secondaryHex,
-                    background: `${tier.accentHex}20`,
+                    backgroundColor: 'rgba(15, 23, 42, 0.94)',
                   }}
                 >
                   <Crown className="h-3 w-3" />
                   Lv {lvl.level} · {lvl.title} ({user.xp.toLocaleString()} XP)
                 </span>
               </div>
-              <p className="text-xs text-slate-400 truncate">{user.email || user.uid}</p>
-              <p className="mt-0.5 text-[11px] text-slate-400 tabular-nums">
+              <p className="text-xs text-slate-600 dark:text-slate-400 truncate">{user.email || user.uid}</p>
+              <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-400 tabular-nums">
                 Last Active:{' '}
                 {user.lastActiveAt
                   ? new Date(toMillis(user.lastActiveAt)).toLocaleString()
@@ -1166,7 +1172,7 @@ const UserDetailsModal: React.FC<{
           <button
             type="button"
             onClick={onClose}
-            className="kuro-btn-glass flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-300 hover:text-white transition-colors"
+            className="kuro-btn-glass flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors"
             aria-label="Close user details"
           >
             <X className="h-4 w-4" />
@@ -1176,26 +1182,26 @@ const UserDetailsModal: React.FC<{
         {/* Watch Time Summary Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="kuro-card-glass-rim rounded-2xl p-3">
-            <p className="text-[11px] text-slate-400">Daily Watch Time</p>
-            <p className="font-display mt-1 text-base font-extrabold text-emerald-300 tabular-nums">
+            <p className="text-[11px] text-slate-600 dark:text-slate-400">Daily Watch Time</p>
+            <p className="font-display mt-1 text-base font-extrabold text-emerald-600 dark:text-emerald-300 tabular-nums">
               {formatWatchDuration(user.todayWatchSeconds, 'compact')}
             </p>
           </div>
           <div className="kuro-card-glass-rim rounded-2xl p-3">
-            <p className="text-[11px] text-slate-400">Weekly Watch Time</p>
-            <p className="font-display mt-1 text-base font-extrabold text-purple-300 tabular-nums">
+            <p className="text-[11px] text-slate-600 dark:text-slate-400">Weekly Watch Time</p>
+            <p className="font-display mt-1 text-base font-extrabold text-purple-600 dark:text-purple-300 tabular-nums">
               {formatWatchDuration(user.weeklyWatchSeconds, 'compact')}
             </p>
           </div>
           <div className="kuro-card-glass-rim rounded-2xl p-3">
-            <p className="text-[11px] text-slate-400">Monthly Watch Time</p>
-            <p className="font-display mt-1 text-base font-extrabold text-pink-300 tabular-nums">
+            <p className="text-[11px] text-slate-600 dark:text-slate-400">Monthly Watch Time</p>
+            <p className="font-display mt-1 text-base font-extrabold text-pink-600 dark:text-pink-300 tabular-nums">
               {formatWatchDuration(user.monthlyWatchSeconds, 'compact')}
             </p>
           </div>
           <div className="kuro-card-glass-rim rounded-2xl p-3">
-            <p className="text-[11px] text-slate-400">Lifetime Watch Time</p>
-            <p className="font-display mt-1 text-base font-extrabold text-white tabular-nums">
+            <p className="text-[11px] text-slate-600 dark:text-slate-400">Lifetime Watch Time</p>
+            <p className="font-display mt-1 text-base font-extrabold text-slate-900 dark:text-white tabular-nums">
               {formatWatchDuration(user.totalWatchSeconds, 'compact')}
             </p>
           </div>
@@ -1204,16 +1210,16 @@ const UserDetailsModal: React.FC<{
         {/* Earned Badges */}
         <div className="kuro-card-glass-rim rounded-2xl p-4 space-y-2.5">
           <div className="flex items-center justify-between">
-            <h4 className="font-display text-xs font-bold text-purple-300 flex items-center gap-1.5">
+            <h4 className="font-display text-xs font-bold text-purple-700 dark:text-purple-300 flex items-center gap-1.5">
               <Award className="h-4 w-4" />
               <span>Earned Badges ({earnedBadges.length})</span>
             </h4>
-            <span className="text-[11px] text-slate-400 tabular-nums">
+            <span className="text-[11px] text-slate-600 dark:text-slate-400 tabular-nums">
               {user.equippedBadges.length} equipped on profile
             </span>
           </div>
           {earnedBadges.length === 0 ? (
-            <p className="text-xs text-slate-400">No achievement badges unlocked yet.</p>
+            <p className="text-xs text-slate-600 dark:text-slate-400">No achievement badges unlocked yet.</p>
           ) : (
             <div className="flex flex-wrap gap-2">
               {earnedBadges.map((b) => {
@@ -1233,9 +1239,9 @@ const UserDetailsModal: React.FC<{
                     ) : (
                       <span>{b.emoji}</span>
                     )}
-                    <span className="font-semibold text-white">{b.title}</span>
+                    <span className="font-semibold text-slate-900 dark:text-white">{b.title}</span>
                     {isEq && (
-                      <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
+                      <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
                         Equipped
                       </span>
                     )}
@@ -1248,30 +1254,30 @@ const UserDetailsModal: React.FC<{
 
         {/* Complete Watch History */}
         <div className="space-y-2">
-          <h4 className="font-display text-xs font-bold text-purple-300">
+          <h4 className="font-display text-xs font-bold text-purple-700 dark:text-purple-300">
             Watch History ({user.history.length})
           </h4>
           {user.history.length === 0 ? (
-            <p className="kuro-card-glass-rim rounded-2xl border-dashed border-white/15 py-6 text-center text-xs text-slate-400">
+            <p className="kuro-card-glass-rim rounded-2xl border-dashed border-slate-300 dark:border-white/15 py-6 text-center text-xs text-slate-600 dark:text-slate-400">
               No episode watch logs found for this user.
             </p>
           ) : (
-            <div className="kuro-card-glass-rim max-h-72 overflow-y-auto divide-y divide-white/[0.06] rounded-2xl">
+            <div className="kuro-card-glass-rim max-h-72 overflow-y-auto divide-y divide-slate-200 dark:divide-white/[0.06] rounded-2xl">
               {user.history.map((h, idx) => (
                 <div
                   key={`${h.id || h.episodeId}-${idx}`}
                   className="flex items-center justify-between gap-3 px-4 py-2.5 text-xs"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold text-white">
+                    <p className="truncate font-semibold text-slate-900 dark:text-white">
                       {h.title} · Episode {h.episodeNumber}
                     </p>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-[11px] text-slate-600 dark:text-slate-400">
                       {normalizeServerDisplayName(h.serverName, h.audioMode)}
                       {h.updatedAt ? ` · ${new Date(toMillis(h.updatedAt)).toLocaleString()}` : ''}
                     </p>
                   </div>
-                  <span className="shrink-0 font-semibold text-purple-300 tabular-nums">
+                  <span className="shrink-0 font-semibold text-purple-700 dark:text-purple-300 tabular-nums">
                     {formatWatchDuration(h.watchedSeconds || h.progressSeconds || 0, 'compact')}
                   </span>
                 </div>

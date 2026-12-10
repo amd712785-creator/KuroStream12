@@ -48,6 +48,10 @@
           "type": "string",
           "enum": ["midnight-purple", "deep-black", "ocean-blue", "crimson-red", "emerald-green", "rose-pink", "amoled-black"]
         },
+        "themeMode": {
+          "type": "string",
+          "enum": ["dark", "light"]
+        },
         "streakCurrent": {
           "type": "number",
           "minimum": 0
@@ -206,7 +210,7 @@
         },
         "defaultQuality": {
           "type": "string",
-          "enum": ["auto", "360p", "480p", "720p", "1080p"]
+          "enum": ["auto", "360p", "480p", "720p", "1080p", "1440p", "2160p"]
         },
         "themeColor": {
           "type": "string",

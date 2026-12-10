@@ -228,6 +228,7 @@ function buildProxyMediaUrl(targetUrl: string, referer?: string, expectMedia = t
 function scoreQualityLabel(label?: string): number {
   const text = (label || '').toLowerCase();
   if (text.includes('2160') || text.includes('4k')) return 2160;
+  if (text.includes('1440') || text.includes('2k') || text.includes('qhd')) return 1440;
   if (text.includes('1080')) return 1080;
   if (text.includes('720')) return 720;
   if (text.includes('480')) return 480;

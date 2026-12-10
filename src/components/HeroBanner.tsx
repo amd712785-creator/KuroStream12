@@ -28,7 +28,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ items, loading = false }
   if (featured.length === 0) {
     if (!loading) return null;
     return (
-      <section className="kuro-skeleton relative h-[430px] w-full rounded-[30px] border border-white/[0.08] sm:h-[520px] lg:h-[570px]" />
+      <section className="kuro-skeleton relative h-[430px] w-full rounded-[30px] border border-slate-200/80 dark:border-white/[0.08] sm:h-[520px] lg:h-[570px]" />
     );
   }
 
@@ -52,7 +52,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ items, loading = false }
   return (
     <section
       aria-label="Featured Anime"
-      className="relative overflow-hidden rounded-[30px] border border-white/[0.12] bg-[#030308] shadow-[0_30px_84px_-20px_rgba(0,0,0,0.96),0_0_54px_-24px_rgba(168,85,247,0.42)]"
+      className="relative overflow-hidden rounded-[30px] border border-slate-200/80 dark:border-white/[0.12] bg-slate-950 dark:bg-[#030308] shadow-[0_24px_64px_-20px_rgba(15,23,42,0.28)] dark:shadow-[0_30px_84px_-20px_rgba(0,0,0,0.96),0_0_54px_-24px_rgba(168,85,247,0.42)]"
     >
       <div className="relative h-[450px] sm:h-[530px] lg:h-[580px] w-full">
         <AnimeImage
@@ -71,36 +71,36 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ items, loading = false }
 
         <div className="absolute inset-0 flex items-end p-4 sm:p-7 lg:p-10">
           <div className="kuro-hero-glass-stage w-full max-w-2xl rounded-[26px] p-5 sm:p-7">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-300 tabular-nums">
-              <span className="inline-flex items-center gap-1.5 font-semibold text-violet-200">
-                <Sparkles className="h-3.5 w-3.5 text-pink-300" />
+            <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300 tabular-nums">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-violet-700 dark:text-violet-200">
+                <Sparkles className="h-3.5 w-3.5 text-pink-600 dark:text-pink-300" />
                 <span>#{index + 1} Spotlight</span>
               </span>
               {isHindiVerified && (
                 <>
-                  <span aria-hidden="true" className="text-white/30">·</span>
-                  <span className="font-semibold text-amber-300">Hindi Dubbed</span>
+                  <span aria-hidden="true" className="text-slate-400 dark:text-white/30">·</span>
+                  <span className="font-semibold text-amber-700 dark:text-amber-300">Hindi Dubbed</span>
                 </>
               )}
               {metaLine && (
                 <>
-                  <span aria-hidden="true" className="text-white/30">·</span>
+                  <span aria-hidden="true" className="text-slate-400 dark:text-white/30">·</span>
                   <span>{metaLine}</span>
                 </>
               )}
             </div>
 
-            <h1 className="mt-2.5 text-2xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-[42px] leading-[1.1] text-balance line-clamp-2">
+            <h1 className="mt-2.5 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl lg:text-[42px] leading-[1.1] text-balance line-clamp-2">
               {title}
             </h1>
 
             {current.genres && current.genres.length > 0 && (
-              <p className="mt-2 text-xs font-semibold text-pink-200/90">
+              <p className="mt-2 text-xs font-semibold text-pink-700 dark:text-pink-200/90">
                 {current.genres.slice(0, 4).join(' · ')}
               </p>
             )}
 
-            <p className="mt-2 text-xs sm:text-sm leading-relaxed text-slate-300/95 line-clamp-2 sm:line-clamp-3 max-w-xl">
+            <p className="mt-2 text-xs sm:text-sm leading-relaxed text-slate-700 dark:text-slate-300/95 line-clamp-2 sm:line-clamp-3 max-w-xl">
               {synopsis}
             </p>
 
@@ -116,7 +116,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ items, loading = false }
                 to={`/anime/${current.id}`}
                 className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium whitespace-nowrap shrink-0"
               >
-                <Info className="h-4 w-4 text-violet-300" />
+                <Info className="h-4 w-4 text-violet-600 dark:text-violet-300" />
                 <span>Details</span>
               </Link>
               <button

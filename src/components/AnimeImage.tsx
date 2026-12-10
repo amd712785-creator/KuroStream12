@@ -54,11 +54,11 @@ export const AnimeImage: React.FC<AnimeImageProps> = ({
   if (failedAll) {
     return (
       <div
-        className={`flex items-center justify-center bg-gradient-to-br from-[#131526] via-[#1a1330] to-[#110f1b] p-4 text-center ${className}`}
+        className={`flex items-center justify-center bg-gradient-to-br from-slate-100 via-violet-50 to-slate-200 dark:from-[#131526] dark:via-[#1a1330] dark:to-[#110f1b] p-4 text-center ${className}`}
         role="img"
         aria-label={alt}
       >
-        <span className="text-xs font-semibold text-slate-300 line-clamp-2">{alt}</span>
+        <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 line-clamp-2">{alt}</span>
       </div>
     );
   }
@@ -69,12 +69,12 @@ export const AnimeImage: React.FC<AnimeImageProps> = ({
 
   return (
     <div
-      className={`relative isolate overflow-hidden bg-gradient-to-br from-[#111322] via-[#161329] to-[#0c0e18] ${className}`}
+      className={`relative isolate overflow-hidden bg-slate-100 dark:bg-gradient-to-br dark:from-[#111322] dark:via-[#161329] dark:to-[#0c0e18] ${className}`}
     >
       {!loaded && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0 bg-gradient-to-br from-violet-950/20 via-[#141626] to-[#0d0f1a]"
+          className="pointer-events-none absolute inset-0 z-0 bg-slate-100 dark:bg-gradient-to-br dark:from-violet-950/20 dark:via-[#141626] dark:to-[#0d0f1a]"
         />
       )}
       <img

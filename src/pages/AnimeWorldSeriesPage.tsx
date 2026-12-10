@@ -131,8 +131,8 @@ export const AnimeWorldSeriesPage: React.FC = () => {
     return (
       <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
         <div className="kuro-liquid-glass rounded-[28px] border-rose-500/30 bg-rose-500/10 p-8 text-center">
-          <h1 className="font-display text-xl font-bold text-white text-balance">Series Unavailable</h1>
-          <p className="mt-2 text-sm text-rose-200">
+          <h1 className="font-display text-xl font-bold text-slate-900 dark:text-white text-balance">Series Unavailable</h1>
+          <p className="mt-2 text-sm text-rose-700 dark:text-rose-200">
             {seriesError || 'AnimeWorld India series details could not be loaded.'}
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
@@ -184,7 +184,7 @@ export const AnimeWorldSeriesPage: React.FC = () => {
             priority
             className="h-full w-full object-cover opacity-30 blur-sm scale-105"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#020205]/70 via-[#020205]/86 to-[var(--theme-bg,#020205)]" />
+          <div className="absolute inset-0 bg-gradient-to-b from-white/75 via-white/88 to-[var(--theme-bg,#020205)] dark:from-[#020205]/70 dark:via-[#020205]/86 dark:to-[var(--theme-bg,#020205)]" />
           <div className="pointer-events-none absolute -bottom-24 right-1/4 h-64 w-64 rounded-full bg-purple-600/15 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-20 left-1/4 h-56 w-56 rounded-full bg-pink-600/12 blur-3xl" />
         </div>
@@ -199,14 +199,14 @@ export const AnimeWorldSeriesPage: React.FC = () => {
               <span>AnimeWorld India</span>
             </Link>
 
-            <span className="kuro-liquid-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-amber-300">
+            <span className="kuro-liquid-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
               <Server className="h-3.5 w-3.5" />
               <span>AnimeWorld India Server</span>
             </span>
           </div>
 
           <div className="flex flex-col gap-6 md:flex-row md:items-end">
-            <div className="kuro-card-glass-rim mx-auto w-44 sm:w-52 shrink-0 overflow-hidden rounded-3xl shadow-2xl shadow-black/90 md:mx-0">
+            <div className="kuro-card-glass-rim mx-auto w-44 sm:w-52 shrink-0 overflow-hidden rounded-3xl shadow-xl shadow-slate-900/20 dark:shadow-2xl dark:shadow-black/90 md:mx-0">
               <AnimeImage
                 src={series.poster}
                 fallbackSrc={buildAnimeWorldProxyImageUrl(series.poster, series.proxyPoster)}
@@ -218,25 +218,25 @@ export const AnimeWorldSeriesPage: React.FC = () => {
 
             <div className="min-w-0 flex-1 space-y-4 text-center md:text-left">
               <div className="space-y-2">
-                <h1 className="font-display text-2xl sm:text-4xl font-black tracking-tight text-white text-balance">
+                <h1 className="font-display text-2xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white text-balance">
                   {series.title}
                 </h1>
 
-                <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs sm:text-sm text-slate-300 md:justify-start tabular-nums">
+                <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs sm:text-sm text-slate-700 dark:text-slate-300 md:justify-start tabular-nums">
                   {series.year && (
                     <span className="inline-flex items-center gap-1">
-                      <Calendar className="h-3.5 w-3.5 text-violet-300" />
+                      <Calendar className="h-3.5 w-3.5 text-violet-600 dark:text-violet-300" />
                       {series.year}
                     </span>
                   )}
                   {series.rating && (
-                    <span className="inline-flex items-center gap-1 text-amber-300 font-semibold">
-                      <Star className="h-3.5 w-3.5 fill-amber-300" />
+                    <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-300 font-semibold">
+                      <Star className="h-3.5 w-3.5 fill-amber-500 dark:fill-amber-300" />
                       {series.rating}
                     </span>
                   )}
                   <span className="inline-flex items-center gap-1">
-                    <Layers className="h-3.5 w-3.5 text-violet-300" />
+                    <Layers className="h-3.5 w-3.5 text-violet-600 dark:text-violet-300" />
                     {series.totalSeasons} {Number(series.totalSeasons) === 1 ? 'Season' : 'Seasons'}
                   </span>
                   {series.totalEpisodes && Number(series.totalEpisodes) > 0 && (
@@ -246,22 +246,22 @@ export const AnimeWorldSeriesPage: React.FC = () => {
               </div>
 
               {series.description && (
-                <p className="max-w-3xl text-xs sm:text-sm leading-relaxed text-slate-300">
+                <p className="max-w-3xl text-xs sm:text-sm leading-relaxed text-slate-700 dark:text-slate-300">
                   {series.description}
                 </p>
               )}
 
               {(series.languages?.length > 0 || (series.genres && series.genres.length > 0)) && (
-                <div className="space-y-1 text-xs text-slate-400">
+                <div className="space-y-1 text-xs text-slate-600 dark:text-slate-400">
                   {series.languages?.length > 0 && (
                     <p>
-                      <span className="font-semibold text-slate-200">Audio:</span>{' '}
+                      <span className="font-semibold text-slate-900 dark:text-slate-200">Audio:</span>{' '}
                       {series.languages.join(' · ')}
                     </p>
                   )}
                   {series.genres && series.genres.length > 0 && (
                     <p>
-                      <span className="font-semibold text-slate-200">Genres:</span>{' '}
+                      <span className="font-semibold text-slate-900 dark:text-slate-200">Genres:</span>{' '}
                       {series.genres.join(' · ')}
                     </p>
                   )}
@@ -290,8 +290,8 @@ export const AnimeWorldSeriesPage: React.FC = () => {
         {seasons.length > 0 && (
           <section className="kuro-liquid-glass rounded-[28px] p-4 sm:p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-display text-base sm:text-lg font-bold text-white">Seasons</h2>
-              <span className="font-mono text-xs text-slate-400 tabular-nums">
+              <h2 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white">Seasons</h2>
+              <span className="font-mono text-xs text-slate-600 dark:text-slate-400 tabular-nums">
                 {seasons.length} available
               </span>
             </div>
@@ -305,7 +305,7 @@ export const AnimeWorldSeriesPage: React.FC = () => {
                     type="button"
                     onClick={() => setSelectedSeasonId(season.seasonId)}
                     className={`min-h-[44px] rounded-full px-4.5 py-2 text-left text-xs sm:text-sm font-semibold transition-all ${
-                      isSelected ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-300'
+                      isSelected ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-700 dark:text-slate-300'
                     }`}
                   >
                     <span>{season.seasonName}</span>
@@ -315,7 +315,7 @@ export const AnimeWorldSeriesPage: React.FC = () => {
                       </span>
                     )}
                     {season.isSubOnly && (
-                      <span className="ml-2 text-[10px] font-medium text-amber-300">
+                      <span className="ml-2 text-[10px] font-medium text-amber-700 dark:text-amber-300">
                         · SUB
                       </span>
                     )}
@@ -330,10 +330,10 @@ export const AnimeWorldSeriesPage: React.FC = () => {
         <section className="kuro-liquid-glass rounded-[28px] p-4 sm:p-6 space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="font-display text-base sm:text-xl font-bold text-white text-balance">
+              <h2 className="font-display text-base sm:text-xl font-bold text-slate-900 dark:text-white text-balance">
                 {activeSeason ? `${activeSeason.seasonName} Episodes` : 'Episodes'}
               </h2>
-              <p className="text-xs text-slate-400 tabular-nums">
+              <p className="text-xs text-slate-600 dark:text-slate-400 tabular-nums">
                 {loadingEpisodes
                   ? 'Fetching episodes...'
                   : `${episodes.length} episodes in this season`}
@@ -356,13 +356,13 @@ export const AnimeWorldSeriesPage: React.FC = () => {
           </div>
 
           {loadingEpisodes ? (
-            <div className="flex items-center justify-center gap-2.5 py-12 text-sm text-slate-300">
-              <Loader2 className="h-5 w-5 animate-spin text-violet-400" />
+            <div className="flex items-center justify-center gap-2.5 py-12 text-sm text-slate-700 dark:text-slate-300">
+              <Loader2 className="h-5 w-5 animate-spin text-violet-600 dark:text-violet-400" />
               <span>Loading episodes...</span>
             </div>
           ) : episodesError ? (
             <div className="rounded-3xl border border-rose-500/30 bg-rose-500/10 p-6 text-center space-y-3">
-              <p className="text-sm text-rose-200">{episodesError}</p>
+              <p className="text-sm text-rose-700 dark:text-rose-200">{episodesError}</p>
               <button
                 type="button"
                 onClick={() => activeSeason && loadSeasonEpisodes(activeSeason.seasonId)}
@@ -373,7 +373,7 @@ export const AnimeWorldSeriesPage: React.FC = () => {
               </button>
             </div>
           ) : filteredEpisodes.length === 0 ? (
-            <div className="py-10 text-center text-sm text-slate-400">
+            <div className="py-10 text-center text-sm text-slate-600 dark:text-slate-400">
               No episodes found for this season.
             </div>
           ) : (
@@ -392,7 +392,7 @@ export const AnimeWorldSeriesPage: React.FC = () => {
                     to={watchTo}
                     className="kuro-card-glass-rim group flex items-center gap-3.5 rounded-3xl p-2.5"
                   >
-                    <div className="relative h-20 w-32 shrink-0 overflow-hidden rounded-2xl bg-[#05050a]">
+                    <div className="relative h-20 w-32 shrink-0 overflow-hidden rounded-2xl bg-slate-100 dark:bg-[#05050a]">
                       <AnimeImage
                         src={ep.image || series.poster}
                         fallbackSrc={buildAnimeWorldProxyImageUrl(
@@ -403,17 +403,17 @@ export const AnimeWorldSeriesPage: React.FC = () => {
                         className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                       />
                       <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-85 group-hover:bg-black/25 transition-colors">
-                        <span className="kuro-btn-glass flex h-8 w-8 items-center justify-center rounded-full text-white transition-all group-hover:scale-105">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-black/65 text-white backdrop-blur-md shadow-md transition-all group-hover:scale-105">
                           <Play className="h-3.5 w-3.5 translate-x-0.5 fill-current" />
                         </span>
                       </div>
                     </div>
 
                     <div className="min-w-0 flex-1 space-y-1">
-                      <p className="font-mono text-xs font-semibold text-violet-300 tabular-nums">
+                      <p className="font-mono text-xs font-semibold text-violet-700 dark:text-violet-300 tabular-nums">
                         {ep.episodeNumber || `Episode ${epNum}`}
                       </p>
-                      <h3 className="line-clamp-2 text-xs sm:text-sm font-semibold text-white group-hover:text-violet-200 transition-colors">
+                      <h3 className="line-clamp-2 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white group-hover:text-violet-600 dark:group-hover:text-violet-200 transition-colors">
                         {ep.title}
                       </h3>
                     </div>

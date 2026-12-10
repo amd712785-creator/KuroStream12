@@ -568,7 +568,7 @@ export const OfflinePlayerModal: React.FC<OfflinePlayerModalProps> = ({ item, on
         {!effectiveFullscreen && (
           <div className="kuro-player-panel flex items-center justify-between gap-3 border-b border-white/[0.08] px-3.5 sm:px-5 py-2.5 sm:py-3">
             <div className="flex min-w-0 items-center gap-3">
-              <span className="kuro-liquid-pill inline-flex shrink-0 items-center gap-1.5 rounded-full border-emerald-400/35 bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-300">
+              <span className="kuro-player-control-chip inline-flex shrink-0 items-center gap-1.5 rounded-full border-emerald-400/35 bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-300">
                 <WifiOff className="h-3.5 w-3.5" />
                 <span>Offline Mode</span>
               </span>
@@ -720,11 +720,11 @@ export const OfflinePlayerModal: React.FC<OfflinePlayerModalProps> = ({ item, on
 
           {error && (
             <div className="kuro-liquid-sheet absolute inset-0 z-30 flex flex-col items-center justify-center p-6 text-center">
-              <div className="kuro-liquid-pill flex h-12 w-12 items-center justify-center rounded-2xl border-rose-500/35 bg-rose-500/15 text-rose-400">
+              <div className="kuro-liquid-pill flex h-12 w-12 items-center justify-center rounded-2xl border-rose-500/35 bg-rose-500/15 text-rose-600 dark:text-rose-400">
                 <AlertTriangle className="h-6 w-6" />
               </div>
-              <h3 className="font-display mt-3 text-base font-bold text-white">Offline Playback Failed</h3>
-              <p className="mt-1.5 max-w-md text-xs sm:text-sm text-slate-300">{error}</p>
+              <h3 className="font-display mt-3 text-base font-bold text-slate-900 dark:text-white">Offline Playback Failed</h3>
+              <p className="mt-1.5 max-w-md text-xs sm:text-sm text-slate-600 dark:text-slate-300">{error}</p>
               <button
                 type="button"
                 onClick={handleClose}

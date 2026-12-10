@@ -65,20 +65,20 @@ export const OptimizedBannerImage: React.FC<OptimizedBannerImageProps> = ({
 
   if (hasError) {
     return (
-      <div className={`relative flex items-center justify-center bg-gradient-to-br from-[#121424] via-[#10121d] to-[#0a0c16] text-slate-500 overflow-hidden ${className}`}>
-        <div className="absolute inset-0 bg-violet-950/20" />
+      <div className={`relative flex items-center justify-center bg-gradient-to-br from-slate-100 via-slate-50 to-slate-200 text-slate-600 dark:from-[#121424] dark:via-[#10121d] dark:to-[#0a0c16] dark:text-slate-500 overflow-hidden ${className}`}>
+        <div className="absolute inset-0 bg-violet-500/5 dark:bg-violet-950/20" />
         <div className="relative z-10 flex flex-col items-center gap-1.5 p-3 text-center">
-          <ImageIcon className="h-6 w-6 text-violet-400/50" />
-          <span className="text-[11px] font-medium text-slate-400 line-clamp-1">{alt || 'Anime Banner'}</span>
+          <ImageIcon className="h-6 w-6 text-violet-500/60 dark:text-violet-400/50" />
+          <span className="text-[11px] font-medium text-slate-600 dark:text-slate-400 line-clamp-1">{alt || 'Anime Banner'}</span>
         </div>
       </div>
     );
   }
 
   return (
-    <div className={`relative overflow-hidden bg-[#0c0e18] ${className}`}>
+    <div className={`relative overflow-hidden bg-slate-100 dark:bg-[#0c0e18] ${className}`}>
       {!isHighResLoaded && (
-        <div className="absolute inset-0 z-0 bg-gradient-to-br from-violet-950/20 via-[#111322] to-[#0b0d17]" />
+        <div className="absolute inset-0 z-0 bg-slate-100 dark:bg-gradient-to-br dark:from-violet-950/20 dark:via-[#111322] dark:to-[#0b0d17]" />
       )}
 
       {!isHighResLoaded && showDistinctThumb && (

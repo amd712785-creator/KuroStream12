@@ -28,44 +28,44 @@ export function getNotificationCategoryMeta(category: NotificationCategory): {
       return {
         label: NOTIFICATION_CATEGORY_LABELS.new_episode,
         icon: Film,
-        badgeClass: 'border-violet-400/35 bg-violet-500/15 text-violet-300',
-        iconClass: 'text-violet-300',
+        badgeClass: 'border-violet-400/35 bg-violet-500/12 dark:bg-violet-500/15 text-violet-700 dark:text-violet-300',
+        iconClass: 'text-violet-700 dark:text-violet-300',
       };
     case 'new_release':
       return {
         label: NOTIFICATION_CATEGORY_LABELS.new_release,
         icon: Sparkles,
-        badgeClass: 'border-fuchsia-400/35 bg-fuchsia-500/15 text-fuchsia-300',
-        iconClass: 'text-fuchsia-300',
+        badgeClass: 'border-fuchsia-400/35 bg-fuchsia-500/12 dark:bg-fuchsia-500/15 text-fuchsia-700 dark:text-fuchsia-300',
+        iconClass: 'text-fuchsia-700 dark:text-fuchsia-300',
       };
     case 'app_update':
       return {
         label: NOTIFICATION_CATEGORY_LABELS.app_update,
         icon: Smartphone,
-        badgeClass: 'border-cyan-400/35 bg-cyan-500/15 text-cyan-300',
-        iconClass: 'text-cyan-300',
+        badgeClass: 'border-cyan-400/35 bg-cyan-500/12 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300',
+        iconClass: 'text-cyan-700 dark:text-cyan-300',
       };
     case 'maintenance':
       return {
         label: NOTIFICATION_CATEGORY_LABELS.maintenance,
         icon: Wrench,
-        badgeClass: 'border-amber-400/35 bg-amber-500/15 text-amber-300',
-        iconClass: 'text-amber-300',
+        badgeClass: 'border-amber-400/35 bg-amber-500/12 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300',
+        iconClass: 'text-amber-700 dark:text-amber-300',
       };
     case 'service_alert':
       return {
         label: NOTIFICATION_CATEGORY_LABELS.service_alert,
         icon: AlertTriangle,
-        badgeClass: 'border-rose-400/35 bg-rose-500/15 text-rose-300',
-        iconClass: 'text-rose-300',
+        badgeClass: 'border-rose-400/35 bg-rose-500/12 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300',
+        iconClass: 'text-rose-700 dark:text-rose-300',
       };
     case 'admin_announcement':
     default:
       return {
         label: NOTIFICATION_CATEGORY_LABELS.admin_announcement,
         icon: Megaphone,
-        badgeClass: 'border-emerald-400/35 bg-emerald-500/15 text-emerald-300',
-        iconClass: 'text-emerald-300',
+        badgeClass: 'border-emerald-400/35 bg-emerald-500/12 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+        iconClass: 'text-emerald-700 dark:text-emerald-300',
       };
   }
 }
@@ -145,7 +145,7 @@ export const NotificationBell: React.FC = () => {
         onClick={() => setOpen((v) => !v)}
         aria-label={`Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ''}`}
         aria-expanded={open}
-        className="kuro-btn-glass relative flex h-10 w-10 items-center justify-center rounded-full text-slate-200 hover:text-white transition-colors"
+        className="kuro-btn-glass relative flex h-10 w-10 items-center justify-center rounded-full transition-colors"
       >
         <Bell className="h-[18px] w-[18px]" />
         {unreadCount > 0 && (
@@ -157,12 +157,12 @@ export const NotificationBell: React.FC = () => {
 
       {open && (
         <div className="kuro-liquid-sheet fixed sm:absolute right-3 sm:right-0 top-[62px] sm:top-12 z-50 w-[calc(100vw-1.5rem)] sm:w-[390px] overflow-hidden rounded-[28px]">
-          <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] px-4 py-3.5">
+          <div className="flex items-center justify-between gap-2 border-b border-slate-200 dark:border-white/[0.08] px-4 py-3.5">
             <div className="flex items-center gap-2 min-w-0">
-              <Bell className="h-4 w-4 shrink-0 text-purple-400" />
-              <h3 className="font-display text-sm font-bold text-white truncate">Notifications</h3>
+              <Bell className="h-4 w-4 shrink-0 text-violet-600 dark:text-purple-400" />
+              <h3 className="font-display text-sm font-bold text-slate-900 dark:text-white truncate">Notifications</h3>
               {unreadCount > 0 && (
-                <span className="text-xs font-semibold text-purple-300 tabular-nums">
+                <span className="text-xs font-semibold text-violet-700 dark:text-purple-300 tabular-nums">
                   · {unreadCount} new
                 </span>
               )}
@@ -173,7 +173,7 @@ export const NotificationBell: React.FC = () => {
                 type="button"
                 disabled={busyAll}
                 onClick={handleMarkAll}
-                className="kuro-btn-glass inline-flex min-h-[36px] items-center gap-1 rounded-full px-3.5 py-1 text-[11px] font-semibold text-purple-200 hover:text-white transition-colors disabled:opacity-50"
+                className="kuro-btn-glass inline-flex min-h-[36px] items-center gap-1 rounded-full px-3.5 py-1 text-[11px] font-semibold text-violet-700 dark:text-purple-200 transition-colors disabled:opacity-50"
               >
                 <CheckCheck className="h-3.5 w-3.5" />
                 <span>Mark all read</span>
@@ -181,7 +181,7 @@ export const NotificationBell: React.FC = () => {
             )}
           </div>
 
-          <div className="max-h-[360px] overflow-y-auto divide-y divide-white/[0.06]">
+          <div className="max-h-[360px] overflow-y-auto divide-y divide-slate-200 dark:divide-white/[0.06]">
             {loading ? (
               <div className="space-y-2.5 p-4">
                 {Array.from({ length: 3 }).map((_, i) => (
@@ -190,11 +190,11 @@ export const NotificationBell: React.FC = () => {
               </div>
             ) : recentItems.length === 0 ? (
               <div className="px-5 py-10 text-center">
-                <Bell className="mx-auto h-7 w-7 text-slate-500" />
-                <p className="mt-2.5 text-sm font-semibold text-slate-200">
+                <Bell className="mx-auto h-7 w-7 text-slate-400 dark:text-slate-500" />
+                <p className="mt-2.5 text-sm font-semibold text-slate-800 dark:text-slate-200">
                   You&apos;re all caught up
                 </p>
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
                   New episodes, announcements, and app updates will show up here.
                 </p>
               </div>
@@ -207,7 +207,7 @@ export const NotificationBell: React.FC = () => {
                     key={`${item.source}-${item.id}`}
                     className={`group flex items-start gap-3 px-4 py-3 transition-colors ${
                       item.read
-                        ? 'bg-transparent hover:bg-white/[0.04]'
+                        ? 'bg-transparent hover:bg-slate-100 dark:hover:bg-white/[0.04]'
                         : 'bg-purple-500/[0.08] hover:bg-purple-500/[0.14]'
                     }`}
                   >
@@ -223,7 +223,7 @@ export const NotificationBell: React.FC = () => {
                       </span>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="truncate text-[11px] font-medium text-slate-400">
+                          <span className="truncate text-[11px] font-medium text-slate-600 dark:text-slate-400">
                             {meta.label}
                           </span>
                           <span className="shrink-0 text-[11px] text-slate-500 tabular-nums">
@@ -232,12 +232,12 @@ export const NotificationBell: React.FC = () => {
                         </div>
                         <p
                           className={`mt-0.5 line-clamp-1 text-xs font-bold ${
-                            item.read ? 'text-slate-300' : 'text-white'
+                            item.read ? 'text-slate-700 dark:text-slate-300' : 'text-slate-950 dark:text-white'
                           }`}
                         >
                           {item.title}
                         </p>
-                        <p className="mt-0.5 line-clamp-2 text-[11px] leading-relaxed text-slate-400">
+                        <p className="mt-0.5 line-clamp-2 text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
                           {item.message}
                         </p>
                       </div>
@@ -250,7 +250,7 @@ export const NotificationBell: React.FC = () => {
                           onClick={() => void markRead(item)}
                           title="Mark as read"
                           aria-label="Mark as read"
-                          className="kuro-btn-glass flex h-9 w-9 items-center justify-center rounded-full text-purple-300 hover:text-white transition-colors"
+                          className="kuro-btn-glass flex h-9 w-9 items-center justify-center rounded-full text-violet-700 dark:text-purple-300 transition-colors"
                         >
                           <Check className="h-3.5 w-3.5" />
                         </button>
@@ -260,7 +260,7 @@ export const NotificationBell: React.FC = () => {
                         onClick={() => void removeNotification(item)}
                         title="Delete notification"
                         aria-label="Delete notification"
-                        className="kuro-btn-glass flex h-9 w-9 items-center justify-center rounded-full text-slate-400 hover:border-rose-500/40 hover:text-rose-300 transition-colors"
+                        className="kuro-btn-glass flex h-9 w-9 items-center justify-center rounded-full text-slate-500 dark:text-slate-400 hover:border-rose-500/40 hover:text-rose-600 dark:hover:text-rose-300 transition-colors"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -271,11 +271,11 @@ export const NotificationBell: React.FC = () => {
             )}
           </div>
 
-          <div className="border-t border-white/[0.08] bg-white/[0.02] px-4 py-3">
+          <div className="border-t border-slate-200 dark:border-white/[0.08] bg-slate-50/80 dark:bg-white/[0.02] px-4 py-3">
             <Link
               to="/notifications"
               onClick={() => setOpen(false)}
-              className="kuro-btn-active flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-white transition-colors"
+              className="kuro-btn-active flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-colors"
             >
               <span>Open Full Notification Center</span>
               <ExternalLink className="h-3.5 w-3.5" />

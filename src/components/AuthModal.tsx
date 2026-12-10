@@ -256,7 +256,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mandatory = false }) => {
               type="button"
               onClick={closeAuthModal}
               aria-label="Close sign in dialog"
-              className="kuro-btn-glass absolute right-4 top-4 z-20 flex h-11 w-11 items-center justify-center rounded-full text-slate-300 hover:text-white"
+              className="kuro-btn-glass absolute right-4 top-4 z-20 flex h-11 w-11 items-center justify-center rounded-full text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
             >
               <X className="h-4.5 w-4.5" />
             </button>
@@ -331,14 +331,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mandatory = false }) => {
             <div
               className={`mt-3.5 ${reducedMotion ? '' : 'kuro-auth-brand-text-enter'}`}
             >
-              <span className="font-display text-[26px] sm:text-[30px] font-black tracking-[-0.025em] bg-gradient-to-r from-white via-violet-200 to-pink-300 bg-clip-text text-transparent drop-shadow-[0_0_16px_rgba(168,85,247,0.62)]">
+              <span className="font-display text-[26px] sm:text-[30px] font-black tracking-[-0.025em] bg-gradient-to-r from-violet-700 via-purple-600 to-pink-600 dark:from-white dark:via-violet-200 dark:to-pink-300 bg-clip-text text-transparent drop-shadow-[0_0_16px_rgba(168,85,247,0.35)] dark:drop-shadow-[0_0_16px_rgba(168,85,247,0.62)]">
                 KuroStream
               </span>
             </div>
 
             <h2
               id="auth-modal-title"
-              className="mt-1 font-display text-lg sm:text-xl font-bold tracking-tight text-white/95"
+              className="mt-1 font-display text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white/95"
             >
               {isPendingEmailVerification
                 ? 'Verify Your Email'
@@ -346,7 +346,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mandatory = false }) => {
                   ? 'Welcome Back'
                   : 'Create Your Account'}
             </h2>
-            <p className="mt-1 text-xs sm:text-sm text-slate-300/80 max-w-[300px]">
+            <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-300/80 max-w-[300px]">
               {isPendingEmailVerification
                 ? 'Complete verification to unlock cloud sync across your devices.'
                 : authTab === 'signin'
@@ -357,10 +357,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mandatory = false }) => {
 
           {/* Pending Email Verification State */}
           {firebaseEnabled && isPendingEmailVerification && user && (
-            <div className="kuro-auth-feedback-enter kuro-card-glass-rim mt-6 rounded-3xl border-amber-400/30 bg-amber-500/10 p-4.5 text-xs text-amber-100">
-              <p className="font-semibold text-amber-200">Email verification pending</p>
-              <p className="mt-1 leading-relaxed text-amber-100/85">
-                Signed in as <span className="font-semibold text-white">{user.email}</span>. Open the
+            <div className="kuro-auth-feedback-enter kuro-card-glass-rim mt-6 rounded-3xl border-amber-500/35 dark:border-amber-400/30 bg-amber-500/10 p-4.5 text-xs text-amber-900 dark:text-amber-100">
+              <p className="font-semibold text-amber-800 dark:text-amber-200">Email verification pending</p>
+              <p className="mt-1 leading-relaxed text-amber-900/85 dark:text-amber-100/85">
+                Signed in as <span className="font-semibold text-slate-950 dark:text-white">{user.email}</span>. Open the
                 verification link sent to your inbox, then tap refresh below.
               </p>
               <div className="mt-4 flex flex-col gap-2.5">
@@ -386,7 +386,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mandatory = false }) => {
                     type="button"
                     disabled={authLoading}
                     onClick={signOut}
-                    className="kuro-btn-glass inline-flex min-h-[44px] items-center justify-center rounded-full px-3 text-xs font-semibold text-slate-200"
+                    className="kuro-btn-glass inline-flex min-h-[44px] items-center justify-center rounded-full px-3 text-xs font-semibold"
                   >
                     <span>Sign Out</span>
                   </button>
@@ -421,7 +421,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mandatory = false }) => {
                   disabled={authLoading}
                   onClick={() => handleTabSwitch('signin')}
                   className={`relative z-10 min-h-[40px] rounded-full text-xs sm:text-sm font-semibold transition-colors duration-200 whitespace-nowrap ${
-                    authTab === 'signin' ? 'text-white' : 'text-slate-400 hover:text-slate-200'
+                    authTab === 'signin' ? 'text-white' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
                   }`}
                 >
                   Sign In
@@ -433,7 +433,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mandatory = false }) => {
                   disabled={authLoading}
                   onClick={() => handleTabSwitch('register')}
                   className={`relative z-10 min-h-[40px] rounded-full text-xs sm:text-sm font-semibold transition-colors duration-200 whitespace-nowrap ${
-                    authTab === 'register' ? 'text-white' : 'text-slate-400 hover:text-slate-200'
+                    authTab === 'register' ? 'text-white' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
                   }`}
                 >
                   Create Account
@@ -447,8 +447,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mandatory = false }) => {
                 className="kuro-auth-tab-panel space-y-3"
               >
                 {authTab === 'register' && (
-                  <div className="group relative rounded-2xl border border-white/[0.11] bg-[#080611]/85 transition-all duration-200 focus-within:border-violet-400/75 focus-within:bg-[#110c21]/95 focus-within:shadow-[0_0_0_3px_rgba(139,92,246,0.18),0_10px_24px_-12px_rgba(225,29,72,0.28)]">
-                    <User className="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-slate-400 transition-colors duration-200 group-focus-within:text-violet-300" />
+                  <div className="group relative rounded-2xl border border-slate-200 bg-slate-50/90 transition-all duration-200 focus-within:border-violet-500 focus-within:bg-white focus-within:shadow-[0_0_0_3px_rgba(124,58,237,0.16)] dark:border-white/[0.11] dark:bg-[#080611]/85 dark:focus-within:border-violet-400/75 dark:focus-within:bg-[#110c21]/95 dark:focus-within:shadow-[0_0_0_3px_rgba(139,92,246,0.18),0_10px_24px_-12px_rgba(225,29,72,0.28)]">
+                    <User className="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-slate-500 dark:text-slate-400 transition-colors duration-200 group-focus-within:text-violet-600 dark:group-focus-within:text-violet-300" />
                     <input
                       type="text"
                       maxLength={80}
@@ -458,13 +458,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mandatory = false }) => {
                       onChange={(e) => setDisplayName(e.target.value)}
                       placeholder="Display Name (optional)"
                       aria-label="Display Name"
-                      className="h-12 w-full rounded-2xl bg-transparent pl-11 pr-4 text-sm text-white placeholder:text-slate-500 focus:outline-none"
+                      className="h-12 w-full rounded-2xl bg-transparent pl-11 pr-4 text-sm text-slate-900 placeholder:text-slate-400 dark:text-white dark:placeholder:text-slate-500 focus:outline-none"
                     />
                   </div>
                 )}
 
-                <div className="group relative rounded-2xl border border-white/[0.11] bg-[#080611]/85 transition-all duration-200 focus-within:border-violet-400/75 focus-within:bg-[#110c21]/95 focus-within:shadow-[0_0_0_3px_rgba(139,92,246,0.18),0_10px_24px_-12px_rgba(225,29,72,0.28)]">
-                  <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-slate-400 transition-colors duration-200 group-focus-within:text-violet-300" />
+                <div className="group relative rounded-2xl border border-slate-200 bg-slate-50/90 transition-all duration-200 focus-within:border-violet-500 focus-within:bg-white focus-within:shadow-[0_0_0_3px_rgba(124,58,237,0.16)] dark:border-white/[0.11] dark:bg-[#080611]/85 dark:focus-within:border-violet-400/75 dark:focus-within:bg-[#110c21]/95 dark:focus-within:shadow-[0_0_0_3px_rgba(139,92,246,0.18),0_10px_24px_-12px_rgba(225,29,72,0.28)]">
+                  <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-slate-500 dark:text-slate-400 transition-colors duration-200 group-focus-within:text-violet-600 dark:group-focus-within:text-violet-300" />
                   <input
                     type="email"
                     required
@@ -475,12 +475,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mandatory = false }) => {
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="Email address"
                     aria-label="Email address"
-                    className="h-12 w-full rounded-2xl bg-transparent pl-11 pr-4 text-sm text-white placeholder:text-slate-500 focus:outline-none"
+                    className="h-12 w-full rounded-2xl bg-transparent pl-11 pr-4 text-sm text-slate-900 placeholder:text-slate-400 dark:text-white dark:placeholder:text-slate-500 focus:outline-none"
                   />
                 </div>
 
-                <div className="group relative rounded-2xl border border-white/[0.11] bg-[#080611]/85 transition-all duration-200 focus-within:border-violet-400/75 focus-within:bg-[#110c21]/95 focus-within:shadow-[0_0_0_3px_rgba(139,92,246,0.18),0_10px_24px_-12px_rgba(225,29,72,0.28)]">
-                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-slate-400 transition-colors duration-200 group-focus-within:text-violet-300" />
+                <div className="group relative rounded-2xl border border-slate-200 bg-slate-50/90 transition-all duration-200 focus-within:border-violet-500 focus-within:bg-white focus-within:shadow-[0_0_0_3px_rgba(124,58,237,0.16)] dark:border-white/[0.11] dark:bg-[#080611]/85 dark:focus-within:border-violet-400/75 dark:focus-within:bg-[#110c21]/95 dark:focus-within:shadow-[0_0_0_3px_rgba(139,92,246,0.18),0_10px_24px_-12px_rgba(225,29,72,0.28)]">
+                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-slate-500 dark:text-slate-400 transition-colors duration-200 group-focus-within:text-violet-600 dark:group-focus-within:text-violet-300" />
                   <input
                     type={showPassword ? 'text' : 'password'}
                     required
@@ -493,13 +493,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mandatory = false }) => {
                       authTab === 'signin' ? 'Password' : 'Create password (min 6 characters)'
                     }
                     aria-label="Password"
-                    className="h-12 w-full rounded-2xl bg-transparent pl-11 pr-12 text-sm text-white placeholder:text-slate-500 focus:outline-none"
+                    className="h-12 w-full rounded-2xl bg-transparent pl-11 pr-12 text-sm text-slate-900 placeholder:text-slate-400 dark:text-white dark:placeholder:text-slate-500 focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-1.5 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-white"
+                    className="absolute right-1.5 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors"
                   >
                     {showPassword ? (
                       <EyeOff className="h-4.5 w-4.5" />
@@ -515,14 +515,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mandatory = false }) => {
                       type="button"
                       disabled={authLoading}
                       onClick={handleResetClick}
-                      className="inline-flex min-h-[40px] items-center rounded-full px-2 text-xs font-medium text-violet-300 transition-colors hover:text-violet-200 disabled:opacity-50"
+                      className="inline-flex min-h-[40px] items-center rounded-full px-2 text-xs font-medium text-violet-700 hover:text-violet-900 dark:text-violet-300 dark:hover:text-violet-200 transition-colors disabled:opacity-50"
                     >
                       {authLoading && pendingAction === 'reset'
                         ? 'Sending reset link...'
                         : 'Forgot password?'}
                     </button>
                   ) : (
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-slate-500 dark:text-slate-400">
                       Verification email sent after sign up
                     </span>
                   )}
@@ -557,9 +557,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mandatory = false }) => {
 
               {/* Hairline Divider */}
               <div className="flex items-center gap-3 py-1">
-                <div className="h-px flex-1 bg-gradient-to-r from-transparent to-white/[0.14]" />
-                <span className="text-xs font-medium text-slate-400">or continue with</span>
-                <div className="h-px flex-1 bg-gradient-to-l from-transparent to-white/[0.14]" />
+                <div className="h-px flex-1 bg-gradient-to-r from-transparent to-slate-300 dark:to-white/[0.14]" />
+                <span className="text-xs font-medium text-slate-500 dark:text-slate-400">or continue with</span>
+                <div className="h-px flex-1 bg-gradient-to-l from-transparent to-slate-300 dark:to-white/[0.14]" />
               </div>
 
               {/* Google Sign-In Button with Official Google Logo */}
@@ -584,8 +584,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mandatory = false }) => {
           )}
 
           {!firebaseEnabled && (
-            <div className="kuro-auth-feedback-enter mt-6 flex items-start gap-2.5 rounded-2xl border border-rose-400/30 bg-rose-500/12 px-4 py-3 text-xs text-rose-100">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" />
+            <div className="kuro-auth-feedback-enter mt-6 flex items-start gap-2.5 rounded-2xl border border-rose-500/35 bg-rose-500/12 px-4 py-3 text-xs text-rose-800 dark:text-rose-100">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-300" />
               <span>Firebase Authentication is currently unavailable in this build.</span>
             </div>
           )}
@@ -594,9 +594,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mandatory = false }) => {
           {authNotice && (
             <div
               role="status"
-              className="kuro-auth-feedback-enter mt-4 flex items-start gap-2.5 rounded-2xl border border-emerald-400/35 bg-emerald-500/12 px-3.5 py-3 text-xs leading-relaxed text-emerald-100"
+              className="kuro-auth-feedback-enter mt-4 flex items-start gap-2.5 rounded-2xl border border-emerald-500/35 bg-emerald-500/12 px-3.5 py-3 text-xs leading-relaxed text-emerald-800 dark:text-emerald-100"
             >
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-300" />
               <span>{authNotice}</span>
             </div>
           )}
@@ -605,9 +605,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mandatory = false }) => {
           {authError && (
             <div
               role="alert"
-              className="kuro-auth-feedback-enter mt-4 flex items-start gap-2.5 rounded-2xl border border-rose-400/35 bg-rose-500/12 px-3.5 py-3 text-xs leading-relaxed text-rose-100"
+              className="kuro-auth-feedback-enter mt-4 flex items-start gap-2.5 rounded-2xl border border-rose-500/35 bg-rose-500/12 px-3.5 py-3 text-xs leading-relaxed text-rose-800 dark:text-rose-100"
             >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" />
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-300" />
               <span>{authError}</span>
             </div>
           )}

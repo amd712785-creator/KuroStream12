@@ -67,7 +67,7 @@ export const LoginVpnNoticeModal: React.FC<LoginVpnNoticeModalProps> = ({ open, 
                 type="button"
                 onClick={onDismiss}
                 aria-label="Close notice"
-                className="kuro-btn-glass absolute right-3.5 top-3.5 z-20 flex h-10 w-10 items-center justify-center rounded-full text-slate-300 hover:text-white"
+                className="kuro-btn-glass absolute right-3.5 top-3.5 z-20 flex h-10 w-10 items-center justify-center rounded-full"
               >
                 <X className="h-4.5 w-4.5" />
               </button>
@@ -75,37 +75,37 @@ export const LoginVpnNoticeModal: React.FC<LoginVpnNoticeModalProps> = ({ open, 
               <div className="relative z-10 space-y-5">
                 {/* Header */}
                 <div className="flex items-center gap-3.5 pr-10">
-                  <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-violet-400/45 bg-gradient-to-br from-violet-600/35 to-fuchsia-600/25 text-violet-200 shadow-[0_0_24px_-4px_rgba(139,92,246,0.75)]">
-                    <ShieldCheck className="h-6 w-6 text-violet-200" />
-                    <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-violet-400 text-[#090b14] shadow">
+                  <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-violet-500/40 dark:border-violet-400/45 bg-gradient-to-br from-violet-600/20 to-fuchsia-600/15 dark:from-violet-600/35 dark:to-fuchsia-600/25 text-violet-700 dark:text-violet-200 shadow-[0_0_24px_-4px_rgba(139,92,246,0.45)] dark:shadow-[0_0_24px_-4px_rgba(139,92,246,0.75)]">
+                    <ShieldCheck className="h-6 w-6 text-violet-700 dark:text-violet-200" />
+                    <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-violet-600 dark:bg-violet-400 text-white dark:text-[#090b14] shadow">
                       <Sparkles className="h-2.5 w-2.5" />
                     </span>
                   </div>
                   <div className="min-w-0">
                     <h2
                       id="kurostream-vpn-notice-title"
-                      className="font-display text-base sm:text-lg font-extrabold tracking-tight text-white leading-snug text-balance"
+                      className="font-display text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-snug text-balance"
                     >
                       KuroStream Important Notice
                     </h2>
-                    <p className="mt-0.5 text-xs font-medium text-violet-300/90">
+                    <p className="mt-0.5 text-xs font-medium text-violet-700 dark:text-violet-300/90">
                       Streaming &amp; Connectivity Guide
                     </p>
                   </div>
                 </div>
 
                 {/* Notice Body */}
-                <div className="kuro-card-glass-rim rounded-2xl p-4 sm:p-4.5 text-[13.5px] sm:text-sm leading-relaxed text-slate-100 space-y-3">
-                  <p className="font-semibold text-violet-100">প্রিয় KuroStream User ❤️</p>
-                  <p className="text-slate-200">
+                <div className="kuro-card-glass-rim rounded-2xl p-4 sm:p-4.5 text-[13.5px] sm:text-sm leading-relaxed text-slate-800 dark:text-slate-100 space-y-3">
+                  <p className="font-semibold text-violet-900 dark:text-violet-100">প্রিয় KuroStream User ❤️</p>
+                  <p className="text-slate-700 dark:text-slate-200">
                     আমাদের অ্যাপে কোনো ভিডিও বা কনটেন্ট লোড হতে সমস্যা হলে{' '}
-                    <span className="font-bold text-sky-300">1.1.1.1 VPN</span> ব্যবহার করুন।
+                    <span className="font-bold text-sky-700 dark:text-sky-300">1.1.1.1 VPN</span> ব্যবহার করুন।
                   </p>
-                  <p className="text-slate-200">
+                  <p className="text-slate-700 dark:text-slate-200">
                     আমাদের অ্যাপে সব অ্যানিমে সিরিজ ও মুভি সরাসরি{' '}
-                    <span className="font-semibold text-amber-300">AnimeWorld India</span> সার্ভারে স্ট্রিম হয়।
+                    <span className="font-semibold text-amber-700 dark:text-amber-300">AnimeWorld India</span> সার্ভারে স্ট্রিম হয়।
                   </p>
-                  <p className="font-medium text-violet-100">
+                  <p className="font-medium text-violet-900 dark:text-violet-100">
                     ধন্যবাদ KuroStream-এর সাথে থাকার জন্য। ❤️
                   </p>
                 </div>
@@ -124,7 +124,7 @@ export const LoginVpnNoticeModal: React.FC<LoginVpnNoticeModalProps> = ({ open, 
                     href={ONE_DOT_ONE_VPN_URL}
                     target={isNativeCapacitorRuntime() ? undefined : '_blank'}
                     rel="noopener noreferrer"
-                    className="kuro-btn-glass inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-full border-sky-400/35 bg-sky-500/10 px-4 py-2.5 text-sm font-semibold text-sky-200 hover:border-sky-400/60 hover:text-white whitespace-nowrap"
+                    className="kuro-btn-glass inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-full border-sky-500/35 dark:border-sky-400/35 bg-sky-500/10 px-4 py-2.5 text-sm font-semibold text-sky-700 hover:text-sky-900 dark:text-sky-200 dark:hover:border-sky-400/60 dark:hover:text-white whitespace-nowrap"
                   >
                     <span>Download 1.1.1.1 VPN</span>
                     <ExternalLink className="h-4 w-4 shrink-0" />

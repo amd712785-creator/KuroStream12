@@ -106,7 +106,7 @@ export const AnimeWorldMediaCard: React.FC<{
       to={to}
       className="group flex h-full flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/70 rounded-2xl"
     >
-      <div className="relative aspect-[2/3] w-full shrink-0 overflow-hidden rounded-2xl bg-[#0b0c14] ring-1 ring-white/[0.08] shadow-[0_14px_32px_-14px_rgba(0,0,0,0.9)] transition-[transform,box-shadow,ring-color] duration-300 ease-out group-hover:-translate-y-1 group-hover:ring-violet-400/55 group-hover:shadow-[0_22px_44px_-14px_rgba(0,0,0,0.95),0_0_24px_-8px_rgba(168,85,247,0.4)] group-active:scale-[0.98]">
+      <div className="relative aspect-[2/3] w-full shrink-0 overflow-hidden rounded-2xl bg-slate-100 dark:bg-[#0b0c14] ring-1 ring-slate-200/80 dark:ring-white/[0.08] shadow-[0_10px_24px_-12px_rgba(15,23,42,0.18)] dark:shadow-[0_14px_32px_-14px_rgba(0,0,0,0.9)] transition-[transform,box-shadow,ring-color] duration-300 ease-out group-hover:-translate-y-1 group-hover:ring-violet-400/55 group-hover:shadow-[0_18px_36px_-14px_rgba(124,58,237,0.28)] dark:group-hover:shadow-[0_22px_44px_-14px_rgba(0,0,0,0.95),0_0_24px_-8px_rgba(168,85,247,0.4)] group-active:scale-[0.98]">
         <AnimeImage
           src={item.image}
           fallbackSrc={buildAnimeWorldProxyImageUrl(item.image, item.proxyImage)}
@@ -127,13 +127,13 @@ export const AnimeWorldMediaCard: React.FC<{
 
       <div className="flex flex-1 flex-col justify-between gap-1 pt-2.5 px-0.5">
         <h3
-          className="line-clamp-2 text-[13px] sm:text-sm font-semibold leading-snug text-slate-100 group-hover:text-violet-300 transition-colors"
+          className="line-clamp-2 text-[13px] sm:text-sm font-semibold leading-snug text-slate-900 dark:text-slate-100 group-hover:text-violet-600 dark:group-hover:text-violet-300 transition-colors"
           title={item.title}
         >
           {item.title}
         </h3>
         {metaParts.length > 0 && (
-          <p className="truncate text-[11px] sm:text-xs text-slate-400 tabular-nums">
+          <p className="truncate text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 tabular-nums">
             {metaParts.join(' · ')}
           </p>
         )}
@@ -156,7 +156,7 @@ const AnimeWorldMediaListRow: React.FC<{ item: AnimeWorldItem }> = React.memo(({
       className="kuro-liquid-glass group flex items-center justify-between gap-4 rounded-3xl p-3.5 transition-all duration-200 hover:border-violet-400/50 hover:shadow-[0_14px_34px_-14px_rgba(168,85,247,0.42)]"
     >
       <div className="flex min-w-0 flex-1 items-center gap-3.5">
-        <div className="relative h-20 w-14 shrink-0 overflow-hidden rounded-2xl bg-[#0e1019] border border-white/[0.1]">
+        <div className="relative h-20 w-14 shrink-0 overflow-hidden rounded-2xl bg-slate-100 dark:bg-[#0e1019] border border-slate-200 dark:border-white/[0.1]">
           <AnimeImage
             src={item.image}
             fallbackSrc={buildAnimeWorldProxyImageUrl(item.image, item.proxyImage)}
@@ -165,11 +165,11 @@ const AnimeWorldMediaListRow: React.FC<{ item: AnimeWorldItem }> = React.memo(({
           />
         </div>
         <div className="min-w-0 flex-1 space-y-1">
-          <h3 className="truncate text-sm sm:text-base font-bold text-white group-hover:text-violet-300 transition-colors">
+          <h3 className="truncate text-sm sm:text-base font-bold text-slate-900 dark:text-white group-hover:text-violet-600 dark:group-hover:text-violet-300 transition-colors">
             {item.title}
           </h3>
           {metaParts.length > 0 && (
-            <p className="truncate text-xs text-slate-400 tabular-nums">
+            <p className="truncate text-xs text-slate-600 dark:text-slate-400 tabular-nums">
               {metaParts.join(' · ')}
             </p>
           )}
@@ -197,7 +197,7 @@ export const AnimeWorldEpisodeCard: React.FC<{ entry: AnimeWorldFeaturedEpisode 
       to={watchUrl}
       className="group flex h-full flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400/70 rounded-2xl"
     >
-      <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-2xl bg-[#0b0c14] ring-1 ring-white/[0.08] shadow-[0_14px_30px_-14px_rgba(0,0,0,0.9)] transition-[transform,box-shadow,ring-color] duration-300 ease-out group-hover:-translate-y-1 group-hover:ring-pink-400/55 group-hover:shadow-[0_20px_40px_-14px_rgba(0,0,0,0.95),0_0_24px_-10px_rgba(236,72,153,0.38)] group-active:scale-[0.98]">
+      <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-2xl bg-slate-100 dark:bg-[#0b0c14] ring-1 ring-slate-200/80 dark:ring-white/[0.08] shadow-[0_10px_24px_-12px_rgba(15,23,42,0.18)] dark:shadow-[0_14px_30px_-14px_rgba(0,0,0,0.9)] transition-[transform,box-shadow,ring-color] duration-300 ease-out group-hover:-translate-y-1 group-hover:ring-pink-400/55 group-hover:shadow-[0_18px_36px_-14px_rgba(236,72,153,0.28)] dark:group-hover:shadow-[0_20px_40px_-14px_rgba(0,0,0,0.95),0_0_24px_-10px_rgba(236,72,153,0.38)] group-active:scale-[0.98]">
         <AnimeImage
           src={entry.episode.image || entry.seriesPoster}
           fallbackSrc={buildAnimeWorldProxyImageUrl(
@@ -218,10 +218,10 @@ export const AnimeWorldEpisodeCard: React.FC<{ entry: AnimeWorldFeaturedEpisode 
       </div>
 
       <div className="flex flex-1 flex-col justify-between gap-1 pt-2.5 px-0.5">
-        <p className="truncate text-[11px] sm:text-xs font-semibold text-violet-300/90">
+        <p className="truncate text-[11px] sm:text-xs font-semibold text-violet-700 dark:text-violet-300/90">
           {entry.seriesTitle}
         </p>
-        <h3 className="line-clamp-2 text-[13px] sm:text-sm font-semibold leading-snug text-slate-100 group-hover:text-pink-200 transition-colors">
+        <h3 className="line-clamp-2 text-[13px] sm:text-sm font-semibold leading-snug text-slate-900 dark:text-slate-100 group-hover:text-pink-600 dark:group-hover:text-pink-200 transition-colors">
           {entry.episode.title || `Episode ${entry.epNum}`}
         </h3>
       </div>
@@ -287,7 +287,7 @@ const PaginationControls: React.FC<{
           type="button"
           onClick={() => onPageChange(num)}
           className={`min-h-[44px] min-w-[44px] rounded-full px-3 py-2 text-xs font-semibold tabular-nums ${
-            num === currentPage ? 'kuro-btn-primary' : 'kuro-btn-glass text-slate-300'
+            num === currentPage ? 'kuro-btn-primary' : 'kuro-btn-glass text-slate-700 dark:text-slate-300'
           }`}
         >
           {num}
@@ -304,7 +304,7 @@ const PaginationControls: React.FC<{
         <ChevronRight className="h-4 w-4" />
       </button>
 
-      <span className="ml-2 text-xs text-slate-400 tabular-nums">
+      <span className="ml-2 text-xs text-slate-600 dark:text-slate-400 tabular-nums">
         Page {currentPage} of {Math.max(currentPage, totalPages)}
       </span>
     </nav>
@@ -736,25 +736,25 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
               {showBackHomeLink && (
                 <Link
                   to="/"
-                  className="kuro-btn-glass inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-200"
+                  className="kuro-btn-glass inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   <span>Home</span>
                 </Link>
               )}
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-violet-300">
-                <Server className="h-3.5 w-3.5 text-pink-400" />
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-violet-700 dark:text-violet-300">
+                <Server className="h-3.5 w-3.5 text-pink-500 dark:text-pink-400" />
                 <span>AnimeWorld India · Hindi &amp; Multi-Audio</span>
               </span>
             </div>
 
-            <h1 className="font-display text-2xl sm:text-4xl font-black tracking-tight text-white">
+            <h1 className="font-display text-2xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white">
               Discover{' '}
-              <span className="bg-gradient-to-r from-violet-400 via-fuchsia-400 to-pink-400 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-600 dark:from-violet-400 dark:via-fuchsia-400 dark:to-pink-400 bg-clip-text text-transparent">
                 Anime
               </span>
             </h1>
-            <p className="max-w-2xl text-xs sm:text-sm leading-relaxed text-slate-300">
+            <p className="max-w-2xl text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300">
               Instant search, trending series, feature films, A–Z index, and genre shortcuts.
             </p>
           </div>
@@ -783,7 +783,7 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
                       setLiveSuggestions([]);
                     }}
                     aria-label="Clear search input"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:text-white"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -806,11 +806,11 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
                     ))}
                   </div>
                 ) : liveSuggestions.length === 0 ? (
-                  <div className="px-4 py-3 text-xs text-slate-400">
+                  <div className="px-4 py-3 text-xs text-slate-600 dark:text-slate-400">
                     Press Enter to search full catalog for &ldquo;{searchInput.trim()}&rdquo;
                   </div>
                 ) : (
-                  <ul className="divide-y divide-white/[0.06]">
+                  <ul className="divide-y divide-slate-200 dark:divide-white/[0.06]">
                     {liveSuggestions.map((item) => (
                       <li key={`sug-${item.seriesId || item.movieId || item.title}`}>
                         <Link
@@ -819,7 +819,7 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
                             recordRecentSearch(searchInput.trim());
                             setShowSuggestions(false);
                           }}
-                          className="flex items-center gap-3 px-3.5 py-2.5 hover:bg-white/[0.06] transition-colors"
+                          className="flex items-center gap-3 px-3.5 py-2.5 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors"
                         >
                           <AnimeImage
                             src={item.image}
@@ -828,8 +828,8 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
                             className="h-12 w-9 shrink-0 rounded-xl object-cover"
                           />
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm font-semibold text-white">{item.title}</p>
-                            <p className="truncate text-xs text-slate-400 tabular-nums">
+                            <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{item.title}</p>
+                            <p className="truncate text-xs text-slate-600 dark:text-slate-400 tabular-nums">
                               {[item.seriesId ? 'Series' : 'Movie', item.year, item.rating ? `★ ${item.rating}` : null]
                                 .filter(Boolean)
                                 .join(' · ')}
@@ -846,7 +846,7 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
         </div>
 
         {/* Category Tabs + View / Sort Controls */}
-        <div className="relative z-10 mt-5 flex flex-col gap-3 border-t border-white/[0.08] pt-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="relative z-10 mt-5 flex flex-col gap-3 border-t border-slate-200 dark:border-white/[0.08] pt-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="kuro-segment-track inline-flex flex-wrap gap-1 rounded-2xl sm:rounded-full p-1">
             <button
               type="button"
@@ -855,7 +855,7 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
                 activeTab === 'home' ? 'kuro-segment-active' : 'kuro-segment-idle'
               }`}
             >
-              <Flame className="h-4 w-4 text-pink-300" />
+              <Flame className={`h-4 w-4 ${activeTab === 'home' ? 'text-white' : 'text-pink-600 dark:text-pink-300'}`} />
               <span>Latest</span>
             </button>
 
@@ -866,7 +866,7 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
                 activeTab === 'series' ? 'kuro-segment-active' : 'kuro-segment-idle'
               }`}
             >
-              <Tv className="h-4 w-4 text-violet-300" />
+              <Tv className={`h-4 w-4 ${activeTab === 'series' ? 'text-white' : 'text-violet-600 dark:text-violet-300'}`} />
               <span>Series</span>
             </button>
 
@@ -877,7 +877,7 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
                 activeTab === 'movies' ? 'kuro-segment-active' : 'kuro-segment-idle'
               }`}
             >
-              <Film className="h-4 w-4 text-fuchsia-300" />
+              <Film className={`h-4 w-4 ${activeTab === 'movies' ? 'text-white' : 'text-fuchsia-600 dark:text-fuchsia-300'}`} />
               <span>Movies</span>
             </button>
 
@@ -888,7 +888,7 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
                 activeTab === 'a2z' ? 'kuro-segment-active' : 'kuro-segment-idle'
               }`}
             >
-              <ListFilter className="h-4 w-4 text-sky-300" />
+              <ListFilter className={`h-4 w-4 ${activeTab === 'a2z' ? 'text-white' : 'text-sky-600 dark:text-sky-300'}`} />
               <span>A–Z Index</span>
             </button>
 
@@ -899,7 +899,7 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
                 activeTab === 'search' ? 'kuro-segment-active' : 'kuro-segment-idle'
               }`}
             >
-              <Search className="h-4 w-4 text-emerald-300" />
+              <Search className={`h-4 w-4 ${activeTab === 'search' ? 'text-white' : 'text-emerald-600 dark:text-emerald-300'}`} />
               <span>Search</span>
             </button>
           </div>
@@ -910,11 +910,11 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
                 value={formatFilter}
                 onChange={(e) => setFormatFilter(e.target.value as FormatFilter)}
                 aria-label="Filter by format"
-                className="kuro-liquid-input min-h-[42px] rounded-full px-4 py-1.5 text-xs font-semibold text-slate-200 cursor-pointer"
+                className="kuro-liquid-input min-h-[42px] rounded-full px-4 py-1.5 text-xs font-semibold cursor-pointer"
               >
-                <option value="all" className="bg-[#090a12]">All Formats</option>
-                <option value="series" className="bg-[#090a12]">Series Only</option>
-                <option value="movie" className="bg-[#090a12]">Movies Only</option>
+                <option value="all" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">All Formats</option>
+                <option value="series" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">Series Only</option>
+                <option value="movie" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">Movies Only</option>
               </select>
             )}
 
@@ -922,12 +922,12 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
               value={sortMode}
               onChange={(e) => setSortMode(e.target.value as SortMode)}
               aria-label="Sort results"
-              className="kuro-liquid-input min-h-[42px] rounded-full px-4 py-1.5 text-xs font-semibold text-slate-200 cursor-pointer"
+              className="kuro-liquid-input min-h-[42px] rounded-full px-4 py-1.5 text-xs font-semibold cursor-pointer"
             >
-              <option value="default" className="bg-[#090a12]">Sort: Default</option>
-              <option value="rating" className="bg-[#090a12]">Sort: Top Rated</option>
-              <option value="year" className="bg-[#090a12]">Sort: Newest Year</option>
-              <option value="title" className="bg-[#090a12]">Sort: Title A–Z</option>
+              <option value="default" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">Sort: Default</option>
+              <option value="rating" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">Sort: Top Rated</option>
+              <option value="year" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">Sort: Newest Year</option>
+              <option value="title" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">Sort: Title A–Z</option>
             </select>
 
             <div className="kuro-segment-track inline-flex rounded-full p-1">
@@ -960,8 +960,8 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
 
       {/* Genre & Mood Discovery Strip */}
       <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-        <span className="inline-flex shrink-0 items-center gap-1.5 px-1 text-xs font-semibold text-slate-400">
-          <Sparkles className="h-3.5 w-3.5 text-pink-400" />
+        <span className="inline-flex shrink-0 items-center gap-1.5 px-1 text-xs font-semibold text-slate-600 dark:text-slate-400">
+          <Sparkles className="h-3.5 w-3.5 text-pink-500 dark:text-pink-400" />
           <span>Explore Genres:</span>
         </span>
         {prioritizedGenres.map((genre) => {
@@ -972,7 +972,7 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
               type="button"
               onClick={() => runSearchForTerm(genre)}
               className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap ${
-                selected ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-300'
+                selected ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-700 dark:text-slate-300'
               }`}
             >
               {genre}
@@ -984,7 +984,7 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
       {/* A-Z Letter Bar */}
       {activeTab === 'a2z' && (
         <div className="kuro-liquid-glass rounded-3xl p-4 sm:p-5">
-          <p className="mb-3 text-xs font-semibold text-slate-300">
+          <p className="mb-3 text-xs font-semibold text-slate-700 dark:text-slate-300">
             Browse Alphabetically
           </p>
           <div className="flex flex-wrap gap-1.5">
@@ -994,7 +994,7 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
                 type="button"
                 onClick={() => updateRouteParams({ tab: 'a2z', letter, p: 1 })}
                 className={`min-h-[40px] min-w-[40px] rounded-full px-2.5 text-xs font-bold ${
-                  activeLetter === letter ? 'kuro-btn-primary' : 'kuro-btn-glass text-slate-300'
+                  activeLetter === letter ? 'kuro-btn-primary' : 'kuro-btn-glass text-slate-700 dark:text-slate-300'
                 }`}
               >
                 {letter}
@@ -1007,8 +1007,8 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
       {/* Main Content */}
       {error ? (
         <div className="kuro-liquid-glass rounded-3xl border-rose-500/30 bg-rose-500/10 p-8 text-center">
-          <h2 className="text-lg font-bold text-white">Catalog Loading Error</h2>
-          <p className="mx-auto mt-2 max-w-xl text-sm text-rose-200">{error}</p>
+          <h2 className="text-lg font-bold text-slate-900 dark:text-white">Catalog Loading Error</h2>
+          <p className="mx-auto mt-2 max-w-xl text-sm text-rose-700 dark:text-rose-200">{error}</p>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
@@ -1028,15 +1028,15 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
           <section className="space-y-4">
             <div className="flex items-end justify-between gap-4">
               <div>
-                <h2 className="font-display text-xl sm:text-2xl font-bold text-white text-balance">Latest Anime Series</h2>
-                <p className="mt-0.5 text-xs sm:text-sm text-slate-400">
+                <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-white text-balance">Latest Anime Series</h2>
+                <p className="mt-0.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
                   Freshly updated Hindi &amp; multi-audio episodic releases
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => updateRouteParams({ tab: 'series', p: 1 })}
-                className="kuro-btn-glass inline-flex min-h-[40px] shrink-0 items-center gap-1 rounded-full px-4 py-1.5 text-xs font-semibold text-violet-200 whitespace-nowrap"
+                className="kuro-btn-glass inline-flex min-h-[40px] shrink-0 items-center gap-1 rounded-full px-4 py-1.5 text-xs font-semibold text-violet-700 dark:text-violet-200 whitespace-nowrap"
               >
                 <span>All Series</span>
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -1044,7 +1044,7 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
             </div>
 
             {processedHomeSeries.length === 0 ? (
-              <div className="kuro-liquid-glass rounded-3xl p-8 text-center text-sm text-slate-400">
+              <div className="kuro-liquid-glass rounded-3xl p-8 text-center text-sm text-slate-600 dark:text-slate-400">
                 No latest series returned right now.
               </div>
             ) : viewMode === 'list' ? (
@@ -1067,8 +1067,8 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
             <section className="space-y-4">
               <div className="flex items-end justify-between gap-4">
                 <div>
-                  <h2 className="font-display text-xl sm:text-2xl font-bold text-white text-balance">Latest Episodes</h2>
-                  <p className="mt-0.5 text-xs sm:text-sm text-slate-400">
+                  <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-white text-balance">Latest Episodes</h2>
+                  <p className="mt-0.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
                     Stream newly released episodes directly
                   </p>
                 </div>
@@ -1106,15 +1106,15 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
           <section className="space-y-4">
             <div className="flex items-end justify-between gap-4">
               <div>
-                <h2 className="font-display text-xl sm:text-2xl font-bold text-white text-balance">Latest Anime Movies</h2>
-                <p className="mt-0.5 text-xs sm:text-sm text-slate-400">
+                <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-white text-balance">Latest Anime Movies</h2>
+                <p className="mt-0.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
                   Feature-length animated films ready to play
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => updateRouteParams({ tab: 'movies', p: 1 })}
-                className="kuro-btn-glass inline-flex min-h-[40px] shrink-0 items-center gap-1 rounded-full px-4 py-1.5 text-xs font-semibold text-violet-200 whitespace-nowrap"
+                className="kuro-btn-glass inline-flex min-h-[40px] shrink-0 items-center gap-1 rounded-full px-4 py-1.5 text-xs font-semibold text-violet-700 dark:text-violet-200 whitespace-nowrap"
               >
                 <span>All Movies</span>
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -1122,7 +1122,7 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
             </div>
 
             {processedHomeMovies.length === 0 ? (
-              <div className="kuro-liquid-glass rounded-3xl p-8 text-center text-sm text-slate-400">
+              <div className="kuro-liquid-glass rounded-3xl p-8 text-center text-sm text-slate-600 dark:text-slate-400">
                 No latest movies returned right now.
               </div>
             ) : viewMode === 'list' ? (
@@ -1147,14 +1147,14 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
             <div className="kuro-liquid-glass rounded-3xl p-5 sm:p-6 space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <History className="h-4 w-4 text-violet-400" />
-                  <h2 className="text-base font-bold text-white">Recent Searches</h2>
+                  <History className="h-4 w-4 text-violet-600 dark:text-violet-400" />
+                  <h2 className="text-base font-bold text-slate-900 dark:text-white">Recent Searches</h2>
                 </div>
                 {recentSearches.length > 0 && (
                   <button
                     type="button"
                     onClick={clearRecentSearches}
-                    className="kuro-btn-glass inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-semibold text-rose-300 hover:text-rose-200"
+                    className="kuro-btn-glass inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-semibold text-rose-600 hover:text-rose-700 dark:text-rose-300 dark:hover:text-rose-200"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     <span>Clear History</span>
@@ -1163,7 +1163,7 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
               </div>
 
               {recentSearches.length === 0 ? (
-                <p className="text-xs sm:text-sm text-slate-400">
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
                   Your recent searches will appear here for quick one-tap replay.
                 </p>
               ) : (
@@ -1173,9 +1173,9 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
                       key={term}
                       type="button"
                       onClick={() => runSearchForTerm(term)}
-                      className="kuro-btn-glass inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-200 hover:text-white"
+                      className="kuro-btn-glass inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:text-slate-950 dark:text-slate-200 dark:hover:text-white"
                     >
-                      <Clock className="h-3 w-3 text-violet-400" />
+                      <Clock className="h-3 w-3 text-violet-600 dark:text-violet-400" />
                       <span>{term}</span>
                     </button>
                   ))}
@@ -1185,11 +1185,11 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
 
             <div className="kuro-liquid-glass rounded-3xl p-5 sm:p-6 space-y-4">
               <div className="flex items-center gap-2">
-                <Flame className="h-4 w-4 text-pink-400" />
-                <h2 className="text-base font-bold text-white">Popular Right Now</h2>
+                <Flame className="h-4 w-4 text-pink-500 dark:text-pink-400" />
+                <h2 className="text-base font-bold text-slate-900 dark:text-white">Popular Right Now</h2>
               </div>
               {popularTitles.length === 0 ? (
-                <p className="text-xs sm:text-sm text-slate-400">
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
                   Enter any anime title or pick a genre above to explore the catalog.
                 </p>
               ) : (
@@ -1199,9 +1199,9 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
                       key={title}
                       type="button"
                       onClick={() => runSearchForTerm(title)}
-                      className="kuro-btn-glass inline-flex min-h-[38px] max-w-full items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-violet-200 hover:text-white"
+                      className="kuro-btn-glass inline-flex min-h-[38px] max-w-full items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-violet-700 hover:text-violet-950 dark:text-violet-200 dark:hover:text-white"
                     >
-                      <Sparkles className="h-3 w-3 shrink-0 text-pink-400" />
+                      <Sparkles className="h-3 w-3 shrink-0 text-pink-500 dark:text-pink-400" />
                       <span className="truncate">{title}</span>
                     </button>
                   ))}
@@ -1212,8 +1212,8 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
         </div>
       ) : processedListItems.length === 0 ? (
         <div className="kuro-liquid-glass rounded-3xl p-10 text-center space-y-3">
-          <p className="text-base font-semibold text-white">No matching titles found</p>
-          <p className="text-sm text-slate-400">
+          <p className="text-base font-semibold text-slate-900 dark:text-white">No matching titles found</p>
+          <p className="text-sm text-slate-600 dark:text-slate-400">
             {activeTab === 'search'
               ? `No results matched "${activeQuery}" with your active filters.`
               : 'No entries match your active filters.'}
@@ -1235,7 +1235,7 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
       ) : (
         <section className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-display text-lg sm:text-xl font-bold text-white text-balance">
+            <h2 className="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white text-balance">
               {activeTab === 'series'
                 ? 'All Series'
                 : activeTab === 'movies'
@@ -1244,7 +1244,7 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
                     ? `Alphabetical: ${activeLetter}`
                     : `Search Results for "${activeQuery}"`}
             </h2>
-            <span className="font-mono text-xs text-slate-400 tabular-nums">
+            <span className="font-mono text-xs text-slate-600 dark:text-slate-400 tabular-nums">
               {processedListItems.length} items · Page {pagination.currentPage}
             </span>
           </div>

@@ -1,4 +1,5 @@
 import type { ProfileFrameId } from '@/src/types/frames';
+import type { VideoQualityPreference } from '@/src/utils/videoQuality';
 
 export type MediaFormat = 'TV' | 'TV_SHORT' | 'MOVIE' | 'SPECIAL' | 'OVA' | 'ONA' | 'MUSIC' | string;
 export type MediaStatus = 'FINISHED' | 'RELEASING' | 'NOT_YET_RELEASED' | 'CANCELLED' | 'HIATUS' | string;
@@ -312,6 +313,8 @@ export interface WatchLogEntry {
   updatedAt: number;
 }
 
+export type ThemeMode = 'dark' | 'light';
+
 export type ThemeId =
   | 'midnight-purple'
   | 'deep-black'
@@ -380,6 +383,7 @@ export interface StreakMilestone {
 
 export interface UserWatchStats {
   theme?: ThemeId;
+  themeMode?: ThemeMode;
   streakCurrent: number;
   streakLongest: number;
   streakLastWatchedDate?: string;
@@ -416,13 +420,14 @@ export interface UserPreferences {
   preferredAudio: 'sub' | 'dub' | 'hindi';
   autoNext: boolean;
   theme?: ThemeId;
+  themeMode?: ThemeMode;
   equippedFrame?: ProfileFrameId;
   loadingTheme?: DynamicLoadingStyleId | 'default';
   loadingAnimationsEnabled?: boolean;
   loadingLightweightMode?: boolean;
   kurostreamId?: string;
   status?: string;
-  defaultQuality?: 'auto' | '360p' | '480p' | '720p' | '1080p';
+  defaultQuality?: VideoQualityPreference;
   themeColor?: 'purple' | 'red' | 'blue' | 'pink' | 'gold' | 'cyan' | 'emerald';
   preferredLanguage?: 'sub' | 'dub' | 'hindi' | 'bengali';
   favoriteGenres?: string[];

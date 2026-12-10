@@ -9,38 +9,27 @@ service cloud.firestore {
       return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
-    function incoming() {
-      return request.resource.data;
-    }
-
-    function existing() {
-      return resource.data;
-    }
-
     function isSignedIn() {
       return request.auth != null;
     }
 
-    function isOwner(userId) {
-      return isSignedIn() && request.auth.uid == userId;
-    }
-
     function isVerifiedEmail() {
-      return isSignedIn()
+      return request.auth != null
         && 'email_verified' in request.auth.token
         && request.auth.token.email_verified == true;
     }
 
     function isVerifiedOwner(userId) {
-      return isOwner(userId) && isVerifiedEmail();
-    }
-
-    function isValidMonthKey(monthKey) {
-      return monthKey is string && monthKey.size() == 7 && monthKey.matches('^[0-9]{4}-[0-9]{2}$');
+      return request.auth != null
+        && request.auth.uid == userId
+        && 'email_verified' in request.auth.token
+        && request.auth.token.email_verified == true;
     }
 
     function isAdmin() {
-      return isVerifiedEmail()
+      return request.auth != null
+        && 'email_verified' in request.auth.token
+        && request.auth.token.email_verified == true
         && (
           (
             'email' in request.auth.token
@@ -57,354 +46,6 @@ service cloud.firestore {
         );
     }
 
-    function isValidBadgeId(id) {
-      return id is string && id in [
-        'first_watch', 'streak_3', 'streak_7', 'streak_30', 'streak_100',
-        'anime_explorer', 'anime_master', 'anime_legend', 'binge_watcher', 'marathon_legend'
-      ];
-    }
-
-    function hasNoDuplicateEquippedBadges(list) {
-      return (list.size() < 2 || list[0] != list[1])
-        && (list.size() < 3 || (list[0] != list[2] && list[1] != list[2]))
-        && (list.size() < 4 || (list[0] != list[3] && list[1] != list[3] && list[2] != list[3]))
-        && (list.size() < 5 || (list[0] != list[4] && list[1] != list[4] && list[2] != list[4] && list[3] != list[4]));
-    }
-
-    function isStatEligibleForBadge(data, badgeId) {
-      return (badgeId == 'first_watch' && (('totalEpisodesCompleted' in data && data.totalEpisodesCompleted >= 1) || ('totalWatchSeconds' in data && data.totalWatchSeconds >= 60)))
-        || (badgeId == 'streak_3' && (('streakLongest' in data && data.streakLongest >= 3) || ('streakCurrent' in data && data.streakCurrent >= 3)))
-        || (badgeId == 'streak_7' && (('streakLongest' in data && data.streakLongest >= 7) || ('streakCurrent' in data && data.streakCurrent >= 7)))
-        || (badgeId == 'streak_30' && (('streakLongest' in data && data.streakLongest >= 30) || ('streakCurrent' in data && data.streakCurrent >= 30)))
-        || (badgeId == 'streak_100' && (('streakLongest' in data && data.streakLongest >= 100) || ('streakCurrent' in data && data.streakCurrent >= 100)))
-        || (badgeId == 'anime_explorer' && ('watchedAnimeIds' in data && data.watchedAnimeIds is list && data.watchedAnimeIds.size() >= 5))
-        || (badgeId == 'anime_master' && ('totalEpisodesCompleted' in data && data.totalEpisodesCompleted >= 50))
-        || (badgeId == 'anime_legend' && ('totalEpisodesCompleted' in data && data.totalEpisodesCompleted >= 250))
-        || (badgeId == 'binge_watcher' && (('todayEpisodesCompleted' in data && data.todayEpisodesCompleted >= 5) || ('todayWatchSeconds' in data && data.todayWatchSeconds >= 7200)))
-        || (badgeId == 'marathon_legend' && ('totalWatchSeconds' in data && data.totalWatchSeconds >= 180000));
-    }
-
-    function isEquippedEntryAllowed(data, badgeId) {
-      return isValidBadgeId(badgeId)
-        && (
-          isAdmin()
-          || (
-            ('unlockedAchievements' in data && data.unlockedAchievements is list && badgeId in data.unlockedAchievements)
-            || isStatEligibleForBadge(data, badgeId)
-          )
-        );
-    }
-
-    function isValidEquippedBadges(data) {
-      return data.equippedBadges is list
-        && data.equippedBadges.size() <= 5
-        && hasNoDuplicateEquippedBadges(data.equippedBadges)
-        && (data.equippedBadges.size() < 1 || isEquippedEntryAllowed(data, data.equippedBadges[0]))
-        && (data.equippedBadges.size() < 2 || isEquippedEntryAllowed(data, data.equippedBadges[1]))
-        && (data.equippedBadges.size() < 3 || isEquippedEntryAllowed(data, data.equippedBadges[2]))
-        && (data.equippedBadges.size() < 4 || isEquippedEntryAllowed(data, data.equippedBadges[3]))
-        && (data.equippedBadges.size() < 5 || isEquippedEntryAllowed(data, data.equippedBadges[4]));
-    }
-
-    function isEquippedEntryEarnedOnUpdate(inc, ext, badgeId) {
-      return ('unlockedAchievements' in ext && ext.unlockedAchievements is list && badgeId in ext.unlockedAchievements)
-        || isStatEligibleForBadge(inc, badgeId);
-    }
-
-    function isEquippedBadgesAuthorizedOnUpdate(inc, ext) {
-      return isAdmin()
-        || !inc.diff(ext).affectedKeys().hasAny(['equippedBadges'])
-        || (
-          'equippedBadges' in inc
-          && inc.equippedBadges is list
-          && (inc.equippedBadges.size() < 1 || isEquippedEntryEarnedOnUpdate(inc, ext, inc.equippedBadges[0]))
-          && (inc.equippedBadges.size() < 2 || isEquippedEntryEarnedOnUpdate(inc, ext, inc.equippedBadges[1]))
-          && (inc.equippedBadges.size() < 3 || isEquippedEntryEarnedOnUpdate(inc, ext, inc.equippedBadges[2]))
-          && (inc.equippedBadges.size() < 4 || isEquippedEntryEarnedOnUpdate(inc, ext, inc.equippedBadges[3]))
-          && (inc.equippedBadges.size() < 5 || isEquippedEntryEarnedOnUpdate(inc, ext, inc.equippedBadges[4]))
-        );
-    }
-
-    function isValidUserProfile(data, userId) {
-      return data.keys().hasAll(['uid', 'displayName', 'preferredAudio', 'autoNext', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly([
-          'uid', 'displayName', 'email', 'photoURL', 'bannerURL', 'preferredAudio', 'autoNext',
-          'lastActiveDay', 'lastActiveAt', 'createdAt', 'updatedAt',
-          'theme', 'streakCurrent', 'streakLongest', 'streakLastWatchedDate',
-          'streakWatchedDays', 'totalEpisodesCompleted', 'todayEpisodesCompleted',
-          'todayCompletedDate', 'totalWatchSeconds', 'todayWatchSeconds',
-          'todayWatchDate', 'watchedAnimeIds', 'unlockedAchievements',
-          'achievementUnlockDates', 'equippedBadges',
-          'xp', 'level', 'lastLoginXpDay', 'lastGoalXpDay', 'xpStreakMilestones', 'xpUpdatedAt',
-          'equippedFrame', 'checkinStreak', 'lastCheckinDate', 'totalCheckins', 'coins',
-          'loadingTheme', 'loadingAnimationsEnabled', 'loadingLightweightMode',
-          'onboardingCompleted', 'onboardingCompletedAt', 'favoriteAnimeIds',
-          'kurostreamId', 'status', 'defaultQuality', 'themeColor', 'preferredLanguage', 'favoriteGenres'
-        ])
-        && data.uid is string
-        && data.uid == userId
-        && isValidId(data.uid)
-        && data.displayName is string
-        && data.displayName.size() >= 1
-        && data.displayName.size() <= 80
-        && (!('email' in data) || (data.email is string && data.email.size() <= 160 && (!('email' in request.auth.token) || !(request.auth.token.email is string) || data.email.lower() == request.auth.token.email.lower())))
-        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
-        && (!('bannerURL' in data) || (data.bannerURL is string && data.bannerURL.size() <= 500))
-        && data.preferredAudio in ['sub', 'dub', 'hindi']
-        && data.autoNext is bool
-        && (!('lastActiveDay' in data) || (data.lastActiveDay is string && data.lastActiveDay.size() <= 10 && data.lastActiveDay.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
-        && (!('lastActiveAt' in data) || data.lastActiveAt is timestamp)
-        && (!('theme' in data) || data.theme in ['midnight-purple', 'deep-black', 'ocean-blue', 'crimson-red', 'emerald-green', 'rose-pink', 'amoled-black'])
-        && (!('streakCurrent' in data) || (data.streakCurrent is number && data.streakCurrent >= 0))
-        && (!('streakLongest' in data) || (data.streakLongest is number && data.streakLongest >= 0))
-        && (!('streakLastWatchedDate' in data) || (data.streakLastWatchedDate is string && data.streakLastWatchedDate.size() <= 10 && data.streakLastWatchedDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
-        && (!('streakWatchedDays' in data) || (data.streakWatchedDays is list && data.streakWatchedDays.size() <= 400))
-        && (!('totalEpisodesCompleted' in data) || (data.totalEpisodesCompleted is number && data.totalEpisodesCompleted >= 0))
-        && (!('todayEpisodesCompleted' in data) || (data.todayEpisodesCompleted is number && data.todayEpisodesCompleted >= 0))
-        && (!('todayCompletedDate' in data) || (data.todayCompletedDate is string && data.todayCompletedDate.size() <= 10 && data.todayCompletedDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
-        && (!('totalWatchSeconds' in data) || (data.totalWatchSeconds is number && data.totalWatchSeconds >= 0))
-        && (!('todayWatchSeconds' in data) || (data.todayWatchSeconds is number && data.todayWatchSeconds >= 0))
-        && (!('todayWatchDate' in data) || (data.todayWatchDate is string && data.todayWatchDate.size() <= 10 && data.todayWatchDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
-        && (!('watchedAnimeIds' in data) || (data.watchedAnimeIds is list && data.watchedAnimeIds.size() <= 500))
-        && (!('unlockedAchievements' in data) || (data.unlockedAchievements is list && data.unlockedAchievements.size() <= 30))
-        && (!('achievementUnlockDates' in data) || (data.achievementUnlockDates is map && data.achievementUnlockDates.size() <= 30))
-        && (!('equippedBadges' in data) || isValidEquippedBadges(data))
-        && (!('xp' in data) || (data.xp is number && data.xp >= 0))
-        && (!('level' in data) || (data.level is number && data.level >= 1 && data.level <= 999))
-        && (!('lastLoginXpDay' in data) || (data.lastLoginXpDay is string && data.lastLoginXpDay.size() <= 10 && data.lastLoginXpDay.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
-        && (!('lastGoalXpDay' in data) || (data.lastGoalXpDay is string && data.lastGoalXpDay.size() <= 10 && data.lastGoalXpDay.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
-        && (!('xpStreakMilestones' in data) || (data.xpStreakMilestones is list && data.xpStreakMilestones.size() <= 10))
-        && (!('xpUpdatedAt' in data) || data.xpUpdatedAt is timestamp)
-        && (!('equippedFrame' in data) || (data.equippedFrame is string && data.equippedFrame.size() <= 40))
-        && (!('checkinStreak' in data) || (data.checkinStreak is number && data.checkinStreak >= 0))
-        && (!('lastCheckinDate' in data) || (data.lastCheckinDate is string && data.lastCheckinDate.size() <= 10 && data.lastCheckinDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
-        && (!('totalCheckins' in data) || (data.totalCheckins is number && data.totalCheckins >= 0))
-        && (!('coins' in data) || (data.coins is number && data.coins >= 0))
-        && (!('loadingTheme' in data) || data.loadingTheme in ['default', 'purple-galaxy', 'anime-aura', 'neon-particles', 'sakura-petals', 'cinematic-glow', 'minimal-dark'])
-        && (!('loadingAnimationsEnabled' in data) || data.loadingAnimationsEnabled is bool)
-        && (!('loadingLightweightMode' in data) || data.loadingLightweightMode is bool)
-        && (!('onboardingCompleted' in data) || data.onboardingCompleted is bool)
-        && (!('onboardingCompletedAt' in data) || data.onboardingCompletedAt is timestamp)
-        && (!('favoriteAnimeIds' in data) || (data.favoriteAnimeIds is list && data.favoriteAnimeIds.size() <= 200 && (data.favoriteAnimeIds.size() == 0 || data.favoriteAnimeIds[0] is number)))
-        && (!('kurostreamId' in data) || (data.kurostreamId is string && data.kurostreamId.size() <= 32))
-        && (!('status' in data) || (data.status is string && data.status.size() <= 120))
-        && (!('defaultQuality' in data) || data.defaultQuality in ['auto', '360p', '480p', '720p', '1080p'])
-        && (!('themeColor' in data) || data.themeColor in ['purple', 'red', 'blue', 'pink', 'gold', 'cyan', 'emerald'])
-        && (!('preferredLanguage' in data) || data.preferredLanguage in ['sub', 'dub', 'hindi', 'bengali'])
-        && (!('favoriteGenres' in data) || (data.favoriteGenres is list && data.favoriteGenres.size() <= 20 && (data.favoriteGenres.size() == 0 || data.favoriteGenres[0] is string)))
-        && (data.createdAt is timestamp || (data.createdAt is string && data.createdAt.size() <= 40))
-        && data.updatedAt is timestamp;
-    }
-
-    function isXpUpdateValid(inc, ext) {
-      return isAdmin()
-        || !inc.diff(ext).affectedKeys().hasAny(['xp', 'level'])
-        || (
-          'xp' in inc && inc.xp is number && inc.xp >= 0
-          && (
-            !('xp' in ext) || !(ext.xp is number) || ext.xp < 0
-              ? inc.xp <= 550
-              : (inc.xp >= ext.xp && (inc.xp - ext.xp) <= 550)
-          )
-        );
-    }
-
-    function isValidWatchActivityMonth(data, userId, monthKey) {
-      return data.keys().hasAll(['ownerId', 'monthKey', 'days', 'updatedAt'])
-        && data.keys().hasOnly(['ownerId', 'monthKey', 'days', 'updatedAt'])
-        && data.ownerId is string
-        && data.ownerId == userId
-        && isValidId(data.ownerId)
-        && data.monthKey is string
-        && data.monthKey == monthKey
-        && isValidMonthKey(data.monthKey)
-        && data.days is map
-        && data.days.size() <= 31
-        && data.updatedAt is timestamp;
-    }
-
-    function isValidLibraryItem(data, userId) {
-      return data.keys().hasAll(['ownerId', 'animeId', 'title', 'coverImage', 'addedAt'])
-        && data.keys().hasOnly(['ownerId', 'animeId', 'title', 'coverImage', 'format', 'episodes', 'averageScore', 'addedAt'])
-        && data.ownerId is string
-        && data.ownerId == userId
-        && isValidId(data.ownerId)
-        && data.animeId is number
-        && data.animeId > 0
-        && data.title is string
-        && data.title.size() >= 1
-        && data.title.size() <= 240
-        && data.coverImage is string
-        && data.coverImage.size() <= 500
-        && (!('format' in data) || (data.format is string && data.format.size() <= 40))
-        && (!('episodes' in data) || (data.episodes is number && data.episodes >= 0))
-        && (!('averageScore' in data) || (data.averageScore is number && data.averageScore >= 0 && data.averageScore <= 100))
-        && data.addedAt is timestamp;
-    }
-
-    function isValidHistoryItem(data, userId) {
-      return data.keys().hasAll([
-          'ownerId', 'animeId', 'title', 'coverImage', 'episodeId',
-          'episodeNumber', 'progressSeconds', 'durationSeconds', 'audioMode', 'updatedAt'
-        ])
-        && data.keys().hasOnly([
-          'ownerId', 'animeId', 'title', 'coverImage', 'episodeId',
-          'episodeNumber', 'episodeTitle', 'serverName', 'progressSeconds', 'durationSeconds', 'audioMode', 'updatedAt'
-        ])
-        && data.ownerId is string
-        && data.ownerId == userId
-        && isValidId(data.ownerId)
-        && data.animeId is number
-        && data.animeId > 0
-        && data.title is string
-        && data.title.size() >= 1
-        && data.title.size() <= 240
-        && data.coverImage is string
-        && data.coverImage.size() <= 500
-        && data.episodeId is string
-        && data.episodeId.size() >= 1
-        && data.episodeId.size() <= 200
-        && data.episodeNumber is number
-        && data.episodeNumber >= 0
-        && (!('episodeTitle' in data) || (data.episodeTitle is string && data.episodeTitle.size() <= 240))
-        && (!('serverName' in data) || (data.serverName is string && data.serverName.size() <= 80))
-        && data.progressSeconds is number
-        && data.progressSeconds >= 0
-        && data.durationSeconds is number
-        && data.durationSeconds >= 0
-        && data.audioMode in ['sub', 'dub', 'hindi']
-        && data.updatedAt is timestamp;
-    }
-
-    function isValidWatchLogItem(data, userId, logId) {
-      return data.keys().hasAll([
-          'id', 'ownerId', 'animeId', 'animeTitle', 'episodeId',
-          'episodeNumber', 'serverName', 'audioMode', 'watchedSeconds',
-          'progressSeconds', 'durationSeconds', 'completed', 'watchedDate',
-          'startedAt', 'updatedAt'
-        ])
-        && data.keys().hasOnly([
-          'id', 'ownerId', 'animeId', 'animeTitle', 'coverImage', 'episodeId',
-          'episodeNumber', 'episodeTitle', 'serverName', 'audioMode', 'watchedSeconds',
-          'progressSeconds', 'durationSeconds', 'completed', 'watchedDate',
-          'startedAt', 'updatedAt'
-        ])
-        && data.id is string
-        && data.id == logId
-        && isValidId(data.id)
-        && data.ownerId is string
-        && data.ownerId == userId
-        && isValidId(data.ownerId)
-        && data.animeId is number
-        && data.animeId > 0
-        && data.animeTitle is string
-        && data.animeTitle.size() >= 1
-        && data.animeTitle.size() <= 240
-        && (!('coverImage' in data) || (data.coverImage is string && data.coverImage.size() <= 500))
-        && data.episodeId is string
-        && data.episodeId.size() >= 1
-        && data.episodeId.size() <= 200
-        && data.episodeNumber is number
-        && data.episodeNumber >= 0
-        && (!('episodeTitle' in data) || (data.episodeTitle is string && data.episodeTitle.size() <= 240))
-        && data.serverName is string
-        && data.serverName.size() >= 1
-        && data.serverName.size() <= 80
-        && data.audioMode in ['sub', 'dub', 'hindi']
-        && data.watchedSeconds is number
-        && data.watchedSeconds >= 0
-        && data.progressSeconds is number
-        && data.progressSeconds >= 0
-        && data.durationSeconds is number
-        && data.durationSeconds >= 0
-        && data.completed is bool
-        && data.watchedDate is string
-        && data.watchedDate.size() == 10
-        && data.watchedDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
-        && data.startedAt is timestamp
-        && data.updatedAt is timestamp;
-    }
-
-    function isValidPopupBanner(data, bannerId) {
-      return data.keys().hasAll([
-          'id', 'title', 'description', 'imageUrl', 'openInNewTab',
-          'enabled', 'frequency', 'createdBy', 'createdAt', 'updatedAt'
-        ])
-        && data.keys().hasOnly([
-          'id', 'title', 'description', 'imageUrl', 'buttonText', 'destinationUrl',
-          'openInNewTab', 'enabled', 'startAt', 'expiresAt', 'frequency',
-          'createdBy', 'createdAt', 'updatedAt'
-        ])
-        && data.id is string
-        && data.id == bannerId
-        && isValidId(data.id)
-        && data.title is string
-        && data.title.size() >= 1
-        && data.title.size() <= 160
-        && data.description is string
-        && data.description.size() <= 1000
-        && data.imageUrl is string
-        && data.imageUrl.size() >= 1
-        && data.imageUrl.size() <= 500
-        && (!('buttonText' in data) || data.buttonText == null || (data.buttonText is string && data.buttonText.size() <= 60))
-        && (!('destinationUrl' in data) || data.destinationUrl == null || (data.destinationUrl is string && data.destinationUrl.size() <= 500))
-        && data.openInNewTab is bool
-        && data.enabled is bool
-        && (!('startAt' in data) || data.startAt == null || (data.startAt is string && data.startAt.size() <= 40))
-        && (!('expiresAt' in data) || data.expiresAt == null || (data.expiresAt is string && data.expiresAt.size() <= 40))
-        && data.frequency in ['once_per_session', 'once_per_day', 'once_per_user', 'always_on_launch']
-        && data.createdBy is string
-        && isValidId(data.createdBy)
-        && data.createdAt is timestamp
-        && data.updatedAt is timestamp;
-    }
-
-    function isValidProfileBanner(data, bannerId) {
-      return data.keys().hasAll([
-          'id', 'title', 'category', 'imageUrl', 'enabled',
-          'isLocked', 'createdBy', 'createdAt', 'updatedAt'
-        ])
-        && data.keys().hasOnly([
-          'id', 'title', 'category', 'imageUrl', 'enabled',
-          'isLocked', 'createdBy', 'createdAt', 'updatedAt'
-        ])
-        && data.id is string
-        && data.id == bannerId
-        && isValidId(data.id)
-        && data.title is string
-        && data.title.size() >= 1
-        && data.title.size() <= 120
-        && data.category is string
-        && data.category.size() >= 1
-        && data.category.size() <= 60
-        && data.imageUrl is string
-        && data.imageUrl.size() >= 1
-        && data.imageUrl.size() <= 500
-        && data.enabled is bool
-        && data.isLocked is bool
-        && data.createdBy is string
-        && isValidId(data.createdBy)
-        && data.createdAt is timestamp
-        && data.updatedAt is timestamp;
-    }
-
-    function isValidCustomizationSettings(data, settingId) {
-      return data.keys().hasAll(['id', 'globalBannersUnlocked', 'globalAvatarsUnlocked', 'lockedBannerIds', 'lockedAvatarIds', 'updatedBy', 'updatedAt'])
-        && data.keys().hasOnly(['id', 'globalBannersUnlocked', 'globalAvatarsUnlocked', 'lockedBannerIds', 'lockedAvatarIds', 'updatedBy', 'updatedAt'])
-        && data.id is string
-        && data.id == settingId
-        && data.id == 'global'
-        && data.globalBannersUnlocked is bool
-        && data.globalAvatarsUnlocked is bool
-        && data.lockedBannerIds is list
-        && data.lockedBannerIds.size() <= 500
-        && data.lockedAvatarIds is list
-        && data.lockedAvatarIds.size() <= 500
-        && data.updatedBy is string
-        && isValidId(data.updatedBy)
-        && data.updatedAt is timestamp;
-    }
-
     // Explicitly block all reads/writes to any legacy /admins documents
     match /admins/{userId} {
       allow read, write: if false;
@@ -416,60 +57,73 @@ service cloud.firestore {
       allow create, update: if isValidId(settingId)
         && settingId == 'global'
         && isAdmin()
-        && isValidCustomizationSettings(incoming(), settingId)
-        && incoming().updatedAt == request.time;
+        && request.resource.data.keys().hasAll(['id', 'globalBannersUnlocked', 'globalAvatarsUnlocked', 'lockedBannerIds', 'lockedAvatarIds', 'updatedBy', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['id', 'globalBannersUnlocked', 'globalAvatarsUnlocked', 'lockedBannerIds', 'lockedAvatarIds', 'updatedBy', 'updatedAt'])
+        && request.resource.data.id is string
+        && request.resource.data.id == settingId
+        && request.resource.data.id == 'global'
+        && request.resource.data.globalBannersUnlocked is bool
+        && request.resource.data.globalAvatarsUnlocked is bool
+        && request.resource.data.lockedBannerIds is list
+        && request.resource.data.lockedBannerIds.size() <= 500
+        && request.resource.data.lockedAvatarIds is list
+        && request.resource.data.lockedAvatarIds.size() <= 500
+        && request.resource.data.updatedBy is string
+        && isValidId(request.resource.data.updatedBy)
+        && request.resource.data.updatedAt is timestamp
+        && request.resource.data.updatedAt == request.time;
       allow delete: if false;
     }
 
     match /profile_banners/{bannerId} {
+      function isValidProfileBanner(data, bId) {
+        return data.keys().hasAll([
+            'id', 'title', 'category', 'imageUrl', 'enabled',
+            'isLocked', 'createdBy', 'createdAt', 'updatedAt'
+          ])
+          && data.keys().hasOnly([
+            'id', 'title', 'category', 'imageUrl', 'enabled',
+            'isLocked', 'createdBy', 'createdAt', 'updatedAt'
+          ])
+          && data.id is string
+          && data.id == bId
+          && isValidId(data.id)
+          && data.title is string
+          && data.title.size() >= 1
+          && data.title.size() <= 120
+          && data.category is string
+          && data.category.size() >= 1
+          && data.category.size() <= 60
+          && data.imageUrl is string
+          && data.imageUrl.size() >= 1
+          && data.imageUrl.size() <= 500
+          && data.enabled is bool
+          && data.isLocked is bool
+          && data.createdBy is string
+          && isValidId(data.createdBy)
+          && data.createdAt is timestamp
+          && data.updatedAt is timestamp;
+      }
+
       allow get: if isSignedIn();
       allow list: if isSignedIn();
       allow create: if isValidId(bannerId)
         && isAdmin()
-        && isValidProfileBanner(incoming(), bannerId)
-        && incoming().createdBy == request.auth.uid
-        && incoming().createdAt == request.time
-        && incoming().updatedAt == request.time;
+        && isValidProfileBanner(request.resource.data, bannerId)
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
       allow update: if isValidId(bannerId)
         && isAdmin()
-        && isValidProfileBanner(incoming(), bannerId)
-        && (!('id' in existing()) || incoming().id == existing().id)
-        && (!('createdBy' in existing()) || incoming().createdBy == existing().createdBy)
-        && (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt)
-        && incoming().updatedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly([
+        && isValidProfileBanner(request.resource.data, bannerId)
+        && (!('id' in resource.data) || request.resource.data.id == resource.data.id)
+        && (!('createdBy' in resource.data) || request.resource.data.createdBy == resource.data.createdBy)
+        && (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt)
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'title', 'category', 'imageUrl', 'enabled', 'isLocked', 'updatedAt'
         ]);
       allow delete: if isValidId(bannerId) && isAdmin();
-    }
-
-    function isValidAppUpdate(data, updateId) {
-      return data.keys().hasAll(['id', 'enabled', 'latestVersion', 'versionCode', 'apkUrl', 'title', 'mandatory', 'updatedAt'])
-        && data.keys().hasOnly([
-          'id', 'enabled', 'latestVersion', 'versionCode', 'apkUrl', 'title',
-          'description', 'releaseNotes', 'buttonText', 'mandatory', 'updatedBy', 'updatedAt'
-        ])
-        && data.id is string
-        && data.id == updateId
-        && data.id == 'latest'
-        && data.enabled is bool
-        && data.latestVersion is string
-        && data.latestVersion.size() >= 1
-        && data.latestVersion.size() <= 40
-        && data.versionCode is number
-        && data.versionCode >= 1
-        && data.apkUrl is string
-        && data.apkUrl.size() >= 1
-        && data.apkUrl.size() <= 500
-        && data.title is string
-        && data.title.size() >= 1
-        && data.title.size() <= 160
-        && (!('description' in data) || (data.description is string && data.description.size() <= 1000))
-        && (!('releaseNotes' in data) || (data.releaseNotes is string && data.releaseNotes.size() <= 2000))
-        && (!('buttonText' in data) || (data.buttonText is string && data.buttonText.size() <= 60))
-        && data.mandatory is bool
-        && (!('updatedBy' in data) || (data.updatedBy is string && isValidId(data.updatedBy)))
-        && data.updatedAt is timestamp;
     }
 
     match /app_updates/{updateId} {
@@ -477,65 +131,91 @@ service cloud.firestore {
       allow list: if isSignedIn();
       allow create, update: if isValidId(updateId)
         && isAdmin()
-        && isValidAppUpdate(incoming(), updateId)
-        && incoming().updatedAt == request.time;
+        && request.resource.data.keys().hasAll(['id', 'enabled', 'latestVersion', 'versionCode', 'apkUrl', 'title', 'mandatory', 'updatedAt'])
+        && request.resource.data.keys().hasOnly([
+          'id', 'enabled', 'latestVersion', 'versionCode', 'apkUrl', 'title',
+          'description', 'releaseNotes', 'buttonText', 'mandatory', 'updatedBy', 'updatedAt'
+        ])
+        && request.resource.data.id is string
+        && request.resource.data.id == updateId
+        && request.resource.data.id == 'latest'
+        && request.resource.data.enabled is bool
+        && request.resource.data.latestVersion is string
+        && request.resource.data.latestVersion.size() >= 1
+        && request.resource.data.latestVersion.size() <= 40
+        && request.resource.data.versionCode is number
+        && request.resource.data.versionCode >= 1
+        && request.resource.data.apkUrl is string
+        && request.resource.data.apkUrl.size() >= 1
+        && request.resource.data.apkUrl.size() <= 500
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 1
+        && request.resource.data.title.size() <= 160
+        && (!('description' in request.resource.data) || (request.resource.data.description is string && request.resource.data.description.size() <= 1000))
+        && (!('releaseNotes' in request.resource.data) || (request.resource.data.releaseNotes is string && request.resource.data.releaseNotes.size() <= 2000))
+        && (!('buttonText' in request.resource.data) || (request.resource.data.buttonText is string && request.resource.data.buttonText.size() <= 60))
+        && request.resource.data.mandatory is bool
+        && (!('updatedBy' in request.resource.data) || (request.resource.data.updatedBy is string && isValidId(request.resource.data.updatedBy)))
+        && request.resource.data.updatedAt is timestamp
+        && request.resource.data.updatedAt == request.time;
       allow delete: if false;
     }
 
     match /banners/{bannerId} {
+      function isValidPopupBanner(data, bId) {
+        return data.keys().hasAll([
+            'id', 'title', 'description', 'imageUrl', 'openInNewTab',
+            'enabled', 'frequency', 'createdBy', 'createdAt', 'updatedAt'
+          ])
+          && data.keys().hasOnly([
+            'id', 'title', 'description', 'imageUrl', 'buttonText', 'destinationUrl',
+            'openInNewTab', 'enabled', 'startAt', 'expiresAt', 'frequency',
+            'createdBy', 'createdAt', 'updatedAt'
+          ])
+          && data.id is string
+          && data.id == bId
+          && isValidId(data.id)
+          && data.title is string
+          && data.title.size() >= 1
+          && data.title.size() <= 160
+          && data.description is string
+          && data.description.size() <= 1000
+          && data.imageUrl is string
+          && data.imageUrl.size() >= 1
+          && data.imageUrl.size() <= 500
+          && (!('buttonText' in data) || data.buttonText == null || (data.buttonText is string && data.buttonText.size() <= 60))
+          && (!('destinationUrl' in data) || data.destinationUrl == null || (data.destinationUrl is string && data.destinationUrl.size() <= 500))
+          && data.openInNewTab is bool
+          && data.enabled is bool
+          && (!('startAt' in data) || data.startAt == null || (data.startAt is string && data.startAt.size() <= 40))
+          && (!('expiresAt' in data) || data.expiresAt == null || (data.expiresAt is string && data.expiresAt.size() <= 40))
+          && data.frequency in ['once_per_session', 'once_per_day', 'once_per_user', 'always_on_launch']
+          && data.createdBy is string
+          && isValidId(data.createdBy)
+          && data.createdAt is timestamp
+          && data.updatedAt is timestamp;
+      }
+
       allow get: if isValidId(bannerId) && (resource.data.enabled == true || isAdmin());
       allow list: if resource.data.enabled == true || isAdmin();
       allow create: if isValidId(bannerId)
         && isAdmin()
-        && isValidPopupBanner(incoming(), bannerId)
-        && incoming().createdBy == request.auth.uid
-        && incoming().createdAt == request.time
-        && incoming().updatedAt == request.time;
+        && isValidPopupBanner(request.resource.data, bannerId)
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
       allow update: if isValidId(bannerId)
         && isAdmin()
-        && isValidPopupBanner(incoming(), bannerId)
-        && (!('id' in existing()) || incoming().id == existing().id)
-        && (!('createdBy' in existing()) || incoming().createdBy == existing().createdBy)
-        && (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt)
-        && incoming().updatedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly([
+        && isValidPopupBanner(request.resource.data, bannerId)
+        && (!('id' in resource.data) || request.resource.data.id == resource.data.id)
+        && (!('createdBy' in resource.data) || request.resource.data.createdBy == resource.data.createdBy)
+        && (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt)
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'title', 'description', 'imageUrl', 'buttonText', 'destinationUrl',
           'openInNewTab', 'enabled', 'startAt', 'expiresAt', 'frequency', 'updatedAt'
         ]);
       allow delete: if isValidId(bannerId) && isAdmin();
-    }
-
-    function isValidActiveSession(data, sessionId) {
-      return data.keys().hasAll(['id', 'userId', 'userName', 'animeId', 'animeTitle', 'episodeNumber', 'serverName', 'updatedAt'])
-        && data.keys().hasOnly([
-          'id', 'userId', 'userName', 'userEmail', 'userAvatar',
-          'animeId', 'animeTitle', 'episodeNumber', 'episodeTitle',
-          'serverName', 'status', 'watchedSeconds', 'progressSeconds', 'durationSeconds', 'updatedAt'
-        ])
-        && data.id is string
-        && data.id == sessionId
-        && data.userId is string
-        && data.userId == request.auth.uid
-        && data.userName is string
-        && data.userName.size() >= 1
-        && data.userName.size() <= 120
-        && (!('userEmail' in data) || (data.userEmail is string && data.userEmail.size() <= 160))
-        && (!('userAvatar' in data) || (data.userAvatar is string && data.userAvatar.size() <= 500))
-        && data.animeId is number
-        && data.animeTitle is string
-        && data.animeTitle.size() >= 1
-        && data.animeTitle.size() <= 240
-        && data.episodeNumber is number
-        && data.episodeNumber >= 0
-        && (!('episodeTitle' in data) || (data.episodeTitle is string && data.episodeTitle.size() <= 240))
-        && data.serverName is string
-        && data.serverName.size() >= 1
-        && data.serverName.size() <= 80
-        && (!('status' in data) || data.status in ['playing', 'paused', 'buffering'])
-        && (!('watchedSeconds' in data) || (data.watchedSeconds is number && data.watchedSeconds >= 0))
-        && (!('progressSeconds' in data) || (data.progressSeconds is number && data.progressSeconds >= 0))
-        && (!('durationSeconds' in data) || (data.durationSeconds is number && data.durationSeconds >= 0))
-        && data.updatedAt is timestamp;
     }
 
     match /active_sessions/{sessionId} {
@@ -544,55 +224,226 @@ service cloud.firestore {
       allow create, update: if isValidId(sessionId)
         && sessionId == request.auth.uid
         && isVerifiedOwner(sessionId)
-        && isValidActiveSession(incoming(), sessionId)
-        && incoming().userId == request.auth.uid
-        && incoming().updatedAt == request.time;
+        && request.resource.data.keys().hasAll(['id', 'userId', 'userName', 'animeId', 'animeTitle', 'episodeNumber', 'serverName', 'updatedAt'])
+        && request.resource.data.keys().hasOnly([
+          'id', 'userId', 'userName', 'userEmail', 'userAvatar',
+          'animeId', 'animeTitle', 'episodeNumber', 'episodeTitle',
+          'serverName', 'status', 'watchedSeconds', 'progressSeconds', 'durationSeconds', 'updatedAt'
+        ])
+        && request.resource.data.id is string
+        && request.resource.data.id == sessionId
+        && request.resource.data.userId is string
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.userName is string
+        && request.resource.data.userName.size() >= 1
+        && request.resource.data.userName.size() <= 120
+        && (!('userEmail' in request.resource.data) || (request.resource.data.userEmail is string && request.resource.data.userEmail.size() <= 160))
+        && (!('userAvatar' in request.resource.data) || (request.resource.data.userAvatar is string && request.resource.data.userAvatar.size() <= 500))
+        && request.resource.data.animeId is number
+        && request.resource.data.animeTitle is string
+        && request.resource.data.animeTitle.size() >= 1
+        && request.resource.data.animeTitle.size() <= 240
+        && request.resource.data.episodeNumber is number
+        && request.resource.data.episodeNumber >= 0
+        && (!('episodeTitle' in request.resource.data) || (request.resource.data.episodeTitle is string && request.resource.data.episodeTitle.size() <= 240))
+        && request.resource.data.serverName is string
+        && request.resource.data.serverName.size() >= 1
+        && request.resource.data.serverName.size() <= 80
+        && (!('status' in request.resource.data) || request.resource.data.status in ['playing', 'paused', 'buffering'])
+        && (!('watchedSeconds' in request.resource.data) || (request.resource.data.watchedSeconds is number && request.resource.data.watchedSeconds >= 0))
+        && (!('progressSeconds' in request.resource.data) || (request.resource.data.progressSeconds is number && request.resource.data.progressSeconds >= 0))
+        && (!('durationSeconds' in request.resource.data) || (request.resource.data.durationSeconds is number && request.resource.data.durationSeconds >= 0))
+        && request.resource.data.updatedAt is timestamp
+        && request.resource.data.updatedAt == request.time;
       allow delete: if isSignedIn() && (request.auth.uid == sessionId || isAdmin());
     }
 
     match /users/{userId} {
+      function isValidEquippedBadgeEntry(inc, ext, badgeId) {
+        return badgeId is string
+          && badgeId in [
+            'first_watch', 'streak_3', 'streak_7', 'streak_30', 'streak_100',
+            'anime_explorer', 'anime_master', 'anime_legend', 'binge_watcher', 'marathon_legend'
+          ]
+          && (
+            ('unlockedAchievements' in ext && ext.unlockedAchievements is list && badgeId in ext.unlockedAchievements)
+            || (badgeId == 'first_watch' && (('totalEpisodesCompleted' in inc && inc.totalEpisodesCompleted >= 1) || ('totalWatchSeconds' in inc && inc.totalWatchSeconds >= 60)))
+            || (badgeId == 'streak_3' && (('streakLongest' in inc && inc.streakLongest >= 3) || ('streakCurrent' in inc && inc.streakCurrent >= 3)))
+            || (badgeId == 'streak_7' && (('streakLongest' in inc && inc.streakLongest >= 7) || ('streakCurrent' in inc && inc.streakCurrent >= 7)))
+            || (badgeId == 'streak_30' && (('streakLongest' in inc && inc.streakLongest >= 30) || ('streakCurrent' in inc && inc.streakCurrent >= 30)))
+            || (badgeId == 'streak_100' && (('streakLongest' in inc && inc.streakLongest >= 100) || ('streakCurrent' in inc && inc.streakCurrent >= 100)))
+            || (badgeId == 'anime_explorer' && ('watchedAnimeIds' in inc && inc.watchedAnimeIds is list && inc.watchedAnimeIds.size() >= 5))
+            || (badgeId == 'anime_master' && ('totalEpisodesCompleted' in inc && inc.totalEpisodesCompleted >= 50))
+            || (badgeId == 'anime_legend' && ('totalEpisodesCompleted' in inc && inc.totalEpisodesCompleted >= 250))
+            || (badgeId == 'binge_watcher' && (('todayEpisodesCompleted' in inc && inc.todayEpisodesCompleted >= 5) || ('todayWatchSeconds' in inc && inc.todayWatchSeconds >= 7200)))
+            || (badgeId == 'marathon_legend' && ('totalWatchSeconds' in inc && inc.totalWatchSeconds >= 180000))
+          );
+      }
+
+      function isEquippedBadgesAuthorizedOnUpdate(inc, ext) {
+        return !inc.diff(ext).affectedKeys().hasAny(['equippedBadges'])
+          || (
+            'equippedBadges' in inc
+            && inc.equippedBadges is list
+            && inc.equippedBadges.size() <= 5
+            && (inc.equippedBadges.size() < 2 || inc.equippedBadges[0] != inc.equippedBadges[1])
+            && (inc.equippedBadges.size() < 3 || (inc.equippedBadges[0] != inc.equippedBadges[2] && inc.equippedBadges[1] != inc.equippedBadges[2]))
+            && (inc.equippedBadges.size() < 4 || (inc.equippedBadges[0] != inc.equippedBadges[3] && inc.equippedBadges[1] != inc.equippedBadges[3] && inc.equippedBadges[2] != inc.equippedBadges[3]))
+            && (inc.equippedBadges.size() < 5 || (inc.equippedBadges[0] != inc.equippedBadges[4] && inc.equippedBadges[1] != inc.equippedBadges[4] && inc.equippedBadges[2] != inc.equippedBadges[4] && inc.equippedBadges[3] != inc.equippedBadges[4]))
+            && (inc.equippedBadges.size() < 1 || isValidEquippedBadgeEntry(inc, ext, inc.equippedBadges[0]))
+            && (inc.equippedBadges.size() < 2 || isValidEquippedBadgeEntry(inc, ext, inc.equippedBadges[1]))
+            && (inc.equippedBadges.size() < 3 || isValidEquippedBadgeEntry(inc, ext, inc.equippedBadges[2]))
+            && (inc.equippedBadges.size() < 4 || isValidEquippedBadgeEntry(inc, ext, inc.equippedBadges[3]))
+            && (inc.equippedBadges.size() < 5 || isValidEquippedBadgeEntry(inc, ext, inc.equippedBadges[4]))
+          );
+      }
+
+      function isValidUserProfile(data, uId) {
+        return data.keys().hasAll(['uid', 'displayName', 'preferredAudio', 'autoNext', 'createdAt', 'updatedAt'])
+          && data.keys().hasOnly([
+            'uid', 'displayName', 'email', 'photoURL', 'bannerURL', 'preferredAudio', 'autoNext',
+            'lastActiveDay', 'lastActiveAt', 'createdAt', 'updatedAt',
+            'theme', 'themeMode', 'streakCurrent', 'streakLongest', 'streakLastWatchedDate',
+            'streakWatchedDays', 'totalEpisodesCompleted', 'todayEpisodesCompleted',
+            'todayCompletedDate', 'totalWatchSeconds', 'todayWatchSeconds',
+            'todayWatchDate', 'watchedAnimeIds', 'unlockedAchievements',
+            'achievementUnlockDates', 'equippedBadges',
+            'xp', 'level', 'lastLoginXpDay', 'lastGoalXpDay', 'xpStreakMilestones', 'xpUpdatedAt',
+            'equippedFrame', 'checkinStreak', 'lastCheckinDate', 'totalCheckins', 'coins',
+            'loadingTheme', 'loadingAnimationsEnabled', 'loadingLightweightMode',
+            'onboardingCompleted', 'onboardingCompletedAt', 'favoriteAnimeIds',
+            'kurostreamId', 'status', 'defaultQuality', 'themeColor', 'preferredLanguage', 'favoriteGenres'
+          ])
+          && data.uid is string
+          && data.uid == uId
+          && isValidId(data.uid)
+          && data.displayName is string
+          && data.displayName.size() >= 1
+          && data.displayName.size() <= 80
+          && (!('email' in data) || (data.email is string && data.email.size() <= 160 && (!('email' in request.auth.token) || !(request.auth.token.email is string) || data.email.lower() == request.auth.token.email.lower())))
+          && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+          && (!('bannerURL' in data) || (data.bannerURL is string && data.bannerURL.size() <= 500))
+          && data.preferredAudio in ['sub', 'dub', 'hindi']
+          && data.autoNext is bool
+          && (!('lastActiveDay' in data) || (data.lastActiveDay is string && data.lastActiveDay.size() <= 10 && data.lastActiveDay.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
+          && (!('lastActiveAt' in data) || data.lastActiveAt is timestamp)
+          && (!('theme' in data) || data.theme in ['midnight-purple', 'deep-black', 'ocean-blue', 'crimson-red', 'emerald-green', 'rose-pink', 'amoled-black'])
+          && (!('themeMode' in data) || data.themeMode in ['dark', 'light'])
+          && (!('streakCurrent' in data) || (data.streakCurrent is number && data.streakCurrent >= 0))
+          && (!('streakLongest' in data) || (data.streakLongest is number && data.streakLongest >= 0))
+          && (!('streakLastWatchedDate' in data) || (data.streakLastWatchedDate is string && data.streakLastWatchedDate.size() <= 10 && data.streakLastWatchedDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
+          && (!('streakWatchedDays' in data) || (data.streakWatchedDays is list && data.streakWatchedDays.size() <= 400))
+          && (!('totalEpisodesCompleted' in data) || (data.totalEpisodesCompleted is number && data.totalEpisodesCompleted >= 0))
+          && (!('todayEpisodesCompleted' in data) || (data.todayEpisodesCompleted is number && data.todayEpisodesCompleted >= 0))
+          && (!('todayCompletedDate' in data) || (data.todayCompletedDate is string && data.todayCompletedDate.size() <= 10 && data.todayCompletedDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
+          && (!('totalWatchSeconds' in data) || (data.totalWatchSeconds is number && data.totalWatchSeconds >= 0))
+          && (!('todayWatchSeconds' in data) || (data.todayWatchSeconds is number && data.todayWatchSeconds >= 0))
+          && (!('todayWatchDate' in data) || (data.todayWatchDate is string && data.todayWatchDate.size() <= 10 && data.todayWatchDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
+          && (!('watchedAnimeIds' in data) || (data.watchedAnimeIds is list && data.watchedAnimeIds.size() <= 500))
+          && (!('unlockedAchievements' in data) || (data.unlockedAchievements is list && data.unlockedAchievements.size() <= 30))
+          && (!('achievementUnlockDates' in data) || (data.achievementUnlockDates is map && data.achievementUnlockDates.size() <= 30))
+          && (!('equippedBadges' in data) || (data.equippedBadges is list && data.equippedBadges.size() <= 5))
+          && (!('xp' in data) || (data.xp is number && data.xp >= 0))
+          && (!('level' in data) || (data.level is number && data.level >= 1 && data.level <= 999))
+          && (!('lastLoginXpDay' in data) || (data.lastLoginXpDay is string && data.lastLoginXpDay.size() <= 10 && data.lastLoginXpDay.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
+          && (!('lastGoalXpDay' in data) || (data.lastGoalXpDay is string && data.lastGoalXpDay.size() <= 10 && data.lastGoalXpDay.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
+          && (!('xpStreakMilestones' in data) || (data.xpStreakMilestones is list && data.xpStreakMilestones.size() <= 10))
+          && (!('xpUpdatedAt' in data) || data.xpUpdatedAt is timestamp)
+          && (!('equippedFrame' in data) || (data.equippedFrame is string && data.equippedFrame.size() <= 40))
+          && (!('checkinStreak' in data) || (data.checkinStreak is number && data.checkinStreak >= 0))
+          && (!('lastCheckinDate' in data) || (data.lastCheckinDate is string && data.lastCheckinDate.size() <= 10 && data.lastCheckinDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
+          && (!('totalCheckins' in data) || (data.totalCheckins is number && data.totalCheckins >= 0))
+          && (!('coins' in data) || (data.coins is number && data.coins >= 0))
+          && (!('loadingTheme' in data) || data.loadingTheme in ['default', 'purple-galaxy', 'anime-aura', 'neon-particles', 'sakura-petals', 'cinematic-glow', 'minimal-dark'])
+          && (!('loadingAnimationsEnabled' in data) || data.loadingAnimationsEnabled is bool)
+          && (!('loadingLightweightMode' in data) || data.loadingLightweightMode is bool)
+          && (!('onboardingCompleted' in data) || data.onboardingCompleted is bool)
+          && (!('onboardingCompletedAt' in data) || data.onboardingCompletedAt is timestamp)
+          && (!('favoriteAnimeIds' in data) || (data.favoriteAnimeIds is list && data.favoriteAnimeIds.size() <= 200 && (data.favoriteAnimeIds.size() == 0 || data.favoriteAnimeIds[0] is number)))
+          && (!('kurostreamId' in data) || (data.kurostreamId is string && data.kurostreamId.size() <= 32))
+          && (!('status' in data) || (data.status is string && data.status.size() <= 120))
+          && (!('defaultQuality' in data) || data.defaultQuality in ['auto', '360p', '480p', '720p', '1080p', '1440p', '2160p'])
+          && (!('themeColor' in data) || data.themeColor in ['purple', 'red', 'blue', 'pink', 'gold', 'cyan', 'emerald'])
+          && (!('preferredLanguage' in data) || data.preferredLanguage in ['sub', 'dub', 'hindi', 'bengali'])
+          && (!('favoriteGenres' in data) || (data.favoriteGenres is list && data.favoriteGenres.size() <= 20 && (data.favoriteGenres.size() == 0 || data.favoriteGenres[0] is string)))
+          && (data.createdAt is timestamp || (data.createdAt is string && data.createdAt.size() <= 40))
+          && data.updatedAt is timestamp;
+      }
+
+      function isXpUpdateValid(inc, ext) {
+        return isAdmin()
+          || !inc.diff(ext).affectedKeys().hasAny(['xp', 'level'])
+          || (
+            'xp' in inc && inc.xp is number && inc.xp >= 0
+            && (
+              !('xp' in ext) || !(ext.xp is number) || ext.xp < 0
+                ? inc.xp <= 550
+                : (inc.xp >= ext.xp && (inc.xp - ext.xp) <= 550)
+            )
+          );
+      }
+
+      function isValidLibraryItem(data, uId) {
+        return data.keys().hasAll(['ownerId', 'animeId', 'title', 'coverImage', 'addedAt'])
+          && data.keys().hasOnly(['ownerId', 'animeId', 'title', 'coverImage', 'format', 'episodes', 'averageScore', 'addedAt'])
+          && data.ownerId is string
+          && data.ownerId == uId
+          && isValidId(data.ownerId)
+          && data.animeId is number
+          && data.animeId > 0
+          && data.title is string
+          && data.title.size() >= 1
+          && data.title.size() <= 240
+          && data.coverImage is string
+          && data.coverImage.size() <= 500
+          && (!('format' in data) || (data.format is string && data.format.size() <= 40))
+          && (!('episodes' in data) || (data.episodes is number && data.episodes >= 0))
+          && (!('averageScore' in data) || (data.averageScore is number && data.averageScore >= 0 && data.averageScore <= 100))
+          && data.addedAt is timestamp;
+      }
+
       allow get: if isAdmin() || (isValidId(userId) && isVerifiedOwner(userId));
       allow list: if isAdmin();
       allow create: if isValidId(userId)
         && isVerifiedOwner(userId)
-        && isValidUserProfile(incoming(), userId)
-        && (!('equippedBadges' in incoming()) || incoming().equippedBadges.size() == 0 || isAdmin())
-        && (!('xp' in incoming()) || incoming().xp <= 25 || isAdmin())
-        && (!('level' in incoming()) || incoming().level == 1 || isAdmin())
-        && incoming().createdAt == request.time
-        && incoming().updatedAt == request.time
-        && (!('lastActiveAt' in incoming()) || incoming().lastActiveAt == request.time);
+        && isValidUserProfile(request.resource.data, userId)
+        && (!('equippedBadges' in request.resource.data) || request.resource.data.equippedBadges.size() == 0 || isAdmin())
+        && (!('xp' in request.resource.data) || request.resource.data.xp <= 25 || isAdmin())
+        && (!('level' in request.resource.data) || request.resource.data.level == 1 || isAdmin())
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && (!('lastActiveAt' in request.resource.data) || request.resource.data.lastActiveAt == request.time);
       allow update: if isValidId(userId)
         && (
           isAdmin()
           || (
             isVerifiedOwner(userId)
-            && isValidUserProfile(incoming(), userId)
-            && isEquippedBadgesAuthorizedOnUpdate(incoming(), existing())
-            && isXpUpdateValid(incoming(), existing())
+            && isValidUserProfile(request.resource.data, userId)
+            && isEquippedBadgesAuthorizedOnUpdate(request.resource.data, resource.data)
+            && isXpUpdateValid(request.resource.data, resource.data)
             && (
-              (!('uid' in existing()) || !(existing().uid is string) || existing().uid != userId)
-              || incoming().uid == existing().uid
+              (!('uid' in resource.data) || !(resource.data.uid is string) || resource.data.uid != userId)
+              || request.resource.data.uid == resource.data.uid
             )
             && (
-              !incoming().diff(existing()).affectedKeys().hasAny(['createdAt'])
-              || ('createdAt' in existing() && incoming().createdAt == existing().createdAt)
+              !request.resource.data.diff(resource.data).affectedKeys().hasAny(['createdAt'])
+              || ('createdAt' in resource.data && request.resource.data.createdAt == resource.data.createdAt)
               || (
                 (
-                  !('createdAt' in existing())
-                  || !(existing().createdAt is timestamp || (existing().createdAt is string && existing().createdAt.size() <= 40))
+                  !('createdAt' in resource.data)
+                  || !(resource.data.createdAt is timestamp || (resource.data.createdAt is string && resource.data.createdAt.size() <= 40))
                 )
-                && incoming().createdAt == request.time
+                && request.resource.data.createdAt == request.time
               )
             )
-            && incoming().updatedAt == request.time
-            && (!('lastActiveAt' in incoming()) || incoming().lastActiveAt == request.time || ('lastActiveAt' in existing() && incoming().lastActiveAt == existing().lastActiveAt))
-            && (!('xpUpdatedAt' in incoming()) || incoming().xpUpdatedAt == request.time || ('xpUpdatedAt' in existing() && incoming().xpUpdatedAt == existing().xpUpdatedAt))
-            && (!('onboardingCompletedAt' in incoming()) || incoming().onboardingCompletedAt == request.time || ('onboardingCompletedAt' in existing() && incoming().onboardingCompletedAt == existing().onboardingCompletedAt))
-            && incoming().diff(existing()).addedKeys().hasOnly([
+            && request.resource.data.updatedAt == request.time
+            && (!('lastActiveAt' in request.resource.data) || request.resource.data.lastActiveAt == request.time || ('lastActiveAt' in resource.data && request.resource.data.lastActiveAt == resource.data.lastActiveAt))
+            && (!('xpUpdatedAt' in request.resource.data) || request.resource.data.xpUpdatedAt == request.time || ('xpUpdatedAt' in resource.data && request.resource.data.xpUpdatedAt == resource.data.xpUpdatedAt))
+            && (!('onboardingCompletedAt' in request.resource.data) || request.resource.data.onboardingCompletedAt == request.time || ('onboardingCompletedAt' in resource.data && request.resource.data.onboardingCompletedAt == resource.data.onboardingCompletedAt))
+            && request.resource.data.diff(resource.data).addedKeys().hasOnly([
               'uid', 'displayName', 'email', 'photoURL', 'bannerURL', 'preferredAudio', 'autoNext',
               'lastActiveDay', 'lastActiveAt', 'createdAt', 'updatedAt',
-              'theme', 'streakCurrent', 'streakLongest', 'streakLastWatchedDate',
+              'theme', 'themeMode', 'streakCurrent', 'streakLongest', 'streakLastWatchedDate',
               'streakWatchedDays', 'totalEpisodesCompleted', 'todayEpisodesCompleted',
               'todayCompletedDate', 'totalWatchSeconds', 'todayWatchSeconds',
               'todayWatchDate', 'watchedAnimeIds', 'unlockedAchievements',
@@ -603,10 +454,10 @@ service cloud.firestore {
               'onboardingCompleted', 'onboardingCompletedAt', 'favoriteAnimeIds',
               'kurostreamId', 'status', 'defaultQuality', 'themeColor', 'preferredLanguage', 'favoriteGenres'
             ])
-            && incoming().diff(existing()).changedKeys().hasOnly([
+            && request.resource.data.diff(resource.data).changedKeys().hasOnly([
               'uid', 'displayName', 'email', 'photoURL', 'bannerURL', 'preferredAudio', 'autoNext',
               'lastActiveDay', 'lastActiveAt', 'createdAt', 'updatedAt',
-              'theme', 'streakCurrent', 'streakLongest', 'streakLastWatchedDate',
+              'theme', 'themeMode', 'streakCurrent', 'streakLongest', 'streakLastWatchedDate',
               'streakWatchedDays', 'totalEpisodesCompleted', 'todayEpisodesCompleted',
               'todayCompletedDate', 'totalWatchSeconds', 'todayWatchSeconds',
               'todayWatchDate', 'watchedAnimeIds', 'unlockedAchievements',
@@ -627,16 +478,16 @@ service cloud.firestore {
         allow create: if isValidId(userId)
           && isValidId(animeId)
           && isVerifiedOwner(userId)
-          && isValidLibraryItem(incoming(), userId)
-          && incoming().addedAt == request.time;
+          && isValidLibraryItem(request.resource.data, userId)
+          && request.resource.data.addedAt == request.time;
         allow update: if isValidId(userId)
           && isValidId(animeId)
           && isVerifiedOwner(userId)
-          && isValidLibraryItem(incoming(), userId)
-          && incoming().ownerId == existing().ownerId
-          && incoming().animeId == existing().animeId
-          && incoming().addedAt == existing().addedAt
-          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'coverImage', 'format', 'episodes', 'averageScore']);
+          && isValidLibraryItem(request.resource.data, userId)
+          && request.resource.data.ownerId == resource.data.ownerId
+          && request.resource.data.animeId == resource.data.animeId
+          && request.resource.data.addedAt == resource.data.addedAt
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'coverImage', 'format', 'episodes', 'averageScore']);
         allow delete: if isValidId(userId) && isValidId(animeId) && isVerifiedOwner(userId);
       }
 
@@ -646,16 +497,16 @@ service cloud.firestore {
         allow create: if isValidId(userId)
           && isValidId(animeId)
           && isVerifiedOwner(userId)
-          && isValidLibraryItem(incoming(), userId)
-          && incoming().addedAt == request.time;
+          && isValidLibraryItem(request.resource.data, userId)
+          && request.resource.data.addedAt == request.time;
         allow update: if isValidId(userId)
           && isValidId(animeId)
           && isVerifiedOwner(userId)
-          && isValidLibraryItem(incoming(), userId)
-          && incoming().ownerId == existing().ownerId
-          && incoming().animeId == existing().animeId
-          && incoming().addedAt == existing().addedAt
-          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'coverImage', 'format', 'episodes', 'averageScore']);
+          && isValidLibraryItem(request.resource.data, userId)
+          && request.resource.data.ownerId == resource.data.ownerId
+          && request.resource.data.animeId == resource.data.animeId
+          && request.resource.data.addedAt == resource.data.addedAt
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'coverImage', 'format', 'episodes', 'averageScore']);
         allow delete: if isValidId(userId) && isValidId(animeId) && isVerifiedOwner(userId);
       }
 
@@ -665,52 +516,86 @@ service cloud.firestore {
         allow create: if isValidId(userId)
           && isValidId(characterId)
           && isVerifiedOwner(userId)
-          && incoming().keys().hasAll(['ownerId', 'characterId', 'source', 'name', 'portraitUrl', 'addedAt'])
-          && incoming().keys().hasOnly([
+          && request.resource.data.keys().hasAll(['ownerId', 'characterId', 'source', 'name', 'portraitUrl', 'addedAt'])
+          && request.resource.data.keys().hasOnly([
             'ownerId', 'characterId', 'characterKey', 'source', 'anilistId', 'name', 'nativeName',
             'animeId', 'animeTitle', 'portraitUrl', 'imageUrl', 'role', 'addedAt'
           ])
-          && incoming().ownerId is string
-          && incoming().ownerId == userId
-          && incoming().characterId is string
-          && incoming().characterId == characterId
-          && incoming().source in ['anilist', 'firebase']
-          && (!('characterKey' in incoming()) || (incoming().characterKey is string && incoming().characterKey.size() <= 128))
-          && (!('anilistId' in incoming()) || (incoming().anilistId is number && incoming().anilistId >= 0))
-          && incoming().name is string && incoming().name.size() >= 1 && incoming().name.size() <= 140
-          && (!('nativeName' in incoming()) || (incoming().nativeName is string && incoming().nativeName.size() <= 140))
-          && (!('animeId' in incoming()) || (incoming().animeId is number && incoming().animeId >= 0))
-          && (!('animeTitle' in incoming()) || (incoming().animeTitle is string && incoming().animeTitle.size() <= 240))
-          && incoming().portraitUrl is string && incoming().portraitUrl.size() <= 500
-          && (!('imageUrl' in incoming()) || (incoming().imageUrl is string && incoming().imageUrl.size() <= 500))
-          && (!('role' in incoming()) || (incoming().role is string && incoming().role.size() <= 40))
-          && incoming().addedAt == request.time;
+          && request.resource.data.ownerId is string
+          && request.resource.data.ownerId == userId
+          && request.resource.data.characterId is string
+          && request.resource.data.characterId == characterId
+          && request.resource.data.source in ['anilist', 'firebase']
+          && (!('characterKey' in request.resource.data) || (request.resource.data.characterKey is string && request.resource.data.characterKey.size() <= 128))
+          && (!('anilistId' in request.resource.data) || (request.resource.data.anilistId is number && request.resource.data.anilistId >= 0))
+          && request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 140
+          && (!('nativeName' in request.resource.data) || (request.resource.data.nativeName is string && request.resource.data.nativeName.size() <= 140))
+          && (!('animeId' in request.resource.data) || (request.resource.data.animeId is number && request.resource.data.animeId >= 0))
+          && (!('animeTitle' in request.resource.data) || (request.resource.data.animeTitle is string && request.resource.data.animeTitle.size() <= 240))
+          && request.resource.data.portraitUrl is string && request.resource.data.portraitUrl.size() <= 500
+          && (!('imageUrl' in request.resource.data) || (request.resource.data.imageUrl is string && request.resource.data.imageUrl.size() <= 500))
+          && (!('role' in request.resource.data) || (request.resource.data.role is string && request.resource.data.role.size() <= 40))
+          && request.resource.data.addedAt == request.time;
         allow update: if isValidId(userId)
           && isValidId(characterId)
           && isVerifiedOwner(userId)
-          && incoming().ownerId == existing().ownerId
-          && incoming().characterId == existing().characterId
-          && incoming().addedAt == existing().addedAt
-          && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'nativeName', 'animeTitle', 'portraitUrl', 'imageUrl', 'role']);
+          && request.resource.data.ownerId == resource.data.ownerId
+          && request.resource.data.characterId == resource.data.characterId
+          && request.resource.data.addedAt == resource.data.addedAt
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'nativeName', 'animeTitle', 'portraitUrl', 'imageUrl', 'role']);
         allow delete: if isValidId(userId) && isValidId(characterId) && isVerifiedOwner(userId);
       }
 
       match /history/{animeId} {
+        function isValidHistoryItem(data, uId) {
+          return data.keys().hasAll([
+              'ownerId', 'animeId', 'title', 'coverImage', 'episodeId',
+              'episodeNumber', 'progressSeconds', 'durationSeconds', 'audioMode', 'updatedAt'
+            ])
+            && data.keys().hasOnly([
+              'ownerId', 'animeId', 'title', 'coverImage', 'episodeId',
+              'episodeNumber', 'episodeTitle', 'serverName', 'progressSeconds', 'durationSeconds', 'audioMode', 'updatedAt'
+            ])
+            && data.ownerId is string
+            && data.ownerId == uId
+            && isValidId(data.ownerId)
+            && data.animeId is number
+            && data.animeId > 0
+            && data.title is string
+            && data.title.size() >= 1
+            && data.title.size() <= 240
+            && data.coverImage is string
+            && data.coverImage.size() <= 500
+            && data.episodeId is string
+            && data.episodeId.size() >= 1
+            && data.episodeId.size() <= 200
+            && data.episodeNumber is number
+            && data.episodeNumber >= 0
+            && (!('episodeTitle' in data) || (data.episodeTitle is string && data.episodeTitle.size() <= 240))
+            && (!('serverName' in data) || (data.serverName is string && data.serverName.size() <= 80))
+            && data.progressSeconds is number
+            && data.progressSeconds >= 0
+            && data.durationSeconds is number
+            && data.durationSeconds >= 0
+            && data.audioMode in ['sub', 'dub', 'hindi']
+            && data.updatedAt is timestamp;
+        }
+
         allow get: if isAdmin() || (isValidId(userId) && isVerifiedOwner(userId));
         allow list: if isAdmin() || (isValidId(userId) && isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid);
         allow create: if isValidId(userId)
           && isValidId(animeId)
           && isVerifiedOwner(userId)
-          && isValidHistoryItem(incoming(), userId)
-          && incoming().updatedAt == request.time;
+          && isValidHistoryItem(request.resource.data, userId)
+          && request.resource.data.updatedAt == request.time;
         allow update: if isValidId(userId)
           && isValidId(animeId)
           && isVerifiedOwner(userId)
-          && isValidHistoryItem(incoming(), userId)
-          && (!('ownerId' in existing()) || incoming().ownerId == existing().ownerId)
-          && (!('animeId' in existing()) || incoming().animeId == existing().animeId)
-          && incoming().updatedAt == request.time
-          && incoming().diff(existing()).affectedKeys().hasOnly([
+          && isValidHistoryItem(request.resource.data, userId)
+          && (!('ownerId' in resource.data) || request.resource.data.ownerId == resource.data.ownerId)
+          && (!('animeId' in resource.data) || request.resource.data.animeId == resource.data.animeId)
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             'ownerId', 'animeId', 'title', 'coverImage', 'episodeId', 'episodeNumber',
             'episodeTitle', 'serverName', 'progressSeconds', 'durationSeconds', 'audioMode', 'updatedAt'
           ]);
@@ -718,25 +603,74 @@ service cloud.firestore {
       }
 
       match /watchLogs/{logId} {
+        function isValidWatchLogItem(data, uId, lId) {
+          return data.keys().hasAll([
+              'id', 'ownerId', 'animeId', 'animeTitle', 'episodeId',
+              'episodeNumber', 'serverName', 'audioMode', 'watchedSeconds',
+              'progressSeconds', 'durationSeconds', 'completed', 'watchedDate',
+              'startedAt', 'updatedAt'
+            ])
+            && data.keys().hasOnly([
+              'id', 'ownerId', 'animeId', 'animeTitle', 'coverImage', 'episodeId',
+              'episodeNumber', 'episodeTitle', 'serverName', 'audioMode', 'watchedSeconds',
+              'progressSeconds', 'durationSeconds', 'completed', 'watchedDate',
+              'startedAt', 'updatedAt'
+            ])
+            && data.id is string
+            && data.id == lId
+            && isValidId(data.id)
+            && data.ownerId is string
+            && data.ownerId == uId
+            && isValidId(data.ownerId)
+            && data.animeId is number
+            && data.animeId > 0
+            && data.animeTitle is string
+            && data.animeTitle.size() >= 1
+            && data.animeTitle.size() <= 240
+            && (!('coverImage' in data) || (data.coverImage is string && data.coverImage.size() <= 500))
+            && data.episodeId is string
+            && data.episodeId.size() >= 1
+            && data.episodeId.size() <= 200
+            && data.episodeNumber is number
+            && data.episodeNumber >= 0
+            && (!('episodeTitle' in data) || (data.episodeTitle is string && data.episodeTitle.size() <= 240))
+            && data.serverName is string
+            && data.serverName.size() >= 1
+            && data.serverName.size() <= 80
+            && data.audioMode in ['sub', 'dub', 'hindi']
+            && data.watchedSeconds is number
+            && data.watchedSeconds >= 0
+            && data.progressSeconds is number
+            && data.progressSeconds >= 0
+            && data.durationSeconds is number
+            && data.durationSeconds >= 0
+            && data.completed is bool
+            && data.watchedDate is string
+            && data.watchedDate.size() == 10
+            && data.watchedDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+            && data.startedAt is timestamp
+            && data.updatedAt is timestamp;
+        }
+
         allow get: if isAdmin() || (isValidId(userId) && isValidId(logId) && isVerifiedOwner(userId));
         allow list: if isAdmin() || (isValidId(userId) && isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid);
         allow create: if isValidId(userId)
           && isValidId(logId)
           && isVerifiedOwner(userId)
-          && isValidWatchLogItem(incoming(), userId, logId)
-          && incoming().startedAt == request.time
-          && incoming().updatedAt == request.time;
+          && isValidWatchLogItem(request.resource.data, userId, logId)
+          && request.resource.data.startedAt == request.time
+          && request.resource.data.updatedAt == request.time;
         allow update: if isValidId(userId)
           && isValidId(logId)
           && isVerifiedOwner(userId)
-          && isValidWatchLogItem(incoming(), userId, logId)
-          && incoming().ownerId == existing().ownerId
-          && incoming().id == existing().id
-          && incoming().animeId == existing().animeId
-          && incoming().startedAt == existing().startedAt
-          && incoming().updatedAt == request.time
-          && incoming().watchedSeconds >= existing().watchedSeconds
-          && incoming().diff(existing()).affectedKeys().hasOnly([
+          && isValidWatchLogItem(request.resource.data, userId, logId)
+          && request.resource.data.ownerId == resource.data.ownerId
+          && request.resource.data.id == resource.data.id
+          && request.resource.data.animeId == resource.data.animeId
+          && request.resource.data.startedAt == resource.data.startedAt
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.watchedSeconds >= resource.data.watchedSeconds
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             'animeTitle', 'coverImage', 'episodeId', 'episodeNumber', 'episodeTitle',
             'serverName', 'audioMode', 'watchedSeconds', 'progressSeconds',
             'durationSeconds', 'completed', 'watchedDate', 'updatedAt'
@@ -745,42 +679,88 @@ service cloud.firestore {
       }
 
       match /watchActivity/{monthKey} {
+        function isValidMonthKey(mKey) {
+          return mKey is string && mKey.size() == 7 && mKey.matches('^[0-9]{4}-[0-9]{2}$');
+        }
+
+        function isValidWatchActivityMonth(data, uId, mKey) {
+          return data.keys().hasAll(['ownerId', 'monthKey', 'days', 'updatedAt'])
+            && data.keys().hasOnly(['ownerId', 'monthKey', 'days', 'updatedAt'])
+            && data.ownerId is string
+            && data.ownerId == uId
+            && isValidId(data.ownerId)
+            && data.monthKey is string
+            && data.monthKey == mKey
+            && isValidMonthKey(data.monthKey)
+            && data.days is map
+            && data.days.size() <= 31
+            && data.updatedAt is timestamp;
+        }
+
         allow get: if isAdmin() || (isValidId(userId) && isValidMonthKey(monthKey) && isVerifiedOwner(userId));
         allow list: if isAdmin() || (isValidId(userId) && isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid);
         allow create: if isValidId(userId)
           && isValidMonthKey(monthKey)
           && isVerifiedOwner(userId)
-          && isValidWatchActivityMonth(incoming(), userId, monthKey)
-          && incoming().updatedAt == request.time;
+          && isValidWatchActivityMonth(request.resource.data, userId, monthKey)
+          && request.resource.data.updatedAt == request.time;
         allow update: if isValidId(userId)
           && isValidMonthKey(monthKey)
           && isVerifiedOwner(userId)
-          && isValidWatchActivityMonth(incoming(), userId, monthKey)
-          && (!('ownerId' in existing()) || incoming().ownerId == existing().ownerId)
-          && (!('monthKey' in existing()) || incoming().monthKey == existing().monthKey)
-          && incoming().updatedAt == request.time
-          && incoming().diff(existing()).affectedKeys().hasOnly(['ownerId', 'monthKey', 'days', 'updatedAt']);
+          && isValidWatchActivityMonth(request.resource.data, userId, monthKey)
+          && (!('ownerId' in resource.data) || request.resource.data.ownerId == resource.data.ownerId)
+          && (!('monthKey' in resource.data) || request.resource.data.monthKey == resource.data.monthKey)
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ownerId', 'monthKey', 'days', 'updatedAt']);
         allow delete: if isValidId(userId) && isValidMonthKey(monthKey) && isVerifiedOwner(userId);
       }
 
       match /notifications/{notificationId} {
+        function isValidUserNotification(data, uId, nId) {
+          return data.keys().hasAll(['id', 'ownerId', 'category', 'title', 'message', 'read', 'createdAt', 'updatedAt'])
+            && data.keys().hasOnly([
+              'id', 'ownerId', 'category', 'title', 'message', 'read',
+              'actionUrl', 'animeId', 'episodeNumber', 'createdAt', 'updatedAt'
+            ])
+            && data.id is string
+            && data.id == nId
+            && isValidId(data.id)
+            && data.ownerId is string
+            && data.ownerId == uId
+            && isValidId(data.ownerId)
+            && data.category is string
+            && data.category in ['new_episode', 'new_release', 'app_update', 'admin_announcement', 'maintenance', 'service_alert']
+            && data.title is string
+            && data.title.size() >= 1
+            && data.title.size() <= 160
+            && data.message is string
+            && data.message.size() >= 1
+            && data.message.size() <= 1200
+            && data.read is bool
+            && (!('actionUrl' in data) || (data.actionUrl is string && data.actionUrl.size() <= 500))
+            && (!('animeId' in data) || (data.animeId is number && data.animeId >= 0))
+            && (!('episodeNumber' in data) || (data.episodeNumber is number && data.episodeNumber >= 0))
+            && data.createdAt is timestamp
+            && data.updatedAt is timestamp;
+        }
+
         allow get: if isAdmin() || (isValidId(userId) && isValidId(notificationId) && isVerifiedOwner(userId));
         allow list: if isAdmin() || (isValidId(userId) && isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid);
         allow create: if isValidId(userId)
           && isValidId(notificationId)
           && (isVerifiedOwner(userId) || isAdmin())
-          && isValidUserNotification(incoming(), userId, notificationId)
-          && incoming().createdAt == request.time
-          && incoming().updatedAt == request.time;
+          && isValidUserNotification(request.resource.data, userId, notificationId)
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time;
         allow update: if isValidId(userId)
           && isValidId(notificationId)
           && (isVerifiedOwner(userId) || isAdmin())
-          && isValidUserNotification(incoming(), userId, notificationId)
-          && (!('id' in existing()) || incoming().id == existing().id)
-          && (!('ownerId' in existing()) || incoming().ownerId == existing().ownerId)
-          && (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt)
-          && incoming().updatedAt == request.time
-          && incoming().diff(existing()).affectedKeys().hasOnly(['read', 'title', 'message', 'actionUrl', 'updatedAt']);
+          && isValidUserNotification(request.resource.data, userId, notificationId)
+          && (!('id' in resource.data) || request.resource.data.id == resource.data.id)
+          && (!('ownerId' in resource.data) || request.resource.data.ownerId == resource.data.ownerId)
+          && (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt)
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read', 'title', 'message', 'actionUrl', 'updatedAt']);
         allow delete: if isValidId(userId) && isValidId(notificationId) && (isVerifiedOwner(userId) || isAdmin());
       }
 
@@ -790,8 +770,20 @@ service cloud.firestore {
         allow create, update: if isValidId(userId)
           && isValidId(notificationId)
           && isVerifiedOwner(userId)
-          && isValidUserNotificationState(incoming(), userId, notificationId)
-          && incoming().updatedAt == request.time;
+          && request.resource.data.keys().hasAll(['id', 'ownerId', 'notificationId', 'read', 'deleted', 'updatedAt'])
+          && request.resource.data.keys().hasOnly(['id', 'ownerId', 'notificationId', 'read', 'deleted', 'updatedAt'])
+          && request.resource.data.id is string
+          && request.resource.data.id == notificationId
+          && isValidId(request.resource.data.id)
+          && request.resource.data.ownerId is string
+          && request.resource.data.ownerId == userId
+          && isValidId(request.resource.data.ownerId)
+          && request.resource.data.notificationId is string
+          && request.resource.data.notificationId == notificationId
+          && request.resource.data.read is bool
+          && request.resource.data.deleted is bool
+          && request.resource.data.updatedAt is timestamp
+          && request.resource.data.updatedAt == request.time;
         allow delete: if isValidId(userId) && isValidId(notificationId) && isVerifiedOwner(userId);
       }
 
@@ -801,171 +793,76 @@ service cloud.firestore {
         allow create: if isValidId(userId)
           && isValidId(entryId)
           && isVerifiedOwner(userId)
-          && isValidXpHistoryEntry(incoming(), userId, entryId)
-          && incoming().createdAt == request.time;
+          && request.resource.data.keys().hasAll([
+              'id', 'ownerId', 'eventKey', 'actionType', 'xpDelta', 'reason', 'levelAfter', 'createdAt'
+            ])
+          && request.resource.data.keys().hasOnly([
+            'id', 'ownerId', 'eventKey', 'actionType', 'xpDelta', 'reason',
+            'animeTitle', 'episodeNumber', 'levelAfter', 'createdAt'
+          ])
+          && request.resource.data.id is string
+          && request.resource.data.id == entryId
+          && isValidId(request.resource.data.id)
+          && request.resource.data.ownerId is string
+          && request.resource.data.ownerId == userId
+          && isValidId(request.resource.data.ownerId)
+          && request.resource.data.eventKey is string
+          && request.resource.data.eventKey.size() >= 1
+          && request.resource.data.eventKey.size() <= 128
+          && request.resource.data.actionType in ['first_episode', 'episode_complete', 'daily_goal', 'daily_login', 'streak_milestone']
+          && request.resource.data.xpDelta is number
+          && request.resource.data.xpDelta >= 1
+          && request.resource.data.xpDelta <= 500
+          && request.resource.data.reason is string
+          && request.resource.data.reason.size() >= 1
+          && request.resource.data.reason.size() <= 200
+          && (!('animeTitle' in request.resource.data) || (request.resource.data.animeTitle is string && request.resource.data.animeTitle.size() <= 240))
+          && (!('episodeNumber' in request.resource.data) || (request.resource.data.episodeNumber is number && request.resource.data.episodeNumber >= 0))
+          && request.resource.data.levelAfter is number
+          && request.resource.data.levelAfter >= 1
+          && request.resource.data.createdAt is timestamp
+          && request.resource.data.createdAt == request.time;
         allow update: if false;
         allow delete: if isValidId(userId) && isValidId(entryId) && isVerifiedOwner(userId);
       }
     }
 
-    function isValidNotificationCategory(category) {
-      return category is string && category in [
-        'new_episode', 'new_release', 'app_update', 'admin_announcement', 'maintenance', 'service_alert'
-      ];
-    }
-
-    function isValidGlobalNotification(data, notifId) {
-      return data.keys().hasAll([
-          'id', 'category', 'title', 'message', 'targetType',
-          'targetUserIds', 'enabled', 'createdBy', 'createdAt', 'updatedAt'
-        ])
-        && data.keys().hasOnly([
-          'id', 'category', 'title', 'message', 'targetType', 'targetUserIds',
-          'actionUrl', 'animeId', 'enabled', 'startAt', 'expiresAt',
-          'createdBy', 'createdAt', 'updatedAt'
-        ])
-        && data.id is string
-        && data.id == notifId
-        && isValidId(data.id)
-        && isValidNotificationCategory(data.category)
-        && data.title is string
-        && data.title.size() >= 1
-        && data.title.size() <= 160
-        && data.message is string
-        && data.message.size() >= 1
-        && data.message.size() <= 1200
-        && data.targetType in ['all', 'selected']
-        && data.targetUserIds is list
-        && data.targetUserIds.size() <= 100
-        && (!('actionUrl' in data) || data.actionUrl == null || (data.actionUrl is string && data.actionUrl.size() <= 500))
-        && (!('animeId' in data) || data.animeId == null || (data.animeId is number && data.animeId >= 0))
-        && data.enabled is bool
-        && (!('startAt' in data) || data.startAt == null || (data.startAt is string && data.startAt.size() <= 40))
-        && (!('expiresAt' in data) || data.expiresAt == null || (data.expiresAt is string && data.expiresAt.size() <= 40))
-        && data.createdBy is string
-        && isValidId(data.createdBy)
-        && data.createdAt is timestamp
-        && data.updatedAt is timestamp;
-    }
-
-    function isValidNotificationSettings(data, settingId) {
-      return data.keys().hasAll(['id', 'enabledCategories', 'updatedBy', 'updatedAt'])
-        && data.keys().hasOnly(['id', 'enabledCategories', 'updatedBy', 'updatedAt'])
-        && data.id is string
-        && data.id == settingId
-        && data.id == 'global'
-        && data.enabledCategories is map
-        && data.enabledCategories.size() <= 10
-        && data.updatedBy is string
-        && isValidId(data.updatedBy)
-        && data.updatedAt is timestamp;
-    }
-
-    function isValidUserNotification(data, userId, notifId) {
-      return data.keys().hasAll(['id', 'ownerId', 'category', 'title', 'message', 'read', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly([
-          'id', 'ownerId', 'category', 'title', 'message', 'read',
-          'actionUrl', 'animeId', 'episodeNumber', 'createdAt', 'updatedAt'
-        ])
-        && data.id is string
-        && data.id == notifId
-        && isValidId(data.id)
-        && data.ownerId is string
-        && data.ownerId == userId
-        && isValidId(data.ownerId)
-        && isValidNotificationCategory(data.category)
-        && data.title is string
-        && data.title.size() >= 1
-        && data.title.size() <= 160
-        && data.message is string
-        && data.message.size() >= 1
-        && data.message.size() <= 1200
-        && data.read is bool
-        && (!('actionUrl' in data) || (data.actionUrl is string && data.actionUrl.size() <= 500))
-        && (!('animeId' in data) || (data.animeId is number && data.animeId >= 0))
-        && (!('episodeNumber' in data) || (data.episodeNumber is number && data.episodeNumber >= 0))
-        && data.createdAt is timestamp
-        && data.updatedAt is timestamp;
-    }
-
-    function isValidUserNotificationState(data, userId, notifId) {
-      return data.keys().hasAll(['id', 'ownerId', 'notificationId', 'read', 'deleted', 'updatedAt'])
-        && data.keys().hasOnly(['id', 'ownerId', 'notificationId', 'read', 'deleted', 'updatedAt'])
-        && data.id is string
-        && data.id == notifId
-        && isValidId(data.id)
-        && data.ownerId is string
-        && data.ownerId == userId
-        && isValidId(data.ownerId)
-        && data.notificationId is string
-        && data.notificationId == notifId
-        && data.read is bool
-        && data.deleted is bool
-        && data.updatedAt is timestamp;
-    }
-
-    function isValidXpHistoryEntry(data, userId, entryId) {
-      return data.keys().hasAll([
-          'id', 'ownerId', 'eventKey', 'actionType', 'xpDelta', 'reason', 'levelAfter', 'createdAt'
-        ])
-        && data.keys().hasOnly([
-          'id', 'ownerId', 'eventKey', 'actionType', 'xpDelta', 'reason',
-          'animeTitle', 'episodeNumber', 'levelAfter', 'createdAt'
-        ])
-        && data.id is string
-        && data.id == entryId
-        && isValidId(data.id)
-        && data.ownerId is string
-        && data.ownerId == userId
-        && isValidId(data.ownerId)
-        && data.eventKey is string
-        && data.eventKey.size() >= 1
-        && data.eventKey.size() <= 128
-        && data.actionType in ['first_episode', 'episode_complete', 'daily_goal', 'daily_login', 'streak_milestone']
-        && data.xpDelta is number
-        && data.xpDelta >= 1
-        && data.xpDelta <= 500
-        && data.reason is string
-        && data.reason.size() >= 1
-        && data.reason.size() <= 200
-        && (!('animeTitle' in data) || (data.animeTitle is string && data.animeTitle.size() <= 240))
-        && (!('episodeNumber' in data) || (data.episodeNumber is number && data.episodeNumber >= 0))
-        && data.levelAfter is number
-        && data.levelAfter >= 1
-        && data.createdAt is timestamp;
-    }
-
-    function isValidCalendarScheduleEntry(data, entryId) {
-      return data.keys().hasAll([
-          'id', 'title', 'episodeNumber', 'releaseAt', 'status', 'removed', 'updatedBy', 'createdAt', 'updatedAt'
-        ])
-        && data.keys().hasOnly([
-          'id', 'animeId', 'airingScheduleId', 'title', 'posterUrl', 'episodeNumber',
-          'releaseAt', 'status', 'removed', 'note', 'updatedBy', 'createdAt', 'updatedAt'
-        ])
-        && data.id is string
-        && data.id == entryId
-        && isValidId(data.id)
-        && (!('animeId' in data) || (data.animeId is number && data.animeId >= 0))
-        && (!('airingScheduleId' in data) || (data.airingScheduleId is number && data.airingScheduleId >= 0))
-        && data.title is string
-        && data.title.size() >= 1
-        && data.title.size() <= 240
-        && (!('posterUrl' in data) || (data.posterUrl is string && data.posterUrl.size() <= 500))
-        && data.episodeNumber is number
-        && data.episodeNumber >= 0
-        && data.releaseAt is number
-        && data.releaseAt >= 0
-        && data.status in ['upcoming', 'released', 'delayed']
-        && data.removed is bool
-        && (!('note' in data) || (data.note is string && data.note.size() <= 300))
-        && data.updatedBy is string
-        && isValidId(data.updatedBy)
-        && data.createdAt is timestamp
-        && data.updatedAt is timestamp;
-    }
-
     match /notifications/{notificationId} {
+      function isValidGlobalNotification(data, notifId) {
+        return data.keys().hasAll([
+            'id', 'category', 'title', 'message', 'targetType',
+            'targetUserIds', 'enabled', 'createdBy', 'createdAt', 'updatedAt'
+          ])
+          && data.keys().hasOnly([
+            'id', 'category', 'title', 'message', 'targetType', 'targetUserIds',
+            'actionUrl', 'animeId', 'enabled', 'startAt', 'expiresAt',
+            'createdBy', 'createdAt', 'updatedAt'
+          ])
+          && data.id is string
+          && data.id == notifId
+          && isValidId(data.id)
+          && data.category is string
+          && data.category in ['new_episode', 'new_release', 'app_update', 'admin_announcement', 'maintenance', 'service_alert']
+          && data.title is string
+          && data.title.size() >= 1
+          && data.title.size() <= 160
+          && data.message is string
+          && data.message.size() >= 1
+          && data.message.size() <= 1200
+          && data.targetType in ['all', 'selected']
+          && data.targetUserIds is list
+          && data.targetUserIds.size() <= 100
+          && (!('actionUrl' in data) || data.actionUrl == null || (data.actionUrl is string && data.actionUrl.size() <= 500))
+          && (!('animeId' in data) || data.animeId == null || (data.animeId is number && data.animeId >= 0))
+          && data.enabled is bool
+          && (!('startAt' in data) || data.startAt == null || (data.startAt is string && data.startAt.size() <= 40))
+          && (!('expiresAt' in data) || data.expiresAt == null || (data.expiresAt is string && data.expiresAt.size() <= 40))
+          && data.createdBy is string
+          && isValidId(data.createdBy)
+          && data.createdAt is timestamp
+          && data.updatedAt is timestamp;
+      }
+
       allow get: if isValidId(notificationId) && (
         isAdmin()
         || (isVerifiedEmail() && resource.data.enabled == true && (resource.data.targetType == 'all' || request.auth.uid in resource.data.targetUserIds))
@@ -975,18 +872,18 @@ service cloud.firestore {
       );
       allow create: if isValidId(notificationId)
         && isAdmin()
-        && isValidGlobalNotification(incoming(), notificationId)
-        && incoming().createdBy == request.auth.uid
-        && incoming().createdAt == request.time
-        && incoming().updatedAt == request.time;
+        && isValidGlobalNotification(request.resource.data, notificationId)
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
       allow update: if isValidId(notificationId)
         && isAdmin()
-        && isValidGlobalNotification(incoming(), notificationId)
-        && (!('id' in existing()) || incoming().id == existing().id)
-        && (!('createdBy' in existing()) || incoming().createdBy == existing().createdBy)
-        && (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt)
-        && incoming().updatedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly([
+        && isValidGlobalNotification(request.resource.data, notificationId)
+        && (!('id' in resource.data) || request.resource.data.id == resource.data.id)
+        && (!('createdBy' in resource.data) || request.resource.data.createdBy == resource.data.createdBy)
+        && (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt)
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'category', 'title', 'message', 'targetType', 'targetUserIds',
           'actionUrl', 'animeId', 'enabled', 'startAt', 'expiresAt', 'updatedAt'
         ]);
@@ -999,77 +896,67 @@ service cloud.firestore {
       allow create, update: if isValidId(settingId)
         && settingId == 'global'
         && isAdmin()
-        && isValidNotificationSettings(incoming(), settingId)
-        && incoming().updatedAt == request.time;
+        && request.resource.data.keys().hasAll(['id', 'enabledCategories', 'updatedBy', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['id', 'enabledCategories', 'updatedBy', 'updatedAt'])
+        && request.resource.data.id is string
+        && request.resource.data.id == settingId
+        && request.resource.data.id == 'global'
+        && request.resource.data.enabledCategories is map
+        && request.resource.data.enabledCategories.size() <= 10
+        && request.resource.data.updatedBy is string
+        && isValidId(request.resource.data.updatedBy)
+        && request.resource.data.updatedAt is timestamp
+        && request.resource.data.updatedAt == request.time;
       allow delete: if false;
     }
 
-    function isValidCommunityPost(data, postId) {
-      return data.keys().hasAll(['authorUid', 'authorName', 'authorAvatar', 'content', 'likesCount', 'likedBy', 'commentsCount', 'reported', 'reportsCount', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly(['id', 'authorUid', 'authorName', 'authorAvatar', 'authorFrame', 'content', 'imageUrl', 'likesCount', 'likedBy', 'commentsCount', 'reported', 'reportsCount', 'createdAt', 'updatedAt'])
-        && (!('id' in data) || data.id == postId)
-        && data.authorUid is string
-        && isValidId(data.authorUid)
-        && data.authorName is string
-        && data.authorName.size() >= 1
-        && data.authorName.size() <= 80
-        && data.authorAvatar is string
-        && data.authorAvatar.size() <= 500
-        && (!('authorFrame' in data) || (data.authorFrame is string && data.authorFrame.size() <= 40))
-        && data.content is string
-        && data.content.size() >= 1
-        && data.content.size() <= 2000
-        && (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 500))
-        && data.likesCount is number
-        && data.likesCount >= 0
-        && data.likedBy is list
-        && data.likedBy.size() <= 5000
-        && data.commentsCount is number
-        && data.commentsCount >= 0
-        && data.reported is bool
-        && data.reportsCount is number
-        && data.reportsCount >= 0
-        && data.createdAt is timestamp
-        && data.updatedAt is timestamp;
-    }
-
-    function isValidCommunityComment(data, commentId) {
-      return data.keys().hasAll(['postId', 'authorUid', 'authorName', 'authorAvatar', 'content', 'createdAt'])
-        && data.keys().hasOnly(['id', 'postId', 'authorUid', 'authorName', 'authorAvatar', 'authorFrame', 'content', 'createdAt'])
-        && (!('id' in data) || data.id == commentId)
-        && data.postId is string
-        && isValidId(data.postId)
-        && data.authorUid is string
-        && isValidId(data.authorUid)
-        && data.authorName is string
-        && data.authorName.size() >= 1
-        && data.authorName.size() <= 80
-        && data.authorAvatar is string
-        && data.authorAvatar.size() <= 500
-        && (!('authorFrame' in data) || (data.authorFrame is string && data.authorFrame.size() <= 40))
-        && data.content is string
-        && data.content.size() >= 1
-        && data.content.size() <= 1000
-        && data.createdAt is timestamp;
-    }
-
     match /calendar_entries/{entryId} {
+      function isValidCalendarScheduleEntry(data, eId) {
+        return data.keys().hasAll([
+            'id', 'title', 'episodeNumber', 'releaseAt', 'status', 'removed', 'updatedBy', 'createdAt', 'updatedAt'
+          ])
+          && data.keys().hasOnly([
+            'id', 'animeId', 'airingScheduleId', 'title', 'posterUrl', 'episodeNumber',
+            'releaseAt', 'status', 'removed', 'note', 'updatedBy', 'createdAt', 'updatedAt'
+          ])
+          && data.id is string
+          && data.id == eId
+          && isValidId(data.id)
+          && (!('animeId' in data) || (data.animeId is number && data.animeId >= 0))
+          && (!('airingScheduleId' in data) || (data.airingScheduleId is number && data.airingScheduleId >= 0))
+          && data.title is string
+          && data.title.size() >= 1
+          && data.title.size() <= 240
+          && (!('posterUrl' in data) || (data.posterUrl is string && data.posterUrl.size() <= 500))
+          && data.episodeNumber is number
+          && data.episodeNumber >= 0
+          && data.releaseAt is number
+          && data.releaseAt >= 0
+          && data.status in ['upcoming', 'released', 'delayed']
+          && data.removed is bool
+          && (!('note' in data) || (data.note is string && data.note.size() <= 300))
+          && data.updatedBy is string
+          && isValidId(data.updatedBy)
+          && data.createdAt is timestamp
+          && data.updatedAt is timestamp;
+      }
+
       allow get: if isSignedIn();
       allow list: if isSignedIn();
       allow create: if isValidId(entryId)
         && isAdmin()
-        && isValidCalendarScheduleEntry(incoming(), entryId)
-        && incoming().updatedBy == request.auth.uid
-        && incoming().createdAt == request.time
-        && incoming().updatedAt == request.time;
+        && isValidCalendarScheduleEntry(request.resource.data, entryId)
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
       allow update: if isValidId(entryId)
         && isAdmin()
-        && isValidCalendarScheduleEntry(incoming(), entryId)
-        && (!('id' in existing()) || incoming().id == existing().id)
-        && (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt)
-        && incoming().updatedBy == request.auth.uid
-        && incoming().updatedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly([
+        && isValidCalendarScheduleEntry(request.resource.data, entryId)
+        && (!('id' in resource.data) || request.resource.data.id == resource.data.id)
+        && (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt)
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'animeId', 'airingScheduleId', 'title', 'posterUrl', 'episodeNumber',
           'releaseAt', 'status', 'removed', 'note', 'updatedBy', 'updatedAt'
         ]);
@@ -1077,33 +964,62 @@ service cloud.firestore {
     }
 
     match /community_posts/{postId} {
+      function isValidCommunityPost(data, pId) {
+        return data.keys().hasAll(['authorUid', 'authorName', 'authorAvatar', 'content', 'likesCount', 'likedBy', 'commentsCount', 'reported', 'reportsCount', 'createdAt', 'updatedAt'])
+          && data.keys().hasOnly(['id', 'authorUid', 'authorName', 'authorAvatar', 'authorFrame', 'content', 'imageUrl', 'likesCount', 'likedBy', 'commentsCount', 'reported', 'reportsCount', 'createdAt', 'updatedAt'])
+          && (!('id' in data) || data.id == pId)
+          && data.authorUid is string
+          && isValidId(data.authorUid)
+          && data.authorName is string
+          && data.authorName.size() >= 1
+          && data.authorName.size() <= 80
+          && data.authorAvatar is string
+          && data.authorAvatar.size() <= 500
+          && (!('authorFrame' in data) || (data.authorFrame is string && data.authorFrame.size() <= 40))
+          && data.content is string
+          && data.content.size() >= 1
+          && data.content.size() <= 2000
+          && (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 500))
+          && data.likesCount is number
+          && data.likesCount >= 0
+          && data.likedBy is list
+          && data.likedBy.size() <= 5000
+          && data.commentsCount is number
+          && data.commentsCount >= 0
+          && data.reported is bool
+          && data.reportsCount is number
+          && data.reportsCount >= 0
+          && data.createdAt is timestamp
+          && data.updatedAt is timestamp;
+      }
+
       allow get: if isValidId(postId) && isSignedIn();
       allow list: if isSignedIn();
       allow create: if isValidId(postId)
         && isSignedIn()
-        && isValidCommunityPost(incoming(), postId)
-        && incoming().authorUid == request.auth.uid
-        && incoming().createdAt == request.time
-        && incoming().updatedAt == request.time
-        && incoming().likesCount == 0
-        && incoming().commentsCount == 0
-        && incoming().reported == false
-        && incoming().reportsCount == 0;
+        && isValidCommunityPost(request.resource.data, postId)
+        && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.likesCount == 0
+        && request.resource.data.commentsCount == 0
+        && request.resource.data.reported == false
+        && request.resource.data.reportsCount == 0;
       allow update: if isValidId(postId)
         && isSignedIn()
-        && isValidCommunityPost(incoming(), postId)
-        && incoming().authorUid == existing().authorUid
-        && incoming().createdAt == existing().createdAt
-        && incoming().updatedAt == request.time
+        && isValidCommunityPost(request.resource.data, postId)
+        && request.resource.data.authorUid == resource.data.authorUid
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
         && (
-          (incoming().authorUid == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['content', 'imageUrl', 'authorName', 'authorAvatar', 'authorFrame', 'updatedAt']))
-          || incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'likedBy', 'updatedAt'])
-          || incoming().diff(existing()).affectedKeys().hasOnly(['reported', 'reportsCount', 'updatedAt'])
-          || incoming().diff(existing()).affectedKeys().hasOnly(['commentsCount', 'updatedAt'])
+          (request.resource.data.authorUid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['content', 'imageUrl', 'authorName', 'authorAvatar', 'authorFrame', 'updatedAt']))
+          || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likesCount', 'likedBy', 'updatedAt'])
+          || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reported', 'reportsCount', 'updatedAt'])
+          || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['commentsCount', 'updatedAt'])
           || isAdmin()
         );
       allow delete: if isValidId(postId) && (
-        (isSignedIn() && existing().authorUid == request.auth.uid)
+        (isSignedIn() && resource.data.authorUid == request.auth.uid)
         || isAdmin()
       );
 
@@ -1113,117 +1029,108 @@ service cloud.firestore {
         allow create: if isValidId(postId)
           && isValidId(commentId)
           && isSignedIn()
-          && isValidCommunityComment(incoming(), commentId)
-          && incoming().authorUid == request.auth.uid
-          && incoming().postId == postId
-          && incoming().createdAt == request.time;
+          && request.resource.data.keys().hasAll(['postId', 'authorUid', 'authorName', 'authorAvatar', 'content', 'createdAt'])
+          && request.resource.data.keys().hasOnly(['id', 'postId', 'authorUid', 'authorName', 'authorAvatar', 'authorFrame', 'content', 'createdAt'])
+          && (!('id' in request.resource.data) || request.resource.data.id == commentId)
+          && request.resource.data.postId is string
+          && isValidId(request.resource.data.postId)
+          && request.resource.data.authorUid is string
+          && isValidId(request.resource.data.authorUid)
+          && request.resource.data.authorName is string
+          && request.resource.data.authorName.size() >= 1
+          && request.resource.data.authorName.size() <= 80
+          && request.resource.data.authorAvatar is string
+          && request.resource.data.authorAvatar.size() <= 500
+          && (!('authorFrame' in request.resource.data) || (request.resource.data.authorFrame is string && request.resource.data.authorFrame.size() <= 40))
+          && request.resource.data.content is string
+          && request.resource.data.content.size() >= 1
+          && request.resource.data.content.size() <= 1000
+          && request.resource.data.createdAt is timestamp
+          && request.resource.data.authorUid == request.auth.uid
+          && request.resource.data.postId == postId
+          && request.resource.data.createdAt == request.time;
         allow update: if false;
         allow delete: if isValidId(postId) && isValidId(commentId) && (
-          (isSignedIn() && existing().authorUid == request.auth.uid)
+          (isSignedIn() && resource.data.authorUid == request.auth.uid)
           || isAdmin()
         );
       }
     }
 
-    function isValidAnimeCharacter(data, charId) {
-      return data.keys().hasAll([
-          'id', 'source', 'name', 'animeTitle', 'portraitUrl', 'role',
-          'visible', 'featured', 'createdBy', 'updatedBy', 'createdAt', 'updatedAt'
-        ])
-        && data.keys().hasOnly([
-          'id', 'source', 'anilistId', 'name', 'nativeName', 'alternativeNames',
-          'animeId', 'animeTitle', 'animeCoverImage', 'animeBannerImage',
-          'portraitUrl', 'bannerUrl', 'description', 'gender', 'birthday',
-          'age', 'height', 'personality', 'role', 'abilities',
-          'voiceActorName', 'voiceActorLanguage', 'voiceActorImage',
-          'popularityScore', 'visible', 'featured',
-          'createdBy', 'updatedBy', 'createdAt', 'updatedAt'
-        ])
-        && data.id is string
-        && data.id == charId
-        && isValidId(data.id)
-        && data.source in ['anilist', 'firebase']
-        && (!('anilistId' in data) || (data.anilistId is number && data.anilistId >= 0))
-        && data.name is string
-        && data.name.size() >= 1
-        && data.name.size() <= 140
-        && (!('nativeName' in data) || (data.nativeName is string && data.nativeName.size() <= 140))
-        && (!('alternativeNames' in data) || (data.alternativeNames is list && data.alternativeNames.size() <= 15))
-        && (!('animeId' in data) || (data.animeId is number && data.animeId >= 0))
-        && data.animeTitle is string
-        && data.animeTitle.size() >= 1
-        && data.animeTitle.size() <= 240
-        && (!('animeCoverImage' in data) || (data.animeCoverImage is string && data.animeCoverImage.size() <= 500))
-        && (!('animeBannerImage' in data) || (data.animeBannerImage is string && data.animeBannerImage.size() <= 500))
-        && data.portraitUrl is string
-        && data.portraitUrl.size() >= 1
-        && data.portraitUrl.size() <= 500
-        && (!('bannerUrl' in data) || (data.bannerUrl is string && data.bannerUrl.size() <= 500))
-        && (!('description' in data) || (data.description is string && data.description.size() <= 5000))
-        && (!('gender' in data) || (data.gender is string && data.gender.size() <= 60))
-        && (!('birthday' in data) || (data.birthday is string && data.birthday.size() <= 80))
-        && (!('age' in data) || (data.age is string && data.age.size() <= 60))
-        && (!('height' in data) || (data.height is string && data.height.size() <= 60))
-        && (!('personality' in data) || (data.personality is string && data.personality.size() <= 800))
-        && data.role in ['Main', 'Supporting', 'Villain', 'Background']
-        && (!('abilities' in data) || (data.abilities is list && data.abilities.size() <= 20))
-        && (!('voiceActorName' in data) || (data.voiceActorName is string && data.voiceActorName.size() <= 140))
-        && (!('voiceActorLanguage' in data) || (data.voiceActorLanguage is string && data.voiceActorLanguage.size() <= 60))
-        && (!('voiceActorImage' in data) || (data.voiceActorImage is string && data.voiceActorImage.size() <= 500))
-        && (!('popularityScore' in data) || (data.popularityScore is number && data.popularityScore >= 0))
-        && data.visible is bool
-        && data.featured is bool
-        && data.createdBy is string
-        && isValidId(data.createdBy)
-        && data.updatedBy is string
-        && isValidId(data.updatedBy)
-        && data.createdAt is timestamp
-        && data.updatedAt is timestamp;
-    }
-
-    function isValidDynamicLoadingSettings(data, settingId) {
-      return data.keys().hasAll([
-          'id', 'globalEnabled', 'defaultStyle', 'durationMs', 'enabledStyles', 'updatedBy', 'updatedAt'
-        ])
-        && data.keys().hasOnly([
-          'id', 'globalEnabled', 'defaultStyle', 'durationMs', 'enabledStyles', 'updatedBy', 'updatedAt'
-        ])
-        && data.id is string
-        && data.id == settingId
-        && data.id == 'dynamic_loading'
-        && data.globalEnabled is bool
-        && data.defaultStyle in [
-          'purple-galaxy', 'anime-aura', 'neon-particles', 'sakura-petals', 'cinematic-glow', 'minimal-dark'
-        ]
-        && data.durationMs is number
-        && data.durationMs >= 300
-        && data.durationMs <= 5000
-        && data.enabledStyles is list
-        && data.enabledStyles.size() >= 1
-        && data.enabledStyles.size() <= 6
-        && data.updatedBy is string
-        && isValidId(data.updatedBy)
-        && data.updatedAt is timestamp;
-    }
-
     match /characters/{characterId} {
+      function isValidAnimeCharacter(data, charId) {
+        return data.keys().hasAll([
+            'id', 'source', 'name', 'animeTitle', 'portraitUrl', 'role',
+            'visible', 'featured', 'createdBy', 'updatedBy', 'createdAt', 'updatedAt'
+          ])
+          && data.keys().hasOnly([
+            'id', 'source', 'anilistId', 'name', 'nativeName', 'alternativeNames',
+            'animeId', 'animeTitle', 'animeCoverImage', 'animeBannerImage',
+            'portraitUrl', 'bannerUrl', 'description', 'gender', 'birthday',
+            'age', 'height', 'personality', 'role', 'abilities',
+            'voiceActorName', 'voiceActorLanguage', 'voiceActorImage',
+            'popularityScore', 'visible', 'featured',
+            'createdBy', 'updatedBy', 'createdAt', 'updatedAt'
+          ])
+          && data.id is string
+          && data.id == charId
+          && isValidId(data.id)
+          && data.source in ['anilist', 'firebase']
+          && (!('anilistId' in data) || (data.anilistId is number && data.anilistId >= 0))
+          && data.name is string
+          && data.name.size() >= 1
+          && data.name.size() <= 140
+          && (!('nativeName' in data) || (data.nativeName is string && data.nativeName.size() <= 140))
+          && (!('alternativeNames' in data) || (data.alternativeNames is list && data.alternativeNames.size() <= 15))
+          && (!('animeId' in data) || (data.animeId is number && data.animeId >= 0))
+          && data.animeTitle is string
+          && data.animeTitle.size() >= 1
+          && data.animeTitle.size() <= 240
+          && (!('animeCoverImage' in data) || (data.animeCoverImage is string && data.animeCoverImage.size() <= 500))
+          && (!('animeBannerImage' in data) || (data.animeBannerImage is string && data.animeBannerImage.size() <= 500))
+          && data.portraitUrl is string
+          && data.portraitUrl.size() >= 1
+          && data.portraitUrl.size() <= 500
+          && (!('bannerUrl' in data) || (data.bannerUrl is string && data.bannerUrl.size() <= 500))
+          && (!('description' in data) || (data.description is string && data.description.size() <= 5000))
+          && (!('gender' in data) || (data.gender is string && data.gender.size() <= 60))
+          && (!('birthday' in data) || (data.birthday is string && data.birthday.size() <= 80))
+          && (!('age' in data) || (data.age is string && data.age.size() <= 60))
+          && (!('height' in data) || (data.height is string && data.height.size() <= 60))
+          && (!('personality' in data) || (data.personality is string && data.personality.size() <= 800))
+          && data.role in ['Main', 'Supporting', 'Villain', 'Background']
+          && (!('abilities' in data) || (data.abilities is list && data.abilities.size() <= 20))
+          && (!('voiceActorName' in data) || (data.voiceActorName is string && data.voiceActorName.size() <= 140))
+          && (!('voiceActorLanguage' in data) || (data.voiceActorLanguage is string && data.voiceActorLanguage.size() <= 60))
+          && (!('voiceActorImage' in data) || (data.voiceActorImage is string && data.voiceActorImage.size() <= 500))
+          && (!('popularityScore' in data) || (data.popularityScore is number && data.popularityScore >= 0))
+          && data.visible is bool
+          && data.featured is bool
+          && data.createdBy is string
+          && isValidId(data.createdBy)
+          && data.updatedBy is string
+          && isValidId(data.updatedBy)
+          && data.createdAt is timestamp
+          && data.updatedAt is timestamp;
+      }
+
       allow get: if isValidId(characterId) && (isAdmin() || (isSignedIn() && resource.data.visible == true));
       allow list: if isAdmin() || (isSignedIn() && resource.data.visible == true);
       allow create: if isValidId(characterId)
         && isAdmin()
-        && isValidAnimeCharacter(incoming(), characterId)
-        && incoming().createdBy == request.auth.uid
-        && incoming().updatedBy == request.auth.uid
-        && incoming().createdAt == request.time
-        && incoming().updatedAt == request.time;
+        && isValidAnimeCharacter(request.resource.data, characterId)
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
       allow update: if isValidId(characterId)
         && isAdmin()
-        && isValidAnimeCharacter(incoming(), characterId)
-        && (!('id' in existing()) || incoming().id == existing().id)
-        && (!('createdBy' in existing()) || incoming().createdBy == existing().createdBy)
-        && (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt)
-        && incoming().updatedBy == request.auth.uid
-        && incoming().updatedAt == request.time;
+        && isValidAnimeCharacter(request.resource.data, characterId)
+        && (!('id' in resource.data) || request.resource.data.id == resource.data.id)
+        && (!('createdBy' in resource.data) || request.resource.data.createdBy == resource.data.createdBy)
+        && (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt)
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
       allow delete: if isValidId(characterId) && isAdmin();
     }
 
@@ -1233,9 +1140,30 @@ service cloud.firestore {
       allow create, update: if isValidId(settingId)
         && settingId == 'dynamic_loading'
         && isAdmin()
-        && isValidDynamicLoadingSettings(incoming(), settingId)
-        && incoming().updatedBy == request.auth.uid
-        && incoming().updatedAt == request.time;
+        && request.resource.data.keys().hasAll([
+            'id', 'globalEnabled', 'defaultStyle', 'durationMs', 'enabledStyles', 'updatedBy', 'updatedAt'
+          ])
+        && request.resource.data.keys().hasOnly([
+          'id', 'globalEnabled', 'defaultStyle', 'durationMs', 'enabledStyles', 'updatedBy', 'updatedAt'
+        ])
+        && request.resource.data.id is string
+        && request.resource.data.id == settingId
+        && request.resource.data.id == 'dynamic_loading'
+        && request.resource.data.globalEnabled is bool
+        && request.resource.data.defaultStyle in [
+          'purple-galaxy', 'anime-aura', 'neon-particles', 'sakura-petals', 'cinematic-glow', 'minimal-dark'
+        ]
+        && request.resource.data.durationMs is number
+        && request.resource.data.durationMs >= 300
+        && request.resource.data.durationMs <= 5000
+        && request.resource.data.enabledStyles is list
+        && request.resource.data.enabledStyles.size() >= 1
+        && request.resource.data.enabledStyles.size() <= 6
+        && request.resource.data.updatedBy is string
+        && isValidId(request.resource.data.updatedBy)
+        && request.resource.data.updatedAt is timestamp
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
       allow delete: if false;
     }
   }

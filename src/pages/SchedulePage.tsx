@@ -61,18 +61,18 @@ function getStatusBadge(status: CalendarEpisodeStatus): { label: string; cls: st
     case 'released':
       return {
         label: 'Released',
-        cls: 'border-emerald-400/35 bg-emerald-500/15 text-emerald-300',
+        cls: 'border-emerald-500/35 bg-emerald-500/15 text-emerald-700 dark:border-emerald-400/35 dark:text-emerald-300',
       };
     case 'delayed':
       return {
         label: 'Delayed',
-        cls: 'border-rose-400/35 bg-rose-500/15 text-rose-300',
+        cls: 'border-rose-500/35 bg-rose-500/15 text-rose-700 dark:border-rose-400/35 dark:text-rose-300',
       };
     case 'upcoming':
     default:
       return {
         label: 'Upcoming',
-        cls: 'border-violet-400/35 bg-violet-500/15 text-violet-200',
+        cls: 'border-violet-500/35 bg-violet-500/15 text-violet-700 dark:border-violet-400/35 dark:text-violet-200',
       };
   }
 }
@@ -446,14 +446,14 @@ export const SchedulePage: React.FC = () => {
       <div className="kuro-liquid-sheet rounded-[28px] p-5 sm:p-6 space-y-5">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
-            <div className="kuro-liquid-pill inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-semibold text-violet-200">
-              <Globe className="h-3.5 w-3.5 text-violet-300" />
+            <div className="kuro-liquid-pill inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-semibold text-violet-700 dark:text-violet-200">
+              <Globe className="h-3.5 w-3.5 text-violet-600 dark:text-violet-300" />
               <span>Local Timezone: {timezoneName}</span>
             </div>
-            <h1 className="font-display text-balance mt-2.5 text-2xl sm:text-3xl font-black tracking-tight text-white">
+            <h1 className="font-display text-balance mt-2.5 text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white">
               Anime Release Calendar
             </h1>
-            <p className="mt-1 text-xs sm:text-sm text-slate-400">
+            <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
               Weekly &amp; monthly simulcast schedule with watchlist episode alerts and release status
             </p>
           </div>
@@ -495,20 +495,20 @@ export const SchedulePage: React.FC = () => {
         </div>
 
         {/* Period Nav + Search + Status Filter */}
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between border-t border-white/[0.08] pt-4">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between border-t border-slate-200 dark:border-white/[0.08] pt-4">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => stepPeriod(-1)}
               aria-label="Previous period"
-              className="kuro-btn-glass flex h-11 w-11 items-center justify-center rounded-full text-slate-200"
+              className="kuro-btn-glass flex h-11 w-11 items-center justify-center rounded-full text-slate-700 dark:text-slate-200"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
             <button
               type="button"
               onClick={jumpToToday}
-              className="kuro-btn-glass min-h-[44px] rounded-full px-4 text-xs font-semibold text-violet-200"
+              className="kuro-btn-glass min-h-[44px] rounded-full px-4 text-xs font-semibold text-violet-700 dark:text-violet-200"
             >
               Today
             </button>
@@ -516,11 +516,11 @@ export const SchedulePage: React.FC = () => {
               type="button"
               onClick={() => stepPeriod(1)}
               aria-label="Next period"
-              className="kuro-btn-glass flex h-11 w-11 items-center justify-center rounded-full text-slate-200"
+              className="kuro-btn-glass flex h-11 w-11 items-center justify-center rounded-full text-slate-700 dark:text-slate-200"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
-            <span className="font-display ml-2 text-sm font-bold text-white tabular-nums">
+            <span className="font-display ml-2 text-sm font-bold text-slate-900 dark:text-white tabular-nums">
               {viewMode === 'monthly'
                 ? monthGrid.monthLabel
                 : `${weekDays[0]?.sub || ''} – ${weekDays[6]?.sub || ''}`}
@@ -535,7 +535,7 @@ export const SchedulePage: React.FC = () => {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search anime in calendar..."
-                className="kuro-liquid-input h-11 w-full rounded-full pl-10 pr-3.5 text-xs sm:text-sm text-white"
+                className="kuro-liquid-input h-11 w-full rounded-full pl-10 pr-3.5 text-xs sm:text-sm"
               />
             </div>
 
@@ -546,7 +546,7 @@ export const SchedulePage: React.FC = () => {
                   type="button"
                   onClick={() => setStatusFilter(st)}
                   className={`min-h-[44px] rounded-full px-4 text-xs font-semibold capitalize transition-colors ${
-                    statusFilter === st ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-300'
+                    statusFilter === st ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-700 dark:text-slate-300'
                   }`}
                 >
                   {st}
@@ -558,16 +558,16 @@ export const SchedulePage: React.FC = () => {
       </div>
 
       {adminNotice && (
-        <div className="flex items-center gap-2 rounded-2xl border border-emerald-500/35 bg-emerald-950/35 px-4 py-3 text-xs font-medium text-emerald-200">
-          <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+        <div className="flex items-center gap-2 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-xs font-medium text-emerald-800 dark:bg-emerald-950/35 dark:text-emerald-200">
+          <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
           <span>{adminNotice}</span>
         </div>
       )}
 
       {error ? (
         <div className="kuro-liquid-glass rounded-3xl border-rose-500/30 bg-rose-500/10 p-6 sm:p-8 text-center">
-          <h2 className="text-base sm:text-lg font-bold text-white">Failed to load schedule</h2>
-          <p className="mt-2 text-xs sm:text-sm text-rose-200 break-words">{error}</p>
+          <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Failed to load schedule</h2>
+          <p className="mt-2 text-xs sm:text-sm text-rose-700 dark:text-rose-200 break-words">{error}</p>
           <button
             type="button"
             onClick={() => setReloadNonce((n) => n + 1)}
@@ -609,19 +609,19 @@ export const SchedulePage: React.FC = () => {
                     aria-selected={active}
                     onClick={() => setSelectedDayKey(day.key)}
                     className={`flex min-w-[116px] flex-1 shrink-0 flex-col items-center rounded-2xl px-4 py-3 transition-all ${
-                      active ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-300'
+                      active ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-700 dark:text-slate-300'
                     }`}
                   >
                     <span className="text-xs font-bold flex items-center gap-1.5">
                       {day.short}
                       {isToday && (
-                        <span className="rounded-full bg-violet-400/25 px-2 py-0.5 text-[10px] font-semibold text-violet-200">
+                        <span className="rounded-full bg-violet-500/15 dark:bg-violet-400/25 px-2 py-0.5 text-[10px] font-semibold text-violet-700 dark:text-violet-200">
                           Today
                         </span>
                       )}
                     </span>
                     <span className="mt-0.5 text-xs opacity-80 tabular-nums">{day.sub}</span>
-                    <span className="mt-1.5 rounded-full bg-white/[0.08] px-2.5 py-0.5 text-[10px] font-semibold tabular-nums">
+                    <span className="mt-1.5 rounded-full bg-slate-200/80 dark:bg-white/[0.08] px-2.5 py-0.5 text-[10px] font-semibold tabular-nums">
                       {day.items.length} eps
                     </span>
                   </button>
@@ -632,7 +632,7 @@ export const SchedulePage: React.FC = () => {
             /* Monthly Calendar Grid */
             <div className="kuro-liquid-glass rounded-[28px] p-3 sm:p-5 overflow-x-auto">
               <div className="min-w-[640px]">
-                <div className="grid grid-cols-7 gap-2 pb-2 text-center text-xs font-semibold text-slate-400">
+                <div className="grid grid-cols-7 gap-2 pb-2 text-center text-xs font-semibold text-slate-600 dark:text-slate-400">
                   {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
                     <div key={d}>{d}</div>
                   ))}
@@ -643,7 +643,7 @@ export const SchedulePage: React.FC = () => {
                       return (
                         <div
                           key={cell.key}
-                          className="min-h-[86px] rounded-2xl border border-white/[0.03] bg-white/[0.01]"
+                          className="min-h-[86px] rounded-2xl border border-slate-200/60 bg-slate-100/50 dark:border-white/[0.03] dark:bg-white/[0.01]"
                         />
                       );
                     }
@@ -659,22 +659,22 @@ export const SchedulePage: React.FC = () => {
                         onClick={() => setSelectedDayKey(cell.key)}
                         className={`flex min-h-[88px] flex-col justify-between rounded-2xl border p-2.5 text-left transition-all ${
                           selected
-                            ? 'border-violet-400/70 bg-violet-600/25 shadow-[0_0_24px_-4px_rgba(139,92,246,0.45)]'
+                            ? 'border-violet-500/70 bg-violet-500/15 dark:border-violet-400/70 dark:bg-violet-600/25 shadow-[0_0_24px_-4px_rgba(139,92,246,0.3)]'
                             : isToday
-                              ? 'border-cyan-400/45 bg-cyan-500/10'
+                              ? 'border-cyan-500/50 bg-cyan-500/10'
                               : 'kuro-card-glass-rim'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-1">
                           <span
                             className={`text-xs font-bold tabular-nums ${
-                              isToday ? 'text-cyan-300' : 'text-white'
+                              isToday ? 'text-cyan-700 dark:text-cyan-300' : 'text-slate-900 dark:text-white'
                             }`}
                           >
                             {cell.dayNum}
                           </span>
                           {hasWatchlist && (
-                            <BookmarkCheck className="h-3.5 w-3.5 text-amber-300" />
+                            <BookmarkCheck className="h-3.5 w-3.5 text-amber-600 dark:text-amber-300" />
                           )}
                         </div>
 
@@ -682,13 +682,13 @@ export const SchedulePage: React.FC = () => {
                           {cell.events.slice(0, 2).map((ev) => (
                             <p
                               key={ev.key}
-                              className="truncate rounded-lg bg-white/[0.07] px-1.5 py-0.5 text-[10px] font-medium text-slate-200"
+                              className="truncate rounded-lg bg-slate-200/80 dark:bg-white/[0.07] px-1.5 py-0.5 text-[10px] font-medium text-slate-800 dark:text-slate-200"
                             >
                               {ev.title}
                             </p>
                           ))}
                           {cell.events.length > 2 && (
-                            <p className="text-[10px] font-semibold text-violet-300 tabular-nums">
+                            <p className="text-[10px] font-semibold text-violet-700 dark:text-violet-300 tabular-nums">
                               +{cell.events.length - 2} more
                             </p>
                           )}
@@ -703,8 +703,8 @@ export const SchedulePage: React.FC = () => {
 
           {/* Selected Day Episodes Header */}
           <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-            <h2 className="font-display text-balance text-base sm:text-lg font-bold text-white flex items-center gap-2">
-              <CalendarIcon className="h-4 w-4 text-violet-400" />
+            <h2 className="font-display text-balance text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <CalendarIcon className="h-4 w-4 text-violet-600 dark:text-violet-400" />
               <span>
                 {selectedDayDate.toLocaleDateString(undefined, {
                   weekday: 'long',
@@ -713,18 +713,18 @@ export const SchedulePage: React.FC = () => {
                 })}
               </span>
             </h2>
-            <span className="text-xs text-slate-400 tabular-nums">
+            <span className="text-xs text-slate-600 dark:text-slate-400 tabular-nums">
               {selectedDayEvents.length} episode{selectedDayEvents.length === 1 ? '' : 's'}
             </span>
           </div>
 
           {selectedDayEvents.length === 0 ? (
             <div className="kuro-liquid-glass rounded-[28px] p-10 text-center">
-              <CalendarIcon className="mx-auto h-8 w-8 text-violet-400" />
-              <p className="font-display mt-3 text-base font-bold text-white">
+              <CalendarIcon className="mx-auto h-8 w-8 text-violet-600 dark:text-violet-400" />
+              <p className="font-display mt-3 text-base font-bold text-slate-900 dark:text-white">
                 No releases match your filter for this day
               </p>
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
                 Select another date or adjust your status/search filters.
               </p>
             </div>
@@ -763,22 +763,22 @@ export const SchedulePage: React.FC = () => {
                                 {statusBadge.label}
                               </span>
                               {followed && (
-                                <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/35 bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-bold text-amber-300">
+                                <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/35 bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300">
                                   <BookmarkCheck className="h-3 w-3" />
                                   Watchlist
                                 </span>
                               )}
                               {ev.isOverridden && (
-                                <span className="rounded-full border border-cyan-400/30 bg-cyan-500/10 px-2 py-0.5 text-[10px] font-medium text-cyan-300">
+                                <span className="rounded-full border border-cyan-500/35 bg-cyan-500/10 px-2 py-0.5 text-[10px] font-medium text-cyan-700 dark:text-cyan-300">
                                   Admin Updated
                                 </span>
                               )}
                             </div>
-                            <h3 className="font-display line-clamp-1 text-sm font-bold text-white hover:text-violet-300 transition-colors">
+                            <h3 className="font-display line-clamp-1 text-sm font-bold text-slate-900 dark:text-white hover:text-violet-600 dark:hover:text-violet-300 transition-colors">
                               {ev.title}
                             </h3>
-                            <div className="mt-1 flex items-center gap-2 text-xs text-slate-400 tabular-nums">
-                              <span className="inline-flex items-center gap-1 text-violet-300 font-medium">
+                            <div className="mt-1 flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 tabular-nums">
+                              <span className="inline-flex items-center gap-1 text-violet-700 dark:text-violet-300 font-medium">
                                 <Clock className="h-3 w-3" />
                                 {airTime}
                               </span>
@@ -786,7 +786,7 @@ export const SchedulePage: React.FC = () => {
                               <span>Episode {ev.episodeNumber}</span>
                             </div>
                             {ev.note && (
-                              <p className="mt-1 text-[11px] text-amber-200/90 line-clamp-1">
+                              <p className="mt-1 text-[11px] text-amber-700 dark:text-amber-200/90 line-clamp-1">
                                 Note: {ev.note}
                               </p>
                             )}
@@ -807,11 +807,11 @@ export const SchedulePage: React.FC = () => {
                                 {statusBadge.label}
                               </span>
                             </div>
-                            <h3 className="font-display line-clamp-1 text-sm font-bold text-white">
+                            <h3 className="font-display line-clamp-1 text-sm font-bold text-slate-900 dark:text-white">
                               {ev.title}
                             </h3>
-                            <div className="mt-1 flex items-center gap-2 text-xs text-slate-400 tabular-nums">
-                              <span className="inline-flex items-center gap-1 text-violet-300 font-medium">
+                            <div className="mt-1 flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 tabular-nums">
+                              <span className="inline-flex items-center gap-1 text-violet-700 dark:text-violet-300 font-medium">
                                 <Clock className="h-3 w-3" />
                                 {airTime}
                               </span>
@@ -819,7 +819,7 @@ export const SchedulePage: React.FC = () => {
                               <span>Episode {ev.episodeNumber}</span>
                             </div>
                             {ev.note && (
-                              <p className="mt-1 text-[11px] text-amber-200/90 line-clamp-1">
+                              <p className="mt-1 text-[11px] text-amber-700 dark:text-amber-200/90 line-clamp-1">
                                 Note: {ev.note}
                               </p>
                             )}
@@ -832,18 +832,18 @@ export const SchedulePage: React.FC = () => {
                           to={`/watch/${ev.animeId}/${encodeURIComponent(epSlug)}?ep=${ev.episodeNumber}`}
                           className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0"
                         >
-                          <Play className="h-3.5 w-3.5 fill-current text-violet-300" />
+                          <Play className="h-3.5 w-3.5 fill-current text-violet-600 dark:text-violet-300" />
                           <span>Ep {ev.episodeNumber}</span>
                         </Link>
                       )}
                     </div>
 
                     {isAdmin && (
-                      <div className="flex flex-wrap items-center justify-end gap-1.5 border-t border-white/[0.06] pt-2.5">
+                      <div className="flex flex-wrap items-center justify-end gap-1.5 border-t border-slate-200 dark:border-white/[0.06] pt-2.5">
                         <button
                           type="button"
                           onClick={() => openEditModal(ev)}
-                          className="kuro-btn-glass inline-flex min-h-[36px] items-center gap-1 rounded-full px-3.5 text-[11px] font-semibold text-slate-200"
+                          className="kuro-btn-glass inline-flex min-h-[36px] items-center gap-1 rounded-full px-3.5 text-[11px] font-semibold text-slate-700 dark:text-slate-200"
                         >
                           <Edit3 className="h-3 w-3" />
                           <span>Edit</span>
@@ -852,7 +852,7 @@ export const SchedulePage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => void handleQuickStatus(ev, 'released')}
-                            className="kuro-btn-glass inline-flex min-h-[36px] items-center gap-1 rounded-full px-3.5 text-[11px] font-semibold text-emerald-300"
+                            className="kuro-btn-glass inline-flex min-h-[36px] items-center gap-1 rounded-full px-3.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300"
                           >
                             <CheckCircle2 className="h-3 w-3" />
                             <span>Released</span>
@@ -862,7 +862,7 @@ export const SchedulePage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => void handleQuickStatus(ev, 'delayed')}
-                            className="kuro-btn-glass inline-flex min-h-[36px] items-center gap-1 rounded-full px-3.5 text-[11px] font-semibold text-amber-300"
+                            className="kuro-btn-glass inline-flex min-h-[36px] items-center gap-1 rounded-full px-3.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300"
                           >
                             <AlertTriangle className="h-3 w-3" />
                             <span>Delayed</span>
@@ -871,7 +871,7 @@ export const SchedulePage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => void handleRemoveEntry(ev)}
-                          className="kuro-btn-glass inline-flex min-h-[36px] items-center gap-1 rounded-full px-3.5 text-[11px] font-semibold text-rose-300"
+                          className="kuro-btn-glass inline-flex min-h-[36px] items-center gap-1 rounded-full px-3.5 text-[11px] font-semibold text-rose-600 dark:text-rose-300"
                         >
                           <Trash2 className="h-3 w-3" />
                           <span>Remove</span>
@@ -895,8 +895,8 @@ export const SchedulePage: React.FC = () => {
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
         >
           <div className="kuro-liquid-sheet w-full max-w-lg rounded-[28px] p-6">
-            <div className="flex items-center justify-between gap-2 pb-4 border-b border-white/[0.08]">
-              <h2 className="font-display text-lg font-bold text-white">
+            <div className="flex items-center justify-between gap-2 pb-4 border-b border-slate-200 dark:border-white/[0.08]">
+              <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">
                 {adminForm.overrideId || adminForm.airingScheduleId
                   ? 'Edit Release Schedule Entry'
                   : 'Add Manual Release Entry'}
@@ -905,7 +905,7 @@ export const SchedulePage: React.FC = () => {
                 type="button"
                 onClick={() => setAdminModalOpen(false)}
                 aria-label="Close modal"
-                className="kuro-btn-glass flex h-10 w-10 items-center justify-center rounded-full text-slate-300 hover:text-white"
+                className="kuro-btn-glass flex h-10 w-10 items-center justify-center rounded-full text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -913,13 +913,13 @@ export const SchedulePage: React.FC = () => {
 
             <form onSubmit={handleSaveAdminEntry} className="mt-4 space-y-4">
               {adminError && (
-                <div className="rounded-2xl border border-rose-500/35 bg-rose-950/40 px-3.5 py-2.5 text-xs text-rose-200">
+                <div className="rounded-2xl border border-rose-500/35 bg-rose-500/10 dark:bg-rose-950/40 px-3.5 py-2.5 text-xs text-rose-700 dark:text-rose-200">
                   {adminError}
                 </div>
               )}
 
               <div>
-                <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
                   Anime Title *
                 </label>
                 <input
@@ -928,13 +928,13 @@ export const SchedulePage: React.FC = () => {
                   maxLength={240}
                   value={adminForm.title}
                   onChange={(e) => setAdminForm((p) => ({ ...p, title: e.target.value }))}
-                  className="kuro-liquid-input h-11 w-full rounded-full px-4 text-sm text-white"
+                  className="kuro-liquid-input h-11 w-full rounded-full px-4 text-sm"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
                     Episode Number *
                   </label>
                   <input
@@ -945,11 +945,11 @@ export const SchedulePage: React.FC = () => {
                     onChange={(e) =>
                       setAdminForm((p) => ({ ...p, episodeNumber: Number(e.target.value) || 1 }))
                     }
-                    className="kuro-liquid-input h-11 w-full rounded-full px-4 text-sm text-white"
+                    className="kuro-liquid-input h-11 w-full rounded-full px-4 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
                     Status *
                   </label>
                   <select
@@ -960,18 +960,18 @@ export const SchedulePage: React.FC = () => {
                         status: e.target.value as CalendarEpisodeStatus,
                       }))
                     }
-                    className="kuro-liquid-input h-11 w-full rounded-full px-4 text-sm text-white"
+                    className="kuro-liquid-input h-11 w-full rounded-full px-4 text-sm"
                   >
-                    <option value="upcoming" className="bg-[#080910]">Upcoming</option>
-                    <option value="released" className="bg-[#080910]">Released</option>
-                    <option value="delayed" className="bg-[#080910]">Delayed</option>
+                    <option value="upcoming" className="bg-white text-slate-900 dark:bg-[#080910] dark:text-slate-100">Upcoming</option>
+                    <option value="released" className="bg-white text-slate-900 dark:bg-[#080910] dark:text-slate-100">Released</option>
+                    <option value="delayed" className="bg-white text-slate-900 dark:bg-[#080910] dark:text-slate-100">Delayed</option>
                   </select>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
                     Release Date &amp; Time *
                   </label>
                   <input
@@ -979,11 +979,11 @@ export const SchedulePage: React.FC = () => {
                     required
                     value={adminForm.releaseLocal}
                     onChange={(e) => setAdminForm((p) => ({ ...p, releaseLocal: e.target.value }))}
-                    className="kuro-liquid-input h-11 w-full rounded-full px-4 text-xs text-white"
+                    className="kuro-liquid-input h-11 w-full rounded-full px-4 text-xs"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
                     AniList Anime ID (Optional)
                   </label>
                   <input
@@ -992,13 +992,13 @@ export const SchedulePage: React.FC = () => {
                     value={adminForm.animeIdStr}
                     onChange={(e) => setAdminForm((p) => ({ ...p, animeIdStr: e.target.value }))}
                     placeholder="e.g. 21"
-                    className="kuro-liquid-input h-11 w-full rounded-full px-4 text-sm text-white"
+                    className="kuro-liquid-input h-11 w-full rounded-full px-4 text-sm"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
                   Poster Image URL (Optional)
                 </label>
                 <input
@@ -1007,12 +1007,12 @@ export const SchedulePage: React.FC = () => {
                   value={adminForm.posterUrl}
                   onChange={(e) => setAdminForm((p) => ({ ...p, posterUrl: e.target.value }))}
                   placeholder="https://..."
-                  className="kuro-liquid-input h-11 w-full rounded-full px-4 text-sm text-white"
+                  className="kuro-liquid-input h-11 w-full rounded-full px-4 text-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
                   Release Note (Optional)
                 </label>
                 <input
@@ -1021,7 +1021,7 @@ export const SchedulePage: React.FC = () => {
                   value={adminForm.note}
                   onChange={(e) => setAdminForm((p) => ({ ...p, note: e.target.value }))}
                   placeholder="e.g. Special 1-hour broadcast or delayed 24h"
-                  className="kuro-liquid-input h-11 w-full rounded-full px-4 text-sm text-white"
+                  className="kuro-liquid-input h-11 w-full rounded-full px-4 text-sm"
                 />
               </div>
 
@@ -1029,7 +1029,7 @@ export const SchedulePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setAdminModalOpen(false)}
-                  className="kuro-btn-glass min-h-[44px] rounded-full px-5 text-xs font-semibold text-slate-300"
+                  className="kuro-btn-glass min-h-[44px] rounded-full px-5 text-xs font-semibold text-slate-700 dark:text-slate-300"
                 >
                   Cancel
                 </button>

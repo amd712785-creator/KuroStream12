@@ -334,27 +334,27 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
       <div className="kuro-liquid-glass rounded-[28px] p-5 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <div className="kuro-liquid-pill inline-flex items-center gap-2 rounded-full border-purple-400/30 bg-purple-500/15 px-3 py-1 text-[11px] font-semibold text-purple-200">
+            <div className="kuro-liquid-pill inline-flex items-center gap-2 rounded-full border-purple-400/30 bg-purple-500/15 px-3 py-1 text-[11px] font-semibold text-purple-700 dark:text-purple-200">
               <Film className="h-3.5 w-3.5" />
               <span>User Watch Telemetry</span>
             </div>
-            <h2 className="mt-2 font-display text-lg sm:text-xl font-bold text-white tracking-tight text-balance">
+            <h2 className="mt-2 font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight text-balance">
               User Watch Analytics &amp; Live Presence
             </h2>
-            <p className="mt-0.5 text-xs sm:text-sm text-slate-400">
+            <p className="mt-0.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
               Real-time playback heartbeats, chronological episode durations, and registered user watch statistics.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="text-[11px] text-slate-400 tabular-nums">
+            <span className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
               Refreshed {lastRefreshedAt.toLocaleTimeString()}
             </span>
             <button
               type="button"
               onClick={loadData}
               disabled={loading}
-              className="kuro-btn-glass inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-slate-200 hover:text-white"
+              className="kuro-btn-glass inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
               <span>Refresh</span>
@@ -372,8 +372,8 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
         </div>
 
         {error && (
-          <div className="flex items-center gap-2 rounded-2xl border border-rose-500/40 bg-rose-950/30 px-4 py-3 text-xs sm:text-sm text-rose-200">
-            <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
+          <div className="flex items-center gap-2 rounded-2xl border border-rose-500/40 bg-rose-50 dark:bg-rose-950/30 px-4 py-3 text-xs sm:text-sm text-rose-700 dark:text-rose-200">
+            <AlertCircle className="h-4 w-4 shrink-0 text-rose-500 dark:text-rose-400" />
             <span>{error}</span>
           </div>
         )}
@@ -382,15 +382,15 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 pt-1">
           <div className="kuro-card-glass-rim rounded-3xl p-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-400">Total Watch Time</span>
-              <span className="kuro-liquid-pill flex h-8 w-8 items-center justify-center rounded-full border-purple-400/25 bg-purple-500/15 text-purple-300">
+              <span className="text-xs font-medium text-slate-600 dark:text-slate-400">Total Watch Time</span>
+              <span className="kuro-liquid-pill flex h-8 w-8 items-center justify-center rounded-full border-purple-400/25 bg-purple-500/15 text-purple-600 dark:text-purple-300">
                 <Clock className="h-4 w-4" />
               </span>
             </div>
-            <div className="mt-2 font-display text-2xl font-extrabold text-white tabular-nums">
+            <div className="mt-2 font-display text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">
               {formatDuration(analytics?.totalWatchTimeSeconds || 0)}
             </div>
-            <p className="mt-1.5 text-[11px] text-slate-400 tabular-nums">
+            <p className="mt-1.5 text-[11px] text-slate-600 dark:text-slate-400 tabular-nums">
               Today {formatDuration(analytics?.todayWatchTimeSeconds || 0)} · 7d{' '}
               {formatDuration(analytics?.weeklyWatchTimeSeconds || 0)} · 30d{' '}
               {formatDuration(analytics?.monthlyWatchTimeSeconds || 0)}
@@ -399,12 +399,12 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
 
           <div className="kuro-card-glass-rim rounded-3xl p-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-400">Episodes &amp; Videos Watched</span>
-              <span className="kuro-liquid-pill flex h-8 w-8 items-center justify-center rounded-full border-pink-400/25 bg-pink-500/15 text-pink-300">
+              <span className="text-xs font-medium text-slate-600 dark:text-slate-400">Episodes &amp; Videos Watched</span>
+              <span className="kuro-liquid-pill flex h-8 w-8 items-center justify-center rounded-full border-pink-400/25 bg-pink-500/15 text-pink-600 dark:text-pink-300">
                 <Tv className="h-4 w-4" />
               </span>
             </div>
-            <div className="mt-2 font-display text-2xl font-extrabold text-white tabular-nums">
+            <div className="mt-2 font-display text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">
               {analytics?.totalEpisodesWatched || 0}
             </div>
             <p className="mt-1.5 text-[11px] text-slate-500 tabular-nums">
@@ -414,18 +414,18 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
 
           <div className="kuro-card-glass-rim rounded-3xl p-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-400">Currently Watching</span>
-              <span className="kuro-liquid-pill flex h-8 w-8 items-center justify-center rounded-full border-emerald-400/25 bg-emerald-500/15 text-emerald-400">
+              <span className="text-xs font-medium text-slate-600 dark:text-slate-400">Currently Watching</span>
+              <span className="kuro-liquid-pill flex h-8 w-8 items-center justify-center rounded-full border-emerald-400/25 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
                 <Radio className="h-4 w-4" />
               </span>
             </div>
             <div className="mt-2 flex items-center gap-2">
-              <span className="font-display text-2xl font-extrabold text-white tabular-nums">
+              <span className="font-display text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">
                 {activeSessions.length}
               </span>
               {livePlayingCount > 0 && (
-                <span className="kuro-liquid-pill inline-flex items-center gap-1 rounded-full border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300 tabular-nums">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                <span className="kuro-liquid-pill inline-flex items-center gap-1 rounded-full border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" />
                   {livePlayingCount} active now
                 </span>
               )}
@@ -437,12 +437,12 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
 
           <div className="kuro-card-glass-rim rounded-3xl p-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-400">Tracked Registered Users</span>
-              <span className="kuro-liquid-pill flex h-8 w-8 items-center justify-center rounded-full border-cyan-400/25 bg-cyan-500/15 text-cyan-300">
+              <span className="text-xs font-medium text-slate-600 dark:text-slate-400">Tracked Registered Users</span>
+              <span className="kuro-liquid-pill flex h-8 w-8 items-center justify-center rounded-full border-cyan-400/25 bg-cyan-500/15 text-cyan-600 dark:text-cyan-300">
                 <Users className="h-4 w-4" />
               </span>
             </div>
-            <div className="mt-2 font-display text-2xl font-extrabold text-white tabular-nums">
+            <div className="mt-2 font-display text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">
               {analytics?.users.length || 0}
             </div>
             <p className="mt-1.5 text-[11px] text-slate-500">
@@ -458,32 +458,32 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
       <section className="kuro-liquid-glass rounded-[28px] p-5 sm:p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <span className="kuro-liquid-pill flex h-8 w-8 items-center justify-center rounded-full border-emerald-400/30 bg-emerald-500/15 text-emerald-400">
+            <span className="kuro-liquid-pill flex h-8 w-8 items-center justify-center rounded-full border-emerald-400/30 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
               <Radio className="h-4 w-4" />
             </span>
-            <h3 className="font-display text-base sm:text-lg font-bold text-white tracking-tight tabular-nums">
+            <h3 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight tabular-nums">
               Currently Watching — Live Sessions ({activeSessions.length})
             </h3>
           </div>
-          <span className="text-xs text-slate-400">
+          <span className="text-xs text-slate-600 dark:text-slate-400">
             Real-time playback heartbeats (live vs paused vs recent)
           </span>
         </div>
 
         {activeSessionsError && (
-          <div className="flex items-center gap-2 rounded-2xl border border-rose-500/40 bg-rose-950/30 px-4 py-3 text-xs text-rose-200">
-            <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
+          <div className="flex items-center gap-2 rounded-2xl border border-rose-500/40 bg-rose-50 dark:bg-rose-950/30 px-4 py-3 text-xs text-rose-700 dark:text-rose-200">
+            <AlertCircle className="h-4 w-4 shrink-0 text-rose-500 dark:text-rose-400" />
             <span>Active sessions listener error: {activeSessionsError}</span>
           </div>
         )}
 
         {activeSessions.length === 0 ? (
           <div className="kuro-card-glass-rim flex flex-col items-center justify-center py-8 rounded-3xl border-dashed text-center px-4">
-            <div className="kuro-liquid-pill flex h-11 w-11 items-center justify-center rounded-full text-slate-400">
+            <div className="kuro-liquid-pill flex h-11 w-11 items-center justify-center rounded-full text-slate-500 dark:text-slate-400">
               <Radio className="h-5 w-5" />
             </div>
-            <p className="mt-2.5 text-sm font-semibold text-slate-300">No active live streams right now</p>
-            <p className="mt-1 text-xs text-slate-500 max-w-md">
+            <p className="mt-2.5 text-sm font-semibold text-slate-800 dark:text-slate-300">No active live streams right now</p>
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-500 max-w-md">
               When authenticated users press Play on AnimeWorld India, their live playback state, episode, watched duration, and server appear here automatically.
             </p>
           </div>
@@ -498,27 +498,27 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
               const pct = durationSec > 0 ? Math.min(100, Math.round((progressSec / durationSec) * 100)) : 0;
 
               let statusBadge = (
-                <span className="kuro-liquid-pill inline-flex items-center gap-1 rounded-full border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                <span className="kuro-liquid-pill inline-flex items-center gap-1 rounded-full border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" />
                   <span>Streaming Now</span>
                 </span>
               );
               if (isStale) {
                 statusBadge = (
-                  <span className="kuro-liquid-pill inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold text-slate-300">
+                  <span className="kuro-liquid-pill inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold text-slate-700 dark:text-slate-300">
                     <span>Idle</span>
                   </span>
                 );
               } else if (status === 'buffering') {
                 statusBadge = (
-                  <span className="kuro-liquid-pill inline-flex items-center gap-1 rounded-full border-amber-500/40 bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-bold text-amber-300">
+                  <span className="kuro-liquid-pill inline-flex items-center gap-1 rounded-full border-amber-500/40 bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300">
                     <Loader2 className="h-2.5 w-2.5 animate-spin" />
                     <span>Buffering</span>
                   </span>
                 );
               } else if (status === 'paused') {
                 statusBadge = (
-                  <span className="kuro-liquid-pill inline-flex items-center gap-1 rounded-full border-sky-500/40 bg-sky-500/15 px-2.5 py-0.5 text-[10px] font-bold text-sky-300">
+                  <span className="kuro-liquid-pill inline-flex items-center gap-1 rounded-full border-sky-500/40 bg-sky-500/15 px-2.5 py-0.5 text-[10px] font-bold text-sky-700 dark:text-sky-300">
                     <Pause className="h-2.5 w-2.5" />
                     <span>Paused</span>
                   </span>
@@ -540,20 +540,20 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
                             className="h-full w-full object-cover"
                           />
                         ) : (
-                          <div className="flex h-full w-full items-center justify-center text-purple-300 font-bold text-sm">
+                          <div className="flex h-full w-full items-center justify-center text-purple-700 dark:text-purple-300 font-bold text-sm">
                             {session.userName?.charAt(0).toUpperCase() || 'U'}
                           </div>
                         )}
                         {!isStale && status === 'playing' && (
-                          <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-black" />
+                          <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-black" />
                         )}
                       </div>
                       <div className="min-w-0">
-                        <span className="text-xs font-bold text-white truncate block">
+                        <span className="text-xs font-bold text-slate-900 dark:text-white truncate block">
                           {session.userName}
                         </span>
                         {session.userEmail && (
-                          <span className="text-[11px] text-slate-400 truncate block">
+                          <span className="text-[11px] text-slate-600 dark:text-slate-400 truncate block">
                             {session.userEmail}
                           </span>
                         )}
@@ -563,31 +563,31 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
                     {statusBadge}
                   </div>
 
-                  <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-3 space-y-1.5">
-                    <div className="text-xs font-semibold text-violet-200 truncate">
+                  <div className="rounded-2xl border border-slate-200 dark:border-white/[0.07] bg-slate-100/75 dark:bg-white/[0.03] p-3 space-y-1.5">
+                    <div className="text-xs font-semibold text-violet-700 dark:text-violet-200 truncate">
                       {session.animeTitle}
                     </div>
-                    <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400">
+                    <div className="flex items-center justify-between gap-2 text-[11px] text-slate-600 dark:text-slate-400">
                       <span className="truncate tabular-nums">
                         Episode {session.episodeNumber}
                         {session.episodeTitle ? ` · ${session.episodeTitle}` : ''}
                       </span>
-                      <span className="kuro-liquid-pill shrink-0 rounded-full border-violet-500/30 bg-violet-950/50 px-2 py-0.5 text-[10px] font-medium text-violet-300">
+                      <span className="kuro-liquid-pill shrink-0 rounded-full border-violet-500/30 bg-violet-500/15 dark:bg-violet-950/50 px-2 py-0.5 text-[10px] font-medium text-violet-700 dark:text-violet-300">
                         {normalizeServerDisplayName(session.serverName)}
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between text-[10px] text-emerald-300/90 tabular-nums">
+                    <div className="flex items-center justify-between text-[10px] font-medium text-emerald-700 dark:text-emerald-300/90 tabular-nums">
                       <span>Session playback: {formatDuration(session.watchedSeconds || 0)}</span>
                       {durationSec > 0 && (
-                        <span className="text-slate-400">
+                        <span className="text-slate-600 dark:text-slate-400">
                           {formatClock(progressSec)} / {formatClock(durationSec)} ({pct}%)
                         </span>
                       )}
                     </div>
 
                     {durationSec > 0 && (
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-white/[0.08]">
                         <div
                           className="h-full rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500"
                           style={{ width: `${pct}%` }}
@@ -604,7 +604,7 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
                         const target = analytics?.users.find((u) => u.uid === session.userId);
                         if (target) setSelectedUser(target);
                       }}
-                      className="text-violet-400 hover:text-violet-300 font-semibold"
+                      className="text-violet-600 dark:text-violet-400 hover:text-violet-700 dark:hover:text-violet-300 font-semibold"
                     >
                       Inspect User &rarr;
                     </button>
@@ -616,9 +616,9 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
         )}
 
         {/* Recently Watched Sessions (Distinct from Active Live Heartbeats) */}
-        <div className="pt-3 border-t border-white/[0.07] space-y-3">
+        <div className="pt-3 border-t border-slate-200 dark:border-white/[0.07] space-y-3">
           <div className="flex items-center justify-between">
-            <h4 className="font-display text-xs font-bold text-slate-300">
+            <h4 className="font-display text-xs font-bold text-slate-700 dark:text-slate-300">
               Recently Watched Sessions
             </h4>
             <span className="text-[11px] text-slate-500">
@@ -643,23 +643,23 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
                     className="kuro-card-glass-rim flex items-center justify-between gap-2.5 rounded-2xl p-3 text-left"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="h-8 w-8 rounded-full overflow-hidden bg-purple-600/20 shrink-0 border border-white/[0.1]">
+                      <div className="h-8 w-8 rounded-full overflow-hidden bg-purple-600/20 shrink-0 border border-slate-300 dark:border-white/[0.1]">
                         {item.userAvatar ? (
                           <img src={item.userAvatar} alt={item.userName} className="h-full w-full object-cover" />
                         ) : (
-                          <div className="flex h-full w-full items-center justify-center text-xs font-bold text-purple-300">
+                          <div className="flex h-full w-full items-center justify-center text-xs font-bold text-purple-700 dark:text-purple-300">
                             {item.userName.charAt(0).toUpperCase()}
                           </div>
                         )}
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-xs font-bold text-white truncate">{item.userName}</span>
-                          <span className="kuro-liquid-pill rounded-full px-2 py-0.2 text-[9px] font-semibold text-slate-300">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white truncate">{item.userName}</span>
+                          <span className="kuro-liquid-pill rounded-full px-2 py-0.2 text-[9px] font-semibold text-slate-700 dark:text-slate-300">
                             Recent
                           </span>
                         </div>
-                        <span className="text-[11px] text-purple-300 truncate block tabular-nums">
+                        <span className="text-[11px] text-purple-700 dark:text-purple-300 truncate block tabular-nums">
                           {item.title} · Ep {item.episodeNumber}
                         </span>
                         <span className="text-[10px] text-slate-500 truncate block tabular-nums">
@@ -668,11 +668,11 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
                       </div>
                     </div>
                     <div className="text-right shrink-0">
-                      <span className="block text-[11px] font-bold text-emerald-300 tabular-nums">
+                      <span className="block text-[11px] font-bold text-emerald-600 dark:text-emerald-300 tabular-nums">
                         {formatDuration(watchedSec)}
                       </span>
                       {item.completed && (
-                        <span className="text-[9px] font-semibold text-purple-300">Completed</span>
+                        <span className="text-[9px] font-semibold text-purple-700 dark:text-purple-300">Completed</span>
                       )}
                     </div>
                   </button>
@@ -690,8 +690,8 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
         {/* Most Watched Anime */}
         <div className="kuro-liquid-glass rounded-[28px] p-4 sm:p-5 space-y-3">
           <div className="flex items-center gap-2">
-            <Film className="h-4 w-4 text-purple-400" />
-            <h3 className="font-display text-sm font-bold text-white">Most Watched Anime</h3>
+            <Film className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+            <h3 className="font-display text-sm font-bold text-slate-900 dark:text-white">Most Watched Anime</h3>
           </div>
           {analytics?.mostWatchedAnime && analytics.mostWatchedAnime.length > 0 ? (
             <div className="space-y-2">
@@ -709,13 +709,13 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
                             ? 'bg-slate-300 text-black'
                             : idx === 2
                               ? 'bg-amber-700 text-white'
-                              : 'bg-white/[0.06] text-slate-400'
+                              : 'bg-slate-200 dark:bg-white/[0.06] text-slate-600 dark:text-slate-400'
                       }`}
                     >
                       #{idx + 1}
                     </span>
                     <div className="min-w-0">
-                      <span className="text-xs font-semibold text-slate-200 truncate block">
+                      <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate block">
                         {anime.title}
                       </span>
                       {anime.totalSeconds > 0 && (
@@ -725,7 +725,7 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
                       )}
                     </div>
                   </div>
-                  <span className="kuro-liquid-pill rounded-full border-purple-400/25 bg-purple-500/15 px-2.5 py-0.5 text-xs font-bold text-purple-300 tabular-nums shrink-0 ml-2">
+                  <span className="kuro-liquid-pill rounded-full border-purple-400/25 bg-purple-500/15 px-2.5 py-0.5 text-xs font-bold text-purple-700 dark:text-purple-300 tabular-nums shrink-0 ml-2">
                     {anime.count} {anime.count === 1 ? 'session' : 'sessions'}
                   </span>
                 </div>
@@ -739,8 +739,8 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
         {/* Popular Streaming Servers */}
         <div className="kuro-liquid-glass rounded-[28px] p-4 sm:p-5 space-y-3">
           <div className="flex items-center gap-2">
-            <Server className="h-4 w-4 text-cyan-400" />
-            <h3 className="font-display text-sm font-bold text-white">Popular Streaming Servers</h3>
+            <Server className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
+            <h3 className="font-display text-sm font-bold text-slate-900 dark:text-white">Popular Streaming Servers</h3>
           </div>
           {analytics?.popularServers && analytics.popularServers.length > 0 ? (
             <div className="space-y-3 pt-1">
@@ -750,12 +750,12 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
                 return (
                   <div key={server.serverName} className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs gap-2">
-                      <span className="font-semibold text-slate-200 truncate">{server.serverName}</span>
-                      <span className="font-bold text-white tabular-nums shrink-0">
+                      <span className="font-semibold text-slate-700 dark:text-slate-200 truncate">{server.serverName}</span>
+                      <span className="font-bold text-slate-900 dark:text-white tabular-nums shrink-0">
                         {server.count} ({pct}%) · {formatDuration(server.totalSeconds)}
                       </span>
                     </div>
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.06]">
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-white/[0.06]">
                       <div
                         className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-blue-500 transition-all duration-300"
                         style={{ width: `${pct}%` }}
@@ -773,8 +773,8 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
         {/* Most Active Watchers */}
         <div className="kuro-liquid-glass rounded-[28px] p-4 sm:p-5 space-y-3">
           <div className="flex items-center gap-2">
-            <Flame className="h-4 w-4 text-amber-400" />
-            <h3 className="font-display text-sm font-bold text-white">Most Active Watchers</h3>
+            <Flame className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+            <h3 className="font-display text-sm font-bold text-slate-900 dark:text-white">Most Active Watchers</h3>
           </div>
           {analytics?.mostActiveUsers && analytics.mostActiveUsers.length > 0 ? (
             <div className="space-y-2">
@@ -785,26 +785,26 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
                   className="kuro-card-glass-rim flex items-center justify-between rounded-2xl p-2.5 cursor-pointer"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="text-xs font-bold text-slate-400 w-4 tabular-nums">#{idx + 1}</span>
-                    <div className="h-7 w-7 rounded-full overflow-hidden bg-purple-600/20 shrink-0 border border-white/[0.1]">
+                    <span className="text-xs font-bold text-slate-500 dark:text-slate-400 w-4 tabular-nums">#{idx + 1}</span>
+                    <div className="h-7 w-7 rounded-full overflow-hidden bg-purple-600/20 shrink-0 border border-slate-300 dark:border-white/[0.1]">
                       {user.photoURL ? (
                         <img src={user.photoURL} alt={user.displayName} className="h-full w-full object-cover" />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center text-[10px] font-bold text-purple-300">
+                        <div className="flex h-full w-full items-center justify-center text-[10px] font-bold text-purple-700 dark:text-purple-300">
                           {user.displayName.charAt(0)}
                         </div>
                       )}
                     </div>
                     <div className="min-w-0">
-                      <span className="text-xs font-semibold text-white truncate block">
+                      <span className="text-xs font-semibold text-slate-900 dark:text-white truncate block">
                         {user.displayName}
                       </span>
-                      <span className="text-[10px] text-slate-400 block truncate tabular-nums">
+                      <span className="text-[10px] text-slate-600 dark:text-slate-400 block truncate tabular-nums">
                         {user.totalEpisodesCompleted} eps · Today {formatDuration(user.todayWatchSeconds)}
                       </span>
                     </div>
                   </div>
-                  <span className="text-xs font-extrabold text-amber-300 tabular-nums ml-2 shrink-0">
+                  <span className="text-xs font-extrabold text-amber-600 dark:text-amber-300 tabular-nums ml-2 shrink-0">
                     {formatDuration(user.totalWatchSeconds)}
                   </span>
                 </div>
@@ -822,16 +822,16 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
       <section className="kuro-liquid-glass rounded-[28px] p-5 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h3 className="font-display text-base sm:text-lg font-bold text-white tracking-tight">
+            <h3 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
               Registered Users &amp; Watch History
             </h3>
-            <p className="mt-0.5 text-xs text-slate-400 tabular-nums">
+            <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400 tabular-nums">
               Showing {filteredUsers.length} registered accounts. Click any user to open their detailed watch history page.
             </p>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs text-slate-400">Rows:</span>
+            <span className="text-xs text-slate-600 dark:text-slate-400">Rows:</span>
             <select
               value={pageSize}
               onChange={(e) => {
@@ -840,9 +840,9 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
               }}
               className="kuro-liquid-input rounded-full px-3 py-1.5 text-xs"
             >
-              <option value={10}>10</option>
-              <option value={25}>25</option>
-              <option value={50}>50</option>
+              <option value={10} className="bg-white text-slate-900 dark:bg-[#080910] dark:text-slate-100">10</option>
+              <option value={25} className="bg-white text-slate-900 dark:bg-[#080910] dark:text-slate-100">25</option>
+              <option value={50} className="bg-white text-slate-900 dark:bg-[#080910] dark:text-slate-100">50</option>
             </select>
           </div>
         </div>
@@ -886,9 +886,9 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
               }}
               className="kuro-liquid-input h-10 w-full rounded-full px-3.5 text-xs"
             >
-              <option value="All">All Streaming Servers</option>
+              <option value="All" className="bg-white text-slate-900 dark:bg-[#080910] dark:text-slate-100">All Streaming Servers</option>
               {serverOptions.map((srv) => (
-                <option key={srv} value={srv}>
+                <option key={srv} value={srv} className="bg-white text-slate-900 dark:bg-[#080910] dark:text-slate-100">
                   {srv}
                 </option>
               ))}
@@ -904,11 +904,11 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
               }}
               className="kuro-liquid-input h-10 w-full rounded-full px-3.5 text-xs"
             >
-              <option value="all">All Dates</option>
-              <option value="today">Today</option>
-              <option value="7d">Last 7 Days</option>
-              <option value="30d">Last 30 Days</option>
-              <option value="custom">Specific Date</option>
+              <option value="all" className="bg-white text-slate-900 dark:bg-[#080910] dark:text-slate-100">All Dates</option>
+              <option value="today" className="bg-white text-slate-900 dark:bg-[#080910] dark:text-slate-100">Today</option>
+              <option value="7d" className="bg-white text-slate-900 dark:bg-[#080910] dark:text-slate-100">Last 7 Days</option>
+              <option value="30d" className="bg-white text-slate-900 dark:bg-[#080910] dark:text-slate-100">Last 30 Days</option>
+              <option value="custom" className="bg-white text-slate-900 dark:bg-[#080910] dark:text-slate-100">Specific Date</option>
             </select>
             {dateRangeFilter === 'custom' && (
               <input
@@ -932,19 +932,19 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
               }}
               className="kuro-liquid-input h-10 w-full rounded-full px-3.5 text-xs"
             >
-              <option value="recent">Sort by Most Recent</option>
-              <option value="watchTime">Sort by Total Watch Time</option>
-              <option value="episodes">Sort by Episodes Watched</option>
-              <option value="name">Sort by Name (A-Z)</option>
+              <option value="recent" className="bg-white text-slate-900 dark:bg-[#080910] dark:text-slate-100">Sort by Most Recent</option>
+              <option value="watchTime" className="bg-white text-slate-900 dark:bg-[#080910] dark:text-slate-100">Sort by Total Watch Time</option>
+              <option value="episodes" className="bg-white text-slate-900 dark:bg-[#080910] dark:text-slate-100">Sort by Episodes Watched</option>
+              <option value="name" className="bg-white text-slate-900 dark:bg-[#080910] dark:text-slate-100">Sort by Name (A-Z)</option>
             </select>
           </div>
         </div>
 
         {/* User Watch History Table */}
-        <div className="overflow-x-auto rounded-2xl border border-white/[0.08]">
+        <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-white/[0.08]">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-white/[0.08] bg-white/[0.03] text-slate-400 font-semibold">
+              <tr className="border-b border-slate-200 dark:border-white/[0.08] bg-slate-100/80 dark:bg-white/[0.03] text-slate-600 dark:text-slate-400 font-semibold">
                 <th className="py-3 px-4">User</th>
                 <th className="py-3 px-4">Last Watched Anime</th>
                 <th className="py-3 px-4">Server</th>
@@ -954,7 +954,7 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
                 <th className="py-3 px-4 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.05]">
+            <tbody className="divide-y divide-slate-200 dark:divide-white/[0.05]">
               {paginatedUsers.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-8 text-center text-slate-500">
@@ -971,7 +971,7 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
                   return (
                     <tr
                       key={user.uid}
-                      className="hover:bg-white/[0.02] transition-colors cursor-pointer"
+                      className="hover:bg-slate-100/80 dark:hover:bg-white/[0.02] transition-colors cursor-pointer"
                       onClick={() => setSelectedUser(user)}
                     >
                       <td className="py-3 px-4">
@@ -980,16 +980,16 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
                             {user.photoURL ? (
                               <img src={user.photoURL} alt={user.displayName} className="h-full w-full object-cover" />
                             ) : (
-                              <div className="flex h-full w-full items-center justify-center text-xs font-bold text-violet-300">
+                              <div className="flex h-full w-full items-center justify-center text-xs font-bold text-violet-700 dark:text-violet-300">
                                 {user.displayName.charAt(0)}
                               </div>
                             )}
                           </div>
                           <div className="min-w-0 max-w-[170px] sm:max-w-[230px]">
-                            <span className="font-bold text-white truncate block">
+                            <span className="font-bold text-slate-900 dark:text-white truncate block">
                               {user.displayName}
                             </span>
-                            <span className="text-[11px] text-slate-400 truncate block">
+                            <span className="text-[11px] text-slate-600 dark:text-slate-400 truncate block">
                               {user.email || 'Email not synced'}
                             </span>
                             <span
@@ -1005,10 +1005,10 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
                       <td className="py-3 px-4">
                         {lastHistory ? (
                           <div className="min-w-0 max-w-[190px] sm:max-w-[250px]">
-                            <span className="font-semibold text-slate-200 truncate block">
+                            <span className="font-semibold text-slate-800 dark:text-slate-200 truncate block">
                               {lastHistory.title}
                             </span>
-                            <span className="text-[11px] text-violet-300 truncate block">
+                            <span className="text-[11px] text-violet-700 dark:text-violet-300 truncate block">
                               Episode {lastHistory.episodeNumber}
                               {(lastHistory.watchedSeconds || lastHistory.progressSeconds) > 0
                                 ? ` · ${formatDuration(lastHistory.watchedSeconds || lastHistory.progressSeconds || 0)}`
@@ -1022,12 +1022,12 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
                       </td>
 
                       <td className="py-3 px-4">
-                        <span className="inline-flex items-center rounded-lg bg-white/[0.05] px-2 py-0.5 text-[11px] font-medium text-slate-300">
+                        <span className="inline-flex items-center rounded-lg bg-slate-100 dark:bg-white/[0.05] px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:text-slate-300">
                           {server}
                         </span>
                       </td>
 
-                      <td className="py-3 px-4 text-slate-300 tabular-nums">
+                      <td className="py-3 px-4 text-slate-700 dark:text-slate-300 tabular-nums">
                         {lastHistory
                           ? formatTimestamp(lastHistory.updatedAt)
                           : user.lastActiveAt
@@ -1035,18 +1035,18 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
                             : 'Never'}
                       </td>
 
-                      <td className="py-3 px-4 font-bold text-white tabular-nums">
+                      <td className="py-3 px-4 font-bold text-slate-900 dark:text-white tabular-nums">
                         <span>{formatDuration(user.totalWatchSeconds)}</span>
                         {user.todayWatchSeconds > 0 && (
-                          <span className="block text-[10px] font-normal text-emerald-300">
+                          <span className="block text-[10px] font-normal text-emerald-600 dark:text-emerald-300">
                             Today: {formatDuration(user.todayWatchSeconds)}
                           </span>
                         )}
                       </td>
 
-                      <td className="py-3 px-4 font-semibold text-slate-200 tabular-nums">
+                      <td className="py-3 px-4 font-semibold text-slate-700 dark:text-slate-200 tabular-nums">
                         {user.totalEpisodesCompleted}
-                        <span className="block text-[10px] font-normal text-slate-400">
+                        <span className="block text-[10px] font-normal text-slate-500 dark:text-slate-400">
                           {user.history.length} logs
                         </span>
                       </td>
@@ -1058,7 +1058,7 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
                             e.stopPropagation();
                             setSelectedUser(user);
                           }}
-                          className="kuro-btn-glass rounded-full px-3.5 py-1.5 text-xs font-semibold text-violet-300 hover:text-white whitespace-nowrap"
+                          className="kuro-btn-glass rounded-full px-3.5 py-1.5 text-xs font-semibold text-violet-700 dark:text-violet-300 whitespace-nowrap"
                         >
                           Details &rarr;
                         </button>
@@ -1074,7 +1074,7 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
         {/* Pagination Bar */}
         {totalPages > 1 && (
           <div className="flex items-center justify-between pt-2">
-            <span className="text-xs text-slate-400 tabular-nums">
+            <span className="text-xs text-slate-600 dark:text-slate-400 tabular-nums">
               Page {currentPage} of {totalPages} ({filteredUsers.length} users total)
             </span>
             <div className="flex items-center gap-1.5">
@@ -1082,7 +1082,7 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
                 type="button"
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 disabled={currentPage <= 1}
-                className="kuro-btn-glass flex h-9 w-9 items-center justify-center rounded-full text-slate-300 disabled:opacity-40"
+                className="kuro-btn-glass flex h-9 w-9 items-center justify-center rounded-full disabled:opacity-40"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -1096,7 +1096,7 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
                     className={`h-9 w-9 rounded-full text-xs font-bold tabular-nums transition-all ${
                       currentPage === pageNum
                         ? 'kuro-btn-primary text-white'
-                        : 'kuro-btn-glass text-slate-300 hover:text-white'
+                        : 'kuro-btn-glass'
                     }`}
                   >
                     {pageNum}
@@ -1107,7 +1107,7 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
                 type="button"
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                 disabled={currentPage >= totalPages}
-                className="kuro-btn-glass flex h-9 w-9 items-center justify-center rounded-full text-slate-300 disabled:opacity-40"
+                className="kuro-btn-glass flex h-9 w-9 items-center justify-center rounded-full disabled:opacity-40"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -1123,25 +1123,25 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-5 backdrop-blur-md animate-fade-in"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 dark:bg-black/80 p-3 sm:p-5 backdrop-blur-md animate-fade-in"
         >
           <div className="kuro-liquid-sheet relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-[28px] p-5 sm:p-7 space-y-6">
             <button
               type="button"
               onClick={() => setSelectedUser(null)}
               aria-label="Close details"
-              className="kuro-btn-glass absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full text-slate-300 hover:text-white"
+              className="kuro-btn-glass absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full"
             >
               <X className="h-4 w-4" />
             </button>
 
             {/* User Profile Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-4 border-b border-white/[0.08] pb-5 pr-12">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4 border-b border-slate-200 dark:border-white/[0.08] pb-5 pr-12">
               <div className="h-16 w-16 rounded-full overflow-hidden bg-purple-600/30 border border-purple-500/40 shrink-0">
                 {selectedUser.photoURL ? (
                   <img src={selectedUser.photoURL} alt={selectedUser.displayName} className="h-full w-full object-cover" />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center text-xl font-bold text-purple-300">
+                  <div className="flex h-full w-full items-center justify-center text-xl font-bold text-purple-700 dark:text-purple-300">
                     {selectedUser.displayName.charAt(0)}
                   </div>
                 )}
@@ -1149,12 +1149,12 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
 
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="font-display text-xl font-black text-white">{selectedUser.displayName}</h3>
-                  <span className="kuro-liquid-pill rounded-full border-purple-500/40 bg-purple-500/15 px-2.5 py-0.5 text-[10px] font-bold text-purple-300 font-mono">
+                  <h3 className="font-display text-xl font-black text-slate-900 dark:text-white">{selectedUser.displayName}</h3>
+                  <span className="kuro-liquid-pill rounded-full border-purple-500/40 bg-purple-500/15 px-2.5 py-0.5 text-[10px] font-bold text-purple-700 dark:text-purple-300 font-mono">
                     UID: {selectedUser.uid.slice(0, 8)}...
                   </span>
                 </div>
-                <p className="text-xs text-slate-400">{selectedUser.email || 'No email associated'}</p>
+                <p className="text-xs text-slate-600 dark:text-slate-400">{selectedUser.email || 'No email associated'}</p>
                 <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-500 pt-0.5 tabular-nums">
                   <span>Joined: {formatTimestamp(selectedUser.createdAt)}</span>
                   <span>•</span>
@@ -1166,38 +1166,38 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
             {/* Watch Time Breakdown: Daily / Weekly / Monthly / Lifetime + Episodes & Streaks */}
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
               <div className="kuro-card-glass-rim rounded-2xl p-3 text-center">
-                <span className="text-[11px] text-slate-400 block">Today</span>
-                <span className="text-base font-black text-emerald-300 tabular-nums block mt-1">
+                <span className="text-[11px] text-slate-600 dark:text-slate-400 block">Today</span>
+                <span className="text-base font-black text-emerald-600 dark:text-emerald-300 tabular-nums block mt-1">
                   {formatDuration(selectedUser.todayWatchSeconds)}
                 </span>
               </div>
               <div className="kuro-card-glass-rim rounded-2xl p-3 text-center">
-                <span className="text-[11px] text-slate-400 block">Weekly (7d)</span>
-                <span className="text-base font-black text-cyan-300 tabular-nums block mt-1">
+                <span className="text-[11px] text-slate-600 dark:text-slate-400 block">Weekly (7d)</span>
+                <span className="text-base font-black text-cyan-600 dark:text-cyan-300 tabular-nums block mt-1">
                   {formatDuration(selectedUser.weeklyWatchSeconds)}
                 </span>
               </div>
               <div className="kuro-card-glass-rim rounded-2xl p-3 text-center">
-                <span className="text-[11px] text-slate-400 block">Monthly (30d)</span>
-                <span className="text-base font-black text-pink-300 tabular-nums block mt-1">
+                <span className="text-[11px] text-slate-600 dark:text-slate-400 block">Monthly (30d)</span>
+                <span className="text-base font-black text-pink-600 dark:text-pink-300 tabular-nums block mt-1">
                   {formatDuration(selectedUser.monthlyWatchSeconds)}
                 </span>
               </div>
               <div className="kuro-card-glass-rim rounded-2xl p-3 text-center">
-                <span className="text-[11px] text-slate-400 block">Lifetime</span>
-                <span className="text-base font-black text-white tabular-nums block mt-1">
+                <span className="text-[11px] text-slate-600 dark:text-slate-400 block">Lifetime</span>
+                <span className="text-base font-black text-slate-900 dark:text-white tabular-nums block mt-1">
                   {formatDuration(selectedUser.totalWatchSeconds)}
                 </span>
               </div>
               <div className="kuro-card-glass-rim rounded-2xl p-3 text-center">
-                <span className="text-[11px] text-slate-400 block">Episodes</span>
-                <span className="text-base font-black text-purple-300 tabular-nums block mt-1">
+                <span className="text-[11px] text-slate-600 dark:text-slate-400 block">Episodes</span>
+                <span className="text-base font-black text-purple-600 dark:text-purple-300 tabular-nums block mt-1">
                   {selectedUser.totalEpisodesCompleted}
                 </span>
               </div>
               <div className="kuro-card-glass-rim rounded-2xl p-3 text-center">
-                <span className="text-[11px] text-slate-400 block">Streak / Best</span>
-                <span className="text-base font-black text-amber-400 tabular-nums block mt-1">
+                <span className="text-[11px] text-slate-600 dark:text-slate-400 block">Streak / Best</span>
+                <span className="text-base font-black text-amber-600 dark:text-amber-400 tabular-nums block mt-1">
                   {selectedUser.streakCurrent}d / {selectedUser.streakLongest}d
                 </span>
               </div>
@@ -1207,8 +1207,8 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
             {selectedUser.dailyActivity && Object.keys(selectedUser.dailyActivity).length > 0 && (
               <div className="kuro-card-glass-rim rounded-3xl p-4 space-y-2.5">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="inline-flex items-center gap-1.5 font-bold text-slate-300">
-                    <Calendar className="h-3.5 w-3.5 text-purple-400" />
+                  <span className="inline-flex items-center gap-1.5 font-bold text-slate-700 dark:text-slate-300">
+                    <Calendar className="h-3.5 w-3.5 text-purple-600 dark:text-purple-400" />
                     <span>Daily Watch Time Log</span>
                   </span>
                   <span className="text-slate-500 tabular-nums">
@@ -1221,7 +1221,7 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
                     .map(([date, secs]) => (
                       <span
                         key={date}
-                        className="kuro-liquid-pill rounded-full border-purple-500/25 bg-purple-500/10 px-3 py-1 text-[11px] text-purple-200 tabular-nums"
+                        className="kuro-liquid-pill rounded-full border-purple-500/25 bg-purple-500/10 px-3 py-1 text-[11px] text-purple-700 dark:text-purple-200 tabular-nums"
                       >
                         <strong>{date}</strong>: {formatDuration(secs)}
                       </span>
@@ -1233,7 +1233,7 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
             {/* Complete Chronological Watch History */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <h4 className="font-display text-sm font-bold text-white tabular-nums">
+                <h4 className="font-display text-sm font-bold text-slate-900 dark:text-white tabular-nums">
                   Chronological Watch History &amp; Episode Durations ({selectedUser.history.length})
                 </h4>
               </div>
@@ -1257,7 +1257,7 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
                         className="kuro-card-glass-rim flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl p-3"
                       >
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="h-12 w-10 rounded-xl overflow-hidden bg-white/[0.06] border border-white/[0.08] shrink-0">
+                          <div className="h-12 w-10 rounded-xl overflow-hidden bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/[0.08] shrink-0">
                             {item.coverImage ? (
                               <img src={item.coverImage} alt={item.title} className="h-full w-full object-cover" />
                             ) : (
@@ -1267,24 +1267,24 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
                             )}
                           </div>
                           <div className="min-w-0 space-y-0.5">
-                            <span className="text-xs font-bold text-white truncate block">
+                            <span className="text-xs font-bold text-slate-900 dark:text-white truncate block">
                               {item.title}
                             </span>
-                            <span className="text-[11px] text-violet-300 block truncate tabular-nums">
+                            <span className="text-[11px] text-violet-700 dark:text-violet-300 block truncate tabular-nums">
                               Episode {item.episodeNumber}
                               {item.episodeTitle ? ` · ${item.episodeTitle}` : ''}
                             </span>
                             <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                              <span className="kuro-liquid-pill rounded-full px-2 py-0.5 text-[10px] text-slate-300">
+                              <span className="kuro-liquid-pill rounded-full px-2 py-0.5 text-[10px] text-slate-700 dark:text-slate-300">
                                 {server}
                               </span>
                               {item.audioMode && (
-                                <span className="kuro-liquid-pill rounded-full border-violet-400/25 bg-violet-500/20 px-2 py-0.5 text-[10px] text-violet-300 uppercase font-bold">
+                                <span className="kuro-liquid-pill rounded-full border-violet-400/25 bg-violet-500/20 px-2 py-0.5 text-[10px] text-violet-700 dark:text-violet-300 uppercase font-bold">
                                   {item.audioMode}
                                 </span>
                               )}
                               {item.completed && (
-                                <span className="kuro-liquid-pill inline-flex items-center gap-0.5 rounded-full border-emerald-400/25 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                                <span className="kuro-liquid-pill inline-flex items-center gap-0.5 rounded-full border-emerald-400/25 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
                                   <CheckCircle2 className="h-2.5 w-2.5" />
                                   Completed
                                 </span>
@@ -1294,14 +1294,14 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
                         </div>
 
                         <div className="sm:text-right shrink-0 space-y-1">
-                          <span className="text-[11px] font-bold text-emerald-300 block tabular-nums">
+                          <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-300 block tabular-nums">
                             Watched: {formatDuration(watchedSec)}
                           </span>
-                          <span className="text-[11px] text-slate-400 block tabular-nums">
+                          <span className="text-[11px] text-slate-600 dark:text-slate-400 block tabular-nums">
                             {formatTimestamp(item.updatedAt)}
                           </span>
                           {durationSec > 0 && (
-                            <span className="text-[10px] text-slate-400 block tabular-nums">
+                            <span className="text-[10px] text-slate-600 dark:text-slate-400 block tabular-nums">
                               Pos: {formatClock(progressSec)} / {formatClock(durationSec)} ({pct}%)
                             </span>
                           )}
@@ -1313,7 +1313,7 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
               )}
             </div>
 
-            <div className="flex justify-end pt-3 border-t border-white/[0.08]">
+            <div className="flex justify-end pt-3 border-t border-slate-200 dark:border-white/[0.08]">
               <button
                 type="button"
                 onClick={() => setSelectedUser(null)}

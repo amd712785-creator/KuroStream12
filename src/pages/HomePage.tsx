@@ -53,7 +53,7 @@ const AnimeWorldHeroSpotlight: React.FC<{
   if (featured.length === 0) {
     if (!loading) return null;
     return (
-      <section className="relative h-[460px] w-full bg-[#05050a] sm:h-[540px] lg:h-[620px] xl:h-[660px]">
+      <section className="relative h-[460px] w-full bg-slate-100 dark:bg-[#05050a] sm:h-[540px] lg:h-[620px] xl:h-[660px]">
         <div className="kuro-skeleton h-full w-full" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[var(--theme-bg,#020205)] to-transparent" />
       </section>
@@ -135,7 +135,7 @@ const AnimeWorldHeroSpotlight: React.FC<{
                   to={current.seriesId ? watchTarget : '/anime'}
                   className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium whitespace-nowrap shrink-0"
                 >
-                  <Info className="h-4 w-4 text-violet-300" />
+                  <Info className="h-4 w-4 text-violet-600 dark:text-violet-300" />
                   <span>{current.seriesId ? 'Details' : 'Explore Catalog'}</span>
                 </Link>
               </div>
@@ -228,10 +228,10 @@ const AnimeWorldSectionGrid: React.FC<AnimeWorldSectionGridProps> = ({
       <div className="flex items-end justify-between gap-4">
         <div className="min-w-0">
           <div className="flex items-center gap-2.5">
-            <Icon className="h-5 w-5 shrink-0 text-violet-400" />
-            <h2 className="font-display text-xl font-bold tracking-tight text-white sm:text-2xl text-balance">{title}</h2>
+            <Icon className="h-5 w-5 shrink-0 text-violet-600 dark:text-violet-400" />
+            <h2 className="font-display text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl text-balance">{title}</h2>
           </div>
-          <p className="mt-1 text-xs sm:text-sm text-slate-400">{subtitle}</p>
+          <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400">{subtitle}</p>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
@@ -258,7 +258,7 @@ const AnimeWorldSectionGrid: React.FC<AnimeWorldSectionGridProps> = ({
 
           <Link
             to={viewAllTo}
-            className="kuro-btn-glass inline-flex min-h-[38px] items-center gap-1 rounded-full px-4 py-1.5 text-xs font-semibold text-violet-200 whitespace-nowrap shrink-0"
+            className="kuro-btn-glass inline-flex min-h-[38px] items-center gap-1 rounded-full px-4 py-1.5 text-xs font-semibold text-violet-700 dark:text-violet-200 whitespace-nowrap shrink-0"
           >
             <span>{viewAllLabel}</span>
             <ChevronRight className="h-3.5 w-3.5" />
@@ -292,7 +292,7 @@ const AnimeWorldSectionGrid: React.FC<AnimeWorldSectionGridProps> = ({
           </div>
         )
       ) : items.length === 0 ? (
-        <div className="kuro-liquid-glass rounded-3xl p-8 text-center text-sm text-slate-400">
+        <div className="kuro-liquid-glass rounded-3xl p-8 text-center text-sm text-slate-600 dark:text-slate-400">
           No content returned in this section right now.
         </div>
       ) : layout === 'carousel' ? (
@@ -614,8 +614,8 @@ export const HomePage: React.FC = () => {
       {awError ? (
         <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 sm:pt-8">
           <div className="kuro-liquid-glass rounded-3xl border-rose-500/30 bg-rose-500/10 p-8 text-center">
-            <h2 className="font-display text-lg font-bold text-white text-balance">Failed to load AnimeWorld India</h2>
-            <p className="mt-2 text-sm text-rose-200">{awError}</p>
+            <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white text-balance">Failed to load AnimeWorld India</h2>
+            <p className="mt-2 text-sm text-rose-700 dark:text-rose-200">{awError}</p>
             <button
               type="button"
               onClick={() => loadAnimeWorldContent()}
@@ -683,12 +683,12 @@ export const HomePage: React.FC = () => {
                 <div className="flex items-end justify-between gap-4">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2.5">
-                      <Play className="h-5 w-5 shrink-0 fill-pink-400 text-pink-400" />
-                      <h2 className="font-display text-xl font-bold tracking-tight text-white sm:text-2xl text-balance">
+                      <Play className="h-5 w-5 shrink-0 fill-pink-500 text-pink-500 dark:fill-pink-400 dark:text-pink-400" />
+                      <h2 className="font-display text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl text-balance">
                         Latest Episodes
                       </h2>
                     </div>
-                    <p className="mt-1 text-xs sm:text-sm text-slate-400">
+                    <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
                       Recently aired episodes ready to stream immediately
                     </p>
                   </div>
@@ -716,7 +716,7 @@ export const HomePage: React.FC = () => {
                     )}
                     <Link
                       to="/anime?tab=series"
-                      className="kuro-btn-glass inline-flex min-h-[38px] items-center gap-1 rounded-full px-4 py-1.5 text-xs font-semibold text-violet-200 whitespace-nowrap shrink-0"
+                      className="kuro-btn-glass inline-flex min-h-[38px] items-center gap-1 rounded-full px-4 py-1.5 text-xs font-semibold text-violet-700 dark:text-violet-200 whitespace-nowrap shrink-0"
                     >
                       <span>All Series</span>
                       <ChevronRight className="h-3.5 w-3.5" />
@@ -787,18 +787,18 @@ const ContinueWatchingSection: React.FC<{
     <div className="flex items-end justify-between gap-4">
       <div>
         <div className="flex items-center gap-2.5">
-          <Clock className="h-5 w-5 shrink-0 text-violet-400" />
-          <h2 className="font-display text-xl font-bold tracking-tight text-white sm:text-2xl text-balance">
+          <Clock className="h-5 w-5 shrink-0 text-violet-600 dark:text-violet-400" />
+          <h2 className="font-display text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl text-balance">
             Continue Watching
           </h2>
         </div>
-        <p className="mt-1 text-xs sm:text-sm text-slate-400">
+        <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
           Pick up right where you paused
         </p>
       </div>
       <Link
         to="/profile?tab=history"
-        className="kuro-btn-glass inline-flex min-h-[38px] items-center gap-1 rounded-full px-4 py-1.5 text-xs font-semibold text-violet-200 whitespace-nowrap shrink-0"
+        className="kuro-btn-glass inline-flex min-h-[38px] items-center gap-1 rounded-full px-4 py-1.5 text-xs font-semibold text-violet-700 dark:text-violet-200 whitespace-nowrap shrink-0"
       >
         <span>View history</span>
         <ChevronRight className="h-3.5 w-3.5" />
@@ -817,7 +817,7 @@ const ContinueWatchingSection: React.FC<{
             to={`/watch/${item.animeId}/${encodeURIComponent(item.episodeId)}?ep=${item.episodeNumber}`}
             className="kuro-card-glass-rim group flex w-[275px] sm:w-[300px] shrink-0 snap-start items-center gap-3.5 rounded-2xl p-3 hover:-translate-y-0.5 active:scale-[0.98]"
           >
-            <div className="relative h-20 w-14 shrink-0 overflow-hidden rounded-xl bg-[#0e1019] ring-1 ring-white/10">
+            <div className="relative h-20 w-14 shrink-0 overflow-hidden rounded-xl bg-slate-100 dark:bg-[#0e1019] ring-1 ring-slate-200 dark:ring-white/10">
               <AnimeImage
                 src={item.coverImage}
                 alt={item.title}
@@ -830,13 +830,13 @@ const ContinueWatchingSection: React.FC<{
               </div>
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-white group-hover:text-violet-300 transition-colors">
+              <p className="truncate text-sm font-semibold text-slate-900 dark:text-white group-hover:text-violet-600 dark:group-hover:text-violet-300 transition-colors">
                 {item.title}
               </p>
-              <p className="mt-1 text-xs text-slate-400 tabular-nums">
+              <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 tabular-nums">
                 Ep {item.episodeNumber} · {item.audioMode.toUpperCase()}
               </p>
-              <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.1]">
+              <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-white/[0.1]">
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-violet-500 to-pink-500 shadow-[0_0_8px_rgba(168,85,247,0.6)]"
                   style={{ width: `${Math.max(8, pct)}%` }}

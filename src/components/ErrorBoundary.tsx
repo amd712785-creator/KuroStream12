@@ -88,14 +88,14 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
     return (
       <div className="mx-auto flex min-h-[60vh] w-full max-w-2xl items-center justify-center px-4 py-10">
         <div className="kuro-liquid-sheet w-full rounded-[28px] border-rose-500/35 p-6 sm:p-8 text-center">
-          <div className="kuro-liquid-pill mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border-rose-400/35 bg-rose-500/15 text-rose-300">
+          <div className="kuro-liquid-pill mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border-rose-400/35 bg-rose-500/12 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300">
             <AlertTriangle className="h-6 w-6" />
           </div>
 
-          <h2 className="font-display mt-4 text-xl font-bold text-white text-balance">
+          <h2 className="font-display mt-4 text-xl font-bold text-slate-900 dark:text-white text-balance">
             {this.props.fallbackTitle || 'Something went wrong loading this view'}
           </h2>
-          <p className="mt-2 break-words text-sm text-rose-200">{message}</p>
+          <p className="mt-2 break-words text-sm text-rose-600 dark:text-rose-200">{message}</p>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
             <button
@@ -129,12 +129,12 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
               <button
                 type="button"
                 onClick={() => this.setState((s) => ({ showDetails: !s.showDetails }))}
-                className="text-xs font-medium text-slate-400 underline underline-offset-4 hover:text-slate-200"
+                className="text-xs font-medium text-slate-600 dark:text-slate-400 underline underline-offset-4 hover:text-slate-900 dark:hover:text-slate-200"
               >
                 {this.state.showDetails ? 'Hide diagnostic details' : 'Show diagnostic details'}
               </button>
               {this.state.showDetails && (
-                <pre className="kuro-liquid-input mt-2 max-h-48 overflow-auto rounded-2xl p-3 font-mono text-[11px] leading-relaxed text-slate-300 whitespace-pre-wrap break-words">
+                <pre className="kuro-liquid-input mt-2 max-h-48 overflow-auto rounded-2xl p-3 font-mono text-[11px] leading-relaxed text-slate-700 dark:text-slate-300 whitespace-pre-wrap break-words">
                   {[this.state.error?.stack, this.state.componentStack].filter(Boolean).join('\n\n')}
                 </pre>
               )}

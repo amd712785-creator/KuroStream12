@@ -99,8 +99,8 @@ export const Navbar: React.FC = () => {
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     `group relative inline-flex items-center whitespace-nowrap shrink-0 py-2 text-[13px] font-semibold tracking-wide transition-colors duration-200 ${
       isActive
-        ? 'text-white'
-        : 'text-slate-300/75 hover:text-white'
+        ? 'text-slate-950 dark:text-white'
+        : 'text-slate-600 hover:text-slate-950 dark:text-slate-300/75 dark:hover:text-white'
     }`;
 
   const renderNavLink = (to: string, label: string, end = false) => (
@@ -112,8 +112,8 @@ export const Navbar: React.FC = () => {
             aria-hidden="true"
             className={`pointer-events-none absolute inset-x-0 -bottom-[1px] h-[2px] rounded-full transition-all duration-200 ${
               isActive
-                ? 'opacity-100 scale-x-100 bg-gradient-to-r from-violet-400 via-fuchsia-400 to-pink-400 shadow-[0_0_10px_rgba(168,85,247,0.85)]'
-                : 'opacity-0 scale-x-50 bg-white/40 group-hover:opacity-60 group-hover:scale-x-100'
+                ? 'opacity-100 scale-x-100 bg-gradient-to-r from-violet-600 via-purple-600 to-fuchsia-600 dark:from-violet-400 dark:via-fuchsia-400 dark:to-pink-400 shadow-[0_0_10px_rgba(124,58,237,0.45)] dark:shadow-[0_0_10px_rgba(168,85,247,0.85)]'
+                : 'opacity-0 scale-x-50 bg-slate-900/30 dark:bg-white/40 group-hover:opacity-60 group-hover:scale-x-100'
             }`}
           />
         </>
@@ -128,7 +128,7 @@ export const Navbar: React.FC = () => {
 
   return (
     <header
-      className="sticky top-0 z-40 border-b border-white/[0.07] bg-[#020206]/78 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_12px_36px_-18px_rgba(0,0,0,0.94)]"
+      className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-white/[0.07] bg-white/85 dark:bg-[#020206]/78 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_8px_28px_-16px_rgba(15,23,42,0.14)] dark:shadow-[0_12px_36px_-18px_rgba(0,0,0,0.94)]"
       style={{ paddingTop: 'env(safe-area-inset-top)' }}
     >
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-3 sm:h-16 sm:gap-5 sm:px-6 lg:gap-7">
@@ -138,7 +138,7 @@ export const Navbar: React.FC = () => {
           className="group flex items-center gap-2.5 sm:gap-3 whitespace-nowrap shrink-0 min-w-0 select-none"
           aria-label="KuroStream Home"
         >
-          <div className="relative flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl overflow-hidden border border-violet-400/40 bg-[#100e1c] kuro-brand-logo group-hover:scale-105 transition-transform duration-300">
+          <div className="relative flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl overflow-hidden border border-violet-400/40 bg-slate-100 dark:bg-[#100e1c] kuro-brand-logo group-hover:scale-105 transition-transform duration-300">
             <img
               src={ASSETS.officialLogo}
               alt="KuroStream Logo"
@@ -180,7 +180,7 @@ export const Navbar: React.FC = () => {
                 onFocus={() => setShowDropdown(true)}
                 placeholder="Search anime..."
                 aria-label="Search anime titles"
-                className="kuro-liquid-input h-9.5 w-full rounded-full pl-9.5 pr-8 text-[13px] bg-white/[0.04]"
+                className="kuro-liquid-input h-9.5 w-full rounded-full pl-9.5 pr-8 text-[13px]"
               />
               {query && (
                 <button
@@ -190,7 +190,7 @@ export const Navbar: React.FC = () => {
                     setAwSuggestions([]);
                   }}
                   aria-label="Clear search query"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:bg-white/[0.08] hover:text-white transition-colors"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-white/[0.08] hover:text-slate-900 dark:hover:text-white transition-colors"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -206,11 +206,11 @@ export const Navbar: React.FC = () => {
                     ))}
                   </div>
                 ) : awSuggestions.length === 0 ? (
-                  <div className="px-4 py-3.5 text-xs text-slate-400">
+                  <div className="px-4 py-3.5 text-xs text-slate-600 dark:text-slate-400">
                     No matching anime found. Press Enter for full search.
                   </div>
                 ) : (
-                  <ul className="divide-y divide-white/[0.06]">
+                  <ul className="divide-y divide-slate-200 dark:divide-white/[0.06]">
                     {awSuggestions.map((item) => {
                       const target = item.seriesId
                         ? `/animeworld-india/series/${encodeURIComponent(item.seriesId)}`
@@ -222,18 +222,18 @@ export const Navbar: React.FC = () => {
                           <Link
                             to={target}
                             onClick={() => setShowDropdown(false)}
-                            className="flex items-center gap-3 px-3.5 py-2.5 hover:bg-white/[0.07] transition-colors"
+                            className="flex items-center gap-3 px-3.5 py-2.5 hover:bg-slate-100 dark:hover:bg-white/[0.07] transition-colors"
                           >
                             <AnimeImage
                               src={item.image}
                               alt={item.title}
-                              className="h-12 w-9 shrink-0 rounded-2xl object-cover ring-1 ring-white/10"
+                              className="h-12 w-9 shrink-0 rounded-2xl object-cover ring-1 ring-slate-200 dark:ring-white/10"
                             />
                             <div className="min-w-0 flex-1">
-                              <p className="truncate text-sm font-semibold text-slate-100">
+                              <p className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
                                 {item.title}
                               </p>
-                              <p className="truncate text-xs text-slate-400 tabular-nums">
+                              <p className="truncate text-xs text-slate-600 dark:text-slate-400 tabular-nums">
                                 {[
                                   item.seriesId ? 'Series' : 'Movie',
                                   item.year,
@@ -251,7 +251,7 @@ export const Navbar: React.FC = () => {
                       <button
                         type="button"
                         onClick={handleSubmit}
-                        className="w-full px-4 py-2.5 text-left text-xs font-semibold text-violet-300 hover:bg-white/[0.06] transition-colors"
+                        className="w-full px-4 py-2.5 text-left text-xs font-semibold text-violet-700 dark:text-violet-300 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors"
                       >
                         View all results for &ldquo;{query.trim()}&rdquo;
                       </button>
@@ -295,7 +295,7 @@ export const Navbar: React.FC = () => {
                     className="h-6 w-6 rounded-full object-cover object-top ring-1 ring-violet-400/50"
                   />
                 ) : (
-                  <User className="h-4 w-4 text-violet-300" />
+                  <User className="h-4 w-4 text-violet-600 dark:text-violet-300" />
                 )}
                 <span className="hidden lg:inline">Profile</span>
               </Link>
@@ -323,7 +323,7 @@ export const Navbar: React.FC = () => {
 
       {/* iOS 26 Liquid Glass Mobile Menu Sheet */}
       {mobileMenuOpen && (
-        <div className="kuro-liquid-sheet max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-white/[0.1] px-4 py-4 lg:hidden space-y-3.5">
+        <div className="kuro-liquid-sheet max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-slate-200 dark:border-white/[0.1] px-4 py-4 lg:hidden space-y-3.5">
           <form onSubmit={handleSubmit} className="relative sm:hidden">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
@@ -345,8 +345,8 @@ export const Navbar: React.FC = () => {
               className="h-12 w-12 rounded-full object-cover ring-1 ring-violet-400/60"
             />
             <div className="min-w-0 flex-1">
-              <p className="font-display truncate text-sm font-bold text-white">{preferences.displayName}</p>
-              <p className="truncate text-xs text-slate-400">
+              <p className="font-display truncate text-sm font-bold text-slate-900 dark:text-white">{preferences.displayName}</p>
+              <p className="truncate text-xs text-slate-600 dark:text-slate-400">
                 {user ? user.email : 'Signed out · Guest'}
               </p>
             </div>
@@ -356,23 +356,23 @@ export const Navbar: React.FC = () => {
             <Link
               to="/collection"
               onClick={() => setMobileMenuOpen(false)}
-              className="kuro-btn-active flex min-h-[46px] items-center gap-3 rounded-2xl px-4 py-2.5 text-sm font-semibold text-white"
+              className="kuro-btn-active flex min-h-[46px] items-center gap-3 rounded-2xl px-4 py-2.5 text-sm font-semibold"
             >
-              <Library className="h-4 w-4 text-violet-200" />
+              <Library className="h-4 w-4 text-violet-700 dark:text-violet-200" />
               <span>Anime Collection Box</span>
             </Link>
             <Link
               to="/schedule"
               onClick={() => setMobileMenuOpen(false)}
-              className="kuro-btn-glass flex min-h-[46px] items-center gap-3 rounded-2xl px-4 py-2.5 text-sm font-medium text-slate-200"
+              className="kuro-btn-glass flex min-h-[46px] items-center gap-3 rounded-2xl px-4 py-2.5 text-sm font-medium"
             >
-              <Calendar className="h-4 w-4 text-pink-300" />
+              <Calendar className="h-4 w-4 text-pink-600 dark:text-pink-300" />
               <span>Airing Schedule</span>
             </Link>
             <Link
               to="/settings"
               onClick={() => setMobileMenuOpen(false)}
-              className="kuro-btn-glass flex min-h-[46px] items-center gap-3 rounded-2xl px-4 py-2.5 text-sm font-medium text-violet-300"
+              className="kuro-btn-glass flex min-h-[46px] items-center gap-3 rounded-2xl px-4 py-2.5 text-sm font-medium text-violet-700 dark:text-violet-300"
             >
               <Settings2 className="h-4 w-4" />
               <span>Settings</span>
@@ -380,10 +380,10 @@ export const Navbar: React.FC = () => {
             <Link
               to="/notifications"
               onClick={() => setMobileMenuOpen(false)}
-              className="kuro-btn-glass flex min-h-[46px] items-center justify-between gap-3 rounded-2xl px-4 py-2.5 text-sm font-medium text-slate-200"
+              className="kuro-btn-glass flex min-h-[46px] items-center justify-between gap-3 rounded-2xl px-4 py-2.5 text-sm font-medium"
             >
               <span className="flex items-center gap-3">
-                <Bell className="h-4 w-4 text-violet-300" />
+                <Bell className="h-4 w-4 text-violet-600 dark:text-violet-300" />
                 <span>Notifications</span>
               </span>
               {unreadCount > 0 && (
@@ -395,17 +395,17 @@ export const Navbar: React.FC = () => {
             <Link
               to="/profile"
               onClick={() => setMobileMenuOpen(false)}
-              className="kuro-btn-glass flex min-h-[46px] items-center gap-3 rounded-2xl px-4 py-2.5 text-sm font-medium text-slate-200"
+              className="kuro-btn-glass flex min-h-[46px] items-center gap-3 rounded-2xl px-4 py-2.5 text-sm font-medium"
             >
-              <User className="h-4 w-4 text-violet-300" />
+              <User className="h-4 w-4 text-violet-600 dark:text-violet-300" />
               <span>User Profile &amp; Library</span>
             </Link>
             <Link
               to="/characters"
               onClick={() => setMobileMenuOpen(false)}
-              className="kuro-btn-glass flex min-h-[46px] items-center gap-3 rounded-2xl px-4 py-2.5 text-sm font-medium text-slate-200"
+              className="kuro-btn-glass flex min-h-[46px] items-center gap-3 rounded-2xl px-4 py-2.5 text-sm font-medium"
             >
-              <Users className="h-4 w-4 text-violet-300" />
+              <Users className="h-4 w-4 text-violet-600 dark:text-violet-300" />
               <span>Character Database</span>
             </Link>
             <button
@@ -414,12 +414,12 @@ export const Navbar: React.FC = () => {
                 setMobileMenuOpen(false);
                 handleTelegramSupportClick(e);
               }}
-              className="kuro-btn-glass flex min-h-[46px] items-center gap-3 rounded-2xl px-4 py-2.5 text-sm font-medium text-cyan-300 hover:text-cyan-200 border-cyan-500/30 bg-cyan-500/10"
+              className="kuro-btn-glass flex min-h-[46px] items-center gap-3 rounded-2xl px-4 py-2.5 text-sm font-medium text-cyan-700 dark:text-cyan-300 border-cyan-500/30 bg-cyan-500/10"
             >
-              <Send className="h-4 w-4 shrink-0 text-cyan-400" />
+              <Send className="h-4 w-4 shrink-0 text-cyan-600 dark:text-cyan-400" />
               <div className="flex-1 text-left">
                 <span className="block font-semibold">Contact Support</span>
-                <span className="block text-[11px] text-slate-400">Telegram: @rifat_hossain125</span>
+                <span className="block text-[11px] text-slate-600 dark:text-slate-400">Telegram: @rifat_hossain125</span>
               </div>
             </button>
             {user ? (
@@ -429,7 +429,7 @@ export const Navbar: React.FC = () => {
                   setMobileMenuOpen(false);
                   signOut();
                 }}
-                className="kuro-btn-glass flex min-h-[46px] items-center gap-3 rounded-2xl px-4 py-2.5 text-sm font-medium text-rose-300"
+                className="kuro-btn-glass flex min-h-[46px] items-center gap-3 rounded-2xl px-4 py-2.5 text-sm font-medium text-rose-600 dark:text-rose-300"
               >
                 <LogOut className="h-4 w-4" />
                 <span>Sign Out</span>

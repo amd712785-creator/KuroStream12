@@ -37,8 +37,8 @@ export const AnimeSection: React.FC<AnimeSectionProps> = React.memo(({
     <section className="space-y-4">
       <div className="flex items-end justify-between gap-4">
         <div className="min-w-0">
-          <h2 className="font-display text-xl font-bold tracking-tight text-white sm:text-2xl text-balance">{title}</h2>
-          {subtitle && <p className="mt-0.5 text-xs sm:text-sm text-slate-400">{subtitle}</p>}
+          <h2 className="font-display text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl text-balance">{title}</h2>
+          {subtitle && <p className="mt-0.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400">{subtitle}</p>}
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
@@ -66,7 +66,7 @@ export const AnimeSection: React.FC<AnimeSectionProps> = React.memo(({
           {viewAllTo && (
             <Link
               to={viewAllTo}
-              className="kuro-btn-glass inline-flex min-h-[38px] items-center gap-1 rounded-full px-4 py-1.5 text-xs font-semibold text-violet-200 whitespace-nowrap shrink-0"
+              className="kuro-btn-glass inline-flex min-h-[38px] items-center gap-1 rounded-full px-4 py-1.5 text-xs font-semibold text-violet-700 dark:text-violet-200 whitespace-nowrap shrink-0"
             >
               <span>View all</span>
               <ChevronRight className="h-3.5 w-3.5" />
@@ -82,14 +82,14 @@ export const AnimeSection: React.FC<AnimeSectionProps> = React.memo(({
               key={i}
               className="w-[144px] sm:w-[168px] md:w-[184px] lg:w-[196px] shrink-0 space-y-2.5"
             >
-              <div className="kuro-skeleton aspect-[2/3] w-full rounded-3xl border border-white/[0.08]" />
+              <div className="kuro-skeleton aspect-[2/3] w-full rounded-3xl border border-slate-200/80 dark:border-white/[0.08]" />
               <div className="kuro-skeleton h-4 w-4/5 rounded-full" />
               <div className="kuro-skeleton h-3 w-1/2 rounded-full" />
             </div>
           ))}
         </div>
       ) : items.length === 0 ? (
-        <div className="kuro-liquid-glass rounded-3xl p-8 text-center text-sm text-slate-400">
+        <div className="kuro-liquid-glass rounded-3xl p-8 text-center text-sm text-slate-600 dark:text-slate-400">
           No anime available in this section right now.
         </div>
       ) : (

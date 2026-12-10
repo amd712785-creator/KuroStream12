@@ -213,10 +213,10 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
       {topSlot}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-white text-balance">
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white text-balance">
             {heading}
           </h1>
-          <p className="mt-1 text-xs sm:text-sm text-slate-400">{subheading}</p>
+          <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400">{subheading}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
@@ -251,7 +251,7 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
           </div>
 
           {!loading && (
-            <p className="text-xs font-medium text-slate-400 tabular-nums">
+            <p className="text-xs font-medium text-slate-600 dark:text-slate-400 tabular-nums">
               {(language === 'original' ? displayedItems.length : total).toLocaleString()} titles
             </p>
           )}
@@ -285,9 +285,9 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
             }}
             className="kuro-liquid-input h-11 rounded-full px-4 text-sm cursor-pointer"
           >
-            <option value="ALL" className="bg-[#090a12]">All Genres</option>
+            <option value="ALL" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">All Genres</option>
             {ANIME_GENRES.map((g) => (
-              <option key={g} value={g} className="bg-[#090a12]">{g}</option>
+              <option key={g} value={g} className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">{g}</option>
             ))}
           </select>
 
@@ -300,10 +300,10 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
             }}
             className="kuro-liquid-input h-11 rounded-full px-4 text-sm cursor-pointer"
           >
-            <option value="ALL" className="bg-[#090a12]">All Release Years</option>
+            <option value="ALL" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">All Release Years</option>
             {Array.from({ length: 15 }).map((_, i) => {
               const yr = 2026 - i;
-              return <option key={yr} value={yr} className="bg-[#090a12]">{yr}</option>;
+              return <option key={yr} value={yr} className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">{yr}</option>;
             })}
           </select>
 
@@ -316,14 +316,14 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
             }}
             className="kuro-liquid-input h-11 rounded-full px-4 text-sm cursor-pointer"
           >
-            <option value="ALL" className="bg-[#090a12]">Any Rating</option>
-            <option value="80" className="bg-[#090a12]">80%+ (Great)</option>
-            <option value="70" className="bg-[#090a12]">70%+ (Good)</option>
-            <option value="60" className="bg-[#090a12]">60%+ (Decent)</option>
+            <option value="ALL" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">Any Rating</option>
+            <option value="80" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">80%+ (Great)</option>
+            <option value="70" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">70%+ (Good)</option>
+            <option value="60" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">60%+ (Decent)</option>
           </select>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 pt-3 border-t border-white/[0.07]">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 pt-3 border-t border-slate-200 dark:border-white/[0.07]">
           {!presetFormat && (
             <select
               value={format}
@@ -334,12 +334,12 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
               }}
               className="kuro-liquid-input h-11 rounded-full px-4 text-sm cursor-pointer"
             >
-              <option value="ALL" className="bg-[#090a12]">All Formats (TV, Movie, etc.)</option>
-              <option value="TV" className="bg-[#090a12]">TV Series</option>
-              <option value="MOVIE" className="bg-[#090a12]">Movies</option>
-              <option value="OVA" className="bg-[#090a12]">OVA</option>
-              <option value="ONA" className="bg-[#090a12]">ONA</option>
-              <option value="SPECIAL" className="bg-[#090a12]">Special</option>
+              <option value="ALL" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">All Formats (TV, Movie, etc.)</option>
+              <option value="TV" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">TV Series</option>
+              <option value="MOVIE" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">Movies</option>
+              <option value="OVA" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">OVA</option>
+              <option value="ONA" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">ONA</option>
+              <option value="SPECIAL" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">Special</option>
             </select>
           )}
 
@@ -352,10 +352,10 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
             }}
             className="kuro-liquid-input h-11 rounded-full px-4 text-sm cursor-pointer"
           >
-            <option value="ALL" className="bg-[#090a12]">All Status</option>
-            <option value="RELEASING" className="bg-[#090a12]">Ongoing / Airing</option>
-            <option value="FINISHED" className="bg-[#090a12]">Completed</option>
-            <option value="NOT_YET_RELEASED" className="bg-[#090a12]">Upcoming</option>
+            <option value="ALL" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">All Status</option>
+            <option value="RELEASING" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">Ongoing / Airing</option>
+            <option value="FINISHED" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">Completed</option>
+            <option value="NOT_YET_RELEASED" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">Upcoming</option>
           </select>
 
           <select
@@ -367,18 +367,18 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
             }}
             className="kuro-liquid-input h-11 rounded-full px-4 text-sm cursor-pointer"
           >
-            <option value="TRENDING_DESC" className="bg-[#090a12]">Most Popular & Trending</option>
-            <option value="POPULARITY_DESC" className="bg-[#090a12]">Most Popular</option>
-            <option value="SCORE_DESC" className="bg-[#090a12]">Highest Rated</option>
-            <option value="START_DATE_DESC" className="bg-[#090a12]">Latest Release</option>
-            <option value="TITLE_ROMAJI" className="bg-[#090a12]">A–Z Alphabetical</option>
+            <option value="TRENDING_DESC" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">Most Popular & Trending</option>
+            <option value="POPULARITY_DESC" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">Most Popular</option>
+            <option value="SCORE_DESC" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">Highest Rated</option>
+            <option value="START_DATE_DESC" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">Latest Release</option>
+            <option value="TITLE_ROMAJI" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">A–Z Alphabetical</option>
           </select>
 
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={resetFilters}
-              className="kuro-btn-glass h-11 w-full rounded-full px-4 text-xs font-bold text-slate-300 hover:text-white flex items-center justify-center gap-2"
+              className="kuro-btn-glass h-11 w-full rounded-full px-4 text-xs font-bold text-slate-700 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white flex items-center justify-center gap-2"
             >
               <X className="h-4 w-4" />
               <span>Clear Filters</span>
@@ -389,7 +389,7 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
         {/* Active Filter Chips */}
         {(genre !== 'ALL' || seasonYear !== 'ALL' || minScore !== 'ALL' || status !== 'ALL' || format !== 'ALL' || queryInput) && (
           <div className="flex flex-wrap items-center gap-2 pt-2">
-            <span className="text-xs text-slate-400 font-medium">Active Filters:</span>
+            <span className="text-xs text-slate-600 dark:text-slate-400 font-medium">Active Filters:</span>
             {genre !== 'ALL' && (
               <button
                 type="button"
@@ -456,8 +456,8 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
 
       {error ? (
         <div className="kuro-liquid-glass rounded-3xl border-rose-500/30 bg-rose-500/10 p-6 sm:p-8 text-center">
-          <h2 className="text-base sm:text-lg font-bold text-white">Unable to load anime catalog</h2>
-          <p className="mt-2 text-xs sm:text-sm text-rose-200 break-words">{error}</p>
+          <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Unable to load anime catalog</h2>
+          <p className="mt-2 text-xs sm:text-sm text-rose-700 dark:text-rose-200 break-words">{error}</p>
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
             <button
               type="button"
@@ -488,9 +488,9 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
         </div>
       ) : displayedItems.length === 0 ? (
         <div className="kuro-liquid-glass flex flex-col items-center justify-center rounded-3xl py-16 text-center px-4">
-          <Filter className="h-8 w-8 text-violet-400" />
-          <h2 className="mt-3 text-lg font-semibold text-white">No matching anime found</h2>
-          <p className="mt-1 text-sm text-slate-400">
+          <Filter className="h-8 w-8 text-violet-600 dark:text-violet-400" />
+          <h2 className="mt-3 text-lg font-semibold text-slate-900 dark:text-white">No matching anime found</h2>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
             Try clearing one or more filters to broaden your search.
           </p>
           <button
@@ -548,7 +548,7 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
                 <ChevronLeft className="h-4 w-4" />
                 <span>Previous</span>
               </button>
-              <span className="font-mono text-sm text-slate-400 tabular-nums">
+              <span className="font-mono text-sm text-slate-600 dark:text-slate-400 tabular-nums">
                 {loadedPage > page ? `Pages ${page}–${loadedPage}` : `Page ${page}`}
               </span>
               <button

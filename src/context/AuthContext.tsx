@@ -61,7 +61,13 @@ import {
   type PlaybackRecordInput,
 } from '@/src/services/achievementService';
 import { syncAuthorCommunityProfiles } from '@/src/services/communityService';
-import { applyTheme, getStoredTheme } from '@/src/services/themeService';
+import { applyTheme, applyThemeMode, getStoredTheme, getStoredThemeMode } from '@/src/services/themeService';
+import {
+  ALL_VALID_QUALITY_PREFERENCES,
+  getStoredVideoQuality,
+  isValidVideoQualityPreference,
+  saveStoredVideoQuality,
+} from '@/src/utils/videoQuality';
 import {
   claimAndPersistVerifiedXp,
   computeLevelFromXp,
@@ -80,6 +86,7 @@ import type {
   LevelUpEventPayload,
   LibraryAnimeItem,
   ThemeId,
+  ThemeMode,
   UserPreferences,
   UserWatchStats,
   WatchHistoryItem,
@@ -97,12 +104,13 @@ const DEFAULT_SIGNED_OUT_PREFERENCES: UserPreferences = {
   preferredAudio: 'sub',
   autoNext: true,
   theme: getStoredTheme() || 'midnight-purple',
+  themeMode: getStoredThemeMode() || 'dark',
   loadingTheme: 'purple-galaxy',
   loadingAnimationsEnabled: true,
   loadingLightweightMode: false,
   kurostreamId: 'KS-0000-00',
   status: 'Ready for anime!',
-  defaultQuality: 'auto',
+  defaultQuality: getStoredVideoQuality() || 'auto',
   themeColor: 'purple',
   preferredLanguage: 'sub',
   favoriteGenres: ['Action', 'Romance', 'Fantasy'],
@@ -122,6 +130,7 @@ const ALLOWED_PROFILE_KEYS = new Set([
   'createdAt',
   'updatedAt',
   'theme',
+  'themeMode',
   'streakCurrent',
   'streakLongest',
   'streakLastWatchedDate',
@@ -170,6 +179,7 @@ const VALID_THEMES = new Set([
   'rose-pink',
   'amoled-black',
 ]);
+const VALID_THEME_MODES = new Set(['dark', 'light']);
 
 const PROFILE_DATE_KEY_FIELDS = [
   'lastActiveDay',
@@ -192,7 +202,7 @@ const VALID_PROFILE_LOADING_THEMES = new Set([
   'cinematic-glow',
   'minimal-dark',
 ]);
-const VALID_PROFILE_QUALITIES = new Set(['auto', '360p', '480p', '720p', '1080p']);
+const VALID_PROFILE_QUALITIES = new Set<string>(ALL_VALID_QUALITY_PREFERENCES);
 const VALID_PROFILE_THEME_COLORS = new Set(['purple', 'red', 'blue', 'pink', 'gold', 'cyan', 'emerald']);
 const VALID_PROFILE_LANGUAGES = new Set(['sub', 'dub', 'hindi', 'bengali']);
 
@@ -346,6 +356,13 @@ function buildUserProfileRepairPatch(
     (typeof existingData.theme !== 'string' || !VALID_THEMES.has(existingData.theme))
   ) {
     repairPayload.theme = deleteField();
+    needsRepair = true;
+  }
+  if (
+    'themeMode' in existingData &&
+    (typeof existingData.themeMode !== 'string' || !VALID_THEME_MODES.has(existingData.themeMode))
+  ) {
+    repairPayload.themeMode = deleteField();
     needsRepair = true;
   }
 
@@ -1133,7 +1150,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 equippedBadges: [],
                 kurostreamId,
                 status: 'Ready for legendary anime marathons!',
-                defaultQuality: 'auto',
+                defaultQuality: getStoredVideoQuality() || 'auto',
                 themeColor: 'purple',
                 preferredLanguage: 'sub',
                 favoriteGenres: ['Action', 'Romance', 'Fantasy'],
@@ -1234,8 +1251,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (snap.exists()) {
           const d = snap.data();
           const userTheme = typeof d.theme === 'string' ? (d.theme as ThemeId) : undefined;
+          const userThemeMode =
+            d.themeMode === 'dark' || d.themeMode === 'light'
+              ? (d.themeMode as ThemeMode)
+              : undefined;
           if (userTheme) {
             applyTheme(userTheme);
+          }
+          if (userThemeMode) {
+            applyThemeMode(userThemeMode);
           }
           setCloudPrefs({
             displayName: typeof d.displayName === 'string' ? d.displayName : user.displayName || 'Viewer',
@@ -1255,13 +1279,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                   : 'sub',
             autoNext: typeof d.autoNext === 'boolean' ? d.autoNext : true,
             theme: userTheme,
+            themeMode: userThemeMode || getStoredThemeMode(),
             equippedFrame: typeof d.equippedFrame === 'string' ? (d.equippedFrame as ProfileFrameId) : 'none',
             loadingTheme: typeof d.loadingTheme === 'string' ? (d.loadingTheme as 'default' | DynamicLoadingStyleId) : 'purple-galaxy',
             loadingAnimationsEnabled: typeof d.loadingAnimationsEnabled === 'boolean' ? d.loadingAnimationsEnabled : true,
             loadingLightweightMode: typeof d.loadingLightweightMode === 'boolean' ? d.loadingLightweightMode : false,
             kurostreamId: typeof d.kurostreamId === 'string' ? d.kurostreamId : `KS-${user.uid.substring(0, 6).toUpperCase()}`,
             status: typeof d.status === 'string' ? d.status : 'Ready for anime!',
-            defaultQuality: ['auto', '360p', '480p', '720p', '1080p'].includes(d.defaultQuality as string) ? d.defaultQuality : 'auto',
+            defaultQuality: isValidVideoQualityPreference(d.defaultQuality)
+              ? d.defaultQuality
+              : getStoredVideoQuality(),
             themeColor: ['purple', 'red', 'blue', 'pink', 'gold', 'cyan', 'emerald'].includes(d.themeColor as string) ? d.themeColor : 'purple',
             preferredLanguage: ['sub', 'dub', 'hindi', 'bengali'].includes(d.preferredLanguage as string) ? d.preferredLanguage : 'sub',
             favoriteGenres: Array.isArray(d.favoriteGenres) ? d.favoriteGenres : ['Action', 'Romance', 'Fantasy'],
@@ -1278,6 +1305,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           };
           const loadedStats: UserWatchStats = {
             theme: userTheme,
+            themeMode: userThemeMode,
             streakCurrent: typeof d.streakCurrent === 'number' ? d.streakCurrent : 0,
             streakLongest: typeof d.streakLongest === 'number' ? d.streakLongest : 0,
             streakLastWatchedDate:
@@ -2115,6 +2143,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (patch.theme) {
         applyTheme(patch.theme);
       }
+      if (patch.themeMode) {
+        applyThemeMode(patch.themeMode);
+      }
+      if ((patch.theme || patch.themeMode) && (auth?.currentUser || user)) {
+        setCloudPrefs((prev) => ({
+          ...prev,
+          ...(patch.theme ? { theme: patch.theme } : {}),
+          ...(patch.themeMode ? { themeMode: patch.themeMode } : {}),
+        }));
+      }
+
+      if (patch.defaultQuality && isValidVideoQualityPreference(patch.defaultQuality)) {
+        saveStoredVideoQuality(patch.defaultQuality);
+      }
 
       const hasDisplayNamePatch = patch.displayName !== undefined;
       const hasPhotoPatch = patch.photoURL !== undefined;
@@ -2124,7 +2166,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         hasPhotoPatch ||
         hasBannerPatch ||
         patch.status !== undefined ||
-        patch.defaultQuality !== undefined ||
         patch.themeColor !== undefined ||
         patch.preferredLanguage !== undefined ||
         patch.favoriteGenres !== undefined ||
@@ -2171,7 +2212,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const validatedKuroStreamId =
         patch.kurostreamId !== undefined ? String(patch.kurostreamId).trim().slice(0, 32) : undefined;
       const validatedQuality =
-        patch.defaultQuality && ['auto', '360p', '480p', '720p', '1080p'].includes(patch.defaultQuality)
+        patch.defaultQuality && isValidVideoQualityPreference(patch.defaultQuality)
           ? patch.defaultQuality
           : undefined;
       const validatedThemeColor =
@@ -2238,6 +2279,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           if (patch.preferredAudio) patchFields.preferredAudio = patch.preferredAudio;
           if (typeof patch.autoNext === 'boolean') patchFields.autoNext = patch.autoNext;
           if (patch.theme) patchFields.theme = patch.theme;
+          if (patch.themeMode && VALID_THEME_MODES.has(patch.themeMode)) {
+            patchFields.themeMode = patch.themeMode;
+          }
           if (patch.loadingTheme !== undefined) patchFields.loadingTheme = patch.loadingTheme;
           if (typeof patch.loadingAnimationsEnabled === 'boolean') {
             patchFields.loadingAnimationsEnabled = patch.loadingAnimationsEnabled;
@@ -2268,7 +2312,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               equippedBadges: [],
               kurostreamId: validatedKuroStreamId || generateKuroStreamId(activeUser.uid),
               status: 'Ready for legendary anime marathons!',
-              defaultQuality: 'auto',
+              defaultQuality: getStoredVideoQuality() || 'auto',
               themeColor: 'purple',
               preferredLanguage: 'sub',
               favoriteGenres: ['Action', 'Romance', 'Fantasy'],
@@ -2368,6 +2412,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             ...(patch.preferredAudio ? { preferredAudio: patch.preferredAudio } : {}),
             ...(typeof patch.autoNext === 'boolean' ? { autoNext: patch.autoNext } : {}),
             ...(patch.theme ? { theme: patch.theme } : {}),
+            ...(patch.themeMode ? { themeMode: patch.themeMode } : {}),
             ...(patch.loadingTheme !== undefined ? { loadingTheme: patch.loadingTheme } : {}),
             ...(typeof patch.loadingAnimationsEnabled === 'boolean'
               ? { loadingAnimationsEnabled: patch.loadingAnimationsEnabled }

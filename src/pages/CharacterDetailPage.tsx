@@ -100,8 +100,8 @@ export const CharacterDetailPage: React.FC = () => {
     return (
       <div className="mx-auto max-w-4xl px-4 py-16 text-center">
         <div className="kuro-liquid-sheet rounded-[28px] p-8 space-y-4">
-          <h2 className="font-display text-xl font-bold text-white">Character Not Found</h2>
-          <p className="text-sm text-slate-300">{error || 'Unable to load character profile.'}</p>
+          <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white">Character Not Found</h2>
+          <p className="text-sm text-slate-600 dark:text-slate-300">{error || 'Unable to load character profile.'}</p>
           <button
             type="button"
             onClick={() => navigate('/characters')}
@@ -122,7 +122,7 @@ export const CharacterDetailPage: React.FC = () => {
         <button
           type="button"
           onClick={() => navigate(-1)}
-          className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2 text-xs sm:text-sm font-semibold text-slate-200 whitespace-nowrap shrink-0"
+          className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Back</span>
@@ -133,9 +133,9 @@ export const CharacterDetailPage: React.FC = () => {
             type="button"
             onClick={handleShare}
             aria-label="Share character profile"
-            className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2 text-xs sm:text-sm font-semibold text-slate-200 whitespace-nowrap shrink-0"
+            className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0"
           >
-            {copiedToast ? <Check className="h-4 w-4 text-emerald-400" /> : <Share2 className="h-4 w-4" />}
+            {copiedToast ? <Check className="h-4 w-4 text-emerald-500 dark:text-emerald-400" /> : <Share2 className="h-4 w-4" />}
             <span>{copiedToast ? 'Link Copied' : 'Share'}</span>
           </button>
           <button
@@ -145,7 +145,7 @@ export const CharacterDetailPage: React.FC = () => {
             className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2 text-xs sm:text-sm font-semibold transition-all whitespace-nowrap shrink-0 ${
               favorited
                 ? 'bg-rose-500 border border-rose-300/50 text-white shadow-lg shadow-rose-950/50'
-                : 'kuro-btn-glass text-slate-200'
+                : 'kuro-btn-glass text-slate-700 dark:text-slate-200'
             }`}
           >
             <Heart className={`h-4 w-4 ${favorited ? 'fill-current' : ''}`} />
@@ -179,12 +179,12 @@ export const CharacterDetailPage: React.FC = () => {
 
               <div className="min-w-0 flex-1 space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="kuro-liquid-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-purple-200">
-                    <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+                  <span className="kuro-liquid-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-purple-700 dark:text-purple-200">
+                    <Sparkles className="h-3.5 w-3.5 text-amber-500 dark:text-amber-300" />
                     <span>{character.role} Character</span>
                   </span>
                   {character.animeTitle && (
-                    <span className="kuro-liquid-pill rounded-full px-3 py-1 text-xs font-medium text-slate-200">
+                    <span className="kuro-liquid-pill rounded-full px-3 py-1 text-xs font-medium text-slate-800 dark:text-slate-200">
                       {character.animeTitle}
                     </span>
                   )}
@@ -210,45 +210,45 @@ export const CharacterDetailPage: React.FC = () => {
         {/* Left Column: Attributes & Metadata */}
         <div className="space-y-6">
           <div className="kuro-liquid-glass rounded-[28px] p-6 space-y-4">
-            <h3 className="font-display text-sm font-bold text-purple-200">
+            <h3 className="font-display text-sm font-bold text-purple-700 dark:text-purple-200">
               Character Profile
             </h3>
 
             <div className="grid grid-cols-2 gap-3 text-xs">
               {character.gender && (
                 <div className="kuro-card-glass-rim rounded-2xl p-3">
-                  <span className="block text-slate-400">Gender</span>
-                  <span className="mt-0.5 block font-bold text-white">{character.gender}</span>
+                  <span className="block text-slate-600 dark:text-slate-400">Gender</span>
+                  <span className="mt-0.5 block font-bold text-slate-900 dark:text-white">{character.gender}</span>
                 </div>
               )}
               {character.age && (
                 <div className="kuro-card-glass-rim rounded-2xl p-3">
-                  <span className="block text-slate-400">Age</span>
-                  <span className="mt-0.5 block font-bold text-white tabular-nums">{character.age}</span>
+                  <span className="block text-slate-600 dark:text-slate-400">Age</span>
+                  <span className="mt-0.5 block font-bold text-slate-900 dark:text-white tabular-nums">{character.age}</span>
                 </div>
               )}
               {character.birthday && (
                 <div className="kuro-card-glass-rim rounded-2xl p-3">
-                  <span className="block text-slate-400">Birthday</span>
-                  <span className="mt-0.5 block font-bold text-white tabular-nums">{character.birthday}</span>
+                  <span className="block text-slate-600 dark:text-slate-400">Birthday</span>
+                  <span className="mt-0.5 block font-bold text-slate-900 dark:text-white tabular-nums">{character.birthday}</span>
                 </div>
               )}
               {character.height && (
                 <div className="kuro-card-glass-rim rounded-2xl p-3">
-                  <span className="block text-slate-400">Height</span>
-                  <span className="mt-0.5 block font-bold text-white tabular-nums">{character.height}</span>
+                  <span className="block text-slate-600 dark:text-slate-400">Height</span>
+                  <span className="mt-0.5 block font-bold text-slate-900 dark:text-white tabular-nums">{character.height}</span>
                 </div>
               )}
             </div>
 
             {character.abilities && character.abilities.length > 0 && (
-              <div className="space-y-2.5 pt-3 border-t border-white/[0.08]">
-                <span className="block text-xs font-semibold text-slate-400">Special Abilities &amp; Powers</span>
+              <div className="space-y-2.5 pt-3 border-t border-slate-200 dark:border-white/[0.08]">
+                <span className="block text-xs font-semibold text-slate-600 dark:text-slate-400">Special Abilities &amp; Powers</span>
                 <div className="flex flex-wrap gap-1.5">
                   {character.abilities.map((ab, i) => (
                     <span
                       key={i}
-                      className="kuro-liquid-pill rounded-full px-3 py-1 text-xs font-medium text-purple-200"
+                      className="kuro-liquid-pill rounded-full px-3 py-1 text-xs font-medium text-purple-700 dark:text-purple-200"
                     >
                       {ab}
                     </span>
@@ -262,15 +262,15 @@ export const CharacterDetailPage: React.FC = () => {
         {/* Right Column: Biography & Related Anime */}
         <div className="lg:col-span-2 space-y-6">
           <div className="kuro-liquid-glass rounded-[28px] p-6 sm:p-8 space-y-4">
-            <h3 className="font-display text-lg font-bold text-white">Biography &amp; Background</h3>
+            <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">Biography &amp; Background</h3>
             {character.description ? (
-              <div className="prose prose-invert max-w-none text-sm leading-relaxed text-slate-300 space-y-3">
+              <div className="prose dark:prose-invert max-w-none text-sm leading-relaxed text-slate-700 dark:text-slate-300 space-y-3">
                 {character.description.split('\n\n').map((paragraph, idx) => (
                   <p key={idx}>{paragraph}</p>
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-slate-400">No biography details currently recorded.</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400">No biography details currently recorded.</p>
             )}
           </div>
 
@@ -278,8 +278,8 @@ export const CharacterDetailPage: React.FC = () => {
           {character.voiceActors && character.voiceActors.length > 0 && (
             <div className="kuro-liquid-glass rounded-[28px] p-6 sm:p-8 space-y-4">
               <div className="flex items-center gap-2">
-                <Mic className="h-5 w-5 text-purple-400" />
-                <h3 className="font-display text-lg font-bold text-white">Voice Actors</h3>
+                <Mic className="h-5 w-5 text-purple-600 dark:text-purple-400" />
+                <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">Voice Actors</h3>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {character.voiceActors.map((va) => (
@@ -287,11 +287,11 @@ export const CharacterDetailPage: React.FC = () => {
                     <AnimeImage
                       src={va.imageUrl}
                       alt={va.name}
-                      className="h-12 w-12 rounded-2xl object-cover shrink-0 border border-white/[0.12]"
+                      className="h-12 w-12 rounded-2xl object-cover shrink-0 border border-slate-200 dark:border-white/[0.12]"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-bold text-white">{va.name}</p>
-                      <p className="truncate text-xs text-slate-400">
+                      <p className="truncate text-sm font-bold text-slate-900 dark:text-white">{va.name}</p>
+                      <p className="truncate text-xs text-slate-600 dark:text-slate-400">
                         {[va.language, va.nativeName].filter(Boolean).join(' · ')}
                       </p>
                     </div>
@@ -306,8 +306,8 @@ export const CharacterDetailPage: React.FC = () => {
             <div className="kuro-liquid-glass rounded-[28px] p-6 sm:p-8 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <Tv className="h-5 w-5 text-purple-400" />
-                  <h3 className="font-display text-lg font-bold text-white">Anime Origin</h3>
+                  <Tv className="h-5 w-5 text-purple-600 dark:text-purple-400" />
+                  <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">Anime Origin</h3>
                 </div>
                 <Link
                   to={`/anime/${character.animeMediaId}`}
@@ -317,8 +317,8 @@ export const CharacterDetailPage: React.FC = () => {
                   <ChevronRight className="h-4 w-4" />
                 </Link>
               </div>
-              <p className="text-sm text-slate-300">
-                Featured prominently in <span className="font-bold text-white">{character.animeTitle}</span>.
+              <p className="text-sm text-slate-700 dark:text-slate-300">
+                Featured prominently in <span className="font-bold text-slate-900 dark:text-white">{character.animeTitle}</span>.
               </p>
             </div>
           )}

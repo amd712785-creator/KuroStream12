@@ -33,9 +33,9 @@ export const TelegramSupportButton: React.FC<TelegramSupportButtonProps> = ({
   return (
     <div className={`fixed bottom-20 right-4 sm:bottom-8 sm:right-8 z-40 flex items-center gap-3 ${className}`}>
       {showLabel && (
-        <div className="kuro-liquid-glass hidden sm:flex items-center gap-2 rounded-2xl border border-[#229ED9]/40 bg-[#06070c]/95 px-3.5 py-2 shadow-[0_10px_25px_rgba(0,0,0,0.65)]">
+        <div className="kuro-liquid-glass hidden sm:flex items-center gap-2 rounded-2xl border border-[#229ED9]/40 px-3.5 py-2 shadow-[0_10px_25px_rgba(15,23,42,0.16)] dark:shadow-[0_10px_25px_rgba(0,0,0,0.65)]">
           <span className="h-2 w-2 rounded-full bg-[#229ED9]" />
-          <span className="text-xs font-semibold text-slate-100 whitespace-nowrap">
+          <span className="text-xs font-semibold text-slate-800 dark:text-slate-100 whitespace-nowrap">
             Need Help? Contact Support
           </span>
         </div>

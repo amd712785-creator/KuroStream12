@@ -39,12 +39,14 @@ export const DynamicLoadingScreen: React.FC<DynamicLoadingScreenProps> = ({
 
   const styleMeta = LOADING_STYLE_DEFINITIONS.find((s) => s.id === activeStyle) || LOADING_STYLE_DEFINITIONS[0];
 
+  const isEmbedded = mode === 'embedded';
+
   const containerClasses =
     mode === 'fullscreen'
       ? 'fixed inset-0 z-[9999] flex h-screen w-screen flex-col items-center justify-center overflow-hidden'
-      : mode === 'embedded'
+      : isEmbedded
         ? 'absolute inset-0 flex h-full w-full flex-col items-center justify-center overflow-hidden z-20'
-        : 'absolute inset-0 flex h-full w-full flex-col items-center justify-center overflow-hidden z-30 bg-black/85 backdrop-blur-xl';
+        : 'absolute inset-0 flex h-full w-full flex-col items-center justify-center overflow-hidden z-30 bg-white/90 dark:bg-black/85 backdrop-blur-xl';
 
   return (
     <div className={containerClasses}>
@@ -56,10 +58,22 @@ export const DynamicLoadingScreen: React.FC<DynamicLoadingScreenProps> = ({
             alt="Loading background"
             className="h-full w-full object-cover object-center filter blur-2xl scale-110 opacity-35"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#020205] via-[#020205]/80 to-[#020205]/50" />
+          <div
+            className={`absolute inset-0 ${
+              isEmbedded
+                ? 'bg-gradient-to-t from-[#020205] via-[#020205]/80 to-[#020205]/50'
+                : 'bg-gradient-to-t from-white/95 via-white/85 to-white/65 dark:from-[#020205] dark:via-[#020205]/80 dark:to-[#020205]/50'
+            }`}
+          />
         </div>
       ) : (
-        <div className="absolute inset-0 bg-gradient-to-br from-[#04040a] via-[#0c0718] to-[#020205]" />
+        <div
+          className={`absolute inset-0 ${
+            isEmbedded
+              ? 'bg-gradient-to-br from-[#04040a] via-[#0c0718] to-[#020205]'
+              : 'bg-gradient-to-br from-white via-purple-50/70 to-slate-100 dark:from-[#04040a] dark:via-[#0c0718] dark:to-[#020205]'
+          }`}
+        />
       )}
 
       {/* Theme specific background effects */}
@@ -108,23 +122,23 @@ export const DynamicLoadingScreen: React.FC<DynamicLoadingScreenProps> = ({
         </div>
 
         <div className="space-y-1.5">
-          <h3 className="font-display text-base font-bold text-white tracking-tight">
+          <h3 className="font-display text-base font-bold text-slate-900 dark:text-white tracking-tight">
             {displayMessage}
           </h3>
-          <p className="text-xs text-slate-300/90 font-medium">
+          <p className="text-xs text-slate-600 dark:text-slate-300/90 font-medium">
             {subMessage || styleMeta.name}
           </p>
         </div>
 
         {typeof progress === 'number' && Number.isFinite(progress) && (
           <div className="w-full max-w-[200px] space-y-1 pt-1">
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.1]">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200/90 dark:bg-white/[0.1]">
               <div
                 className="h-full rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500 transition-all duration-300"
                 style={{ width: `${Math.max(4, Math.min(100, progress))}%` }}
               />
             </div>
-            <p className="text-[11px] text-slate-400 tabular-nums">{Math.round(progress)}%</p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">{Math.round(progress)}%</p>
           </div>
         )}
       </div>

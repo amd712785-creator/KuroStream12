@@ -195,8 +195,8 @@ export const AdminCharacterManagementSection: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="font-display text-lg font-bold text-white text-balance">Character Database Management</h3>
-          <p className="text-xs text-slate-400">Add, edit, and feature characters in Firebase.</p>
+          <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white text-balance">Character Database Management</h3>
+          <p className="text-xs text-slate-600 dark:text-slate-400">Add, edit, and feature characters in Firebase.</p>
         </div>
         <button
           type="button"
@@ -212,15 +212,15 @@ export const AdminCharacterManagementSection: React.FC = () => {
         <div
           className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs font-semibold ${
             feedback.type === 'error'
-              ? 'border-rose-500/35 bg-rose-950/30 text-rose-200'
-              : 'border-emerald-500/35 bg-emerald-950/30 text-emerald-200'
+              ? 'border-rose-300 dark:border-rose-500/35 bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-200'
+              : 'border-emerald-300 dark:border-emerald-500/35 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-200'
           }`}
         >
           <span>{feedback.text}</span>
           <button
             type="button"
             onClick={() => setFeedback(null)}
-            className="kuro-btn-glass rounded-full px-3 py-1 text-[11px] text-white/80 hover:text-white"
+            className="kuro-btn-glass rounded-full px-3 py-1 text-[11px]"
           >
             Dismiss
           </button>
@@ -240,7 +240,7 @@ export const AdminCharacterManagementSection: React.FC = () => {
           ))}
         </div>
       ) : characters.length === 0 ? (
-        <div className="kuro-liquid-glass rounded-[28px] p-8 text-center text-slate-400 text-sm">
+        <div className="kuro-liquid-glass rounded-[28px] p-8 text-center text-slate-600 dark:text-slate-400 text-sm">
           No custom characters added yet. Click &ldquo;Add Character&rdquo; to create one.
         </div>
       ) : (
@@ -250,25 +250,25 @@ export const AdminCharacterManagementSection: React.FC = () => {
               <AnimeImage
                 src={ch.imageUrl}
                 alt={ch.name}
-                className="h-16 w-14 rounded-2xl object-cover shrink-0 border border-white/[0.1]"
+                className="h-16 w-14 rounded-2xl object-cover shrink-0 border border-slate-200 dark:border-white/[0.1]"
               />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <p className="truncate text-sm font-bold text-white">{ch.name}</p>
+                  <p className="truncate text-sm font-bold text-slate-900 dark:text-white">{ch.name}</p>
                   {ch.featured && (
-                    <span className="kuro-liquid-pill rounded-full border-amber-400/35 bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-300 shrink-0">
+                    <span className="kuro-liquid-pill rounded-full border-amber-400/35 bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300 shrink-0">
                       Featured
                     </span>
                   )}
                 </div>
-                <p className="truncate text-xs text-slate-400">
+                <p className="truncate text-xs text-slate-600 dark:text-slate-400">
                   {[ch.animeTitle, ch.role].filter(Boolean).join(' · ')}
                 </p>
                 <div className="mt-2.5 flex flex-wrap items-center gap-2">
                   <button
                     type="button"
                     onClick={() => openEditModal(ch)}
-                    className="kuro-btn-glass inline-flex min-h-[36px] shrink-0 whitespace-nowrap items-center gap-1 rounded-full px-3 py-1 text-xs font-medium text-purple-200"
+                    className="kuro-btn-glass inline-flex min-h-[36px] shrink-0 whitespace-nowrap items-center gap-1 rounded-full px-3 py-1 text-xs font-medium text-purple-700 dark:text-purple-200"
                   >
                     <Edit className="h-3.5 w-3.5" />
                     <span>Edit</span>
@@ -278,14 +278,14 @@ export const AdminCharacterManagementSection: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => void handleDelete(ch.customId)}
-                        className="inline-flex min-h-[36px] shrink-0 whitespace-nowrap items-center rounded-full border border-rose-500/40 bg-rose-500/20 px-3 py-1 text-[11px] font-semibold text-rose-200 hover:bg-rose-500/30"
+                        className="inline-flex min-h-[36px] shrink-0 whitespace-nowrap items-center rounded-full border border-rose-300 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/20 px-3 py-1 text-[11px] font-semibold text-rose-700 dark:text-rose-200 hover:bg-rose-100 dark:hover:bg-rose-500/30"
                       >
                         Confirm
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteId(null)}
-                        className="kuro-btn-glass inline-flex min-h-[36px] shrink-0 whitespace-nowrap items-center rounded-full px-3 py-1 text-[11px] text-slate-300"
+                        className="kuro-btn-glass inline-flex min-h-[36px] shrink-0 whitespace-nowrap items-center rounded-full px-3 py-1 text-[11px]"
                       >
                         Cancel
                       </button>
@@ -295,7 +295,7 @@ export const AdminCharacterManagementSection: React.FC = () => {
                       type="button"
                       onClick={() => ch.customId && setConfirmDeleteId(ch.customId)}
                       aria-label="Delete character"
-                      className="kuro-btn-glass inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full p-1.5 text-rose-300 hover:text-rose-200"
+                      className="kuro-btn-glass inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full p-1.5 text-rose-600 dark:text-rose-300"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -311,19 +311,19 @@ export const AdminCharacterManagementSection: React.FC = () => {
       {isCreating && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
           <div className="kuro-liquid-sheet max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-[28px] p-6 sm:p-8 space-y-6">
-            <h3 className="font-display text-lg font-bold text-white text-balance">
+            <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white text-balance">
               {editingChar ? 'Edit Character' : 'Add New Character'}
             </h3>
 
             {feedback?.type === 'error' && (
-              <div className="rounded-2xl border border-rose-500/35 bg-rose-950/35 px-3.5 py-2.5 text-xs font-medium text-rose-200">
+              <div className="rounded-2xl border border-rose-300 dark:border-rose-500/35 bg-rose-50 dark:bg-rose-950/35 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:text-rose-200">
                 {feedback.text}
               </div>
             )}
 
             <form onSubmit={handleSave} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">Character Name *</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Character Name *</label>
                 <input
                   type="text"
                   required
@@ -335,7 +335,7 @@ export const AdminCharacterManagementSection: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">Japanese / Native Name</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Japanese / Native Name</label>
                 <input
                   type="text"
                   value={formNativeName}
@@ -347,7 +347,7 @@ export const AdminCharacterManagementSection: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">Anime Title</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Anime Title</label>
                   <input
                     type="text"
                     value={formAnimeTitle}
@@ -357,22 +357,22 @@ export const AdminCharacterManagementSection: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">Character Role</label>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Character Role</label>
                   <select
                     value={formRole}
                     onChange={(e) => setFormRole(e.target.value as CharacterRole)}
                     className="kuro-liquid-input h-11 w-full rounded-2xl px-3.5 text-sm"
                   >
-                    <option value="Main">Main</option>
-                    <option value="Supporting">Supporting</option>
-                    <option value="Villain">Villain</option>
-                    <option value="Background">Background</option>
+                    <option value="Main" className="bg-white text-slate-900 dark:bg-[#080910] dark:text-slate-100">Main</option>
+                    <option value="Supporting" className="bg-white text-slate-900 dark:bg-[#080910] dark:text-slate-100">Supporting</option>
+                    <option value="Villain" className="bg-white text-slate-900 dark:bg-[#080910] dark:text-slate-100">Villain</option>
+                    <option value="Background" className="bg-white text-slate-900 dark:bg-[#080910] dark:text-slate-100">Background</option>
                   </select>
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">Portrait Image URL *</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Portrait Image URL *</label>
                 <div className="flex gap-2">
                   <input
                     type="url"
@@ -382,7 +382,7 @@ export const AdminCharacterManagementSection: React.FC = () => {
                     placeholder="https://..."
                     className="kuro-liquid-input h-11 flex-1 rounded-2xl px-3.5 text-sm"
                   />
-                  <label className="kuro-btn-glass inline-flex min-h-[44px] shrink-0 whitespace-nowrap cursor-pointer items-center gap-1.5 rounded-full px-4 text-xs font-semibold text-slate-200">
+                  <label className="kuro-btn-glass inline-flex min-h-[44px] shrink-0 whitespace-nowrap cursor-pointer items-center gap-1.5 rounded-full px-4 text-xs font-semibold">
                     <ImageIcon className="h-4 w-4" />
                     <span>{uploadingImage ? 'Uploading...' : 'Upload'}</span>
                     <input type="file" accept="image/*" onChange={(e) => handleImageUpload(e, false)} className="hidden" />
@@ -391,7 +391,7 @@ export const AdminCharacterManagementSection: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">Banner Image URL</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Banner Image URL</label>
                 <div className="flex gap-2">
                   <input
                     type="url"
@@ -400,7 +400,7 @@ export const AdminCharacterManagementSection: React.FC = () => {
                     placeholder="https://..."
                     className="kuro-liquid-input h-11 flex-1 rounded-2xl px-3.5 text-sm"
                   />
-                  <label className="kuro-btn-glass inline-flex min-h-[44px] shrink-0 whitespace-nowrap cursor-pointer items-center gap-1.5 rounded-full px-4 text-xs font-semibold text-slate-200">
+                  <label className="kuro-btn-glass inline-flex min-h-[44px] shrink-0 whitespace-nowrap cursor-pointer items-center gap-1.5 rounded-full px-4 text-xs font-semibold">
                     <ImageIcon className="h-4 w-4" />
                     <span>Upload</span>
                     <input type="file" accept="image/*" onChange={(e) => handleImageUpload(e, true)} className="hidden" />
@@ -409,7 +409,7 @@ export const AdminCharacterManagementSection: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">Biography</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Biography</label>
                 <textarea
                   rows={4}
                   value={formDescription}
@@ -425,26 +425,26 @@ export const AdminCharacterManagementSection: React.FC = () => {
                     type="checkbox"
                     checked={formVisible}
                     onChange={(e) => setFormVisible(e.target.checked)}
-                    className="h-4 w-4 rounded border-white/20 bg-black accent-purple-500 focus:ring-0"
+                    className="h-4 w-4 rounded border-slate-300 dark:border-white/20 bg-white dark:bg-black accent-purple-600 dark:accent-purple-500 focus:ring-0"
                   />
-                  <span className="text-xs font-medium text-slate-200">Visible in Database</span>
+                  <span className="text-xs font-medium text-slate-700 dark:text-slate-200">Visible in Database</span>
                 </label>
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={formFeatured}
                     onChange={(e) => setFormFeatured(e.target.checked)}
-                    className="h-4 w-4 rounded border-white/20 bg-black accent-purple-500 focus:ring-0"
+                    className="h-4 w-4 rounded border-slate-300 dark:border-white/20 bg-white dark:bg-black accent-purple-600 dark:accent-purple-500 focus:ring-0"
                   />
-                  <span className="text-xs font-medium text-slate-200">Feature on Home Page</span>
+                  <span className="text-xs font-medium text-slate-700 dark:text-slate-200">Feature on Home Page</span>
                 </label>
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-white/[0.08]">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200 dark:border-white/[0.08]">
                 <button
                   type="button"
                   onClick={() => setIsCreating(false)}
-                  className="kuro-btn-glass min-h-[44px] shrink-0 whitespace-nowrap rounded-full px-5 py-2 text-xs font-semibold text-slate-300"
+                  className="kuro-btn-glass min-h-[44px] shrink-0 whitespace-nowrap rounded-full px-5 py-2 text-xs font-semibold"
                 >
                   Cancel
                 </button>

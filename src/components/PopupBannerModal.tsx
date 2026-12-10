@@ -103,13 +103,13 @@ export const PopupBannerCard: React.FC<PopupBannerCardProps> = ({
         type="button"
         onClick={onClose}
         aria-label="Close popup banner"
-        className="kuro-btn-glass absolute right-3.5 top-3.5 z-20 flex h-10 w-10 items-center justify-center rounded-full text-white"
+        className="kuro-btn-glass absolute right-3.5 top-3.5 z-20 flex h-10 w-10 items-center justify-center rounded-full"
       >
         <X className="h-4.5 w-4.5" />
       </button>
 
       {/* Banner Image */}
-      <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#0a0b12]">
+      <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-900 dark:bg-[#0a0b12]">
         {banner.imageUrl ? (
           <img
             src={resolveApiUrl(banner.imageUrl)}
@@ -117,16 +117,16 @@ export const PopupBannerCard: React.FC<PopupBannerCardProps> = ({
             className="h-full w-full object-cover"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-violet-950/80 via-[#141728] to-purple-950/60 text-xs text-slate-400">
+          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-violet-950/80 via-[#141728] to-purple-950/60 text-xs text-slate-300">
             No banner image provided
           </div>
         )}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080910] via-[#080910]/20 to-transparent"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-white dark:from-[#080910] via-transparent to-transparent"
         />
         {previewBadge && (
-          <span className="kuro-liquid-pill absolute left-3.5 top-3.5 inline-flex items-center gap-1.5 rounded-full border-violet-400/40 bg-violet-950/70 px-3 py-1 text-[11px] font-semibold text-violet-200">
+          <span className="kuro-liquid-pill absolute left-3.5 top-3.5 inline-flex items-center gap-1.5 rounded-full border-violet-400/40 bg-white/90 dark:bg-violet-950/70 px-3 py-1 text-[11px] font-semibold text-violet-700 dark:text-violet-200">
             <Sparkles className="h-3 w-3" />
             {previewBadge}
           </span>
@@ -135,11 +135,11 @@ export const PopupBannerCard: React.FC<PopupBannerCardProps> = ({
 
       {/* Content */}
       <div className="space-y-3.5 px-5 pb-6 pt-3 sm:px-6">
-        <h2 className="font-display text-lg sm:text-xl font-bold tracking-tight text-white leading-snug text-balance">
+        <h2 className="font-display text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white leading-snug text-balance">
           {banner.title || 'Announcement'}
         </h2>
         {banner.description?.trim() && (
-          <p className="whitespace-pre-line text-sm leading-relaxed text-slate-300">
+          <p className="whitespace-pre-line text-sm leading-relaxed text-slate-600 dark:text-slate-300">
             {banner.description}
           </p>
         )}
@@ -148,7 +148,7 @@ export const PopupBannerCard: React.FC<PopupBannerCardProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="kuro-btn-glass inline-flex min-h-[44px] items-center justify-center rounded-full px-5 py-2 text-xs sm:text-sm font-semibold text-slate-200 whitespace-nowrap"
+            className="kuro-btn-glass inline-flex min-h-[44px] items-center justify-center rounded-full px-5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap"
           >
             Dismiss
           </button>

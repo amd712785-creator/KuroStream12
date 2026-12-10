@@ -22,17 +22,17 @@ export const FeaturedAnimeSection: React.FC<FeaturedAnimeSectionProps> = ({
     <section aria-label="Featured Anime" className="space-y-4">
       <div className="flex items-end justify-between gap-4">
         <div className="min-w-0">
-          <h2 className="font-display text-xl font-bold tracking-tight text-white sm:text-2xl text-balance">
+          <h2 className="font-display text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl text-balance">
             Featured Anime
           </h2>
-          <p className="mt-0.5 text-xs sm:text-sm text-slate-400">
+          <p className="mt-0.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
             Fan-favorite classics ready in Hindi Dubbed and original audio
           </p>
         </div>
 
         <Link
           to="/anime?lang=hindi"
-          className="kuro-btn-glass inline-flex min-h-[38px] items-center gap-1 rounded-full px-4 py-1.5 text-xs font-semibold text-violet-200 whitespace-nowrap shrink-0"
+          className="kuro-btn-glass inline-flex min-h-[38px] items-center gap-1 rounded-full px-4 py-1.5 text-xs font-semibold text-violet-700 dark:text-violet-200 whitespace-nowrap shrink-0"
         >
           <span>Hindi Catalog</span>
           <ChevronRight className="h-3.5 w-3.5" />
@@ -123,17 +123,17 @@ export const FeaturedAnimeSection: React.FC<FeaturedAnimeSectionProps> = ({
                 <div className="mt-3 space-y-1 px-0.5">
                   <Link
                     to={`/anime/${anime.id}`}
-                    className="block text-base sm:text-lg font-bold tracking-tight text-white line-clamp-1 group-hover:text-violet-300 transition-colors"
+                    className="block text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white line-clamp-1 group-hover:text-violet-600 dark:group-hover:text-violet-300 transition-colors"
                     title={title}
                   >
                     {title}
                   </Link>
                   {metaParts.length > 0 && (
-                    <p className="text-xs text-slate-400 line-clamp-1 tabular-nums">
+                    <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-1 tabular-nums">
                       {metaParts.join(' · ')}
                     </p>
                   )}
-                  <p className="text-xs leading-relaxed text-slate-400 line-clamp-2">
+                  <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">
                     {description}
                   </p>
                 </div>

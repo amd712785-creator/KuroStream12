@@ -146,9 +146,9 @@ export const AnimeDetailPage: React.FC = () => {
   if (loading) {
     return (
       <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6">
-        <div className="kuro-skeleton h-64 sm:h-80 w-full rounded-3xl border border-white/[0.08]" />
+        <div className="kuro-skeleton h-64 sm:h-80 w-full rounded-3xl border border-slate-200/80 dark:border-white/[0.08]" />
         <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
-          <div className="kuro-skeleton aspect-[2/3] rounded-3xl border border-white/[0.08]" />
+          <div className="kuro-skeleton aspect-[2/3] rounded-3xl border border-slate-200/80 dark:border-white/[0.08]" />
           <div className="space-y-4 md:col-span-3">
             <div className="kuro-skeleton h-8 w-2/3 rounded-full" />
             <div className="kuro-skeleton h-4 w-1/2 rounded-full" />
@@ -163,8 +163,8 @@ export const AnimeDetailPage: React.FC = () => {
     return (
       <div className="mx-auto max-w-3xl px-4 py-20 text-center">
         <div className="kuro-liquid-glass rounded-3xl p-8">
-          <h1 className="text-2xl font-bold text-white">Anime Not Found</h1>
-          <p className="mt-2 break-words text-sm text-rose-300">{error || 'Unable to load details.'}</p>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Anime Not Found</h1>
+          <p className="mt-2 break-words text-sm text-rose-600 dark:text-rose-300">{error || 'Unable to load details.'}</p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
@@ -296,7 +296,7 @@ export const AnimeDetailPage: React.FC = () => {
           variant="banner"
           className="h-full w-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[var(--theme-bg,#020205)] via-[#020205]/72 to-[#020205]/25" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[var(--theme-bg,#020205)] via-[var(--theme-bg,#020205)]/72 to-[#020205]/25" />
         <div className="pointer-events-none absolute -bottom-24 right-1/4 h-72 w-72 rounded-full bg-purple-600/20 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 left-1/4 h-64 w-64 rounded-full bg-pink-600/15 blur-3xl" />
       </div>
@@ -305,7 +305,7 @@ export const AnimeDetailPage: React.FC = () => {
         <div className="-mt-28 relative z-10 grid grid-cols-1 gap-7 md:grid-cols-[240px_1fr]">
           {/* Poster Frame */}
           <div className="mx-auto w-44 sm:w-52 md:w-full">
-            <div className="kuro-card-glass-rim relative aspect-[2/3] overflow-hidden rounded-3xl shadow-2xl shadow-black/90">
+            <div className="kuro-card-glass-rim relative aspect-[2/3] overflow-hidden rounded-3xl shadow-xl shadow-slate-900/20 dark:shadow-2xl dark:shadow-black/90">
               <AnimeImage
                 src={anime.coverImage?.extraLarge || anime.coverImage?.large}
                 alt={displayTitle}
@@ -324,14 +324,14 @@ export const AnimeDetailPage: React.FC = () => {
           {/* Info */}
           <div className="space-y-5 pt-1 md:pt-12">
             <div>
-              <p className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300">
+              <p className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-amber-300">
                 <Server className="h-3.5 w-3.5" />
                 <span>AnimeWorld India</span>
               </p>
-              <h1 className="font-display text-2xl font-extrabold tracking-tight text-white sm:text-4xl text-balance">
+              <h1 className="font-display text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl text-balance">
                 {displayTitle}
               </h1>
-              <div className="mt-2 space-y-0.5 text-xs sm:text-sm text-slate-400">
+              <div className="mt-2 space-y-0.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
                 {anime.title.romaji && anime.title.romaji !== displayTitle && (
                   <p>Romaji: {anime.title.romaji}</p>
                 )}
@@ -367,11 +367,11 @@ export const AnimeDetailPage: React.FC = () => {
                 onClick={() => toggleFavorite(anime)}
                 className={`inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold whitespace-nowrap shrink-0 transition-[transform,filter,box-shadow] duration-150 active:scale-[0.97] ${
                   favored
-                    ? 'border border-rose-400/50 bg-gradient-to-b from-rose-500/35 to-rose-700/25 text-rose-100 shadow-[inset_0_1px_0_rgba(255,228,230,0.22),0_4px_14px_-3px_rgba(225,29,72,0.38)]'
+                    ? 'border border-rose-500/45 bg-rose-500/15 text-rose-700 dark:border-rose-400/50 dark:bg-gradient-to-b dark:from-rose-500/35 dark:to-rose-700/25 dark:text-rose-100 shadow-[0_4px_14px_-3px_rgba(225,29,72,0.28)]'
                     : 'kuro-btn-glass'
                 }`}
               >
-                <Heart className={`h-4 w-4 ${favored ? 'fill-current text-rose-400' : ''}`} />
+                <Heart className={`h-4 w-4 ${favored ? 'fill-current text-rose-500 dark:text-rose-400' : ''}`} />
                 <span>{favored ? 'Favorited' : 'Favorite'}</span>
               </button>
 
@@ -394,18 +394,18 @@ export const AnimeDetailPage: React.FC = () => {
                     disabled={resolvingEpId === primaryEpisodeForDownload.id}
                     className={`inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold whitespace-nowrap shrink-0 disabled:opacity-60 ${
                       isPrimaryCompleted
-                        ? 'kuro-btn-active text-emerald-200'
+                        ? 'kuro-btn-active text-emerald-700 dark:text-emerald-200'
                         : isPrimaryUnsupported
-                          ? 'kuro-btn-glass border-amber-400/35 text-amber-200'
-                          : 'kuro-btn-glass text-violet-200'
+                          ? 'kuro-btn-glass border-amber-500/40 text-amber-700 dark:border-amber-400/35 dark:text-amber-200'
+                          : 'kuro-btn-glass text-violet-700 dark:text-violet-200'
                     }`}
                   >
                     {resolvingEpId === primaryEpisodeForDownload.id || isPrimaryDownloading ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
                     ) : isPrimaryCompleted ? (
-                      <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                      <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                     ) : isPrimaryUnsupported ? (
-                      <AlertTriangle className="h-4 w-4 text-amber-300" />
+                      <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-300" />
                     ) : (
                       <Download className="h-4 w-4" />
                     )}
@@ -435,7 +435,7 @@ export const AnimeDetailPage: React.FC = () => {
             </div>
 
             {downloadError && (
-              <div className="kuro-liquid-glass flex items-center justify-between gap-3 rounded-2xl border-amber-400/35 bg-amber-500/10 px-4 py-3 text-xs text-amber-100">
+              <div className="kuro-liquid-glass flex items-center justify-between gap-3 rounded-2xl border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-800 dark:border-amber-400/35 dark:text-amber-100">
                 <span>{downloadError}</span>
                 <button
                   type="button"
@@ -451,44 +451,44 @@ export const AnimeDetailPage: React.FC = () => {
             {/* Frosted Liquid Glass Metadata Grid */}
             <dl className="kuro-liquid-glass grid grid-cols-2 gap-4 rounded-3xl p-4 sm:p-5 sm:grid-cols-5">
               <div>
-                <dt className="text-xs text-slate-400">Release Year</dt>
-                <dd className="mt-0.5 text-sm font-semibold text-white tabular-nums">
+                <dt className="text-xs text-slate-600 dark:text-slate-400">Release Year</dt>
+                <dd className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-white tabular-nums">
                   {anime.seasonYear || 'TBA'}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-slate-400">Status</dt>
-                <dd className="mt-0.5 text-sm font-semibold text-white">
+                <dt className="text-xs text-slate-600 dark:text-slate-400">Status</dt>
+                <dd className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-white">
                   {anime.status ? anime.status.replace(/_/g, ' ') : 'Unknown'}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-slate-400">Episodes</dt>
-                <dd className="mt-0.5 text-sm font-semibold text-white tabular-nums">
+                <dt className="text-xs text-slate-600 dark:text-slate-400">Episodes</dt>
+                <dd className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-white tabular-nums">
                   {anime.episodes || episodes.length || 'Ongoing'}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-slate-400">Rating</dt>
-                <dd className="mt-0.5 text-sm font-semibold text-amber-400 tabular-nums">
+                <dt className="text-xs text-slate-600 dark:text-slate-400">Rating</dt>
+                <dd className="mt-0.5 text-sm font-semibold text-amber-600 dark:text-amber-400 tabular-nums">
                   ★ {score}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-slate-400">Studio</dt>
-                <dd className="mt-0.5 text-sm font-semibold text-white truncate">{studio}</dd>
+                <dt className="text-xs text-slate-600 dark:text-slate-400">Studio</dt>
+                <dd className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-white truncate">{studio}</dd>
               </div>
             </dl>
 
             {/* Genres */}
             {anime.genres && anime.genres.length > 0 && (
               <div className="flex flex-wrap items-center gap-2 text-sm">
-                <span className="text-xs font-medium text-slate-500 mr-1">Genres:</span>
+                <span className="text-xs font-medium text-slate-600 dark:text-slate-500 mr-1">Genres:</span>
                 {anime.genres.map((g) => (
                   <Link
                     key={g}
                     to={`/anime?genre=${encodeURIComponent(g)}`}
-                    className="kuro-btn-glass rounded-full px-3 py-1 text-xs font-medium text-violet-200 hover:text-white"
+                    className="kuro-btn-glass rounded-full px-3 py-1 text-xs font-medium text-violet-700 hover:text-violet-950 dark:text-violet-200 dark:hover:text-white"
                   >
                     {g}
                   </Link>
@@ -498,8 +498,8 @@ export const AnimeDetailPage: React.FC = () => {
 
             {/* Synopsis */}
             <div className="kuro-liquid-glass rounded-3xl p-4 sm:p-5 space-y-1.5">
-              <h2 className="text-sm font-semibold text-slate-300">Synopsis</h2>
-              <p className="max-w-4xl whitespace-pre-line text-sm leading-relaxed text-slate-300">
+              <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-300">Synopsis</h2>
+              <p className="max-w-4xl whitespace-pre-line text-sm leading-relaxed text-slate-700 dark:text-slate-300">
                 {stripHtml(anime.description)}
               </p>
             </div>
@@ -510,13 +510,13 @@ export const AnimeDetailPage: React.FC = () => {
         {hasMultipleSeasons && (
           <section className="mt-10 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-sm font-bold text-white">
-                <Layers className="h-4 w-4 text-violet-400" />
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+                <Layers className="h-4 w-4 text-violet-600 dark:text-violet-400" />
                 <h2>Seasons in Order</h2>
               </div>
               <Link
                 to={`/collection?tab=seasons&series=${anime.id}`}
-                className="kuro-btn-glass rounded-full px-3.5 py-1.5 text-xs font-semibold text-violet-200 hover:text-white"
+                className="kuro-btn-glass rounded-full px-3.5 py-1.5 text-xs font-semibold text-violet-700 hover:text-violet-950 dark:text-violet-200 dark:hover:text-white"
               >
                 Open in Collection Box
               </Link>
@@ -528,7 +528,7 @@ export const AnimeDetailPage: React.FC = () => {
                   to={`/anime/${season.id}`}
                   className={`flex w-[228px] shrink-0 items-center gap-3 rounded-3xl border p-2.5 transition-all ${
                     season.isCurrent
-                      ? 'kuro-liquid-glass border-purple-400/70 bg-gradient-to-br from-purple-600/22 to-pink-500/14 shadow-[0_8px_24px_-10px_rgba(168,85,247,0.45)]'
+                      ? 'kuro-liquid-glass border-purple-500/60 bg-purple-500/10 dark:border-purple-400/70 dark:bg-gradient-to-br dark:from-purple-600/22 dark:to-pink-500/14 shadow-[0_8px_24px_-10px_rgba(168,85,247,0.3)]'
                       : 'kuro-card-glass-rim hover:-translate-y-0.5'
                   }`}
                 >
@@ -538,12 +538,12 @@ export const AnimeDetailPage: React.FC = () => {
                     className="h-14 w-10 shrink-0 rounded-2xl object-cover"
                   />
                   <div className="min-w-0 flex-1">
-                    <span className="block font-mono text-[11px] font-semibold text-purple-300 tabular-nums">
+                    <span className="block font-mono text-[11px] font-semibold text-purple-700 dark:text-purple-300 tabular-nums">
                       {season.label}
                       {season.seasonYear ? ` · ${season.seasonYear}` : ''}
                     </span>
-                    <p className="truncate text-xs font-semibold text-white">{season.title}</p>
-                    <span className="block font-mono text-[10px] text-slate-400 tabular-nums">
+                    <p className="truncate text-xs font-semibold text-slate-900 dark:text-white">{season.title}</p>
+                    <span className="block font-mono text-[10px] text-slate-600 dark:text-slate-400 tabular-nums">
                       {season.episodes ? `${season.episodes} eps` : season.format || 'Anime'}
                     </span>
                   </div>
@@ -557,8 +557,8 @@ export const AnimeDetailPage: React.FC = () => {
         <section className="mt-12 space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="font-display text-xl font-bold text-white">Episodes</h2>
-              <p className="text-xs sm:text-sm text-slate-400 tabular-nums">
+              <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white">Episodes</h2>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 tabular-nums">
                 {episodes.length > 0
                   ? `${episodes.length} episodes indexed`
                   : 'No released episodes listed yet'}
@@ -588,7 +588,7 @@ export const AnimeDetailPage: React.FC = () => {
                   type="button"
                   onClick={() => setChunkIndex(idx)}
                   className={`min-h-[38px] shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold tabular-nums ${
-                    chunkIndex === idx ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-300'
+                    chunkIndex === idx ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-700 dark:text-slate-300'
                   }`}
                 >
                   Eps {chunk.label}
@@ -598,7 +598,7 @@ export const AnimeDetailPage: React.FC = () => {
           )}
 
           {filteredEpisodes.length === 0 ? (
-            <div className="kuro-liquid-glass rounded-3xl p-8 text-center text-sm text-slate-400">
+            <div className="kuro-liquid-glass rounded-3xl p-8 text-center text-sm text-slate-600 dark:text-slate-400">
               {episodes.length === 0
                 ? 'Episodes will appear once the series begins airing.'
                 : 'No episodes match that filter.'}
@@ -634,14 +634,14 @@ export const AnimeDetailPage: React.FC = () => {
                   >
                     <Link
                       to={`/watch/${anime.id}/${encodeURIComponent(effectiveEpId)}?ep=${ep.number}`}
-                      className="group relative h-16 w-24 sm:w-28 shrink-0 overflow-hidden rounded-2xl bg-[#05050a]"
+                      className="group relative h-16 w-24 sm:w-28 shrink-0 overflow-hidden rounded-2xl bg-slate-100 dark:bg-[#05050a]"
                     >
                       <AnimeImage
                         src={thumbSrc}
                         alt={`Episode ${ep.number}: ${ep.title}`}
                         className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                       />
-                      <span className="kuro-liquid-pill absolute bottom-1 left-1 rounded-full px-1.5 py-0.5 font-mono text-[10px] font-bold text-white tabular-nums">
+                      <span className="kuro-liquid-pill absolute bottom-1 left-1 rounded-full px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-900 dark:text-white tabular-nums">
                         EP {ep.number}
                       </span>
                     </Link>
@@ -649,11 +649,11 @@ export const AnimeDetailPage: React.FC = () => {
                     <div className="min-w-0 flex-1">
                       <Link
                         to={`/watch/${anime.id}/${encodeURIComponent(effectiveEpId)}?ep=${ep.number}`}
-                        className="block truncate text-sm font-semibold text-slate-100 hover:text-violet-300"
+                        className="block truncate text-sm font-semibold text-slate-900 dark:text-slate-100 hover:text-violet-600 dark:hover:text-violet-300"
                       >
                         {ep.title}
                       </Link>
-                      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[11px] text-slate-400 tabular-nums">
+                      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[11px] text-slate-600 dark:text-slate-400 tabular-nums">
                         {durationLabel && (
                           <span className="inline-flex items-center gap-1">
                             <Clock className="h-3 w-3 text-slate-500" />
@@ -661,16 +661,16 @@ export const AnimeDetailPage: React.FC = () => {
                           </span>
                         )}
                         {isLastWatched && (
-                          <span className="font-semibold text-violet-300">· Last Watched</span>
+                          <span className="font-semibold text-violet-700 dark:text-violet-300">· Last Watched</span>
                         )}
                         {isCompleted && (
-                          <span className="font-semibold text-emerald-400">· Offline</span>
+                          <span className="font-semibold text-emerald-600 dark:text-emerald-400">· Offline</span>
                         )}
                         {isDownloading && dlItem && (
-                          <span className="text-amber-300">· {dlItem.progress}%</span>
+                          <span className="text-amber-600 dark:text-amber-300">· {dlItem.progress}%</span>
                         )}
                         {isUnsupported && (
-                          <span className="text-amber-300">· Unsupported</span>
+                          <span className="text-amber-600 dark:text-amber-300">· Unsupported</span>
                         )}
                       </div>
                     </div>
@@ -709,12 +709,12 @@ export const AnimeDetailPage: React.FC = () => {
                         }
                         className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-colors ${
                           isCompleted
-                            ? 'border-emerald-400/35 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25'
+                            ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/25 dark:border-emerald-400/35 dark:text-emerald-300'
                             : isDownloading
-                              ? 'border-violet-400/35 bg-violet-500/15 text-violet-300'
+                              ? 'border-violet-500/40 bg-violet-500/15 text-violet-700 dark:border-violet-400/35 dark:text-violet-300'
                               : isUnsupported
-                                ? 'border-amber-400/35 bg-amber-500/10 text-amber-300'
-                                : 'kuro-btn-glass text-slate-300 hover:text-white'
+                                ? 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:border-amber-400/35 dark:text-amber-300'
+                                : 'kuro-btn-glass text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white'
                         }`}
                       >
                         {isResolving || isDownloading ? (
@@ -738,7 +738,7 @@ export const AnimeDetailPage: React.FC = () => {
         {/* Related Anime */}
         {related.length > 0 && (
           <section className="mt-14 space-y-4">
-            <h2 className="font-display text-xl font-bold text-white">Related Anime</h2>
+            <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white">Related Anime</h2>
             <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-6">
               {related.map((edge) => (
                 <AnimeCard
@@ -761,8 +761,8 @@ export const AnimeDetailPage: React.FC = () => {
           aria-label="Official Trailer"
         >
           <div className="kuro-liquid-sheet relative w-full max-w-4xl overflow-hidden rounded-[28px]">
-            <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-3.5">
-              <span className="text-sm font-semibold text-white">{displayTitle} — Official Trailer</span>
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/[0.08] px-5 py-3.5">
+              <span className="text-sm font-semibold text-slate-900 dark:text-white">{displayTitle} — Official Trailer</span>
               <button
                 type="button"
                 onClick={() => setShowTrailer(false)}

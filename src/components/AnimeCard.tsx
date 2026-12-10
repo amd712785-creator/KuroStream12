@@ -102,13 +102,13 @@ export const AnimeCard: React.FC<AnimeCardProps> = React.memo(({
       <div className="mt-2.5 flex flex-col gap-0.5 px-1">
         <Link
           to={`/anime/${anime.id}`}
-          className="text-sm font-semibold leading-snug text-slate-100 line-clamp-1 group-hover:text-violet-300 transition-colors"
+          className="text-sm font-semibold leading-snug text-slate-900 dark:text-slate-100 line-clamp-1 group-hover:text-violet-600 dark:group-hover:text-violet-300 transition-colors"
           title={title}
         >
           {title}
         </Link>
         {metaParts.length > 0 && (
-          <p className="text-xs text-slate-400 line-clamp-1 tabular-nums">
+          <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-1 tabular-nums">
             {metaParts.join(' · ')}
           </p>
         )}

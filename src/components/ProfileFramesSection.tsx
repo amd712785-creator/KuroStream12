@@ -74,23 +74,23 @@ export const ProfileFramesSection: React.FC<ProfileFramesSectionProps> = ({
     <div className="kuro-liquid-glass rounded-[28px] p-5 sm:p-6 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="font-display text-lg sm:text-xl font-bold text-white flex items-center gap-2">
-            <Crown className="w-5 h-5 sm:w-6 sm:h-6 text-amber-400 shrink-0" />
+          <h3 className="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <Crown className="w-5 h-5 sm:w-6 sm:h-6 text-amber-500 dark:text-amber-400 shrink-0" />
             <span>Anime Profile Frames Collection</span>
           </h3>
-          <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-0.5">
             Equip glowing anime aura borders around your avatar.
           </p>
         </div>
         {isAdmin && (
-          <span className="kuro-liquid-pill px-3.5 py-1 border-amber-400/40 text-amber-200 text-xs font-bold rounded-full whitespace-nowrap shrink-0">
+          <span className="kuro-liquid-pill px-3.5 py-1 border-amber-400/40 text-amber-700 dark:text-amber-200 text-xs font-bold rounded-full whitespace-nowrap shrink-0">
             Admin VIP Access
           </span>
         )}
       </div>
 
       {notice && (
-        <div className="px-4 py-3 bg-purple-500/15 border border-purple-400/40 text-purple-200 text-xs sm:text-sm font-medium rounded-2xl">
+        <div className="px-4 py-3 bg-purple-50 dark:bg-purple-500/15 border border-purple-300 dark:border-purple-400/40 text-purple-800 dark:text-purple-200 text-xs sm:text-sm font-medium rounded-2xl">
           {notice}
         </div>
       )}
@@ -105,7 +105,7 @@ export const ProfileFramesSection: React.FC<ProfileFramesSectionProps> = ({
               key={frame.id}
               className={`kuro-card-glass-rim relative rounded-3xl p-5 flex flex-col items-center text-center transition-all duration-300 ${
                 isEquipped
-                  ? 'border-purple-400/70 shadow-[0_0_24px_rgba(168,85,247,0.35)]'
+                  ? 'border-purple-500/70 dark:border-purple-400/70 shadow-[0_0_24px_rgba(168,85,247,0.22)] dark:shadow-[0_0_24px_rgba(168,85,247,0.35)]'
                   : unlocked
                   ? ''
                   : 'opacity-75'
@@ -120,12 +120,12 @@ export const ProfileFramesSection: React.FC<ProfileFramesSectionProps> = ({
                 />
               </div>
 
-              <h4 className="font-bold text-white text-base mb-1">{frame.name}</h4>
-              <p className="text-xs text-slate-400 mb-4 line-clamp-2">{frame.description}</p>
+              <h4 className="font-bold text-slate-900 dark:text-white text-base mb-1">{frame.name}</h4>
+              <p className="text-xs text-slate-600 dark:text-slate-400 mb-4 line-clamp-2">{frame.description}</p>
 
               <div className="mt-auto w-full space-y-2.5">
                 {!unlocked && (
-                  <div className="flex items-center justify-center gap-1.5 text-[11px] text-amber-300 bg-amber-500/10 py-1.5 px-2.5 rounded-full border border-amber-400/25">
+                  <div className="flex items-center justify-center gap-1.5 text-[11px] text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/10 py-1.5 px-2.5 rounded-full border border-amber-300 dark:border-amber-400/25">
                     <Lock className="w-3.5 h-3.5 shrink-0" />
                     <span className="truncate">{frame.unlockRequirement}</span>
                   </div>
@@ -139,8 +139,8 @@ export const ProfileFramesSection: React.FC<ProfileFramesSectionProps> = ({
                     isEquipped
                       ? 'kuro-btn-primary text-white'
                       : unlocked
-                      ? 'kuro-btn-glass text-white'
-                      : 'border border-white/[0.08] bg-white/[0.03] text-slate-500 cursor-not-allowed'
+                      ? 'kuro-btn-glass'
+                      : 'border border-slate-200 dark:border-white/[0.08] bg-slate-100 dark:bg-white/[0.03] text-slate-400 dark:text-slate-500 cursor-not-allowed'
                   }`}
                 >
                   {isEquipped ? (
@@ -149,7 +149,7 @@ export const ProfileFramesSection: React.FC<ProfileFramesSectionProps> = ({
                     </>
                   ) : unlocked ? (
                     <>
-                      <Sparkles className="w-4 h-4 text-amber-300" /> Equip Frame
+                      <Sparkles className="w-4 h-4 text-amber-500 dark:text-amber-300" /> Equip Frame
                     </>
                   ) : (
                     <>

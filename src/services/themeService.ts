@@ -1,4 +1,5 @@
-import type { ThemeConfig, ThemeId } from '@/src/types/anime';
+import { syncCapacitorStatusBarTheme } from '@/src/lib/capacitor';
+import type { ThemeConfig, ThemeId, ThemeMode } from '@/src/types/anime';
 
 export const THEMES: ThemeConfig[] = [
   {
@@ -9,10 +10,10 @@ export const THEMES: ThemeConfig[] = [
     accentFrom: '#8b5cf6',
     accentTo: '#6d28d9',
     glowColor: 'rgba(139, 92, 246, 0.45)',
-    bgDark: '#07080d',
-    surfaceDark: '#10121c',
-    description: 'Electric violet highlights over deep obsidian night sky.',
-    contrastRatio: '14.8:1',
+    bgDark: '#000000',
+    surfaceDark: '#0b0c12',
+    description: 'Electric violet highlights over deep AMOLED night canvas.',
+    contrastRatio: '16.4:1',
   },
   {
     id: 'deep-black',
@@ -97,11 +98,19 @@ export const THEMES: ThemeConfig[] = [
 export const THEME_STORAGE_KEY = 'kurostream_theme_v1';
 export const DEFAULT_THEME_ID: ThemeId = 'midnight-purple';
 
+export const THEME_MODE_STORAGE_KEY = 'kurostream_theme_mode_v1';
+export const DEFAULT_THEME_MODE: ThemeMode = 'dark';
+export const THEME_MODE_CHANGED_EVENT = 'kurostream:theme-mode-changed';
+
 export function isValidThemeId(val: unknown): val is ThemeId {
   return (
     typeof val === 'string' &&
     THEMES.some((t) => t.id === val)
   );
+}
+
+export function isValidThemeMode(val: unknown): val is ThemeMode {
+  return val === 'dark' || val === 'light';
 }
 
 export function getStoredTheme(): ThemeId {
@@ -113,6 +122,17 @@ export function getStoredTheme(): ThemeId {
     // ignore storage access errors
   }
   return DEFAULT_THEME_ID;
+}
+
+export function getStoredThemeMode(): ThemeMode {
+  if (typeof window === 'undefined') return DEFAULT_THEME_MODE;
+  try {
+    const raw = localStorage.getItem(THEME_MODE_STORAGE_KEY);
+    if (isValidThemeMode(raw)) return raw;
+  } catch {
+    // ignore storage access errors
+  }
+  return DEFAULT_THEME_MODE;
 }
 
 export function applyTheme(themeId: ThemeId): void {
@@ -127,6 +147,35 @@ export function applyTheme(themeId: ThemeId): void {
   }
 }
 
+export function applyThemeMode(mode: ThemeMode): void {
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement;
+  const safeMode: ThemeMode = isValidThemeMode(mode) ? mode : DEFAULT_THEME_MODE;
+  const isDark = safeMode === 'dark';
+
+  root.classList.toggle('dark', isDark);
+  root.classList.toggle('light', !isDark);
+  root.setAttribute('data-theme-mode', safeMode);
+  root.style.colorScheme = safeMode;
+
+  const metaThemeColor = document.querySelector('meta[name="theme-color"]');
+  if (metaThemeColor) {
+    metaThemeColor.setAttribute('content', isDark ? '#000000' : '#ffffff');
+  }
+
+  try {
+    localStorage.setItem(THEME_MODE_STORAGE_KEY, safeMode);
+  } catch {
+    // ignore storage errors
+  }
+
+  void syncCapacitorStatusBarTheme(safeMode);
+
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(THEME_MODE_CHANGED_EVENT, { detail: safeMode }));
+  }
+}
+
 export function getThemeConfig(themeId?: string): ThemeConfig {
   const match = THEMES.find((t) => t.id === themeId);
   return match || THEMES[0];
@@ -134,6 +183,6 @@ export function getThemeConfig(themeId?: string): ThemeConfig {
 
 // Auto-run on import to ensure early theme hydration
 if (typeof window !== 'undefined') {
-  const initial = getStoredTheme();
-  applyTheme(initial);
+  applyThemeMode(getStoredThemeMode());
+  applyTheme(getStoredTheme());
 }

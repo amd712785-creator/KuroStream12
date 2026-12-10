@@ -93,7 +93,7 @@ export const MobileBottomNav: React.FC = () => {
                     className={`relative z-10 h-[18px] w-[18px] sm:h-5 sm:w-5 [@media(max-height:480px)]:h-4 [@media(max-height:480px)]:w-4 transition-colors duration-200 ${
                       active
                         ? 'text-white'
-                        : 'text-slate-300/80 group-hover:text-white'
+                        : 'text-slate-600 dark:text-slate-300/80 group-hover:text-slate-950 dark:group-hover:text-white'
                     }`}
                   />
                 </span>
@@ -101,8 +101,8 @@ export const MobileBottomNav: React.FC = () => {
                 <span
                   className={`text-[10px] max-[359px]:text-[9.5px] sm:text-[10.5px] leading-none tracking-tight whitespace-nowrap transition-colors duration-200 [@media(max-height:480px)]:hidden ${
                     active
-                      ? 'font-bold bg-gradient-to-r from-violet-200 to-pink-200 bg-clip-text text-transparent'
-                      : 'font-medium text-slate-400 group-hover:text-slate-200'
+                      ? 'font-bold bg-gradient-to-r from-violet-700 to-purple-600 dark:from-violet-200 dark:to-pink-200 bg-clip-text text-transparent'
+                      : 'font-medium text-slate-600 dark:text-slate-400 group-hover:text-slate-950 dark:group-hover:text-slate-200'
                   }`}
                 >
                   {tab.label}

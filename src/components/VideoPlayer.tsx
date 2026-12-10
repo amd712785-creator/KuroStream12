@@ -40,6 +40,10 @@ import type {
   StreamFetchError,
   StreamSource,
 } from '@/src/types/anime';
+import {
+  type VideoQualityPreference,
+  saveStoredVideoQuality,
+} from '@/src/utils/videoQuality';
 
 interface LocalPlaybackStallState {
   lastTime: number;
@@ -156,7 +160,7 @@ interface VideoPlayerProps {
     failedServer: string;
     errorType?: string;
   }) => void;
-  preferredQuality?: 'auto' | '360p' | '480p' | '720p' | '1080p';
+  preferredQuality?: VideoQualityPreference;
 }
 
 const PLAYBACK_RATES = [0.5, 0.75, 1, 1.25, 1.5, 2];
@@ -351,6 +355,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const [selectedHlsLevel, setSelectedHlsLevel] = useState<number>(-1);
   const [iframeLoading, setIframeLoading] = useState(false);
   const [iframeSlowWarning, setIframeSlowWarning] = useState(false);
+  const [isQualityMenuOpen, setIsQualityMenuOpen] = useState(false);
 
   const effectiveFullscreen = isFullscreen || cssFullscreen;
 
@@ -1758,20 +1763,20 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         ) : streamError || mediaError ? (
           <div className="flex h-full w-full flex-col items-center justify-center overflow-y-auto bg-gradient-to-br from-[#080912] via-[#120c1c] to-[#140a14] p-4 sm:p-6 text-center">
             <div className="kuro-liquid-sheet flex w-full max-w-lg flex-col items-center rounded-[28px] p-5 sm:p-6">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-rose-500/30 bg-rose-500/15 text-rose-400">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-rose-500/30 bg-rose-500/15 text-rose-600 dark:text-rose-400">
                 <AlertTriangle className="h-6 w-6" />
               </div>
-              <h3 className="font-display mt-3 text-base sm:text-lg font-bold text-white text-balance">
+              <h3 className="font-display mt-3 text-base sm:text-lg font-bold text-slate-900 dark:text-white text-balance">
                 Stream Currently Unavailable
               </h3>
-              <p className="mt-1.5 max-w-md break-words text-xs sm:text-sm text-slate-300">
+              <p className="mt-1.5 max-w-md break-words text-xs sm:text-sm text-slate-600 dark:text-slate-300">
                 {extractErrorMessage(
                   mediaError || streamError?.message || streamError,
                   'Unable to load stream from AnimeWorld India.'
                 )}
               </p>
               {(streamError?.statusCode || streamError?.detail) && (
-                <p className="mt-2 max-w-full truncate rounded-full border border-rose-500/20 bg-rose-500/10 px-3 py-0.5 font-mono text-[11px] text-rose-300/90 tabular-nums">
+                <p className="mt-2 max-w-full truncate rounded-full border border-rose-500/25 bg-rose-500/10 px-3 py-0.5 font-mono text-[11px] text-rose-700 dark:text-rose-300/90 tabular-nums">
                   {streamError?.statusCode ? `HTTP ${streamError.statusCode}` : ''}
                   {streamError?.statusCode && streamError?.detail ? ' · ' : ''}
                   {streamError?.detail ? extractErrorMessage(streamError.detail, '') : ''}
@@ -1796,7 +1801,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
               {onSelectAudioMode && (
                 <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2">
-                  <span className="text-xs text-slate-400 mr-1">Switch Audio:</span>
+                  <span className="text-xs text-slate-600 dark:text-slate-400 mr-1">Switch Audio:</span>
                   {audioMode !== 'sub' && (
                     <button
                       type="button"
@@ -2142,14 +2147,14 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             {seekFlash && (
               <div
                 key={seekFlash.key}
-                className={`kuro-player-seek-flash kuro-liquid-sheet pointer-events-none absolute top-1/2 z-20 -translate-y-1/2 flex flex-col items-center gap-1 rounded-2xl px-4 py-2.5 text-white ${
+                className={`kuro-player-seek-flash kuro-liquid-sheet pointer-events-none absolute top-1/2 z-20 -translate-y-1/2 flex flex-col items-center gap-1 rounded-2xl px-4 py-2.5 text-slate-900 dark:text-white ${
                   seekFlash.direction === 'back' ? 'left-[14%] sm:left-[20%]' : 'right-[14%] sm:right-[20%]'
                 }`}
               >
                 {seekFlash.direction === 'back' ? (
-                  <RotateCcw className="h-5 w-5 text-violet-300" />
+                  <RotateCcw className="h-5 w-5 text-violet-600 dark:text-violet-300" />
                 ) : (
-                  <RotateCw className="h-5 w-5 text-pink-300" />
+                  <RotateCw className="h-5 w-5 text-pink-600 dark:text-pink-300" />
                 )}
                 <span className="font-mono text-xs font-bold tabular-nums">
                   {seekFlash.direction === 'back' ? `-${seekFlash.amount}s` : `+${seekFlash.amount}s`}
@@ -2285,9 +2290,9 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                     videoRef.current.currentTime = activeIntro.end;
                   }
                 }}
-                className="kuro-liquid-pill absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-30 inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4.5 py-2 text-xs font-semibold text-white hover:border-violet-400/60"
+                className="kuro-liquid-pill absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-30 inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4.5 py-2 text-xs font-semibold text-slate-900 dark:text-white hover:border-violet-400/60"
               >
-                <SkipForward className="h-3.5 w-3.5 text-violet-300" />
+                <SkipForward className="h-3.5 w-3.5 text-violet-600 dark:text-violet-300" />
                 <span>Skip Intro</span>
               </button>
             )}
@@ -2301,9 +2306,9 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                     videoRef.current.currentTime = activeOutro.end;
                   }
                 }}
-                className="kuro-liquid-pill absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-30 inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4.5 py-2 text-xs font-semibold text-white hover:border-violet-400/60"
+                className="kuro-liquid-pill absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-30 inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4.5 py-2 text-xs font-semibold text-slate-900 dark:text-white hover:border-violet-400/60"
               >
-                <SkipForward className="h-3.5 w-3.5 text-violet-300" />
+                <SkipForward className="h-3.5 w-3.5 text-violet-600 dark:text-violet-300" />
                 <span>Skip Outro</span>
               </button>
             )}
@@ -2317,9 +2322,9 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                     videoRef.current.currentTime = activeRecap.end;
                   }
                 }}
-                className="kuro-liquid-pill absolute bottom-16 right-3 sm:bottom-17 sm:right-4 z-30 inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4.5 py-2 text-xs font-semibold text-white hover:border-violet-400/60"
+                className="kuro-liquid-pill absolute bottom-16 right-3 sm:bottom-17 sm:right-4 z-30 inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4.5 py-2 text-xs font-semibold text-slate-900 dark:text-white hover:border-violet-400/60"
               >
-                <SkipForward className="h-3.5 w-3.5 text-violet-300" />
+                <SkipForward className="h-3.5 w-3.5 text-violet-600 dark:text-violet-300" />
                 <span>Skip Recap</span>
               </button>
             )}
@@ -2470,9 +2475,9 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                                 if (videoRef.current) videoRef.current.currentTime = activeIntro.end;
                                 revealFullscreenControls();
                               }}
-                              className="kuro-liquid-pill inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-1 text-xs font-semibold text-white"
+                              className="kuro-liquid-pill inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-1 text-xs font-semibold text-slate-900 dark:text-white"
                             >
-                              <SkipForward className="h-3.5 w-3.5 text-violet-300" />
+                              <SkipForward className="h-3.5 w-3.5 text-violet-600 dark:text-violet-300" />
                               <span>Skip Intro</span>
                             </button>
                           )}
@@ -2498,9 +2503,9 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             {autoNextCountdown !== null && (
               <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md">
                 <div className="kuro-liquid-sheet flex w-full max-w-sm flex-col items-center rounded-[28px] p-6 text-center">
-                  <p className="text-sm font-medium text-slate-200">
+                  <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
                     Up Next in{' '}
-                    <span className="font-mono text-base font-bold text-white tabular-nums">
+                    <span className="font-mono text-base font-bold text-slate-900 dark:text-white tabular-nums">
                       {autoNextCountdown}s
                     </span>
                   </p>
@@ -2739,63 +2744,22 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
               </label>
             )}
 
-            {hlsLevels.length > 1 && (
-              <label className="kuro-player-control-chip inline-flex h-10 sm:h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-slate-100">
+            {(hlsLevels.length > 1 || sources.length > 1) && (
+              <button
+                type="button"
+                onClick={() => setIsQualityMenuOpen(true)}
+                aria-label="Video quality selector"
+                className="kuro-player-control-chip inline-flex h-10 sm:h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold text-slate-100 hover:text-white"
+              >
                 <SlidersHorizontal className="h-3.5 w-3.5 shrink-0 text-purple-300" />
-                <select
-                  value={selectedHlsLevel}
-                  onChange={(e) => {
-                    const lvl = Number(e.target.value);
-                    setSelectedHlsLevel(lvl);
-                    if (hlsRef.current) {
-                      hlsRef.current.currentLevel = lvl;
-                    }
-                  }}
-                  aria-label="Stream resolution"
-                  className="bg-transparent text-xs font-medium text-slate-100 focus:outline-none cursor-pointer"
-                >
-                  <option value={-1} className="bg-[#080910]">
-                    Auto
-                  </option>
-                  {hlsLevels.map((lvl) => (
-                    <option key={lvl.index} value={lvl.index} className="bg-[#080910]">
-                      {lvl.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-
-            {sources.length > 1 && (
-              <label className="kuro-player-control-chip inline-flex h-10 sm:h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-slate-100">
-                <SlidersHorizontal className="h-3.5 w-3.5 shrink-0 text-violet-300" />
-                <select
-                  value={selectedSourceIndex}
-                  onChange={(e) => {
-                    const nextIdx = Number(e.target.value);
-                    const video = videoRef.current;
-                    if (video) {
-                      resumeStateRef.current = {
-                        time: video.currentTime || 0,
-                        shouldPlay: !video.paused,
-                      };
-                    }
-                    directAttemptedRef.current = false;
-                    networkRetryCountRef.current = 0;
-                    mediaRetryCountRef.current = 0;
-                    setUseDirectFallback(false);
-                    setSelectedSourceIndex(nextIdx);
-                  }}
-                  aria-label="Video quality"
-                  className="bg-transparent text-xs font-medium text-slate-100 focus:outline-none cursor-pointer"
-                >
-                  {sources.map((src, i) => (
-                    <option key={`${src.url}-${i}`} value={i} className="bg-[#080910]">
-                      {src.quality}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                <span>
+                  {selectedHlsLevel === -1
+                    ? 'Auto'
+                    : hlsLevels.find((l) => l.index === selectedHlsLevel)?.height
+                      ? `${hlsLevels.find((l) => l.index === selectedHlsLevel)?.height}p`
+                      : sources[selectedSourceIndex]?.quality || 'Quality'}
+                </span>
+              </button>
             )}
 
             <label className="kuro-player-control-chip inline-flex h-10 sm:h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-slate-100">
@@ -2986,6 +2950,144 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                   <Maximize className="h-4 w-4 text-violet-300" />
                 )}
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Liquid Glass Quality Selection Popup Modal */}
+      {isQualityMenuOpen && (
+        <div
+          className="absolute inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-md"
+          onClick={() => setIsQualityMenuOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="kuro-liquid-sheet w-full max-w-sm rounded-[28px] p-5 shadow-2xl border border-violet-500/30 bg-[#06070e]/95 text-slate-100 animate-in fade-in zoom-in-95 duration-150"
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
+              <div className="flex items-center gap-2">
+                <SlidersHorizontal className="h-4 w-4 text-violet-400" />
+                <h3 className="font-display text-sm font-bold text-white">Video Quality</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsQualityMenuOpen(false)}
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-slate-300 hover:bg-white/20 hover:text-white transition"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="mt-3.5 space-y-1.5 max-h-[60vh] overflow-y-auto pr-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedHlsLevel(-1);
+                  if (hlsRef.current) {
+                    hlsRef.current.currentLevel = -1;
+                  }
+                  saveStoredVideoQuality('auto');
+                  setIsQualityMenuOpen(false);
+                }}
+                className={`flex w-full min-h-[44px] items-center justify-between rounded-2xl px-4 py-2.5 text-xs font-semibold transition ${
+                  selectedHlsLevel === -1
+                    ? 'bg-violet-600/30 border border-violet-500/50 text-white shadow-md'
+                    : 'bg-white/[0.04] hover:bg-white/[0.08] text-slate-200 border border-white/[0.06]'
+                }`}
+              >
+                <div className="flex items-center gap-2.5">
+                  <span className={`flex h-4 w-4 items-center justify-center rounded-full border ${selectedHlsLevel === -1 ? 'border-violet-400 bg-violet-500 text-white' : 'border-slate-500'}`}>
+                    {selectedHlsLevel === -1 && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
+                  </span>
+                  <div className="text-left">
+                    <span className="font-display font-bold">Auto</span>
+                    <p className="text-[10px] text-slate-400 font-normal">Best available quality for your network</p>
+                  </div>
+                </div>
+                <span className="rounded-full bg-violet-500/20 px-2 py-0.5 text-[10px] font-mono text-violet-300 font-bold">AUTO</span>
+              </button>
+
+              {hlsLevels.map((lvl) => {
+                const isSelected = selectedHlsLevel === lvl.index;
+                const labelInfo = lvl.height >= 2160 ? { title: '4K UHD', badge: '4K' } :
+                                  lvl.height >= 1440 ? { title: '2K QHD', badge: '2K' } :
+                                  lvl.height >= 1080 ? { title: '1080p Full HD', badge: 'FHD' } :
+                                  lvl.height >= 720 ? { title: '720p HD', badge: 'HD' } :
+                                  { title: `${lvl.height}p`, badge: 'SD' };
+                return (
+                  <button
+                    key={lvl.index}
+                    type="button"
+                    onClick={() => {
+                      setSelectedHlsLevel(lvl.index);
+                      if (hlsRef.current) {
+                        hlsRef.current.currentLevel = lvl.index;
+                      }
+                      const tier = lvl.height >= 2160 ? '2160p' : lvl.height >= 1440 ? '1440p' : lvl.height >= 1080 ? '1080p' : lvl.height >= 720 ? '720p' : '480p';
+                      saveStoredVideoQuality(tier);
+                      setIsQualityMenuOpen(false);
+                    }}
+                    className={`flex w-full min-h-[44px] items-center justify-between rounded-2xl px-4 py-2.5 text-xs font-semibold transition ${
+                      isSelected
+                        ? 'bg-violet-600/30 border border-violet-500/50 text-white shadow-md'
+                        : 'bg-white/[0.04] hover:bg-white/[0.08] text-slate-200 border border-white/[0.06]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <span className={`flex h-4 w-4 items-center justify-center rounded-full border ${isSelected ? 'border-violet-400 bg-violet-500 text-white' : 'border-slate-500'}`}>
+                        {isSelected && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
+                      </span>
+                      <div className="text-left">
+                        <span className="font-display font-bold">{labelInfo.title}</span>
+                        <p className="text-[10px] text-slate-400 font-normal">{lvl.height}p resolution stream</p>
+                      </div>
+                    </div>
+                    <span className="rounded-full bg-purple-500/20 px-2 py-0.5 text-[10px] font-mono text-purple-300 font-bold">{labelInfo.badge}</span>
+                  </button>
+                );
+              })}
+
+              {hlsLevels.length <= 1 && sources.length > 1 && sources.map((src, idx) => {
+                const isSelected = selectedSourceIndex === idx;
+                return (
+                  <button
+                    key={`${src.url}-${idx}`}
+                    type="button"
+                    onClick={() => {
+                      const video = videoRef.current;
+                      if (video) {
+                        resumeStateRef.current = {
+                          time: video.currentTime || 0,
+                          shouldPlay: !video.paused,
+                        };
+                      }
+                      directAttemptedRef.current = false;
+                      networkRetryCountRef.current = 0;
+                      mediaRetryCountRef.current = 0;
+                      setUseDirectFallback(false);
+                      setSelectedSourceIndex(idx);
+                      setIsQualityMenuOpen(false);
+                    }}
+                    className={`flex w-full min-h-[44px] items-center justify-between rounded-2xl px-4 py-2.5 text-xs font-semibold transition ${
+                      isSelected
+                        ? 'bg-violet-600/30 border border-violet-500/50 text-white shadow-md'
+                        : 'bg-white/[0.04] hover:bg-white/[0.08] text-slate-200 border border-white/[0.06]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <span className={`flex h-4 w-4 items-center justify-center rounded-full border ${isSelected ? 'border-violet-400 bg-violet-500 text-white' : 'border-slate-500'}`}>
+                        {isSelected && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
+                      </span>
+                      <div className="text-left">
+                        <span className="font-display font-bold">{src.quality || `Source ${idx + 1}`}</span>
+                        <p className="text-[10px] text-slate-400 font-normal">{src.language ? `${src.language} stream` : 'Streaming mirror'}</p>
+                      </div>
+                    </div>
+                    <span className="rounded-full bg-pink-500/20 px-2 py-0.5 text-[10px] font-mono text-pink-300 font-bold">SRC</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>

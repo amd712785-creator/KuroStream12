@@ -182,8 +182,8 @@ export const StreakCalendarSection: React.FC<StreakCalendarSectionProps> = ({
 
         <div className="relative z-10 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-start gap-4 sm:items-center">
-            <div className="relative flex h-14 w-14 sm:h-16 sm:w-16 shrink-0 items-center justify-center rounded-2xl border border-purple-400/45 bg-gradient-to-br from-purple-500/30 to-pink-600/20 shadow-[0_0_24px_rgba(168,85,247,0.35)]">
-              <Flame className="h-8 w-8 sm:h-9 sm:w-9 text-purple-300" />
+            <div className="relative flex h-14 w-14 sm:h-16 sm:w-16 shrink-0 items-center justify-center rounded-2xl border border-purple-300 dark:border-purple-400/45 bg-gradient-to-br from-purple-100 to-pink-100 dark:from-purple-500/30 dark:to-pink-600/20 shadow-[0_0_24px_rgba(168,85,247,0.2)] dark:shadow-[0_0_24px_rgba(168,85,247,0.35)]">
+              <Flame className="h-8 w-8 sm:h-9 sm:w-9 text-purple-600 dark:text-purple-300" />
               {isWatchedToday && (
                 <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-white shadow">
                   <CheckCircle2 className="h-3.5 w-3.5" />
@@ -193,20 +193,20 @@ export const StreakCalendarSection: React.FC<StreakCalendarSectionProps> = ({
 
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2.5">
-                <h2 className="font-display text-2xl sm:text-3xl font-black tracking-tight text-white tabular-nums">
-                  {currentStreak} Day <span className="text-purple-400">Streak</span>
+                <h2 className="font-display text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white tabular-nums">
+                  {currentStreak} Day <span className="text-purple-600 dark:text-purple-400">Streak</span>
                 </h2>
                 <span
                   className={`rounded-full border px-3 py-0.5 text-[11px] font-bold ${
                     isWatchedToday
-                      ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-                      : 'border-purple-400/35 bg-purple-500/15 text-purple-200'
+                      ? 'border-emerald-300 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                      : 'border-purple-300 dark:border-purple-400/35 bg-purple-100 dark:bg-purple-500/15 text-purple-700 dark:text-purple-200'
                   }`}
                 >
                   {isWatchedToday ? 'Active Today' : 'Watch 1 min today'}
                 </span>
               </div>
-              <p className="mt-1 text-xs sm:text-sm text-slate-300">
+              <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
                 {isWatchedToday
                   ? "Daily activity recorded. Keep streaming to extend your purple neon streak!"
                   : 'Watch an anime episode today to light up your calendar and grow your streak.'}
@@ -217,45 +217,45 @@ export const StreakCalendarSection: React.FC<StreakCalendarSectionProps> = ({
           {/* 4-Stat Metric Strip */}
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:shrink-0">
             <div className="kuro-card-glass-rim rounded-2xl px-3.5 py-2.5">
-              <span className="block text-[11px] font-semibold text-slate-400">
+              <span className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                 Watch Streak
               </span>
-              <span className="mt-0.5 block text-lg font-black text-purple-300 tabular-nums">
-                {currentStreak} <span className="text-xs font-semibold text-slate-400">Days</span>
+              <span className="mt-0.5 block text-lg font-black text-purple-700 dark:text-purple-300 tabular-nums">
+                {currentStreak} <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Days</span>
               </span>
             </div>
 
             <div className="kuro-card-glass-rim rounded-2xl px-3.5 py-2.5">
-              <span className="block text-[11px] font-semibold text-slate-400">
+              <span className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                 Longest Streak
               </span>
-              <span className="mt-0.5 block text-lg font-black text-amber-300 tabular-nums">
-                {longestStreak} <span className="text-xs font-semibold text-slate-400">Days</span>
+              <span className="mt-0.5 block text-lg font-black text-amber-600 dark:text-amber-300 tabular-nums">
+                {longestStreak} <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Days</span>
               </span>
             </div>
 
             <div className="kuro-card-glass-rim rounded-2xl px-3.5 py-2.5">
-              <span className="block text-[11px] font-semibold text-slate-400">
+              <span className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                 Total Watch Days
               </span>
-              <span className="mt-0.5 block text-lg font-black text-pink-300 tabular-nums">
-                {totalWatchDays} <span className="text-xs font-semibold text-slate-400">Days</span>
+              <span className="mt-0.5 block text-lg font-black text-pink-600 dark:text-pink-300 tabular-nums">
+                {totalWatchDays} <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Days</span>
               </span>
             </div>
 
             <div className="kuro-card-glass-rim rounded-2xl px-3.5 py-2.5">
-              <span className="block text-[11px] font-semibold text-slate-400">
+              <span className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                 Total Watch Time
               </span>
-              <span className="mt-0.5 block text-lg font-black text-white tabular-nums">
+              <span className="mt-0.5 block text-lg font-black text-slate-900 dark:text-white tabular-nums">
                 {formatWatchDuration(stats.totalWatchSeconds || 0, 'compact')}
               </span>
             </div>
           </div>
         </div>
 
-        <div className="kuro-liquid-pill relative z-10 mt-4 flex items-center gap-2 rounded-2xl px-3.5 py-2 text-[11px] text-slate-300">
-          <Info className="h-3.5 w-3.5 shrink-0 text-purple-300" />
+        <div className="kuro-liquid-pill relative z-10 mt-4 flex items-center gap-2 rounded-2xl px-3.5 py-2 text-[11px] text-slate-700 dark:text-slate-300">
+          <Info className="h-3.5 w-3.5 shrink-0 text-purple-600 dark:text-purple-300" />
           <span>
             Only verified active video playback counts toward your daily watch time, streak, and calendar activity.
           </span>
@@ -266,14 +266,14 @@ export const StreakCalendarSection: React.FC<StreakCalendarSectionProps> = ({
       <div className="kuro-liquid-glass rounded-[28px] p-4 sm:p-6 space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-2xl border border-violet-400/40 bg-violet-500/20 text-violet-300 shadow-[0_0_16px_rgba(139,92,246,0.3)]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-2xl border border-violet-300 dark:border-violet-400/40 bg-violet-100 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300 shadow-[0_0_16px_rgba(139,92,246,0.18)] dark:shadow-[0_0_16px_rgba(139,92,246,0.3)]">
               <CalendarIcon className="h-4.5 w-4.5" />
             </span>
             <div>
-              <h3 className="font-display text-base sm:text-lg font-bold text-white">
+              <h3 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                 Daily Watch Activity Calendar
               </h3>
-              <p className="text-xs text-slate-400 tabular-nums">
+              <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                 {monthWatchedDays} watched {monthWatchedDays === 1 ? 'day' : 'days'} ·{' '}
                 {formatWatchDuration(monthTotalSeconds, 'long')} in {monthLabel}
               </p>
@@ -286,7 +286,7 @@ export const StreakCalendarSection: React.FC<StreakCalendarSectionProps> = ({
               <button
                 type="button"
                 onClick={handleJumpToday}
-                className="kuro-btn-glass min-h-[42px] rounded-full px-4 text-xs font-semibold text-purple-200 whitespace-nowrap"
+                className="kuro-btn-glass min-h-[42px] rounded-full px-4 text-xs font-semibold text-purple-700 dark:text-purple-200 whitespace-nowrap"
               >
                 Today
               </button>
@@ -296,18 +296,18 @@ export const StreakCalendarSection: React.FC<StreakCalendarSectionProps> = ({
                 type="button"
                 onClick={handlePrevMonth}
                 aria-label="Previous month"
-                className="flex h-9 w-9 items-center justify-center rounded-full text-slate-300 transition-colors hover:bg-white/[0.08] hover:text-white"
+                className="flex h-9 w-9 items-center justify-center rounded-full text-slate-600 dark:text-slate-300 transition-colors hover:bg-black/5 dark:hover:bg-white/[0.08] hover:text-slate-900 dark:hover:text-white"
               >
                 <ChevronLeft className="h-4.5 w-4.5" />
               </button>
-              <span className="min-w-[132px] px-2 text-center text-xs sm:text-sm font-bold text-white">
+              <span className="min-w-[132px] px-2 text-center text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
                 {monthLabel}
               </span>
               <button
                 type="button"
                 onClick={handleNextMonth}
                 aria-label="Next month"
-                className="flex h-9 w-9 items-center justify-center rounded-full text-slate-300 transition-colors hover:bg-white/[0.08] hover:text-white"
+                className="flex h-9 w-9 items-center justify-center rounded-full text-slate-600 dark:text-slate-300 transition-colors hover:bg-black/5 dark:hover:bg-white/[0.08] hover:text-slate-900 dark:hover:text-white"
               >
                 <ChevronRight className="h-4.5 w-4.5" />
               </button>
@@ -320,7 +320,7 @@ export const StreakCalendarSection: React.FC<StreakCalendarSectionProps> = ({
           {WEEKDAY_HEADERS.map((day) => (
             <div
               key={day}
-              className="py-1 text-[11px] font-semibold text-slate-400"
+              className="py-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400"
             >
               {day}
             </div>
@@ -335,24 +335,24 @@ export const StreakCalendarSection: React.FC<StreakCalendarSectionProps> = ({
 
             // Purple neon activity tier classes
             let activityClass =
-              'border-white/[0.06] bg-[#0b0d17]/75 text-slate-400 hover:border-violet-500/40';
+              'border-slate-200 dark:border-white/[0.06] bg-white/80 dark:bg-[#0b0d17]/75 text-slate-600 dark:text-slate-400 hover:border-violet-500/40';
             if (!cell.inCurrentMonth) {
               activityClass =
-                'border-white/[0.03] bg-[#080910]/45 text-slate-600 opacity-50';
+                'border-slate-200/60 dark:border-white/[0.03] bg-slate-100/60 dark:bg-[#080910]/45 text-slate-400 dark:text-slate-600 opacity-50';
             } else if (cell.isWatched) {
               if (mins >= 60) {
                 activityClass =
-                  'border-fuchsia-400/80 bg-gradient-to-b from-violet-500/35 to-fuchsia-600/25 text-white shadow-[0_0_20px_-4px_rgba(192,38,211,0.65)]';
+                  'border-fuchsia-400 dark:border-fuchsia-400/80 bg-gradient-to-b from-violet-500/20 to-fuchsia-500/20 dark:from-violet-500/35 dark:to-fuchsia-600/25 text-slate-900 dark:text-white shadow-[0_0_20px_-4px_rgba(192,38,211,0.35)] dark:shadow-[0_0_20px_-4px_rgba(192,38,211,0.65)]';
               } else if (mins >= 15) {
                 activityClass =
-                  'border-violet-400/75 bg-gradient-to-b from-violet-600/30 to-purple-900/30 text-white shadow-[0_0_14px_-4px_rgba(139,92,246,0.55)]';
+                  'border-violet-400/80 dark:border-violet-400/75 bg-gradient-to-b from-violet-500/15 to-purple-500/15 dark:from-violet-600/30 dark:to-purple-900/30 text-slate-900 dark:text-white shadow-[0_0_14px_-4px_rgba(139,92,246,0.3)] dark:shadow-[0_0_14px_-4px_rgba(139,92,246,0.55)]';
               } else {
                 activityClass =
-                  'border-violet-500/50 bg-violet-600/15 text-violet-100 shadow-[0_0_10px_-4px_rgba(139,92,246,0.4)]';
+                  'border-violet-400/60 dark:border-violet-500/50 bg-violet-100/80 dark:bg-violet-600/15 text-violet-900 dark:text-violet-100 shadow-[0_0_10px_-4px_rgba(139,92,246,0.25)] dark:shadow-[0_0_10px_-4px_rgba(139,92,246,0.4)]';
               }
             } else if (cell.isFuture) {
               activityClass =
-                'border-dashed border-white/[0.07] bg-transparent text-slate-600';
+                'border-dashed border-slate-200 dark:border-white/[0.07] bg-transparent text-slate-400 dark:text-slate-600';
             }
 
             return (
@@ -376,16 +376,16 @@ export const StreakCalendarSection: React.FC<StreakCalendarSectionProps> = ({
                 }`}
                 className={`relative flex min-h-[52px] sm:min-h-[68px] flex-col items-center justify-between rounded-2xl border p-1.5 sm:p-2 transition-all duration-200 ${activityClass} ${
                   isSelected
-                    ? 'ring-2 ring-purple-300 ring-offset-2 ring-offset-[#020205]'
+                    ? 'ring-2 ring-purple-500 dark:ring-purple-300 ring-offset-2 ring-offset-white dark:ring-offset-[#020205]'
                     : cell.isToday
-                      ? 'ring-1 ring-violet-400/80'
+                      ? 'ring-1 ring-violet-500/80 dark:ring-violet-400/80'
                       : ''
                 }`}
               >
                 <div className="flex w-full items-center justify-between gap-1">
                   <span
                     className={`text-xs sm:text-sm font-bold tabular-nums ${
-                      cell.isToday ? 'text-violet-200' : ''
+                      cell.isToday ? 'text-violet-700 dark:text-violet-200' : ''
                     }`}
                   >
                     {cell.dayNumber}
@@ -395,21 +395,21 @@ export const StreakCalendarSection: React.FC<StreakCalendarSectionProps> = ({
                       aria-hidden="true"
                       className={`h-2 w-2 rounded-full ${
                         mins >= 60
-                          ? 'bg-fuchsia-400 shadow-[0_0_8px_#e879f9]'
-                          : 'bg-violet-400 shadow-[0_0_8px_#a78bfa]'
+                          ? 'bg-fuchsia-500 dark:bg-fuchsia-400 shadow-[0_0_8px_#e879f9]'
+                          : 'bg-violet-500 dark:bg-violet-400 shadow-[0_0_8px_#a78bfa]'
                       }`}
                     />
                   )}
                 </div>
 
                 {cell.inCurrentMonth && cell.isWatched ? (
-                  <span className="mt-1 truncate max-w-full rounded-md bg-black/35 px-1.5 py-0.5 text-[9px] sm:text-[10px] font-semibold text-violet-200 tabular-nums">
+                  <span className="mt-1 truncate max-w-full rounded-md bg-violet-200/80 dark:bg-black/35 px-1.5 py-0.5 text-[9px] sm:text-[10px] font-semibold text-violet-900 dark:text-violet-200 tabular-nums">
                     {cell.watchedSeconds > 0
                       ? formatWatchDuration(cell.watchedSeconds, 'compact')
                       : 'Active'}
                   </span>
                 ) : cell.isToday && cell.inCurrentMonth ? (
-                  <span className="mt-1 text-[9px] font-bold text-violet-300">
+                  <span className="mt-1 text-[9px] font-bold text-violet-700 dark:text-violet-300">
                     Today
                   </span>
                 ) : (
@@ -426,15 +426,15 @@ export const StreakCalendarSection: React.FC<StreakCalendarSectionProps> = ({
             <div
               className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border ${
                 selectedDayInfo.hasActivity
-                  ? 'border-purple-400/50 bg-purple-500/20 text-purple-200 shadow-[0_0_12px_rgba(168,85,247,0.35)]'
-                  : 'border-white/10 bg-white/[0.04] text-slate-400'
+                  ? 'border-purple-400/50 bg-purple-100 dark:bg-purple-500/20 text-purple-700 dark:text-purple-200 shadow-[0_0_12px_rgba(168,85,247,0.25)] dark:shadow-[0_0_12px_rgba(168,85,247,0.35)]'
+                  : 'border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/[0.04] text-slate-500 dark:text-slate-400'
               }`}
             >
               <Clock className="h-4.5 w-4.5" />
             </div>
             <div>
-              <p className="text-xs font-bold text-white">{selectedDayInfo.formattedDate}</p>
-              <p className="text-xs text-slate-300 tabular-nums">
+              <p className="text-xs font-bold text-slate-900 dark:text-white">{selectedDayInfo.formattedDate}</p>
+              <p className="text-xs text-slate-600 dark:text-slate-300 tabular-nums">
                 {selectedDayInfo.secs > 0
                   ? `Daily watch time: ${formatWatchDuration(selectedDayInfo.secs, 'long')}`
                   : selectedDayInfo.inLegacyList
@@ -444,21 +444,21 @@ export const StreakCalendarSection: React.FC<StreakCalendarSectionProps> = ({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
+          <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-600 dark:text-slate-400">
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full border border-white/20 bg-white/5" />
+              <span className="h-2.5 w-2.5 rounded-full border border-slate-300 dark:border-white/20 bg-slate-100 dark:bg-white/5" />
               <span>Rest</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full border border-violet-500/60 bg-violet-600/25" />
+              <span className="h-2.5 w-2.5 rounded-full border border-violet-500/60 bg-violet-500/25 dark:bg-violet-600/25" />
               <span>1–14m</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full border border-violet-400 bg-violet-500/50 shadow-[0_0_6px_rgba(139,92,246,0.7)]" />
+              <span className="h-2.5 w-2.5 rounded-full border border-violet-500 dark:border-violet-400 bg-violet-500/50 shadow-[0_0_6px_rgba(139,92,246,0.7)]" />
               <span>15m+</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full border border-fuchsia-400 bg-fuchsia-500/60 shadow-[0_0_8px_rgba(217,70,239,0.85)]" />
+              <span className="h-2.5 w-2.5 rounded-full border border-fuchsia-500 dark:border-fuchsia-400 bg-fuchsia-500/60 shadow-[0_0_8px_rgba(217,70,239,0.85)]" />
               <span>1h+</span>
             </span>
           </div>
@@ -468,8 +468,8 @@ export const StreakCalendarSection: React.FC<StreakCalendarSectionProps> = ({
       {/* Streak Milestones Roadmap */}
       <div className="kuro-liquid-glass rounded-[28px] p-5 sm:p-6 space-y-4">
         <div className="flex items-center gap-2">
-          <Trophy className="h-4 w-4 text-purple-300" />
-          <h3 className="font-display text-base font-bold text-white">Streak Milestones Roadmap</h3>
+          <Trophy className="h-4 w-4 text-purple-600 dark:text-purple-300" />
+          <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">Streak Milestones Roadmap</h3>
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
@@ -480,13 +480,13 @@ export const StreakCalendarSection: React.FC<StreakCalendarSectionProps> = ({
                 key={m.days}
                 className={`kuro-card-glass-rim flex flex-col justify-between rounded-2xl p-4 transition-all ${
                   m.unlocked
-                    ? 'border-purple-400/50 shadow-[0_0_18px_-6px_rgba(168,85,247,0.4)]'
+                    ? 'border-purple-400/50 shadow-[0_0_18px_-6px_rgba(168,85,247,0.3)] dark:shadow-[0_0_18px_-6px_rgba(168,85,247,0.4)]'
                     : 'opacity-85'
                 }`}
               >
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-violet-300 tabular-nums">
+                    <span className="text-xs font-bold text-violet-700 dark:text-violet-300 tabular-nums">
                       {m.days} Days
                     </span>
                     {m.unlocked ? (
@@ -494,19 +494,19 @@ export const StreakCalendarSection: React.FC<StreakCalendarSectionProps> = ({
                         <CheckCircle2 className="h-3 w-3" />
                       </span>
                     ) : (
-                      <span className="text-[10px] font-semibold text-slate-400 tabular-nums">
+                      <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
                         {daysLeft} left
                       </span>
                     )}
                   </div>
-                  <h4 className="mt-2 text-sm font-bold text-white">{m.title}</h4>
-                  <p className="mt-0.5 text-[11px] font-medium text-slate-300">{m.rewardBadge}</p>
+                  <h4 className="mt-2 text-sm font-bold text-slate-900 dark:text-white">{m.title}</h4>
+                  <p className="mt-0.5 text-[11px] font-medium text-slate-600 dark:text-slate-300">{m.rewardBadge}</p>
                 </div>
 
-                <div className="mt-3 border-t border-white/[0.08] pt-2">
+                <div className="mt-3 border-t border-slate-200 dark:border-white/[0.08] pt-2">
                   <span
                     className={`inline-block text-[10px] font-semibold ${
-                      m.unlocked ? 'font-bold text-emerald-400' : 'text-slate-400'
+                      m.unlocked ? 'font-bold text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'
                     }`}
                   >
                     {m.unlocked ? 'Milestone Unlocked' : `Reach day ${m.days}`}

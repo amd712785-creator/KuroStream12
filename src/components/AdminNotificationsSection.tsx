@@ -195,17 +195,17 @@ export const AdminNotificationsSection: React.FC = () => {
   };
 
   const getScheduleBadge = (item: GlobalNotificationRecord) => {
-    if (!item.enabled) return { label: 'Disabled', cls: 'border-slate-500/30 bg-slate-500/15 text-slate-300' };
+    if (!item.enabled) return { label: 'Disabled', cls: 'border-slate-300 dark:border-slate-500/30 bg-slate-100 dark:bg-slate-500/15 text-slate-600 dark:text-slate-300' };
     const now = Date.now();
     if (item.startAt && Date.parse(item.startAt) > now) {
-      return { label: 'Scheduled', cls: 'border-amber-400/35 bg-amber-500/15 text-amber-300' };
+      return { label: 'Scheduled', cls: 'border-amber-300 dark:border-amber-400/35 bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300' };
     }
     if (item.expiresAt && Date.parse(item.expiresAt) < now) {
-      return { label: 'Expired', cls: 'border-rose-400/35 bg-rose-500/15 text-rose-300' };
+      return { label: 'Expired', cls: 'border-rose-300 dark:border-rose-400/35 bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300' };
     }
     return isNotificationScheduleActive(item, now)
-      ? { label: 'Active', cls: 'border-emerald-400/35 bg-emerald-500/15 text-emerald-300' }
-      : { label: 'Inactive', cls: 'border-slate-500/30 bg-slate-500/15 text-slate-300' };
+      ? { label: 'Active', cls: 'border-emerald-300 dark:border-emerald-400/35 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' }
+      : { label: 'Inactive', cls: 'border-slate-300 dark:border-slate-500/30 bg-slate-100 dark:bg-slate-500/15 text-slate-600 dark:text-slate-300' };
   };
 
   return (
@@ -213,13 +213,13 @@ export const AdminNotificationsSection: React.FC = () => {
       {(notice || error) && (
         <div className="space-y-2">
           {notice && (
-            <div className="flex items-center gap-2 rounded-2xl border border-emerald-500/35 bg-emerald-950/35 px-4 py-3 text-xs font-medium text-emerald-200">
-              <Check className="h-4 w-4 shrink-0 text-emerald-400" />
+            <div className="flex items-center gap-2 rounded-2xl border border-emerald-300 dark:border-emerald-500/35 bg-emerald-50 dark:bg-emerald-950/35 px-4 py-3 text-xs font-medium text-emerald-700 dark:text-emerald-200">
+              <Check className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
               <span>{notice}</span>
             </div>
           )}
           {error && (
-            <div className="rounded-2xl border border-rose-500/35 bg-rose-950/35 px-4 py-3 text-xs font-medium text-rose-200">
+            <div className="rounded-2xl border border-rose-300 dark:border-rose-500/35 bg-rose-50 dark:bg-rose-950/35 px-4 py-3 text-xs font-medium text-rose-700 dark:text-rose-200">
               {error}
             </div>
           )}
@@ -230,16 +230,16 @@ export const AdminNotificationsSection: React.FC = () => {
       <section className="kuro-liquid-glass rounded-[28px] p-5 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 className="font-display text-base sm:text-lg font-bold text-white flex items-center gap-2 text-balance">
-              <Bell className="h-5 w-5 text-purple-400" />
+            <h2 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2 text-balance">
+              <Bell className="h-5 w-5 text-purple-600 dark:text-purple-400" />
               <span>Notification Category Controls</span>
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-600 dark:text-slate-400">
               Globally enable or disable specific notification categories across KuroStream
             </p>
           </div>
           {savingCategories && (
-            <span className="inline-flex items-center gap-1.5 text-xs text-purple-300">
+            <span className="inline-flex items-center gap-1.5 text-xs text-purple-700 dark:text-purple-300">
               <Loader2 className="h-3.5 w-3.5 animate-spin" /> Saving...
             </span>
           )}
@@ -255,15 +255,17 @@ export const AdminNotificationsSection: React.FC = () => {
                 disabled={savingCategories}
                 onClick={() => void handleToggleCategory(cat)}
                 className={`kuro-card-glass-rim flex min-h-[48px] items-center justify-between gap-3 rounded-2xl px-4 py-3 text-left transition-colors ${
-                  enabled ? 'border-emerald-500/35 bg-emerald-500/10 text-white' : 'text-slate-400'
+                  enabled
+                    ? 'border-emerald-300 dark:border-emerald-500/35 bg-emerald-50 dark:bg-emerald-500/10 text-slate-900 dark:text-white'
+                    : 'text-slate-500 dark:text-slate-400'
                 }`}
               >
                 <span className="text-xs font-semibold">{NOTIFICATION_CATEGORY_LABELS[cat]}</span>
                 <span
                   className={`kuro-liquid-pill rounded-full px-2.5 py-0.5 text-[11px] font-bold shrink-0 ${
                     enabled
-                      ? 'border-emerald-400/30 bg-emerald-500/20 text-emerald-300'
-                      : 'text-slate-400'
+                      ? 'border-emerald-300 dark:border-emerald-400/30 bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+                      : 'text-slate-500 dark:text-slate-400'
                   }`}
                 >
                   {enabled ? 'Enabled' : 'Disabled'}
@@ -278,13 +280,13 @@ export const AdminNotificationsSection: React.FC = () => {
       <section className="kuro-liquid-glass rounded-[28px] p-5 sm:p-6 space-y-5">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <h2 className="font-display text-base sm:text-lg font-bold text-white flex items-center gap-2 text-balance">
-              <Megaphone className="h-5 w-5 text-amber-400" />
+            <h2 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2 text-balance">
+              <Megaphone className="h-5 w-5 text-amber-500 dark:text-amber-400" />
               <span>
                 {editingId ? 'Edit Notification Announcement' : 'Create & Schedule Notification'}
               </span>
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-600 dark:text-slate-400">
               Send real-time notifications to all registered users or targeted recipients
             </p>
           </div>
@@ -295,7 +297,7 @@ export const AdminNotificationsSection: React.FC = () => {
                 setEditingId(null);
                 setForm(EMPTY_FORM);
               }}
-              className="kuro-btn-glass min-h-[40px] shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-semibold text-slate-300"
+              className="kuro-btn-glass min-h-[40px] shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-semibold"
             >
               Cancel Edit
             </button>
@@ -305,7 +307,7 @@ export const AdminNotificationsSection: React.FC = () => {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
                 Notification Type *
               </label>
               <select
@@ -316,7 +318,7 @@ export const AdminNotificationsSection: React.FC = () => {
                 className="kuro-liquid-input h-11 w-full rounded-2xl px-3.5 text-xs sm:text-sm"
               >
                 {ALL_NOTIFICATION_CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>
+                  <option key={cat} value={cat} className="bg-white text-slate-900 dark:bg-[#080910] dark:text-slate-100">
                     {NOTIFICATION_CATEGORY_LABELS[cat]}
                   </option>
                 ))}
@@ -324,7 +326,7 @@ export const AdminNotificationsSection: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
                 Target Audience *
               </label>
               <div className="kuro-segment-track grid grid-cols-2 gap-1.5 rounded-full p-1">
@@ -353,8 +355,8 @@ export const AdminNotificationsSection: React.FC = () => {
           {form.targetType === 'selected' && (
             <div className="kuro-card-glass-rim rounded-3xl p-4 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-slate-200 flex items-center gap-1.5 tabular-nums">
-                  <Users className="h-4 w-4 text-purple-400" />
+                <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 tabular-nums">
+                  <Users className="h-4 w-4 text-purple-600 dark:text-purple-400" />
                   <span>Select Recipients ({form.targetUserIds.length} selected)</span>
                 </span>
                 <div className="relative w-full sm:w-64">
@@ -378,15 +380,15 @@ export const AdminNotificationsSection: React.FC = () => {
                       onClick={() => toggleTargetUser(u.uid)}
                       className={`flex items-center justify-between gap-2 rounded-2xl border px-3 py-2 text-left text-xs transition-colors ${
                         selected
-                          ? 'border-purple-400/60 bg-purple-500/20 text-white'
-                          : 'border-white/[0.08] bg-white/[0.03] text-slate-300 hover:bg-white/[0.06]'
+                          ? 'border-purple-400/60 bg-purple-100 dark:bg-purple-500/20 text-purple-950 dark:text-white'
+                          : 'border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-white/[0.03] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.06]'
                       }`}
                     >
                       <div className="min-w-0">
                         <p className="truncate font-semibold">{u.displayName}</p>
-                        {u.email && <p className="truncate text-[11px] text-slate-400">{u.email}</p>}
+                        {u.email && <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">{u.email}</p>}
                       </div>
-                      {selected && <Check className="h-4 w-4 shrink-0 text-purple-300" />}
+                      {selected && <Check className="h-4 w-4 shrink-0 text-purple-600 dark:text-purple-300" />}
                     </button>
                   );
                 })}
@@ -396,7 +398,7 @@ export const AdminNotificationsSection: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
                 Title *
               </label>
               <input
@@ -411,7 +413,7 @@ export const AdminNotificationsSection: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
                 Optional Link URL (internal /path or https://...)
               </label>
               <input
@@ -426,7 +428,7 @@ export const AdminNotificationsSection: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
               Message *
             </label>
             <textarea
@@ -442,8 +444,8 @@ export const AdminNotificationsSection: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-200 mb-1.5 flex items-center gap-1.5">
-                <CalendarClock className="h-3.5 w-3.5 text-slate-400" />
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5 flex items-center gap-1.5">
+                <CalendarClock className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
                 <span>Schedule Start (Optional)</span>
               </label>
               <input
@@ -455,8 +457,8 @@ export const AdminNotificationsSection: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-200 mb-1.5 flex items-center gap-1.5">
-                <CalendarClock className="h-3.5 w-3.5 text-slate-400" />
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5 flex items-center gap-1.5">
+                <CalendarClock className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
                 <span>Expires At (Optional)</span>
               </label>
               <input
@@ -468,13 +470,13 @@ export const AdminNotificationsSection: React.FC = () => {
             </div>
 
             <div className="flex items-end">
-              <label className="kuro-liquid-input flex h-11 w-full cursor-pointer items-center justify-between rounded-2xl px-3.5 text-xs font-semibold text-slate-200">
+              <label className="kuro-liquid-input flex h-11 w-full cursor-pointer items-center justify-between rounded-2xl px-3.5 text-xs font-semibold">
                 <span>Publish Active Immediately</span>
                 <input
                   type="checkbox"
                   checked={form.enabled}
                   onChange={(e) => setForm((p) => ({ ...p, enabled: e.target.checked }))}
-                  className="h-4 w-4 accent-purple-500"
+                  className="h-4 w-4 accent-purple-600 dark:accent-purple-500"
                 />
               </label>
             </div>
@@ -502,7 +504,7 @@ export const AdminNotificationsSection: React.FC = () => {
       {/* Published & Scheduled Announcements */}
       <section className="kuro-liquid-glass rounded-[28px] p-5 sm:p-6 space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-base sm:text-lg font-bold text-white tabular-nums">
+          <h2 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white tabular-nums">
             Published &amp; Scheduled Announcements ({announcements.length})
           </h2>
           <button
@@ -511,7 +513,7 @@ export const AdminNotificationsSection: React.FC = () => {
               setEditingId(null);
               setForm(EMPTY_FORM);
             }}
-            className="kuro-btn-glass inline-flex min-h-[40px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-purple-200"
+            className="kuro-btn-glass inline-flex min-h-[40px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-purple-700 dark:text-purple-200"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>New</span>
@@ -519,7 +521,7 @@ export const AdminNotificationsSection: React.FC = () => {
         </div>
 
         {announcements.length === 0 ? (
-          <p className="kuro-card-glass-rim rounded-2xl border-dashed py-8 text-center text-xs text-slate-400">
+          <p className="kuro-card-glass-rim rounded-2xl border-dashed py-8 text-center text-xs text-slate-500 dark:text-slate-400">
             No announcements published yet. Create one above to notify KuroStream users.
           </p>
         ) : (
@@ -536,17 +538,17 @@ export const AdminNotificationsSection: React.FC = () => {
                       <span className={`kuro-liquid-pill rounded-full px-2.5 py-0.5 text-[10px] font-bold ${status.cls}`}>
                         {status.label}
                       </span>
-                      <span className="kuro-liquid-pill rounded-full border-purple-400/25 bg-purple-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-purple-200">
+                      <span className="kuro-liquid-pill rounded-full border-purple-400/25 bg-purple-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-purple-700 dark:text-purple-200">
                         {NOTIFICATION_CATEGORY_LABELS[item.category]}
                       </span>
-                      <span className="kuro-liquid-pill rounded-full px-2.5 py-0.5 text-[10px] font-medium text-slate-300">
+                      <span className="kuro-liquid-pill rounded-full px-2.5 py-0.5 text-[10px] font-medium text-slate-600 dark:text-slate-300">
                         {item.targetType === 'all'
                           ? 'All Users'
                           : `${item.targetUserIds.length} Selected User${item.targetUserIds.length === 1 ? '' : 's'}`}
                       </span>
                     </div>
-                    <h3 className="text-sm font-bold text-white break-words">{item.title}</h3>
-                    <p className="text-xs text-slate-400 break-words">{item.message}</p>
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-white break-words">{item.title}</h3>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 break-words">{item.message}</p>
                     {(item.startAt || item.expiresAt) && (
                       <p className="text-[11px] text-slate-500 tabular-nums">
                         {item.startAt ? `Starts: ${new Date(item.startAt).toLocaleString()}` : ''}
@@ -560,7 +562,7 @@ export const AdminNotificationsSection: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleEdit(item)}
-                      className="kuro-btn-glass inline-flex min-h-[38px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold text-slate-200"
+                      className="kuro-btn-glass inline-flex min-h-[38px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold"
                     >
                       <Edit3 className="h-3.5 w-3.5" />
                       <span>Edit</span>
@@ -568,7 +570,7 @@ export const AdminNotificationsSection: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => void handleToggleEnabled(item)}
-                      className="kuro-btn-glass inline-flex min-h-[38px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold text-slate-200"
+                      className="kuro-btn-glass inline-flex min-h-[38px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold"
                     >
                       <Power className="h-3.5 w-3.5" />
                       <span>{item.enabled ? 'Disable' : 'Enable'}</span>
@@ -585,7 +587,7 @@ export const AdminNotificationsSection: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteId(null)}
-                          className="kuro-btn-glass min-h-[38px] shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs text-slate-300"
+                          className="kuro-btn-glass min-h-[38px] shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs"
                         >
                           Cancel
                         </button>
@@ -594,7 +596,7 @@ export const AdminNotificationsSection: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteId(item.id)}
-                        className="kuro-btn-glass flex h-9 w-9 items-center justify-center rounded-full text-rose-300 hover:border-rose-500/40"
+                        className="kuro-btn-glass flex h-9 w-9 items-center justify-center rounded-full text-rose-600 dark:text-rose-300 hover:border-rose-500/40"
                         aria-label="Delete announcement"
                       >
                         <Trash2 className="h-4 w-4" />

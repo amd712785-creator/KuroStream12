@@ -152,15 +152,15 @@ export const CommunityPage: React.FC = () => {
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
       <div className="kuro-liquid-sheet rounded-[28px] p-5 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="min-w-0">
-          <div className="mb-2 inline-flex items-center gap-1.5 rounded-full kuro-liquid-pill px-3 py-1 text-[11px] font-semibold text-purple-200">
-            <Sparkles className="h-3.5 w-3.5 text-pink-300" />
+          <div className="mb-2 inline-flex items-center gap-1.5 rounded-full kuro-liquid-pill px-3 py-1 text-[11px] font-semibold text-purple-700 dark:text-purple-200">
+            <Sparkles className="h-3.5 w-3.5 text-pink-600 dark:text-pink-300" />
             <span>KuroStream Lounge</span>
           </div>
-          <h1 className="font-display text-balance text-2xl sm:text-3xl font-black tracking-tight text-white flex items-center gap-3">
-            <MessageSquare className="w-7 h-7 sm:w-8 sm:h-8 text-purple-400 shrink-0" />
+          <h1 className="font-display text-balance text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-3">
+            <MessageSquare className="w-7 h-7 sm:w-8 sm:h-8 text-purple-600 dark:text-purple-400 shrink-0" />
             <span>Anime Community</span>
           </h1>
-          <p className="text-xs sm:text-sm text-slate-300 mt-1.5">
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1.5">
             Connect with anime fans worldwide, share favorite moments, and join live discussions.
           </p>
         </div>
@@ -191,7 +191,7 @@ export const CommunityPage: React.FC = () => {
               className={`min-h-[42px] px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-all flex items-center gap-1.5 ${
                 activeTab === 'reported'
                   ? 'bg-rose-600/90 border border-rose-300/40 text-white shadow-lg shadow-rose-950/50'
-                  : 'text-rose-300 hover:bg-rose-500/10'
+                  : 'text-rose-600 dark:text-rose-300 hover:bg-rose-500/10'
               }`}
             >
               <AlertTriangle className="w-3.5 h-3.5" /> Moderation
@@ -229,16 +229,16 @@ export const CommunityPage: React.FC = () => {
               )}
 
               {communityError && (
-                <p className="text-xs font-medium text-rose-300">{communityError}</p>
+                <p className="text-xs font-medium text-rose-600 dark:text-rose-300">{communityError}</p>
               )}
 
               <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                 <button
                   type="button"
                   onClick={() => setShowImageInput(!showImageInput)}
-                  className="kuro-btn-glass min-h-[42px] flex items-center gap-2 text-xs font-semibold text-purple-200 px-4 py-2 rounded-full whitespace-nowrap shrink-0"
+                  className="kuro-btn-glass min-h-[42px] flex items-center gap-2 text-xs font-semibold text-purple-700 dark:text-purple-200 px-4 py-2 rounded-full whitespace-nowrap shrink-0"
                 >
-                  <ImageIcon className="w-4 h-4 text-purple-300" />
+                  <ImageIcon className="w-4 h-4 text-purple-600 dark:text-purple-300" />
                   <span>{showImageInput ? 'Hide Image Link' : 'Attach Image'}</span>
                 </button>
 
@@ -256,7 +256,7 @@ export const CommunityPage: React.FC = () => {
         </form>
       ) : (
         <div className="kuro-liquid-glass rounded-[28px] p-6 text-center space-y-3">
-          <p className="text-sm text-slate-300">Sign in with Google or Email to create posts and join community discussions.</p>
+          <p className="text-sm text-slate-600 dark:text-slate-300">Sign in with Google or Email to create posts and join community discussions.</p>
         </div>
       )}
 
@@ -264,14 +264,14 @@ export const CommunityPage: React.FC = () => {
         {loading ? (
           <div className="space-y-4">
             {Array.from({ length: 3 }).map((_, idx) => (
-              <div key={idx} className="kuro-skeleton h-40 rounded-[28px] border border-white/[0.08]" />
+              <div key={idx} className="kuro-skeleton h-40 rounded-[28px] border border-slate-200 dark:border-white/[0.08]" />
             ))}
           </div>
         ) : filteredPosts.length === 0 ? (
           <div className="kuro-liquid-glass rounded-[28px] p-12 text-center space-y-3">
-            <Sparkles className="w-10 h-10 text-purple-400 mx-auto opacity-60" />
-            <h3 className="font-display text-lg font-bold text-white">No community posts found</h3>
-            <p className="text-sm text-slate-400">Be the first anime fan to share something amazing with the community!</p>
+            <Sparkles className="w-10 h-10 text-purple-600 dark:text-purple-400 mx-auto opacity-60" />
+            <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">No community posts found</h3>
+            <p className="text-sm text-slate-600 dark:text-slate-400">Be the first anime fan to share something amazing with the community!</p>
           </div>
         ) : (
           filteredPosts.map((post) => {
@@ -297,15 +297,15 @@ export const CommunityPage: React.FC = () => {
                       size="sm"
                     />
                     <div className="min-w-0">
-                      <h4 className="font-bold text-white text-sm flex flex-wrap items-center gap-2">
+                      <h4 className="font-bold text-slate-900 dark:text-white text-sm flex flex-wrap items-center gap-2">
                         <span className="truncate">{liveAuthorName}</span>
                         {post.authorUid === 'qylW0QA3XvZr3rBVZM8f6uHCELe2' && (
-                          <span className="px-2.5 py-0.5 bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[10px] font-bold rounded-full inline-flex items-center gap-1 shrink-0">
+                          <span className="px-2.5 py-0.5 bg-amber-500/15 dark:bg-amber-500/20 border border-amber-500/40 dark:border-amber-400/40 text-amber-800 dark:text-amber-200 text-[10px] font-bold rounded-full inline-flex items-center gap-1 shrink-0">
                             <Shield className="w-3 h-3" /> Admin
                           </span>
                         )}
                       </h4>
-                      <span className="text-[11px] text-slate-400 tabular-nums">
+                      <span className="text-[11px] text-slate-600 dark:text-slate-400 tabular-nums">
                         {new Date(post.createdAt).toLocaleDateString()} at {new Date(post.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </span>
                     </div>
@@ -318,7 +318,7 @@ export const CommunityPage: React.FC = () => {
                         onClick={() => reportCommunityPost(post.id)}
                         title="Report Inappropriate"
                         aria-label="Report post"
-                        className="kuro-btn-glass flex h-10 w-10 items-center justify-center rounded-full text-slate-400 hover:text-amber-300"
+                        className="kuro-btn-glass flex h-10 w-10 items-center justify-center rounded-full text-slate-500 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-300"
                       >
                         <Flag className="w-4 h-4" />
                       </button>
@@ -329,7 +329,7 @@ export const CommunityPage: React.FC = () => {
                         onClick={() => deleteCommunityPost(post.id)}
                         title="Delete Post"
                         aria-label="Delete post"
-                        className="kuro-btn-glass flex h-10 w-10 items-center justify-center rounded-full text-slate-400 hover:text-rose-400"
+                        className="kuro-btn-glass flex h-10 w-10 items-center justify-center rounded-full text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -337,10 +337,10 @@ export const CommunityPage: React.FC = () => {
                   </div>
                 </div>
 
-                <p className="text-slate-200 text-sm whitespace-pre-wrap leading-relaxed break-words">{post.content}</p>
+                <p className="text-slate-800 dark:text-slate-200 text-sm whitespace-pre-wrap leading-relaxed break-words">{post.content}</p>
 
                 {post.imageUrl && (
-                  <div className="rounded-2xl overflow-hidden border border-white/[0.1] max-h-96 bg-black/50">
+                  <div className="rounded-2xl overflow-hidden border border-slate-200 dark:border-white/[0.1] max-h-96 bg-slate-100 dark:bg-black/50">
                     <img
                       src={resolveMediaDisplayUrl(post.imageUrl)}
                       alt="Post attachment"
@@ -352,17 +352,17 @@ export const CommunityPage: React.FC = () => {
 
                 <div className="kuro-neon-divider" />
 
-                <div className="flex flex-wrap items-center gap-3 text-xs text-slate-300">
+                <div className="flex flex-wrap items-center gap-3 text-xs text-slate-700 dark:text-slate-300">
                   <button
                     type="button"
                     onClick={() => user && toggleLikePost(post.id, user.uid)}
                     className={`min-h-[44px] flex items-center gap-2 py-1.5 px-4 rounded-full transition-all whitespace-nowrap shrink-0 tabular-nums ${
                       hasLiked
-                        ? 'bg-rose-500/20 border border-rose-400/45 text-rose-300 font-bold shadow-[0_0_16px_-4px_rgba(244,63,94,0.45)]'
-                        : 'kuro-btn-glass text-slate-300'
+                        ? 'bg-rose-500/15 dark:bg-rose-500/20 border border-rose-500/45 dark:border-rose-400/45 text-rose-700 dark:text-rose-300 font-bold shadow-[0_0_16px_-4px_rgba(244,63,94,0.3)] dark:shadow-[0_0_16px_-4px_rgba(244,63,94,0.45)]'
+                        : 'kuro-btn-glass text-slate-700 dark:text-slate-300'
                     }`}
                   >
-                    <Heart className={`w-4 h-4 ${hasLiked ? 'fill-rose-500 text-rose-400' : ''}`} />
+                    <Heart className={`w-4 h-4 ${hasLiked ? 'fill-rose-500 text-rose-500 dark:text-rose-400' : ''}`} />
                     <span>{post.likesCount} Likes</span>
                   </button>
 
@@ -370,25 +370,25 @@ export const CommunityPage: React.FC = () => {
                     type="button"
                     onClick={() => setExpandedPostId(isExpanded ? null : post.id)}
                     className={`min-h-[44px] flex items-center gap-2 py-1.5 px-4 rounded-full transition-all whitespace-nowrap shrink-0 tabular-nums ${
-                      isExpanded ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-300'
+                      isExpanded ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-700 dark:text-slate-300'
                     }`}
                   >
-                    <MessageSquare className="w-4 h-4 text-purple-300" />
+                    <MessageSquare className="w-4 h-4 text-purple-600 dark:text-purple-300" />
                     <span>{post.commentsCount} Comments</span>
                   </button>
 
                   {post.reported && isAdmin && (
-                    <span className="ml-auto px-3 py-1 bg-rose-500/20 border border-rose-400/40 text-rose-200 text-[10px] font-bold rounded-full tabular-nums">
+                    <span className="ml-auto px-3 py-1 bg-rose-500/15 dark:bg-rose-500/20 border border-rose-500/40 dark:border-rose-400/40 text-rose-700 dark:text-rose-200 text-[10px] font-bold rounded-full tabular-nums">
                       Reported ({post.reportsCount})
                     </span>
                   )}
                 </div>
 
                 {isExpanded && (
-                  <div className="mt-4 pt-4 border-t border-white/[0.08] space-y-4">
+                  <div className="mt-4 pt-4 border-t border-slate-200 dark:border-white/[0.08] space-y-4">
                     <div className="space-y-2.5">
                       {postComments.length === 0 ? (
-                        <p className="text-xs text-slate-400 italic">No comments yet. Be the first to reply!</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 italic">No comments yet. Be the first to reply!</p>
                       ) : (
                         postComments.map((comment) => {
                           const isCommentOwner = user?.uid === comment.authorUid;
@@ -411,19 +411,19 @@ export const CommunityPage: React.FC = () => {
                               />
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center justify-between gap-2">
-                                  <span className="font-bold text-white text-xs truncate">{commentName}</span>
-                                  <span className="text-[10px] text-slate-400 tabular-nums shrink-0">
+                                  <span className="font-bold text-slate-900 dark:text-white text-xs truncate">{commentName}</span>
+                                  <span className="text-[10px] text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
                                     {new Date(comment.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                   </span>
                                 </div>
-                                <p className="text-slate-300 text-xs mt-1 break-words leading-relaxed">{comment.content}</p>
+                                <p className="text-slate-700 dark:text-slate-300 text-xs mt-1 break-words leading-relaxed">{comment.content}</p>
                               </div>
                               {(isCommentOwner || isAdmin) && (
                                 <button
                                   type="button"
                                   onClick={() => deleteCommunityComment(post.id, comment.id)}
                                   aria-label="Delete comment"
-                                  className="text-slate-500 hover:text-rose-400 transition-colors p-1.5 rounded-full hover:bg-white/[0.05] shrink-0"
+                                  className="text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 transition-colors p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-white/[0.05] shrink-0"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                 </button>

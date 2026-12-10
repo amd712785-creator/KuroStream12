@@ -23,9 +23,9 @@ const THEME_ACCENT_CLASSES: Record<string, ThemeAccentSpec> = {
   purple: {
     border: 'border-purple-500/45',
     bg: 'from-purple-600/25 via-fuchsia-600/15 to-pink-600/25',
-    text: 'text-purple-300',
-    badgeBg: 'bg-purple-500/15 border-purple-400/35 text-purple-200',
-    glow: 'shadow-[0_0_36px_-10px_rgba(168,85,247,0.45)]',
+    text: 'text-purple-700 dark:text-purple-300',
+    badgeBg: 'bg-purple-100 dark:bg-purple-500/15 border-purple-300 dark:border-purple-400/35 text-purple-800 dark:text-purple-200',
+    glow: 'shadow-[0_0_36px_-10px_rgba(168,85,247,0.35)] dark:shadow-[0_0_36px_-10px_rgba(168,85,247,0.45)]',
     hexPrimary: '#a855f7',
     hexSecondary: '#ec4899',
     btnGradient: 'from-purple-600 via-fuchsia-600 to-pink-600',
@@ -33,9 +33,9 @@ const THEME_ACCENT_CLASSES: Record<string, ThemeAccentSpec> = {
   red: {
     border: 'border-rose-500/45',
     bg: 'from-rose-600/25 via-red-600/15 to-orange-600/20',
-    text: 'text-rose-300',
-    badgeBg: 'bg-rose-500/15 border-rose-400/35 text-rose-200',
-    glow: 'shadow-[0_0_36px_-10px_rgba(244,63,94,0.45)]',
+    text: 'text-rose-600 dark:text-rose-300',
+    badgeBg: 'bg-rose-100 dark:bg-rose-500/15 border-rose-300 dark:border-rose-400/35 text-rose-800 dark:text-rose-200',
+    glow: 'shadow-[0_0_36px_-10px_rgba(244,63,94,0.35)] dark:shadow-[0_0_36px_-10px_rgba(244,63,94,0.45)]',
     hexPrimary: '#f43f5e',
     hexSecondary: '#fb7185',
     btnGradient: 'from-rose-600 to-red-600',
@@ -43,9 +43,9 @@ const THEME_ACCENT_CLASSES: Record<string, ThemeAccentSpec> = {
   blue: {
     border: 'border-blue-500/45',
     bg: 'from-blue-600/25 via-indigo-600/15 to-cyan-600/20',
-    text: 'text-blue-300',
-    badgeBg: 'bg-blue-500/15 border-blue-400/35 text-blue-200',
-    glow: 'shadow-[0_0_36px_-10px_rgba(59,130,246,0.45)]',
+    text: 'text-blue-600 dark:text-blue-300',
+    badgeBg: 'bg-blue-100 dark:bg-blue-500/15 border-blue-300 dark:border-blue-400/35 text-blue-800 dark:text-blue-200',
+    glow: 'shadow-[0_0_36px_-10px_rgba(59,130,246,0.35)] dark:shadow-[0_0_36px_-10px_rgba(59,130,246,0.45)]',
     hexPrimary: '#3b82f6',
     hexSecondary: '#38bdf8',
     btnGradient: 'from-blue-600 to-indigo-600',
@@ -53,9 +53,9 @@ const THEME_ACCENT_CLASSES: Record<string, ThemeAccentSpec> = {
   pink: {
     border: 'border-pink-500/45',
     bg: 'from-pink-600/25 via-fuchsia-600/15 to-rose-600/20',
-    text: 'text-pink-300',
-    badgeBg: 'bg-pink-500/15 border-pink-400/35 text-pink-200',
-    glow: 'shadow-[0_0_36px_-10px_rgba(236,72,153,0.45)]',
+    text: 'text-pink-600 dark:text-pink-300',
+    badgeBg: 'bg-pink-100 dark:bg-pink-500/15 border-pink-300 dark:border-pink-400/35 text-pink-800 dark:text-pink-200',
+    glow: 'shadow-[0_0_36px_-10px_rgba(236,72,153,0.35)] dark:shadow-[0_0_36px_-10px_rgba(236,72,153,0.45)]',
     hexPrimary: '#ec4899',
     hexSecondary: '#f472b6',
     btnGradient: 'from-pink-600 to-rose-600',
@@ -63,9 +63,9 @@ const THEME_ACCENT_CLASSES: Record<string, ThemeAccentSpec> = {
   gold: {
     border: 'border-amber-500/45',
     bg: 'from-amber-500/25 via-yellow-600/15 to-orange-600/20',
-    text: 'text-amber-300',
-    badgeBg: 'bg-amber-500/15 border-amber-400/35 text-amber-200',
-    glow: 'shadow-[0_0_36px_-10px_rgba(245,158,11,0.45)]',
+    text: 'text-amber-600 dark:text-amber-300',
+    badgeBg: 'bg-amber-100 dark:bg-amber-500/15 border-amber-300 dark:border-amber-400/35 text-amber-800 dark:text-amber-200',
+    glow: 'shadow-[0_0_36px_-10px_rgba(245,158,11,0.35)] dark:shadow-[0_0_36px_-10px_rgba(245,158,11,0.45)]',
     hexPrimary: '#f59e0b',
     hexSecondary: '#fbbf24',
     btnGradient: 'from-amber-500 to-orange-600',
@@ -73,9 +73,9 @@ const THEME_ACCENT_CLASSES: Record<string, ThemeAccentSpec> = {
   cyan: {
     border: 'border-cyan-500/45',
     bg: 'from-cyan-500/25 via-teal-600/15 to-sky-600/20',
-    text: 'text-cyan-300',
-    badgeBg: 'bg-cyan-500/15 border-cyan-400/35 text-cyan-200',
-    glow: 'shadow-[0_0_36px_-10px_rgba(6,182,212,0.45)]',
+    text: 'text-cyan-700 dark:text-cyan-300',
+    badgeBg: 'bg-cyan-100 dark:bg-cyan-500/15 border-cyan-300 dark:border-cyan-400/35 text-cyan-800 dark:text-cyan-200',
+    glow: 'shadow-[0_0_36px_-10px_rgba(6,182,212,0.35)] dark:shadow-[0_0_36px_-10px_rgba(6,182,212,0.45)]',
     hexPrimary: '#06b6d4',
     hexSecondary: '#22d3ee',
     btnGradient: 'from-cyan-500 to-teal-600',
@@ -83,9 +83,9 @@ const THEME_ACCENT_CLASSES: Record<string, ThemeAccentSpec> = {
   emerald: {
     border: 'border-emerald-500/45',
     bg: 'from-emerald-500/25 via-green-600/15 to-teal-600/20',
-    text: 'text-emerald-300',
-    badgeBg: 'bg-emerald-500/15 border-emerald-400/35 text-emerald-200',
-    glow: 'shadow-[0_0_36px_-10px_rgba(16,185,129,0.45)]',
+    text: 'text-emerald-700 dark:text-emerald-300',
+    badgeBg: 'bg-emerald-100 dark:bg-emerald-500/15 border-emerald-300 dark:border-emerald-400/35 text-emerald-800 dark:text-emerald-200',
+    glow: 'shadow-[0_0_36px_-10px_rgba(16,185,129,0.35)] dark:shadow-[0_0_36px_-10px_rgba(16,185,129,0.45)]',
     hexPrimary: '#10b981',
     hexSecondary: '#34d399',
     btnGradient: 'from-emerald-500 to-green-600',
@@ -383,19 +383,19 @@ export const KuroStreamIdCard: React.FC<KuroStreamIdCardProps> = () => {
       />
 
       {/* Card Header */}
-      <div className="relative z-10 flex items-center justify-between gap-2 border-b border-white/[0.08] pb-4">
+      <div className="relative z-10 flex items-center justify-between gap-2 border-b border-slate-200 dark:border-white/[0.08] pb-4">
         <div className="flex items-center gap-2.5 min-w-0">
           <span
             className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border ${accent.badgeBg}`}
           >
             <Sparkles className="h-4 w-4" />
           </span>
-          <span className="font-display text-xs font-black tracking-wide text-white truncate">
+          <span className="font-display text-xs font-black tracking-wide text-slate-900 dark:text-white truncate">
             KuroStream ID
           </span>
         </div>
         <span
-          className={`kuro-liquid-pill shrink-0 rounded-full border ${accent.border} px-3 py-1 font-mono text-[11px] font-extrabold text-white tracking-wider tabular-nums`}
+          className={`kuro-liquid-pill shrink-0 rounded-full border ${accent.border} px-3 py-1 font-mono text-[11px] font-extrabold tracking-wider tabular-nums`}
         >
           {kurostreamId}
         </span>
@@ -405,7 +405,7 @@ export const KuroStreamIdCard: React.FC<KuroStreamIdCardProps> = () => {
       <div className="relative z-10 py-5 space-y-4">
         <div className="flex items-center gap-4">
           <div
-            className={`relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl border-2 ${accent.border} bg-[#080910] shadow-xl`}
+            className={`relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl border-2 ${accent.border} bg-slate-200 dark:bg-[#080910] shadow-xl`}
           >
             <AnimeImage
               src={photoURL}
@@ -414,21 +414,21 @@ export const KuroStreamIdCard: React.FC<KuroStreamIdCardProps> = () => {
               className="h-full w-full object-cover object-top"
             />
             <div
-              className={`absolute bottom-0 inset-x-0 bg-black/80 py-0.5 text-center font-mono text-[9px] font-bold ${accent.text} tabular-nums`}
+              className="absolute bottom-0 inset-x-0 bg-black/80 py-0.5 text-center font-mono text-[9px] font-bold text-white tabular-nums"
             >
               LVL {levelInfo.level}
             </div>
           </div>
 
           <div className="min-w-0 flex-1 space-y-1.5">
-            <h3 className="font-display text-lg font-black text-white truncate">{displayName}</h3>
-            <p className="text-xs text-slate-300 italic line-clamp-2">&quot;{status}&quot;</p>
-            <div className="flex flex-wrap items-center gap-3 pt-0.5 text-[11px] font-medium text-slate-300 tabular-nums">
+            <h3 className="font-display text-lg font-black text-slate-900 dark:text-white truncate">{displayName}</h3>
+            <p className="text-xs text-slate-600 dark:text-slate-300 italic line-clamp-2">&quot;{status}&quot;</p>
+            <div className="flex flex-wrap items-center gap-3 pt-0.5 text-[11px] font-medium text-slate-600 dark:text-slate-300 tabular-nums">
               <span className="inline-flex items-center gap-1">
-                <Trophy className="h-3.5 w-3.5 text-amber-400" />
+                <Trophy className="h-3.5 w-3.5 text-amber-500 dark:text-amber-400" />
                 <span>{watchStats.totalEpisodesCompleted || 0} eps</span>
               </span>
-              <span className="text-slate-600">·</span>
+              <span className="text-slate-400 dark:text-slate-600">·</span>
               <span className="inline-flex items-center gap-1">
                 <Award className={`h-3.5 w-3.5 ${accent.text}`} />
                 <span>{formatWatchDuration(watchStats.totalWatchSeconds || 0, 'compact')}</span>
@@ -440,11 +440,11 @@ export const KuroStreamIdCard: React.FC<KuroStreamIdCardProps> = () => {
         {/* Favorite Anime Highlight */}
         <div className="kuro-card-glass-rim rounded-2xl px-3.5 py-2.5">
           <div className="flex items-center justify-between gap-2 text-[11px]">
-            <span className="inline-flex items-center gap-1.5 font-semibold text-slate-400">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-slate-500 dark:text-slate-400">
               <Heart className={`h-3 w-3 ${accent.text}`} />
               <span>Favorite Anime</span>
             </span>
-            <span className="font-semibold text-white truncate max-w-[190px]">
+            <span className="font-semibold text-slate-900 dark:text-white truncate max-w-[190px]">
               {favoriteAnimeTitle}
             </span>
           </div>
@@ -452,7 +452,7 @@ export const KuroStreamIdCard: React.FC<KuroStreamIdCardProps> = () => {
 
         {/* Favorite Genres & Audio */}
         <div className="kuro-card-glass-rim space-y-2 rounded-2xl p-3.5 text-xs">
-          <div className="flex items-center justify-between text-slate-400">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
             <span>Favorite Genres</span>
             <span className={`font-semibold uppercase text-[10px] ${accent.text}`}>
               {languageLabel}
@@ -471,9 +471,9 @@ export const KuroStreamIdCard: React.FC<KuroStreamIdCardProps> = () => {
         </div>
 
         {/* Card Footer */}
-        <div className="flex items-center justify-between border-t border-white/[0.08] pt-3 text-[11px] text-slate-400 tabular-nums">
+        <div className="flex items-center justify-between border-t border-slate-200 dark:border-white/[0.08] pt-3 text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
           <span>
-            Member Since <strong className="text-white">{memberSince}</strong>
+            Member Since <strong className="text-slate-900 dark:text-white">{memberSince}</strong>
           </span>
           <span className={`font-bold ${accent.text}`}>Verified Member</span>
         </div>
@@ -481,7 +481,7 @@ export const KuroStreamIdCard: React.FC<KuroStreamIdCardProps> = () => {
 
       {/* Inline Toast */}
       {downloadToast && (
-        <div className="relative z-10 mb-3 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-center text-[11px] font-semibold text-emerald-300">
+        <div className="relative z-10 mb-3 rounded-full border border-emerald-300 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/15 px-3 py-2 text-center text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
           {downloadToast}
         </div>
       )}
@@ -491,10 +491,10 @@ export const KuroStreamIdCard: React.FC<KuroStreamIdCardProps> = () => {
         <button
           type="button"
           onClick={handleShare}
-          className="kuro-btn-glass inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full px-3 text-xs font-bold text-slate-200 hover:text-white whitespace-nowrap"
+          className="kuro-btn-glass inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full px-3 text-xs font-bold whitespace-nowrap"
         >
           {copied ? (
-            <Check className="h-4 w-4 text-emerald-400 shrink-0" />
+            <Check className="h-4 w-4 text-emerald-500 dark:text-emerald-400 shrink-0" />
           ) : (
             <Share2 className={`h-4 w-4 shrink-0 ${accent.text}`} />
           )}
