@@ -340,6 +340,17 @@ function readServerTmdbCredentials(): { apiKey: string; bearerToken: string } {
     apiKey = '';
   }
 
+  // If a TMDB v3 32-char hex API key was pasted into TMDB_TOKEN, send it via ?api_key=.
+  if (
+    bearerToken &&
+    !apiKey &&
+    !looksLikeJwtToken(bearerToken) &&
+    /^[a-f0-9]{32}$/i.test(bearerToken)
+  ) {
+    apiKey = bearerToken;
+    bearerToken = '';
+  }
+
   return { apiKey, bearerToken };
 }
 
