@@ -62,14 +62,15 @@ export function getDefaultBackendApiOrigin(): string {
 export function getBackendApiOrigins(): string[] {
   const nativeRuntime = isNativeCapacitorRuntime();
   const candidates: string[] = [];
-  const push = (raw?: string | null) => {
-    if (!raw) return;
+  const push = (raw?: string | null): boolean => {
+    if (!raw) return false;
     const cleaned = raw.trim().replace(/\/+$/, '');
-    if (!/^https?:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(cleaned)) return;
-    if (nativeRuntime && isLoopbackOrigin(cleaned)) return;
+    if (!/^https?:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(cleaned)) return false;
+    if (nativeRuntime && isLoopbackOrigin(cleaned)) return false;
     if (!candidates.includes(cleaned)) {
       candidates.push(cleaned);
     }
+    return true;
   };
 
   try {
@@ -79,14 +80,17 @@ export function getBackendApiOrigins(): string[] {
     // ignore storage errors
   }
 
-  push(import.meta.env.VITE_BACKEND_API_URL);
-  push(DEFAULT_BACKEND_ORIGIN);
+  const hasExplicitPrimary = push(import.meta.env.VITE_BACKEND_API_URL);
 
   const fallbacksRaw = import.meta.env.VITE_BACKEND_API_FALLBACK_URLS;
   if (typeof fallbacksRaw === 'string' && fallbacksRaw.trim()) {
     for (const entry of fallbacksRaw.split(',')) {
       push(entry);
     }
+  }
+
+  if (!hasExplicitPrimary) {
+    push(DEFAULT_BACKEND_ORIGIN);
   }
 
   return candidates;

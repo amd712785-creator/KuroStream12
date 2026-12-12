@@ -12,9 +12,9 @@ on:
   workflow_dispatch:
     inputs:
       backend_api_url:
-        description: 'Optional Vercel/Express backend origin for /api/* routes (e.g. https://animeworldbd.vercel.app)'
+        description: 'Optional HTTPS origin for KuroStream Express backend (leave blank to use repository variable VITE_BACKEND_API_URL)'
         required: false
-        default: 'https://animeworldbd.vercel.app'
+        default: ''
         type: string
 
 permissions:
@@ -86,9 +86,54 @@ jobs:
       - name: Run TypeScript check
         run: npm run lint
 
+      - name: Verify backend health and TMDB configuration
+        env:
+          INPUT_BACKEND_API_URL: ${{ github.event.inputs.backend_api_url }}
+          VAR_BACKEND_API_URL: ${{ vars.VITE_BACKEND_API_URL }}
+        run: |
+          BACKEND_URL="${INPUT_BACKEND_API_URL:-${VAR_BACKEND_API_URL:-https://animeworldbd.vercel.app}}"
+          BACKEND_URL="${BACKEND_URL%/}"
+          if [ -n "$INPUT_BACKEND_API_URL" ]; then
+            SOURCE_LABEL="workflow_dispatch input"
+          elif [ -n "$VAR_BACKEND_API_URL" ]; then
+            SOURCE_LABEL="repository variable VITE_BACKEND_API_URL"
+          else
+            SOURCE_LABEL="default fallback (set repository variable VITE_BACKEND_API_URL to use another host)"
+          fi
+          echo "Resolved APK backend origin: $BACKEND_URL ($SOURCE_LABEL)"
+          if printf '%s' "$BACKEND_URL" | grep -Eiq '^https?://(localhost|127\.0\.0\.1|\[::1\])(:[0-9]+)?$'; then
+            echo "::error::APK backend origin cannot be localhost/loopback ($BACKEND_URL). Use a reachable HTTPS host."
+            exit 1
+          fi
+          if ! printf '%s' "$BACKEND_URL" | grep -Eiq '^https://'; then
+            echo "::warning::APK backend origin is not HTTPS ($BACKEND_URL). Android blocks cleartext HTTP unless explicitly configured."
+          fi
+          HEALTH_JSON=$(curl -fsSL --max-time 15 "${BACKEND_URL}/api/health" || true)
+          if [ -z "$HEALTH_JSON" ]; then
+            echo "::warning::Could not reach ${BACKEND_URL}/api/health during APK build. Verify the backend is deployed and reachable over HTTPS."
+          else
+            HEALTH_JSON="$HEALTH_JSON" BACKEND_URL="$BACKEND_URL" node -e "
+              try {
+                const data = JSON.parse(process.env.HEALTH_JSON);
+                console.log('Backend health:', JSON.stringify({
+                  status: data.status,
+                  platform: data.platform,
+                  firebaseConfigured: data.firebaseConfigured,
+                  tmdbConfigured: data.tmdbConfigured,
+                }));
+                if (data.tmdbConfigured !== true) {
+                  console.log('::warning::TMDB server credentials are NOT configured on ' + process.env.BACKEND_URL + ' (tmdbConfigured=' + String(data.tmdbConfigured) + '). Add TMDB_API_KEY or TMDB_TOKEN on that backend host and redeploy so the Movie Catalog works in the APK.');
+                }
+              } catch {
+                console.log('::warning::' + process.env.BACKEND_URL + '/api/health did not return valid JSON. Confirm this URL points to the KuroStream Express backend.');
+              }
+            "
+          fi
+
       - name: Build production web bundle
         env:
           VITE_BACKEND_API_URL: ${{ github.event.inputs.backend_api_url || vars.VITE_BACKEND_API_URL || 'https://animeworldbd.vercel.app' }}
+          VITE_BACKEND_API_FALLBACK_URLS: ${{ vars.VITE_BACKEND_API_FALLBACK_URLS || '' }}
         run: npm run build
 
       - name: Sync Capacitor Android project
