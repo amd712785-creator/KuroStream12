@@ -314,7 +314,7 @@ export const MovieWatchPage: React.FC = () => {
           <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
             {isAuth
               ? 'Sign in with your KuroStream account to resolve verified IMDb metadata and stream on IMDbPlay.'
-              : 'Add TMDB_API_KEY or TMDB_TOKEN to the server environment to resolve TMDB movies to IMDb IDs for IMDbPlay playback.'}
+              : metadataError.message}
           </p>
           <div className="pt-1">
             {isAuth ? (

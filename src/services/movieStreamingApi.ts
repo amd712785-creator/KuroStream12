@@ -1,4 +1,9 @@
-import { logApiDiagnostic, resolveApiUrl } from '@/src/config/env';
+import {
+  getBackendApiOrigin,
+  isNativeCapacitorRuntime,
+  logApiDiagnostic,
+  resolveApiUrl,
+} from '@/src/config/env';
 import { authorizedApiFetch } from '@/src/services/authorizedFetch';
 import { parseSafeJsonResponse } from '@/src/utils/errorUtils';
 import { classifyStreamType } from '@/src/utils/streamClassification';
@@ -172,12 +177,22 @@ async function tmdbAuthorizedRequest<T>(
         'Sign in to your KuroStream account to browse and play movies.'
       );
     }
-    if (res.status === 503 || payloadCode === 'TMDB_CREDENTIALS_MISSING') {
+    if (payloadCode === 'TMDB_CREDENTIALS_MISSING') {
+      const targetHint = isNativeCapacitorRuntime()
+        ? ` on ${getBackendApiOrigin()}`
+        : '';
       throw new TmdbClientError(
         'TMDB_CREDENTIALS_MISSING',
         503,
+        `TMDB server credentials are not configured${targetHint}. Add TMDB_API_KEY or TMDB_TOKEN to that backend's environment variables and redeploy.`
+      );
+    }
+    if (res.status === 503) {
+      throw new TmdbClientError(
+        'TMDB_UPSTREAM_ERROR',
+        503,
         payload?.error ||
-          'The movie catalog requires TMDB_API_KEY or TMDB_TOKEN to be configured on the server.'
+          'The movie catalog backend is temporarily unavailable (HTTP 503). Please retry shortly.'
       );
     }
     if (res.status === 404 || payloadCode === 'TMDB_NOT_FOUND') {

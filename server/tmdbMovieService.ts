@@ -305,10 +305,41 @@ export function clearTmdbCacheForTests(): void {
   tmdbCache.clear();
 }
 
+function normalizeEnvSecret(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  let cleaned = raw.trim();
+  if (
+    (cleaned.startsWith('"') && cleaned.endsWith('"')) ||
+    (cleaned.startsWith("'") && cleaned.endsWith("'"))
+  ) {
+    cleaned = cleaned.slice(1, -1).trim();
+  }
+  return cleaned;
+}
+
+function looksLikeJwtToken(value: string): boolean {
+  return value.startsWith('eyJ') && value.split('.').length === 3 && value.length >= 60;
+}
+
 function readServerTmdbCredentials(): { apiKey: string; bearerToken: string } {
-  const apiKey = typeof process.env.TMDB_API_KEY === 'string' ? process.env.TMDB_API_KEY.trim() : '';
-  const bearerToken =
-    typeof process.env.TMDB_TOKEN === 'string' ? process.env.TMDB_TOKEN.trim() : '';
+  const rawToken =
+    normalizeEnvSecret(process.env.TMDB_TOKEN) ||
+    normalizeEnvSecret(process.env.TMDB_READ_ACCESS_TOKEN) ||
+    normalizeEnvSecret(process.env.TMDB_ACCESS_TOKEN) ||
+    normalizeEnvSecret(process.env.TMDB_V4_TOKEN);
+
+  let bearerToken = rawToken.replace(/^Bearer\s+/i, '').trim();
+  let apiKey =
+    normalizeEnvSecret(process.env.TMDB_API_KEY) ||
+    normalizeEnvSecret(process.env.TMDB_KEY) ||
+    normalizeEnvSecret(process.env.THE_MOVIE_DB_API_KEY);
+
+  // If a TMDB v4 Read Access Token (JWT) was pasted into TMDB_API_KEY, send it via Bearer header.
+  if (!bearerToken && apiKey && looksLikeJwtToken(apiKey)) {
+    bearerToken = apiKey;
+    apiKey = '';
+  }
+
   return { apiKey, bearerToken };
 }
 
@@ -704,8 +735,8 @@ async function tmdbGet<T>(
     if (response.status === 401) {
       throw new TmdbServiceError(
         'TMDB_AUTH_FAILED',
-        401,
-        'TMDB rejected the configured server credential. Check TMDB_API_KEY or TMDB_TOKEN.'
+        502,
+        'TMDB rejected the configured server credential. Verify TMDB_API_KEY or TMDB_TOKEN on the backend server.'
       );
     }
     if (response.status === 404) {
@@ -1113,7 +1144,7 @@ export async function getMovieSectionPage(
         page,
       });
       const base = normalizePageResponse(raw, genreMap, page);
-      const verified = await filterVerifiedHindiDubbed(base.results, genreMap, 20, 20);
+      const verified = await filterVerifiedHindiDubbed(base.results, genreMap, 12, 12);
       return attachMeta({
         ...base,
         results: verified,
@@ -1130,7 +1161,7 @@ export async function getMovieSectionPage(
         page,
       });
       const base = normalizePageResponse(raw, genreMap, page);
-      const verified = await filterVerifiedHindiDubbed(base.results, genreMap, 20, 20);
+      const verified = await filterVerifiedHindiDubbed(base.results, genreMap, 12, 12);
       return attachMeta({
         ...base,
         results: verified,
@@ -1251,34 +1282,64 @@ export async function getHindiFirstHomeCatalog(): Promise<TmdbHomeCatalogRespons
 
   const genres = await getMovieGenres('en-US');
 
-  // Fetch base lists in parallel first; reuse south + hollywood verified dubbed rows for 'hindi-dubbed'
-  const [
-    hindi,
-    trendingHindi,
-    popularHindi,
-    latestHindi,
-    bollywood,
-    southDubbed,
-    hollywoodDubbed,
-    action,
-    romantic,
-    comedy,
-    all,
-    international,
-  ] = await Promise.all([
-    getMovieSectionPage('hindi', 1),
-    getMovieSectionPage('trending-hindi', 1),
-    getMovieSectionPage('popular-hindi', 1),
-    getMovieSectionPage('latest-hindi', 1),
-    getMovieSectionPage('bollywood', 1),
-    getMovieSectionPage('south-hindi-dubbed', 1),
-    getMovieSectionPage('hollywood-hindi-dubbed', 1),
-    getMovieSectionPage('action', 1),
-    getMovieSectionPage('romantic', 1),
-    getMovieSectionPage('comedy', 1),
-    getMovieSectionPage('all', 1),
-    getMovieSectionPage('international', 1),
-  ]);
+  const sectionIdsToFetch: MovieSectionId[] = [
+    'hindi',
+    'trending-hindi',
+    'popular-hindi',
+    'latest-hindi',
+    'bollywood',
+    'south-hindi-dubbed',
+    'hollywood-hindi-dubbed',
+    'action',
+    'romantic',
+    'comedy',
+    'all',
+    'international',
+  ];
+
+  const settled = await Promise.allSettled(
+    sectionIdsToFetch.map((id) => getMovieSectionPage(id, 1))
+  );
+
+  let fulfilledCount = 0;
+  let firstError: unknown = null;
+  const sectionResults = new Map<MovieSectionId, TmdbMovie[]>();
+
+  for (let i = 0; i < sectionIdsToFetch.length; i++) {
+    const id = sectionIdsToFetch[i];
+    const outcome = settled[i];
+    if (outcome.status === 'fulfilled') {
+      fulfilledCount++;
+      sectionResults.set(id, outcome.value.results);
+    } else {
+      const reason = outcome.reason;
+      if (
+        reason instanceof TmdbServiceError &&
+        (reason.code === 'TMDB_CREDENTIALS_MISSING' || reason.code === 'TMDB_AUTH_FAILED')
+      ) {
+        throw reason;
+      }
+      if (!firstError) firstError = reason;
+      sectionResults.set(id, []);
+    }
+  }
+
+  if (fulfilledCount === 0 && firstError) {
+    throw firstError;
+  }
+
+  const hindi = { results: sectionResults.get('hindi') || [] };
+  const trendingHindi = { results: sectionResults.get('trending-hindi') || [] };
+  const popularHindi = { results: sectionResults.get('popular-hindi') || [] };
+  const latestHindi = { results: sectionResults.get('latest-hindi') || [] };
+  const bollywood = { results: sectionResults.get('bollywood') || [] };
+  const southDubbed = { results: sectionResults.get('south-hindi-dubbed') || [] };
+  const hollywoodDubbed = { results: sectionResults.get('hollywood-hindi-dubbed') || [] };
+  const action = { results: sectionResults.get('action') || [] };
+  const romantic = { results: sectionResults.get('romantic') || [] };
+  const comedy = { results: sectionResults.get('comedy') || [] };
+  const all = { results: sectionResults.get('all') || [] };
+  const international = { results: sectionResults.get('international') || [] };
 
   const combinedHindiDubbed = sortMoviesHindiFirst(
     deduplicateMovies([southDubbed.results, hollywoodDubbed.results])

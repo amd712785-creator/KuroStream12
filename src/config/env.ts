@@ -28,24 +28,46 @@ export function isNativeCapacitorRuntime(): boolean {
   }
   if (typeof window !== 'undefined' && window.location) {
     const proto = window.location.protocol;
-    if (proto === 'capacitor:' || proto === 'ionic:' || proto === 'file:') {
+    if (
+      proto === 'capacitor:' ||
+      proto === 'ionic:' ||
+      proto === 'file:' ||
+      (proto === 'https:' && window.location.hostname === 'localhost' && !window.location.port)
+    ) {
       return true;
     }
   }
   return false;
 }
 
+function isLoopbackOrigin(origin: string): boolean {
+  try {
+    const host = new URL(origin).hostname.toLowerCase();
+    return host === 'localhost' || host === '127.0.0.1' || host === '::1';
+  } catch {
+    return false;
+  }
+}
+
 export function getDefaultBackendApiOrigin(): string {
-  const configured = (import.meta.env.VITE_BACKEND_API_URL || DEFAULT_BACKEND_ORIGIN).trim();
-  return configured.replace(/\/+$/, '');
+  const configured = (import.meta.env.VITE_BACKEND_API_URL || DEFAULT_BACKEND_ORIGIN)
+    .trim()
+    .replace(/\/+$/, '');
+  if (isNativeCapacitorRuntime() && isLoopbackOrigin(configured)) {
+    return DEFAULT_BACKEND_ORIGIN;
+  }
+  return configured;
 }
 
 export function getBackendApiOrigins(): string[] {
+  const nativeRuntime = isNativeCapacitorRuntime();
   const candidates: string[] = [];
   const push = (raw?: string | null) => {
     if (!raw) return;
     const cleaned = raw.trim().replace(/\/+$/, '');
-    if (/^https?:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(cleaned) && !candidates.includes(cleaned)) {
+    if (!/^https?:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(cleaned)) return;
+    if (nativeRuntime && isLoopbackOrigin(cleaned)) return;
+    if (!candidates.includes(cleaned)) {
       candidates.push(cleaned);
     }
   };

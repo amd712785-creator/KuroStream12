@@ -209,9 +209,7 @@ export const MovieDetailPage: React.FC = () => {
                   : 'Unable to load movie details'}
           </h1>
           <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-            {isMissingCreds
-              ? 'Add TMDB_API_KEY or TMDB_TOKEN to the server environment to load live TMDB details and verified IMDb playback IDs.'
-              : error?.message || 'Movie details could not be loaded right now.'}
+            {error?.message || 'Movie details could not be loaded right now.'}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
             {isAuth ? (

@@ -514,15 +514,7 @@ export const MoviesPage: React.FC = () => {
             Movie catalog configuration required
           </h2>
           <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-            TMDB server credentials are not configured yet. Add{' '}
-            <code className="font-mono text-xs text-slate-900 dark:text-white">
-              TMDB_API_KEY
-            </code>{' '}
-            or{' '}
-            <code className="font-mono text-xs text-slate-900 dark:text-white">
-              TMDB_TOKEN
-            </code>{' '}
-            to the server environment to load live Hindi and international movie posters, ratings, details, and verified IMDb links.
+            {errState.message}
           </p>
           <div className="pt-1">
             <button

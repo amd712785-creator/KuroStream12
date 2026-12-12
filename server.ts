@@ -618,7 +618,7 @@ function applyProtectedCorsHeaders(
   );
   res.setHeader(
     'Access-Control-Allow-Headers',
-    'Authorization, Content-Type, Range, If-Range, X-Requested-With'
+    'Accept, Authorization, Content-Type, Range, If-Range, X-Requested-With'
   );
   res.setHeader(
     'Access-Control-Expose-Headers',
@@ -2393,7 +2393,9 @@ export function createExpressApp() {
       req.path.startsWith('/user') ||
       req.path.startsWith('/anime') ||
       req.path.startsWith('/anilist') ||
-      req.path.startsWith('/streaming');
+      req.path.startsWith('/streaming') ||
+      req.path.startsWith('/tmdb') ||
+      req.path.startsWith('/movies');
 
     if (isAuthenticatedRoute) {
       applyProtectedCorsHeaders(req, res, { allowCredentials: true });
@@ -2455,6 +2457,7 @@ export function createExpressApp() {
       },
       firebaseConfigured: FIREBASE_PROJECTS.length > 0,
       firebaseProjects: FIREBASE_PROJECTS.map((p) => p.projectId),
+      tmdbConfigured: isTmdbConfigured(),
     });
   });
 

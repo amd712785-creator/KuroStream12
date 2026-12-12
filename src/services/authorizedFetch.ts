@@ -66,10 +66,15 @@ async function runNativeCapacitorRequest(
         ? body
         : undefined;
 
+  const nativeHeaders: Record<string, string> = {
+    ...headersRecord,
+    'Accept-Encoding': 'identity',
+  };
+
   const nativeRes = await CapacitorHttp.request({
     url: targetUrl,
     method: upperMethod,
-    headers: headersRecord,
+    headers: nativeHeaders,
     data: payloadData,
     connectTimeout: timeoutMs,
     readTimeout: timeoutMs,
