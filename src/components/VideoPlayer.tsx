@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   ChevronRight,
   Download,
+  ExternalLink,
   Gauge,
   Languages,
   Loader2,
@@ -44,6 +45,65 @@ import {
   type VideoQualityPreference,
   saveStoredVideoQuality,
 } from '@/src/utils/videoQuality';
+
+const VERIFIED_IMDBPLAY_HOST = 'proxy.garageband.rocks';
+const VERIFIED_IMDBPLAY_MOVIE_PATH_RE = /^\/embed\/movie\/(tt\d{5,10})$/i;
+
+/**
+ * Returns the canonical IMDbPlay movie embed URL only when the input strictly
+ * matches https://proxy.garageband.rocks/embed/movie/{imdb_id}.
+ */
+function getVerifiedImdbPlayEmbedUrl(rawUrl: string | null | undefined): string | null {
+  if (!rawUrl || typeof rawUrl !== 'string') return null;
+  try {
+    const parsed = new URL(rawUrl.trim());
+    if (parsed.protocol !== 'https:') return null;
+    if (parsed.hostname.toLowerCase() !== VERIFIED_IMDBPLAY_HOST) return null;
+    if (parsed.port || parsed.username || parsed.password || parsed.search) return null;
+    const match = parsed.pathname.match(VERIFIED_IMDBPLAY_MOVIE_PATH_RE);
+    if (!match) return null;
+    return `https://${VERIFIED_IMDBPLAY_HOST}/embed/movie/${match[1].toLowerCase()}`;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Checks whether KuroStream itself is being rendered inside a sandboxed outer
+ * host iframe (e.g., an embedded preview frame). Browsers automatically force
+ * ancestor sandbox flags onto every descendant iframe, which triggers
+ * proxy.garageband.rocks's /assets/sbx.js redirect to /sandbox.php.
+ */
+function isAncestorFrameSandboxed(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    if (window.self === window.top) return false;
+  } catch {
+    // Cross-origin ancestor frame — continue check below.
+  }
+  try {
+    if (window.frameElement?.hasAttribute('sandbox')) return true;
+  } catch {
+    // Cross-origin frameElement access throws SecurityError; continue check below.
+  }
+  try {
+    const currentDomain = document.domain;
+    document.domain = currentDomain;
+    return false;
+  } catch (err) {
+    return String(err).toLowerCase().includes('sandbox');
+  }
+}
+
+function getSafeTopLevelPageHref(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const parsed = new URL(window.location.href);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.toString() : null;
+  } catch {
+    return null;
+  }
+}
 
 interface LocalPlaybackStallState {
   lastTime: number;
@@ -152,6 +212,7 @@ interface VideoPlayerProps {
   episodeSubtitle?: string;
   audioAvailability?: { sub?: boolean; dub?: boolean; hindi?: boolean };
   activeServerLabel?: string;
+  loadingMessage?: string;
   onPlaybackPlayable?: () => void;
   onPlaybackIssueChange?: (hasIssue: boolean) => void;
   onPlaybackFailure?: (info: {
@@ -221,6 +282,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   episodeSubtitle,
   audioAvailability,
   activeServerLabel,
+  loadingMessage,
   onPlaybackPlayable,
   onPlaybackIssueChange,
   onPlaybackFailure,
@@ -355,6 +417,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const [selectedHlsLevel, setSelectedHlsLevel] = useState<number>(-1);
   const [iframeLoading, setIframeLoading] = useState(false);
   const [iframeSlowWarning, setIframeSlowWarning] = useState(false);
+  const [allowSandboxedImdbPlay, setAllowSandboxedImdbPlay] = useState(false);
   const [isQualityMenuOpen, setIsQualityMenuOpen] = useState(false);
 
   const effectiveFullscreen = isFullscreen || cssFullscreen;
@@ -387,7 +450,18 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const activeSource = sources[selectedSourceIndex] || sources[0];
   const activeSourceUrl = activeSource?.url || '';
   const activeSourceType = activeSource?.type || '';
-  const refererHeader = streamData?.headers?.Referer || streamData?.headers?.referer || '';
+  const refererHeader =
+    activeSource?.headers?.Referer ||
+    activeSource?.headers?.referer ||
+    streamData?.headers?.Referer ||
+    streamData?.headers?.referer ||
+    '';
+  const originHeader =
+    activeSource?.headers?.Origin ||
+    activeSource?.headers?.origin ||
+    streamData?.headers?.Origin ||
+    streamData?.headers?.origin ||
+    '';
   const subtitles = useMemo(() => streamData?.subtitles || [], [streamData]);
   const activeIntro = skipIntro || streamData?.intro;
   const activeOutro = skipOutro || streamData?.outro;
@@ -454,11 +528,11 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       onPlaybackFailureRef.current?.({
         reason,
         currentTime: liveTime,
-        failedServer: 'animeworld-india',
+        failedServer: activeServerLabel || 'animeworld-india',
         errorType,
       });
     },
-    [activeSourceUrl, effectiveLogicalKey]
+    [activeSourceUrl, effectiveLogicalKey, activeServerLabel]
   );
 
   useEffect(() => {
@@ -559,6 +633,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   useEffect(() => {
     setAutoNextCountdown(null);
     setUseDirectFallback(false);
+    setAllowSandboxedImdbPlay(false);
     setMediaError(null);
     networkRetryCountRef.current = 0;
     mediaRetryCountRef.current = 0;
@@ -570,9 +645,30 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     reportedFailureKeyRef.current = null;
   }, [streamData, setMediaError]);
 
+  const verifiedImdbPlayUrl = useMemo(
+    () => (activeSourceType === 'embed' ? getVerifiedImdbPlayEmbedUrl(activeSourceUrl) : null),
+    [activeSourceType, activeSourceUrl]
+  );
+
+  const isHostFrameSandboxed = useMemo(
+    () => (verifiedImdbPlayUrl ? isAncestorFrameSandboxed() : false),
+    [verifiedImdbPlayUrl]
+  );
+
+  const showImdbPlayHostSandboxNotice = Boolean(
+    verifiedImdbPlayUrl && isHostFrameSandboxed && !allowSandboxedImdbPlay
+  );
+
   useEffect(() => {
     clearIframeTimers();
-    if (activeSourceType !== 'embed' || !activeSourceUrl || loading || streamError || mediaError) {
+    if (
+      activeSourceType !== 'embed' ||
+      !activeSourceUrl ||
+      loading ||
+      streamError ||
+      mediaError ||
+      showImdbPlayHostSandboxNotice
+    ) {
       iframeLoadedRef.current = false;
       setIframeLoading(false);
       setIframeSlowWarning(false);
@@ -610,6 +706,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     loading,
     streamError,
     mediaError,
+    showImdbPlayHostSandboxNotice,
     selectedSourceIndex,
     sources.length,
     clearIframeTimers,
@@ -900,6 +997,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       }
 
       const referer = refererHeader || 'none';
+      const originQuery = originHeader ? `&origin=${encodeURIComponent(originHeader)}` : '';
       const resolvedDirectUrl = resolveApiUrl(activeSourceUrl);
       const isAlreadyProxied = resolvedDirectUrl.includes('/api/anime/proxy');
       const shouldUseProxy =
@@ -908,7 +1006,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         resolvedDirectUrl.startsWith('http');
       const playbackUrl = shouldUseProxy
         ? resolveApiUrl(
-            `/api/anime/proxy?url=${encodeURIComponent(resolvedDirectUrl)}&referer=${encodeURIComponent(referer)}`
+            `/api/anime/proxy?url=${encodeURIComponent(resolvedDirectUrl)}&referer=${encodeURIComponent(referer)}${originQuery}`
           )
         : resolvedDirectUrl;
 
@@ -1757,7 +1855,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           <DynamicLoadingScreen
             mode="embedded"
             backgroundImage={loadingArtwork}
-            message="Connecting to AnimeWorld India..."
+            message={loadingMessage || 'Connecting to AnimeWorld India...'}
             subMessage={episodeTitle}
           />
         ) : streamError || mediaError ? (
@@ -1839,47 +1937,122 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           </div>
         ) : activeSource.type === 'embed' ? (
           <div className="relative h-full w-full bg-black">
-            <iframe
-              key={activeSource.url}
-              src={resolveApiUrl(activeSource.url)}
-              title={episodeTitle}
-              allowFullScreen
-              referrerPolicy="no-referrer"
-              allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
-              onLoad={() => {
-                iframeLoadedRef.current = true;
-                clearIframeTimers();
-                setIframeLoading(false);
-                setIframeSlowWarning(false);
-                setMediaError(null);
-                onProgressRef.current?.(episodeActiveSecsRef.current, 0);
-                onPlaybackHeartbeatRef.current?.(episodeActiveSecsRef.current, 0, true, {
-                  status: 'playing',
-                  sessionWatchedSeconds: episodeActiveSecsRef.current,
-                });
-                onPlaybackPlayableRef.current?.();
-              }}
-              onError={() => {
-                iframeLoadedRef.current = false;
-                clearIframeTimers();
-                setIframeLoading(false);
-                if (sources.length > selectedSourceIndex + 1) {
-                  setSelectedSourceIndex(selectedSourceIndex + 1);
-                  return;
-                }
-                const msg = 'Embed player could not load. Please switch mirror/language or retry.';
-                setMediaError(msg);
-                emitPlaybackFailure(msg, activeSource.url, 'embed-load-error');
-              }}
-              className="h-full w-full border-0"
-            />
-            {iframeLoading && (
+            {showImdbPlayHostSandboxNotice ? (
+              <div className="flex h-full w-full flex-col items-center justify-center overflow-y-auto bg-gradient-to-br from-[#080912] via-[#120c1c] to-[#0a0b12] p-4 sm:p-6 text-center">
+                <div className="kuro-liquid-sheet flex w-full max-w-lg flex-col items-center rounded-[28px] p-5 sm:p-6">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-amber-400/35 bg-amber-400/15 text-amber-500 dark:text-amber-300">
+                    <AlertTriangle className="h-6 w-6" />
+                  </div>
+                  <h3 className="font-display mt-3 text-base sm:text-lg font-bold text-slate-900 dark:text-white text-balance">
+                    Open in a Full Browser Tab to Play on IMDbPlay
+                  </h3>
+                  <p className="mt-1.5 max-w-md text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                    KuroStream&apos;s IMDbPlay frame is not sandboxed, but this page is currently
+                    running inside a sandboxed outer preview frame. Because browsers apply outer
+                    sandbox rules to nested players, IMDbPlay refuses playback until opened directly
+                    in its own tab or in the Android app.
+                  </p>
+                  <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+                    {(() => {
+                      const topHref = getSafeTopLevelPageHref();
+                      return topHref ? (
+                        <a
+                          href={topHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="kuro-btn-primary inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap"
+                        >
+                          <ExternalLink className="h-4 w-4" />
+                          <span>Open in New Tab</span>
+                        </a>
+                      ) : null;
+                    })()}
+                    <button
+                      type="button"
+                      onClick={() => setAllowSandboxedImdbPlay(true)}
+                      className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap"
+                    >
+                      <span>Load Embed Anyway</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : verifiedImdbPlayUrl ? (
+              <iframe
+                key={verifiedImdbPlayUrl}
+                src={verifiedImdbPlayUrl}
+                title={episodeTitle}
+                allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+                allowFullScreen
+                referrerPolicy="strict-origin-when-cross-origin"
+                onLoad={() => {
+                  iframeLoadedRef.current = true;
+                  clearIframeTimers();
+                  setIframeLoading(false);
+                  setIframeSlowWarning(false);
+                  setMediaError(null);
+                  onProgressRef.current?.(episodeActiveSecsRef.current, 0);
+                  onPlaybackHeartbeatRef.current?.(episodeActiveSecsRef.current, 0, true, {
+                    status: 'playing',
+                    sessionWatchedSeconds: episodeActiveSecsRef.current,
+                  });
+                  onPlaybackPlayableRef.current?.();
+                }}
+                onError={() => {
+                  iframeLoadedRef.current = false;
+                  clearIframeTimers();
+                  setIframeLoading(false);
+                  const msg = 'IMDbPlay embed player could not load. Please retry.';
+                  setMediaError(msg);
+                  emitPlaybackFailure(msg, verifiedImdbPlayUrl, 'embed-load-error');
+                }}
+                className="h-full w-full border-0"
+              />
+            ) : (
+              <iframe
+                key={activeSource.url}
+                src={resolveApiUrl(activeSource.url)}
+                title={episodeTitle}
+                allowFullScreen
+                referrerPolicy="no-referrer"
+                allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+                onLoad={() => {
+                  iframeLoadedRef.current = true;
+                  clearIframeTimers();
+                  setIframeLoading(false);
+                  setIframeSlowWarning(false);
+                  setMediaError(null);
+                  onProgressRef.current?.(episodeActiveSecsRef.current, 0);
+                  onPlaybackHeartbeatRef.current?.(episodeActiveSecsRef.current, 0, true, {
+                    status: 'playing',
+                    sessionWatchedSeconds: episodeActiveSecsRef.current,
+                  });
+                  onPlaybackPlayableRef.current?.();
+                }}
+                onError={() => {
+                  iframeLoadedRef.current = false;
+                  clearIframeTimers();
+                  setIframeLoading(false);
+                  if (sources.length > selectedSourceIndex + 1) {
+                    setSelectedSourceIndex(selectedSourceIndex + 1);
+                    return;
+                  }
+                  const msg = 'Embed player could not load. Please switch mirror/language or retry.';
+                  setMediaError(msg);
+                  emitPlaybackFailure(msg, activeSource.url, 'embed-load-error');
+                }}
+                className="h-full w-full border-0"
+              />
+            )}
+            {iframeLoading && !showImdbPlayHostSandboxNotice && (
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/55 px-4 text-center">
                 <Loader2 className="h-8 w-8 animate-spin text-violet-400" />
-                <p className="text-xs font-medium text-slate-200">Loading player mirror...</p>
+                <p className="text-xs font-medium text-slate-200">
+                  {verifiedImdbPlayUrl ? 'Loading IMDbPlay player...' : 'Loading player mirror...'}
+                </p>
                 {iframeSlowWarning && (
                   <p className="text-[11px] text-amber-300">
-                    Taking longer than usual — you can wait or switch stream mirror below.
+                    Taking longer than usual — you can wait or retry below.
                   </p>
                 )}
               </div>
@@ -2113,16 +2286,27 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
               }}
               className="h-full w-full cursor-pointer bg-black object-contain"
             >
-              {subtitles.map((sub, idx) => (
-                <track
-                  key={`${sub.url}-${idx}`}
-                  kind="subtitles"
-                  src={resolveApiUrl(sub.url)}
-                  label={sub.label}
-                  srcLang={sub.lang.slice(0, 2).toLowerCase()}
-                  default={idx === selectedSubtitleIndex}
-                />
-              ))}
+              {subtitles.map((sub, idx) => {
+                const rawSubUrl = sub.url;
+                const resolvedSubUrl =
+                  rawSubUrl.startsWith('http') && !rawSubUrl.includes('/api/anime/proxy')
+                    ? resolveApiUrl(
+                        `/api/anime/proxy?url=${encodeURIComponent(rawSubUrl)}&referer=${encodeURIComponent(
+                          refererHeader || 'none'
+                        )}`
+                      )
+                    : resolveApiUrl(rawSubUrl);
+                return (
+                  <track
+                    key={`${sub.url}-${idx}`}
+                    kind="subtitles"
+                    src={resolvedSubUrl}
+                    label={sub.label}
+                    srcLang={sub.lang.slice(0, 2).toLowerCase()}
+                    default={idx === selectedSubtitleIndex}
+                  />
+                );
+              })}
             </video>
 
             {/* Lightweight GPU-composited Buffering Ring */}
@@ -2827,6 +3011,16 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                       ? ` (${streamData.audioLanguages.join(', ')} only)`
                       : ''}
                   </span>
+                </span>
+              ) : showImdbPlayHostSandboxNotice ? (
+                <span className="inline-flex items-center gap-1.5 font-semibold text-amber-300">
+                  <AlertTriangle className="h-3.5 w-3.5" />
+                  <span>Outer Preview Frame Sandboxed</span>
+                </span>
+              ) : !onSelectAudioMode ? (
+                <span className="inline-flex items-center gap-1.5 font-semibold text-violet-200">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+                  <span>Embed Stream Active</span>
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1.5 font-semibold text-violet-200">

@@ -70,6 +70,15 @@ const CharacterDetailPage = lazy(() =>
 const CollectionBoxPage = lazy(() =>
   import('@/src/pages/CollectionBoxPage').then((m) => ({ default: m.CollectionBoxPage }))
 );
+const MoviesPage = lazy(() =>
+  import('@/src/pages/MoviesPage').then((m) => ({ default: m.MoviesPage }))
+);
+const MovieDetailPage = lazy(() =>
+  import('@/src/pages/MovieDetailPage').then((m) => ({ default: m.MovieDetailPage }))
+);
+const MovieWatchPage = lazy(() =>
+  import('@/src/pages/MovieWatchPage').then((m) => ({ default: m.MovieWatchPage }))
+);
 
 function RouteLoadingFallback() {
   const location = useLocation();
@@ -189,6 +198,9 @@ function AnimatedRoutes() {
                 />
               }
             />
+            <Route path="/movie" element={<MoviesPage />} />
+            <Route path="/movie/:movieId" element={<MovieDetailPage />} />
+            <Route path="/movie/watch/:movieId" element={<MovieWatchPage />} />
             <Route path="/collection" element={<CollectionBoxPage />} />
             <Route path="/anime/:id" element={<AnimeDetailPage />} />
             <Route path="/watch/:id/:episodeId" element={<WatchPage />} />

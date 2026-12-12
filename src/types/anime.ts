@@ -104,6 +104,8 @@ export interface StreamSource {
   type: 'hls' | 'mp4' | 'embed';
   isM3U8: boolean;
   language?: string;
+  provider?: string;
+  headers?: Record<string, string>;
 }
 
 export interface StreamSubtitle {
@@ -748,4 +750,196 @@ export interface LevelUpEventPayload {
   reason: string;
 }
 
+// ==========================================
+// MOVIE STREAMING TYPES (IMDBPLAY)
+// ==========================================
+export type MovieSourceId = 'imdbplay';
 
+export type MovieExtractorStatusKind =
+  | 'available'
+  | 'embed_only'
+  | 'unavailable'
+  | 'requires_credential'
+  | 'error';
+
+export interface MovieSourceOverview {
+  id: MovieSourceId;
+  name: string;
+  status: MovieExtractorStatusKind;
+  streamCount: number;
+  subtitleCount: number;
+  latencyMs: number;
+  note?: string;
+}
+
+export interface MovieSourceHealthItem {
+  id: MovieSourceId;
+  name: string;
+  domain: string;
+  status: MovieExtractorStatusKind;
+  supportsSubtitles: boolean;
+  requiresImdbId: boolean;
+  note: string;
+  latencyMs?: number;
+  checkedAt: string;
+}
+
+export interface MovieStreamsApiResponse {
+  success: boolean;
+  requestedSource: MovieSourceId;
+  selectedSource: MovieSourceId | null;
+  selectedSourceName: string | null;
+  metadata: {
+    title: string;
+    romajiTitle?: string;
+    year?: number | null;
+    tmdbId?: number | null;
+    imdbId?: string | null;
+    anilistId?: number | null;
+    malId?: number | null;
+  };
+  streams: Array<{
+    url: string;
+    quality: string;
+    type: 'hls' | 'mp4' | 'embed';
+    isM3U8: boolean;
+    language?: string;
+    provider?: string;
+    headers?: Record<string, string>;
+  }>;
+  subtitles: Array<{
+    url: string;
+    lang: string;
+    label: string;
+  }>;
+  headers?: Record<string, string>;
+  sources: MovieSourceOverview[];
+  error?: string;
+  checkedAt: string;
+}
+
+export type MovieLanguageFilter =
+  | 'hi'
+  | 'bn'
+  | 'en'
+  | 'ja'
+  | 'ko'
+  | 'ta'
+  | 'te'
+  | 'ml'
+  | 'other';
+
+export type MovieSectionId =
+  | 'hindi'
+  | 'trending-hindi'
+  | 'popular-hindi'
+  | 'latest-hindi'
+  | 'hindi-dubbed'
+  | 'bollywood'
+  | 'south-hindi-dubbed'
+  | 'hollywood-hindi-dubbed'
+  | 'action'
+  | 'romantic'
+  | 'comedy'
+  | 'all'
+  | 'international';
+
+export type MovieDiscoverSort = 'popular' | 'top_rated' | 'latest';
+
+export type TmdbApiErrorCode =
+  | 'AUTH_REQUIRED'
+  | 'TMDB_CREDENTIALS_MISSING'
+  | 'TMDB_INVALID_PARAM'
+  | 'TMDB_AUTH_FAILED'
+  | 'TMDB_NOT_FOUND'
+  | 'TMDB_UPSTREAM_ERROR';
+
+export interface TmdbProductionCountry {
+  iso_3166_1: string;
+  name: string;
+}
+
+export interface TmdbSpokenLanguage {
+  iso_639_1: string;
+  english_name: string;
+  name: string;
+}
+
+export interface TmdbGenre {
+  id: number;
+  name: string;
+}
+
+export interface TmdbMovie {
+  id: number;
+  title: string;
+  original_title: string;
+  original_language: string;
+  language_label: string;
+  origin_country: string[];
+  production_countries: TmdbProductionCountry[];
+  spoken_languages: TmdbSpokenLanguage[];
+  genre_ids: number[];
+  genre_names: string[];
+  poster_path: string | null;
+  backdrop_path: string | null;
+  poster_url: string | null;
+  backdrop_url: string | null;
+  release_date: string;
+  release_year: number | null;
+  overview: string;
+  vote_average: number;
+  vote_count: number;
+  popularity: number;
+  hindi_audio_verified: boolean;
+}
+
+export interface TmdbMovieDetails extends TmdbMovie {
+  imdb_id: string | null;
+  tagline: string;
+  runtime: number | null;
+  status: string;
+  genres: TmdbGenre[];
+  homepage: string | null;
+  similar: TmdbMovie[];
+}
+
+export interface TmdbMoviePageResponse {
+  success: true;
+  page: number;
+  total_pages: number;
+  total_results: number;
+  results: TmdbMovie[];
+  image_base_url: string;
+  section_id?: MovieSectionId;
+  section_title?: string;
+  section_subtitle?: string;
+  verified_dub_only?: boolean;
+}
+
+export interface TmdbHomeSection {
+  id: MovieSectionId;
+  title: string;
+  subtitle: string;
+  verified_dub_only?: boolean;
+  items: TmdbMovie[];
+}
+
+export interface TmdbHomeCatalogResponse {
+  success: true;
+  default_language: 'hi';
+  featured: TmdbMovie | null;
+  genres: TmdbGenre[];
+  sections: TmdbHomeSection[];
+  image_base_url: string;
+  fetched_at: string;
+}
+
+export interface TmdbExternalIds {
+  id: number;
+  imdb_id: string | null;
+  wikidata_id: string | null;
+  facebook_id: string | null;
+  instagram_id: string | null;
+  twitter_id: string | null;
+}

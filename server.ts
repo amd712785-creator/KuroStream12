@@ -12,6 +12,33 @@ import { Readable } from 'stream';
 import { fileURLToPath } from 'url';
 import zlib from 'zlib';
 import multer from 'multer';
+import {
+  getMovieSourcesSummary,
+  resolveMovieStreams,
+} from './server/movieExtractors/index';
+import {
+  TMDB_IMAGE_BASE_URL,
+  TmdbServiceError,
+  discoverMoviesByLanguage,
+  getHindiFirstHomeCatalog,
+  getMovieDetails,
+  getMovieExternalIds,
+  getMovieGenres,
+  getMovieSectionPage,
+  getPopularMovies,
+  getSimilarMovies,
+  getTopRatedMovies,
+  getTrendingMoviesDay,
+  isTmdbConfigured,
+  parseStrictTmdbMovieId,
+  sanitizeDiscoverSort,
+  sanitizeGenreId,
+  sanitizeLanguageFilter,
+  sanitizeLanguageParam,
+  sanitizePageParam,
+  sanitizeSectionId,
+  searchMovies,
+} from './server/tmdbMovieService';
 
 const isVercelRuntime = Boolean(
   process.env.VERCEL || process.env.VERCEL_ENV || process.env.AWS_LAMBDA_FUNCTION_NAME
@@ -4623,6 +4650,314 @@ export function createExpressApp() {
     res.json(payload);
   });
 
+  app.get('/api/movies/sources', requireFirebaseAuth, async (req: Request, res: Response) => {
+    try {
+      const refresh = req.query.refresh === '1' || req.query.refresh === 'true';
+      const sources = await getMovieSourcesSummary(refresh);
+      res.json({
+        success: true,
+        sources,
+        checkedAt: new Date().toISOString(),
+      });
+    } catch (err) {
+      res.status(500).json({
+        success: false,
+        sources: [],
+        error: err instanceof Error ? err.message : 'Unable to probe movie sources.',
+      });
+    }
+  });
+
+  app.get('/api/movies/streams', requireFirebaseAuth, async (req: Request, res: Response) => {
+    try {
+      const rawImdbId = typeof req.query.imdbId === 'string' ? req.query.imdbId.trim() : '';
+      const imdbId = rawImdbId ? (/^tt\d{5,10}$/i.test(rawImdbId) ? rawImdbId.toLowerCase() : null) : null;
+      if (rawImdbId && !imdbId) {
+        res.status(400).json({
+          success: false,
+          error: 'Invalid IMDb ID format. Expected an identifier starting with "tt" (for example tt1375666).',
+        });
+        return;
+      }
+
+      const rawTmdbId = typeof req.query.tmdbId === 'string' ? req.query.tmdbId.trim() : '';
+      const tmdbId = rawTmdbId ? parseStrictTmdbMovieId(rawTmdbId) : null;
+      if (rawTmdbId && !tmdbId) {
+        res.status(400).json({
+          success: false,
+          error: 'Invalid TMDB movie ID. Expected a positive numeric identifier.',
+        });
+        return;
+      }
+
+      const anilistRaw = Number(req.query.anilistId || 0);
+      const anilistId = Number.isFinite(anilistRaw) && anilistRaw > 0 ? Math.floor(anilistRaw) : null;
+      const title = typeof req.query.title === 'string' ? req.query.title.trim().slice(0, 160) : null;
+      const romajiTitle =
+        typeof req.query.romajiTitle === 'string'
+          ? req.query.romajiTitle.trim().slice(0, 160)
+          : null;
+      const yearRaw = Number(req.query.year || 0);
+      const year =
+        Number.isFinite(yearRaw) && yearRaw >= 1870 && yearRaw <= 2100
+          ? Math.floor(yearRaw)
+          : null;
+      const source = typeof req.query.source === 'string' ? req.query.source.trim() : 'imdbplay';
+      const refresh = req.query.refresh === '1' || req.query.refresh === 'true';
+
+      if (!imdbId && !tmdbId && !anilistId && !title && !romajiTitle) {
+        res.status(400).json({
+          success: false,
+          error: 'Provide a valid TMDB movie ID or IMDb ID (tt...) to stream on IMDbPlay.',
+        });
+        return;
+      }
+
+      const result = await resolveMovieStreams({
+        tmdbId,
+        imdbId,
+        anilistId,
+        title,
+        romajiTitle,
+        year,
+        source,
+        bypassCache: refresh,
+      });
+      res.json(result);
+    } catch (err) {
+      res.status(500).json({
+        success: false,
+        streams: [],
+        subtitles: [],
+        sources: [],
+        error: err instanceof Error ? err.message : 'IMDbPlay movie stream lookup failed.',
+      });
+    }
+  });
+
+  const sendTmdbError = (res: Response, err: unknown, fallbackMessage: string) => {
+    if (err instanceof TmdbServiceError) {
+      res.status(err.statusCode).json({
+        success: false,
+        code: err.code,
+        error: err.message,
+      });
+      return;
+    }
+    res.status(500).json({
+      success: false,
+      code: 'TMDB_UPSTREAM_ERROR',
+      error: fallbackMessage,
+    });
+  };
+
+  app.get('/api/tmdb/status', requireFirebaseAuth, (_req: Request, res: Response) => {
+    const configured = isTmdbConfigured();
+    res.json({
+      success: true,
+      configured,
+      default_language: 'hi',
+      image_base_url: TMDB_IMAGE_BASE_URL,
+      ...(configured
+        ? {}
+        : {
+            code: 'TMDB_CREDENTIALS_MISSING',
+            error:
+              'TMDB movie catalog requires TMDB_API_KEY or TMDB_TOKEN to be configured on the server.',
+          }),
+    });
+  });
+
+  app.get('/api/tmdb/home', requireFirebaseAuth, async (_req: Request, res: Response) => {
+    try {
+      const catalog = await getHindiFirstHomeCatalog();
+      res.json(catalog);
+    } catch (err) {
+      sendTmdbError(res, err, 'Unable to load the Hindi-first movie catalog.');
+    }
+  });
+
+  app.get('/api/tmdb/genres', requireFirebaseAuth, async (req: Request, res: Response) => {
+    try {
+      const language = sanitizeLanguageParam(req.query.language, 'en-US');
+      const genres = await getMovieGenres(language);
+      res.json({ success: true, genres });
+    } catch (err) {
+      sendTmdbError(res, err, 'Unable to load movie genres.');
+    }
+  });
+
+  app.get('/api/tmdb/section/:sectionId', requireFirebaseAuth, async (req: Request, res: Response) => {
+    try {
+      const sectionId = sanitizeSectionId(req.params.sectionId);
+      if (!sectionId) {
+        res.status(400).json({
+          success: false,
+          code: 'TMDB_INVALID_PARAM',
+          error: 'Unknown movie catalog section.',
+        });
+        return;
+      }
+      const page = sanitizePageParam(req.query.page);
+      const data = await getMovieSectionPage(sectionId, page);
+      res.json(data);
+    } catch (err) {
+      sendTmdbError(res, err, 'Unable to load movie section.');
+    }
+  });
+
+  app.get('/api/tmdb/discover', requireFirebaseAuth, async (req: Request, res: Response) => {
+    try {
+      const lang = sanitizeLanguageFilter(req.query.lang) || 'hi';
+      const sort = sanitizeDiscoverSort(req.query.sort);
+      const rawGenre = typeof req.query.genre === 'string' ? req.query.genre.trim() : '';
+      const genreId = rawGenre ? sanitizeGenreId(rawGenre) : null;
+      if (rawGenre && !genreId) {
+        res.status(400).json({
+          success: false,
+          code: 'TMDB_INVALID_PARAM',
+          error: 'Invalid genre identifier.',
+        });
+        return;
+      }
+      const page = sanitizePageParam(req.query.page);
+      const data = await discoverMoviesByLanguage({ lang, sort, genreId, page });
+      res.json(data);
+    } catch (err) {
+      sendTmdbError(res, err, 'Unable to discover movies.');
+    }
+  });
+
+  app.get('/api/tmdb/movie/popular', requireFirebaseAuth, async (req: Request, res: Response) => {
+    try {
+      const language = sanitizeLanguageParam(req.query.language, 'en-US');
+      const page = sanitizePageParam(req.query.page);
+      const hindiFirst = req.query.hindiFirst === '1' || req.query.hindiFirst === 'true';
+      const data = await getPopularMovies({ language, page, hindiFirst });
+      res.json(data);
+    } catch (err) {
+      sendTmdbError(res, err, 'Unable to load popular movies.');
+    }
+  });
+
+  app.get('/api/tmdb/trending/movie/day', requireFirebaseAuth, async (req: Request, res: Response) => {
+    try {
+      const language = sanitizeLanguageParam(req.query.language, 'en-US');
+      const page = sanitizePageParam(req.query.page);
+      const hindiFirst = req.query.hindiFirst === '1' || req.query.hindiFirst === 'true';
+      const data = await getTrendingMoviesDay({ language, page, hindiFirst });
+      res.json(data);
+    } catch (err) {
+      sendTmdbError(res, err, 'Unable to load trending movies.');
+    }
+  });
+
+  app.get('/api/tmdb/movie/top_rated', requireFirebaseAuth, async (req: Request, res: Response) => {
+    try {
+      const language = sanitizeLanguageParam(req.query.language, 'en-US');
+      const page = sanitizePageParam(req.query.page);
+      const hindiFirst = req.query.hindiFirst === '1' || req.query.hindiFirst === 'true';
+      const data = await getTopRatedMovies({ language, page, hindiFirst });
+      res.json(data);
+    } catch (err) {
+      sendTmdbError(res, err, 'Unable to load top rated movies.');
+    }
+  });
+
+  app.get('/api/tmdb/search/movie', requireFirebaseAuth, async (req: Request, res: Response) => {
+    try {
+      const query = typeof req.query.query === 'string' ? req.query.query.trim().slice(0, 120) : '';
+      if (!query) {
+        res.status(400).json({
+          success: false,
+          code: 'TMDB_INVALID_PARAM',
+          error: 'Search query is required.',
+        });
+        return;
+      }
+      const rawLangFilter = typeof req.query.lang === 'string' ? req.query.lang.trim() : '';
+      const langFilter = rawLangFilter ? sanitizeLanguageFilter(rawLangFilter) : null;
+      if (rawLangFilter && !langFilter) {
+        res.status(400).json({
+          success: false,
+          code: 'TMDB_INVALID_PARAM',
+          error: 'Invalid language filter.',
+        });
+        return;
+      }
+      const page = sanitizePageParam(req.query.page);
+      const data = await searchMovies({ query, langFilter, page });
+      res.json(data);
+    } catch (err) {
+      sendTmdbError(res, err, 'Unable to search movies.');
+    }
+  });
+
+  app.get(
+    '/api/tmdb/movie/:movieId/external_ids',
+    requireFirebaseAuth,
+    async (req: Request, res: Response) => {
+      try {
+        const movieId = parseStrictTmdbMovieId(req.params.movieId);
+        if (!movieId) {
+          res.status(400).json({
+            success: false,
+            code: 'TMDB_INVALID_PARAM',
+            error: 'A valid numeric TMDB movie ID is required.',
+          });
+          return;
+        }
+        const ids = await getMovieExternalIds(movieId);
+        res.json({ success: true, ...ids });
+      } catch (err) {
+        sendTmdbError(res, err, 'Unable to resolve external movie IDs.');
+      }
+    }
+  );
+
+  app.get(
+    '/api/tmdb/movie/:movieId/similar',
+    requireFirebaseAuth,
+    async (req: Request, res: Response) => {
+      try {
+        const movieId = parseStrictTmdbMovieId(req.params.movieId);
+        if (!movieId) {
+          res.status(400).json({
+            success: false,
+            code: 'TMDB_INVALID_PARAM',
+            error: 'A valid numeric TMDB movie ID is required.',
+          });
+          return;
+        }
+        const language = sanitizeLanguageParam(req.query.language, 'en-US');
+        const page = sanitizePageParam(req.query.page);
+        const data = await getSimilarMovies(movieId, { language, page });
+        res.json(data);
+      } catch (err) {
+        sendTmdbError(res, err, 'Unable to load similar movies.');
+      }
+    }
+  );
+
+  app.get('/api/tmdb/movie/:movieId', requireFirebaseAuth, async (req: Request, res: Response) => {
+    try {
+      const movieId = parseStrictTmdbMovieId(req.params.movieId);
+      if (!movieId) {
+        res.status(400).json({
+          success: false,
+          code: 'TMDB_INVALID_PARAM',
+          error: 'A valid numeric TMDB movie ID is required.',
+        });
+        return;
+      }
+      const language = sanitizeLanguageParam(req.query.language, 'en-US');
+      const movie = await getMovieDetails(movieId, { language });
+      res.json({ success: true, movie, image_base_url: TMDB_IMAGE_BASE_URL });
+    } catch (err) {
+      sendTmdbError(res, err, 'Unable to load movie details.');
+    }
+  });
+
   app.options('/api/anime/proxy', (req: Request, res: Response) => {
     applyProtectedCorsHeaders(req, res, { methods: 'GET, HEAD, OPTIONS', allowCredentials: true });
     res.status(204).end();
@@ -4666,6 +5001,7 @@ export function createExpressApp() {
 
     const rawUrl = typeof req.query.url === 'string' ? req.query.url : '';
     const rawReferer = typeof req.query.referer === 'string' ? req.query.referer.trim() : '';
+    const rawOrigin = typeof req.query.origin === 'string' ? req.query.origin.trim() : '';
     const expectMedia = req.query.expectMedia === '1' || req.query.expectMedia === 'true';
     const disableReferer = rawReferer.toLowerCase() === 'none';
     const referer = disableReferer
@@ -4673,6 +5009,18 @@ export function createExpressApp() {
       : rawReferer.startsWith('http')
         ? rawReferer
         : '';
+
+    let safeOrigin = '';
+    if (rawOrigin && rawOrigin.toLowerCase() !== 'none' && rawOrigin.startsWith('http')) {
+      try {
+        const parsedOrigin = new URL(rawOrigin);
+        if (['http:', 'https:'].includes(parsedOrigin.protocol) && !isBlockedPrivateHost(parsedOrigin.hostname)) {
+          safeOrigin = parsedOrigin.origin;
+        }
+      } catch {
+        safeOrigin = '';
+      }
+    }
 
     if (!rawUrl) {
       res.status(400).json({ message: 'Missing url parameter.' });
@@ -4698,6 +5046,9 @@ export function createExpressApp() {
     };
     if (referer) {
       upstreamHeaders.Referer = referer;
+    }
+    if (safeOrigin) {
+      upstreamHeaders.Origin = safeOrigin;
     }
     if (typeof req.headers.range === 'string' && req.headers.range.trim()) {
       upstreamHeaders.Range = req.headers.range;
@@ -4819,13 +5170,19 @@ export function createExpressApp() {
       if (maybePlaylist) {
         const rawBuf = Buffer.from(await upstream.arrayBuffer());
         const headerSample = rawBuf.subarray(0, 1024).toString('utf8');
+        if (/\d{2}:\d{2}:\d{2},\d{3}\s*-->/.test(headerSample) && !headerSample.includes('WEBVTT')) {
+          res.setHeader('Content-Type', 'text/vtt; charset=utf-8');
+          res.send(convertSrtToVtt(rawBuf.toString('utf8')));
+          return;
+        }
         if (headerSample.includes('#EXTM3U')) {
           const textBody = rawBuf.toString('utf8');
           const proxyHref = (target: string) => {
             const absolute = new URL(target, finalUrl).toString();
+            const originQuery = safeOrigin ? `&origin=${encodeURIComponent(safeOrigin)}` : '';
             return `/api/anime/proxy?url=${encodeURIComponent(absolute)}&referer=${encodeURIComponent(
               referer || 'none'
-            )}`;
+            )}${originQuery}`;
           };
           const rewritten = textBody
             .split(/\r?\n/)

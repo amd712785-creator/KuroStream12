@@ -23,6 +23,8 @@ const config: CapacitorConfig = {
       '*.ravok.buzz',
       'abyssplayer.com',
       '*.abyssplayer.com',
+      'proxy.garageband.rocks',
+      '*.garageband.rocks',
       'image.tmdb.org',
     ],
   },

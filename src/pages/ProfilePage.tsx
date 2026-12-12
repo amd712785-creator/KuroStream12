@@ -1251,12 +1251,18 @@ export const ProfilePage: React.FC = () => {
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-                {filteredWatchlist.map((item) => (
+                {filteredWatchlist.map((item) => {
+                  const isTmdbMovie =
+                    item.format === 'TMDB_MOVIE' && item.animeId > 9_000_000_000;
+                  const targetPath = isTmdbMovie
+                    ? `/movie/${item.animeId - 9_000_000_000}`
+                    : `/anime/${item.animeId}`;
+                  return (
                   <div
                     key={item.animeId}
                     className="kuro-card-glass-rim group relative flex flex-col overflow-hidden rounded-2xl p-2"
                   >
-                    <Link to={`/anime/${item.animeId}`} className="block">
+                    <Link to={targetPath} className="block">
                       <div className="relative aspect-[2/3] overflow-hidden rounded-xl bg-slate-200 dark:bg-[#080910]">
                         <AnimeImage
                           src={item.coverImage}
@@ -1284,7 +1290,8 @@ export const ProfilePage: React.FC = () => {
                       <X className="h-3.5 w-3.5" />
                     </button>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>

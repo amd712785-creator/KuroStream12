@@ -16,6 +16,10 @@ import {
   X,
 } from 'lucide-react';
 import { DownloadManagerModal } from '@/src/components/DownloadManagerModal';
+import {
+  MovieSourceSelector,
+  type MovieSourceChoice,
+} from '@/src/components/MovieSourceSelector';
 import { OfflinePlayerModal } from '@/src/components/OfflinePlayerModal';
 import { VideoPlayer } from '@/src/components/VideoPlayer';
 import { useWatchSessionHeartbeat } from '@/src/hooks/useWatchSessionHeartbeat';
@@ -29,6 +33,10 @@ import {
   parseAnimeWorldStreamToResult,
 } from '@/src/services/animeWorldApi';
 import {
+  fetchMovieSourcesHealth,
+  fetchMovieStreams,
+} from '@/src/services/movieStreamingApi';
+import {
   getDownloadById,
   selectDownloadableSource,
   startDownloadEpisode,
@@ -38,6 +46,8 @@ import type {
   AnimeWorldEpisode,
   AnimeWorldSeason,
   AnimeWorldStreamResponse,
+  MovieSourceHealthItem,
+  MovieSourceOverview,
   ParsedStreamResult,
   StreamFetchError,
 } from '@/src/types/anime';
@@ -88,6 +98,19 @@ export const AnimeWorldWatchPage: React.FC = () => {
   const [loadingStream, setLoadingStream] = useState(true);
   const [playerPlaybackIssue, setPlayerPlaybackIssue] = useState(false);
 
+  const [movieSourceChoice, setMovieSourceChoice] = useState<MovieSourceChoice>('animeworld');
+  const [activeServerLabel, setActiveServerLabel] = useState<string>('AnimeWorld India');
+  const [movieSourcesOverview, setMovieSourcesOverview] = useState<MovieSourceOverview[]>([]);
+  const [movieSourcesHealth, setMovieSourcesHealth] = useState<MovieSourceHealthItem[]>([]);
+  const [movieResolvedIds, setMovieResolvedIds] = useState<{
+    imdbId?: string | null;
+    title?: string | null;
+    year?: number | null;
+  } | null>(null);
+  const [animeWorldMovieStatus, setAnimeWorldMovieStatus] = useState<
+    'available' | 'unavailable' | 'checking' | 'idle'
+  >('idle');
+
   const [episodes, setEpisodes] = useState<AnimeWorldEpisode[]>([]);
   const [seasons, setSeasons] = useState<AnimeWorldSeason[]>([]);
   const [seriesPoster, setSeriesPoster] = useState<string | null>(null);
@@ -100,6 +123,88 @@ export const AnimeWorldWatchPage: React.FC = () => {
   const [downloadNotice, setDownloadNotice] = useState<string | null>(null);
 
   const requestCounterRef = useRef(0);
+  const movieTitleHintRef = useRef<string>('');
+  const movieYearHintRef = useRef<number | null>(null);
+  if (rawStreamMeta?.title) movieTitleHintRef.current = rawStreamMeta.title;
+  if (rawStreamMeta?.year) {
+    const parsedY = Number(rawStreamMeta.year);
+    if (Number.isFinite(parsedY) && parsedY > 1900) movieYearHintRef.current = parsedY;
+  }
+
+  useEffect(() => {
+    if (!isMovie) return;
+    let active = true;
+    fetchMovieSourcesHealth(false).then((items) => {
+      if (active) setMovieSourcesHealth(items);
+    });
+    return () => {
+      active = false;
+    };
+  }, [isMovie]);
+
+  const deriveMovieQueryHint = useCallback(() => {
+    const raw =
+      movieTitleHintRef.current ||
+      rawStreamMeta?.title ||
+      seriesTitle ||
+      decodedContentId
+        .replace(/[-_]+/g, ' ')
+        .replace(/\b\d{4,}$/, '')
+        .trim();
+    const yearNum =
+      movieYearHintRef.current ||
+      (rawStreamMeta?.year ? Number(rawStreamMeta.year) : null);
+    return {
+      title: raw,
+      year: yearNum && Number.isFinite(yearNum) && yearNum > 1900 ? yearNum : null,
+    };
+  }, [decodedContentId, rawStreamMeta?.title, rawStreamMeta?.year, seriesTitle]);
+
+  const loadIMDbPlayStream = useCallback(
+    async (
+      reqId: number,
+      titleOverride?: string | null,
+      yearOverride?: number | null
+    ) => {
+      const { title, year } = deriveMovieQueryHint();
+      const outcome = await fetchMovieStreams({
+        imdbId: movieResolvedIds?.imdbId,
+        title: titleOverride || title,
+        year: yearOverride ?? year,
+        source: 'imdbplay',
+      });
+      if (requestCounterRef.current !== reqId) return false;
+
+      if (outcome.response) {
+        setMovieSourcesOverview(outcome.response.sources || []);
+        setMovieResolvedIds({
+          imdbId: outcome.response.metadata?.imdbId,
+          title: outcome.response.metadata?.title,
+          year: outcome.response.metadata?.year,
+        });
+      }
+
+      if (outcome.streamData) {
+        setStreamData(outcome.streamData);
+        setStreamError(null);
+        setActiveServerLabel('IMDbPlay');
+        setLoadingStream(false);
+        return true;
+      }
+
+      setStreamData(null);
+      setStreamError(
+        outcome.error || {
+          statusCode: 404,
+          endpointUrl: outcome.endpointUrl,
+          message: 'IMDbPlay stream is currently unavailable for this movie.',
+        }
+      );
+      setLoadingStream(false);
+      return false;
+    },
+    [deriveMovieQueryHint, movieResolvedIds?.imdbId]
+  );
 
   const loadStream = useCallback(async () => {
     if (!decodedContentId) return;
@@ -108,6 +213,16 @@ export const AnimeWorldWatchPage: React.FC = () => {
     setStreamError(null);
     setPlayerPlaybackIssue(false);
 
+    if (isMovie && movieSourceChoice === 'imdbplay') {
+      setActiveServerLabel('IMDbPlay');
+      await loadIMDbPlayStream(reqId);
+      return;
+    }
+
+    if (isMovie) {
+      setAnimeWorldMovieStatus('checking');
+    }
+
     const res = await fetchAnimeWorldStream({
       ...(isMovie ? { movieId: decodedContentId } : { episodeId: decodedContentId }),
       lang: requestedLang,
@@ -115,43 +230,69 @@ export const AnimeWorldWatchPage: React.FC = () => {
 
     if (requestCounterRef.current !== reqId) return;
 
-    if (res.status >= 400 || !res.data?.success) {
-      setRawStreamMeta(null);
-      setStreamData(null);
-      setStreamError({
-        statusCode: res.status || 404,
-        endpointUrl: res.endpointUrl || resolveApiUrl('/api/anime-world-india/v1/stream.php'),
-        message:
-          res.data?.error ||
-          `AnimeWorld India stream returned HTTP ${res.status || 502}.`,
-      });
-      setLoadingStream(false);
-      return;
+    if (res.data?.title) {
+      movieTitleHintRef.current = res.data.title;
+    }
+    if (res.data?.year) {
+      const y = Number(res.data.year);
+      if (Number.isFinite(y) && y > 1900) movieYearHintRef.current = y;
     }
 
-    const parsed = parseAnimeWorldStreamToResult(res.data, res.endpointUrl, requestedLang);
-    if (!parsed.data) {
-      setRawStreamMeta(res.data);
+    const parsed =
+      res.status < 400 && res.data?.success
+        ? parseAnimeWorldStreamToResult(res.data, res.endpointUrl, requestedLang)
+        : null;
+
+    if (!parsed?.data) {
+      if (isMovie) {
+        setAnimeWorldMovieStatus('unavailable');
+      }
+
+      setRawStreamMeta(res.data || null);
       setStreamData(null);
       setStreamError(
-        parsed.error || {
-          statusCode: 404,
-          endpointUrl: res.endpointUrl,
-          message: 'AnimeWorld India returned no playable stream link.',
+        parsed?.error || {
+          statusCode: res.status || 404,
+          endpointUrl: res.endpointUrl || resolveApiUrl('/api/anime-world-india/v1/stream.php'),
+          message:
+            res.data?.error ||
+            `AnimeWorld India stream returned HTTP ${res.status || 502}.`,
         }
       );
       setLoadingStream(false);
       return;
     }
 
+    if (isMovie) {
+      setAnimeWorldMovieStatus('available');
+    }
     setRawStreamMeta(res.data);
     setStreamData(parsed.data);
+    setActiveServerLabel('AnimeWorld India');
     setStreamError(null);
     setLoadingStream(false);
-  }, [decodedContentId, isMovie, requestedLang]);
+  }, [decodedContentId, isMovie, loadIMDbPlayStream, movieSourceChoice, requestedLang]);
 
   const refreshStream = useCallback(async (): Promise<boolean> => {
     if (!decodedContentId) return false;
+    if (isMovie && movieSourceChoice === 'imdbplay') {
+      const { title, year } = deriveMovieQueryHint();
+      const outcome = await fetchMovieStreams({
+        imdbId: movieResolvedIds?.imdbId,
+        title,
+        year,
+        source: 'imdbplay',
+        refresh: true,
+      });
+      if (outcome.streamData) {
+        setStreamData(outcome.streamData);
+        setStreamError(null);
+        setActiveServerLabel('IMDbPlay');
+        return true;
+      }
+      return false;
+    }
+
     const res = await fetchAnimeWorldStream({
       ...(isMovie ? { movieId: decodedContentId } : { episodeId: decodedContentId }),
       lang: requestedLang,
@@ -161,9 +302,17 @@ export const AnimeWorldWatchPage: React.FC = () => {
     if (!parsed.data) return false;
     setRawStreamMeta(res.data);
     setStreamData(parsed.data);
+    setActiveServerLabel('AnimeWorld India');
     setStreamError(null);
     return true;
-  }, [decodedContentId, isMovie, requestedLang]);
+  }, [
+    decodedContentId,
+    deriveMovieQueryHint,
+    isMovie,
+    movieResolvedIds?.imdbId,
+    movieSourceChoice,
+    requestedLang,
+  ]);
 
   useEffect(() => {
     loadStream();
@@ -433,7 +582,7 @@ export const AnimeWorldWatchPage: React.FC = () => {
           <div className="flex items-center gap-2">
             <span className="kuro-liquid-pill inline-flex items-center gap-1.5 rounded-full border-amber-500/35 dark:border-amber-400/30 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-800 dark:text-amber-200">
               <Server className="h-3.5 w-3.5" />
-              <span>AnimeWorld India</span>
+              <span>{isMovie ? activeServerLabel : 'AnimeWorld India'}</span>
             </span>
           </div>
         </div>
@@ -458,7 +607,12 @@ export const AnimeWorldWatchPage: React.FC = () => {
             streamError={streamError}
             loading={loadingStream}
             loadingArtwork={rawStreamMeta?.poster || seriesPoster || null}
-            episodeKey={`aw:${decodedContentId}:${requestedLang}`}
+            loadingMessage={
+              isMovie && movieSourceChoice === 'imdbplay'
+                ? 'Loading IMDbPlay movie stream...'
+                : undefined
+            }
+            episodeKey={`aw:${decodedContentId}:${isMovie ? movieSourceChoice : 'aw'}:${requestedLang}`}
             animeTitle={titleText}
             episodeSubtitle={displayEpLabel}
             episodeTitle={`${titleText} — ${displayEpLabel}`}
@@ -467,9 +621,11 @@ export const AnimeWorldWatchPage: React.FC = () => {
             hasNextEpisode={Boolean(nextEpisode)}
             audioMode={requestedLang}
             onSelectAudioMode={handleSelectLanguage}
-            activeServerLabel="AnimeWorld India"
+            activeServerLabel={isMovie ? activeServerLabel : 'AnimeWorld India'}
             onPlaybackIssueChange={setPlayerPlaybackIssue}
-            onPlaybackFailure={() => setPlayerPlaybackIssue(true)}
+            onPlaybackFailure={() => {
+              setPlayerPlaybackIssue(true);
+            }}
             onNextEpisode={nextEpisode ? () => goToEpisode(nextEpisode, currentEpIndex + 1) : undefined}
             onPreviousEpisode={prevEpisode ? () => goToEpisode(prevEpisode, currentEpIndex - 1) : undefined}
             onProgress={(progressSeconds, durationSeconds) => {
@@ -525,7 +681,7 @@ export const AnimeWorldWatchPage: React.FC = () => {
               </Link>
               <span className="kuro-liquid-pill inline-flex shrink-0 items-center gap-1.5 rounded-full border-amber-500/35 dark:border-amber-400/30 bg-amber-500/10 px-3 py-1.5 text-[11px] font-semibold text-amber-800 dark:text-amber-200">
                 <Server className="h-3.5 w-3.5" />
-                <span>AnimeWorld India</span>
+                <span>{isMovie ? activeServerLabel : 'AnimeWorld India'}</span>
               </span>
             </div>
           )}
@@ -764,6 +920,24 @@ export const AnimeWorldWatchPage: React.FC = () => {
               </Link>
             </div>
           </div>
+
+          {isMovie && (
+            <MovieSourceSelector
+              selectedChoice={movieSourceChoice}
+              activeResolvedLabel={activeServerLabel}
+              loading={loadingStream}
+              showAnimeWorldOption
+              animeWorldStatus={animeWorldMovieStatus}
+              sourceOverviews={movieSourcesOverview}
+              sourceHealth={movieSourcesHealth}
+              resolvedImdbId={movieResolvedIds?.imdbId}
+              onSelectSource={(choice) => setMovieSourceChoice(choice)}
+              onRefreshProbe={() => {
+                fetchMovieSourcesHealth(true).then((items) => setMovieSourcesHealth(items));
+                void loadStream();
+              }}
+            />
+          )}
         </div>
 
         {/* Episode & Season Sidebar (for Series) */}
