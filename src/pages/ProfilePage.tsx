@@ -1,42 +1,42 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  AlertCircle,
-  ArrowRight,
+  ArrowLeft,
   Award,
-  Bookmark,
   Camera,
   Check,
-  Clock,
+  ChevronRight,
+  Crown,
   Download,
   Flame,
   HardDrive,
-  Heart,
-  Loader2,
+  Info,
+  LogOut,
   Pause,
   Play,
   RefreshCw,
   Search,
   Send,
-  Settings2,
+  Settings,
   ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
   Trash2,
   Trophy,
   User,
+  Users,
   WifiOff,
   X,
 } from 'lucide-react';
-import { BADGE_ARTWORK_MAP } from '@/src/assets/badgeArtwork';
 import { AchievementsSection } from '@/src/components/AchievementsSection';
 import { AnimeImage } from '@/src/components/AnimeImage';
 import { OptimizedBannerImage } from '@/src/components/OptimizedBannerImage';
+import { ProfileSwitcherModal } from '@/src/components/ProfileSwitcherModal';
 import { StreakCalendarSection } from '@/src/components/StreakCalendarSection';
 import { handleTelegramSupportClick } from '@/src/components/TelegramSupportButton';
 import { DailyCheckinSection } from '@/src/components/DailyCheckinSection';
 import { ProfileFramesSection } from '@/src/components/ProfileFramesSection';
-import { UserLevelBadge, UserLevelXpSection } from '@/src/components/UserLevelXpSection';
-import { KuroStreamIdCard } from '@/src/components/KuroStreamIdCard';
+import { UserLevelBadge } from '@/src/components/UserLevelXpSection';
 import { useAuth } from '@/src/context/AuthContext';
 
 const AdminDashboardSection = lazy(() =>
@@ -73,10 +73,8 @@ import {
   ACHIEVEMENT_BADGES,
   formatWatchDuration,
   getEffectiveCurrentStreak,
-  getTotalWatchedDaysCount,
   MAX_EQUIPPED_BADGES,
   resolveEffectiveBadges,
-  resolveEquippedBadgeObjects,
 } from '@/src/services/achievementService';
 import {
   cancelOrDeleteDownload,
@@ -103,62 +101,48 @@ type ProfileSection =
 type ProfileThemeAccentSpec = {
   border: string;
   avatarRing: string;
-  heading: string;
-  activeChip: string;
 };
 
 const PROFILE_THEME_ACCENTS: Record<string, ProfileThemeAccentSpec> = {
   purple: {
     border: 'border-purple-500/35 shadow-[0_0_52px_-12px_rgba(168,85,247,0.3)]',
     avatarRing: 'border-purple-400 shadow-[0_0_28px_rgba(168,85,247,0.5)] focus-visible:ring-purple-400',
-    heading: 'text-purple-700 dark:text-purple-400',
-    activeChip: 'border-purple-400 bg-purple-600/30 text-white ring-2 ring-purple-500/40',
   },
   red: {
     border: 'border-rose-500/35 shadow-[0_0_52px_-12px_rgba(244,63,94,0.3)]',
     avatarRing: 'border-rose-400 shadow-[0_0_28px_rgba(244,63,94,0.5)] focus-visible:ring-rose-400',
-    heading: 'text-rose-700 dark:text-rose-400',
-    activeChip: 'border-rose-400 bg-rose-600/30 text-white ring-2 ring-rose-500/40',
   },
   blue: {
     border: 'border-blue-500/35 shadow-[0_0_52px_-12px_rgba(59,130,246,0.3)]',
     avatarRing: 'border-blue-400 shadow-[0_0_28px_rgba(59,130,246,0.5)] focus-visible:ring-blue-400',
-    heading: 'text-blue-700 dark:text-blue-400',
-    activeChip: 'border-blue-400 bg-blue-600/30 text-white ring-2 ring-blue-500/40',
   },
   pink: {
     border: 'border-pink-500/35 shadow-[0_0_52px_-12px_rgba(236,72,153,0.3)]',
     avatarRing: 'border-pink-400 shadow-[0_0_28px_rgba(236,72,153,0.5)] focus-visible:ring-pink-400',
-    heading: 'text-pink-700 dark:text-pink-400',
-    activeChip: 'border-pink-400 bg-pink-600/30 text-white ring-2 ring-pink-500/40',
   },
   gold: {
     border: 'border-amber-500/35 shadow-[0_0_52px_-12px_rgba(245,158,11,0.3)]',
     avatarRing: 'border-amber-400 shadow-[0_0_28px_rgba(245,158,11,0.5)] focus-visible:ring-amber-400',
-    heading: 'text-amber-700 dark:text-amber-400',
-    activeChip: 'border-amber-400 bg-amber-500/30 text-white ring-2 ring-amber-500/40',
   },
   cyan: {
     border: 'border-cyan-500/35 shadow-[0_0_52px_-12px_rgba(6,182,212,0.3)]',
     avatarRing: 'border-cyan-400 shadow-[0_0_28px_rgba(6,182,212,0.5)] focus-visible:ring-cyan-400',
-    heading: 'text-cyan-700 dark:text-cyan-400',
-    activeChip: 'border-cyan-400 bg-cyan-500/30 text-white ring-2 ring-cyan-500/40',
   },
   emerald: {
     border: 'border-emerald-500/35 shadow-[0_0_52px_-12px_rgba(16,185,129,0.3)]',
     avatarRing: 'border-emerald-400 shadow-[0_0_28px_rgba(16,185,129,0.5)] focus-visible:ring-emerald-400',
-    heading: 'text-emerald-700 dark:text-emerald-400',
-    activeChip: 'border-emerald-400 bg-emerald-600/30 text-white ring-2 ring-emerald-500/40',
   },
 };
 
 export const ProfilePage: React.FC = () => {
   const {
     user,
-    authReady,
     isAdmin,
     firebaseEnabled,
     preferences,
+    profiles,
+    activeProfile,
+    isKidsProfile,
     watchlist,
     favorites,
     favoriteCharacters,
@@ -169,10 +153,10 @@ export const ProfilePage: React.FC = () => {
     openAuthModal,
     signOut,
     updatePreferences,
+    updateProfileSlot,
     toggleWatchlist,
     toggleFavorite,
     toggleEquipBadge,
-    unequipBadge,
     removeHistoryItem,
     clearHistory,
   } = useAuth();
@@ -183,62 +167,19 @@ export const ProfilePage: React.FC = () => {
 
   const [downloads, setDownloads] = useState<DownloadItem[]>(() => getStoredDownloads());
   const [showAvatarGallery, setShowAvatarGallery] = useState(false);
+  const [showProfileSwitcher, setShowProfileSwitcher] = useState(false);
   const [avatarSavedToast, setAvatarSavedToast] = useState(false);
-  const [nameInput, setNameInput] = useState(preferences.displayName);
-  const [nameSaving, setNameSaving] = useState(false);
-  const [nameError, setNameError] = useState<string | null>(null);
-  const [savedToast, setSavedToast] = useState(false);
   const [showDownloadManager, setShowDownloadManager] = useState(false);
   const [offlinePlayerItem, setOfflinePlayerItem] = useState<DownloadItem | null>(null);
+  const [downloadsFilter, setDownloadsFilter] = useState<'all' | 'completed' | 'active'>('all');
 
   const [watchlistQuery, setWatchlistQuery] = useState('');
   const [watchlistSort, setWatchlistSort] = useState<'recent' | 'title'>('recent');
   const [favoritesQuery, setFavoritesQuery] = useState('');
   const [favoritesSort, setFavoritesSort] = useState<'recent' | 'title'>('recent');
 
-  const [statusInput, setStatusInput] = useState(preferences.status || '');
-  const [selectedQuality, setSelectedQuality] = useState(preferences.defaultQuality || 'auto');
-  const [selectedThemeColor, setSelectedThemeColor] = useState(preferences.themeColor || 'purple');
-  const [selectedLanguage, setSelectedLanguage] = useState(preferences.preferredLanguage || 'sub');
-  const [selectedGenres, setSelectedGenres] = useState<string[]>(preferences.favoriteGenres || ['Action', 'Romance']);
-  const [prefsSaving, setPrefsSaving] = useState(false);
-  const [prefsSavedToast, setPrefsSavedToast] = useState(false);
-
   const profileAccent =
     PROFILE_THEME_ACCENTS[preferences.themeColor || 'purple'] || PROFILE_THEME_ACCENTS.purple;
-
-  useEffect(() => {
-    setStatusInput(preferences.status || '');
-    setSelectedQuality(preferences.defaultQuality || 'auto');
-    setSelectedThemeColor(preferences.themeColor || 'purple');
-    setSelectedLanguage(preferences.preferredLanguage || 'sub');
-    setSelectedGenres(preferences.favoriteGenres || ['Action', 'Romance']);
-  }, [preferences]);
-
-  const handleSavePreferences = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!user) {
-      openAuthModal();
-      return;
-    }
-    setPrefsSaving(true);
-    setPrefsSavedToast(false);
-    try {
-      await updatePreferences({
-        status: statusInput.trim().substring(0, 100),
-        defaultQuality: selectedQuality,
-        themeColor: selectedThemeColor,
-        preferredLanguage: selectedLanguage,
-        favoriteGenres: selectedGenres,
-      });
-      setPrefsSavedToast(true);
-      window.setTimeout(() => setPrefsSavedToast(false), 2500);
-    } catch (err) {
-      console.error('Failed to save preferences:', err);
-    } finally {
-      setPrefsSaving(false);
-    }
-  };
 
   useEffect(() => {
     const sync = () => setDownloads(getStoredDownloads());
@@ -251,10 +192,6 @@ export const ProfilePage: React.FC = () => {
     };
   }, []);
 
-  useEffect(() => {
-    setNameInput(preferences.displayName);
-  }, [preferences.displayName]);
-
   const selectTab = (tab: ProfileSection) => {
     if (tab === 'admin' && !isAdmin) return;
     if (tab === 'overview') {
@@ -265,47 +202,22 @@ export const ProfilePage: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleSaveProfile = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!user) {
-      openAuthModal();
-      return;
-    }
-    const trimmed = nameInput.trim();
-    if (!trimmed) {
-      setNameError('Display name cannot be empty.');
-      return;
-    }
-    if (trimmed.length < 2 || trimmed.length > 60) {
-      setNameError('Display name must be between 2 and 60 characters.');
-      return;
-    }
-
-    setNameSaving(true);
-    setNameError(null);
-    setSavedToast(false);
-    try {
-      await updatePreferences({ displayName: trimmed });
-      setSavedToast(true);
-      window.setTimeout(() => setSavedToast(false), 2500);
-    } catch (err) {
-      setNameError(
-        err instanceof Error ? err.message : 'Unable to update display name. Please try again.'
-      );
-    } finally {
-      setNameSaving(false);
-    }
-  };
-
   const handleSaveAvatar = async (photoURL: string) => {
     if (!user) {
       openAuthModal();
       throw new Error('Please sign in to save your profile picture.');
     }
-    await updatePreferences({ photoURL });
+    if (activeProfile.isPrimary) {
+      await updatePreferences({ photoURL });
+    } else {
+      await updateProfileSlot(activeProfile.id, { avatarUrl: photoURL });
+    }
     setAvatarSavedToast(true);
     window.setTimeout(() => setAvatarSavedToast(false), 2500);
   };
+
+  const displayAvatar = user ? activeProfile.avatarUrl : preferences.photoURL;
+  const displayProfileName = user ? activeProfile.name : preferences.displayName;
 
   const completedDownloadsCount = downloads.filter((d) => d.status === 'completed').length;
   const totalDownloadsBytes = downloads.reduce(
@@ -316,26 +228,15 @@ export const ProfilePage: React.FC = () => {
   const totalEpisodesCount = watchStats.totalEpisodesCompleted || 0;
   const watchTimeFormatted = formatWatchDuration(watchStats.totalWatchSeconds || 0, 'long');
   const currentStreak = getEffectiveCurrentStreak(watchStats);
-  const totalWatchDaysCount = getTotalWatchedDaysCount(watchStats);
   const effectiveBadges = resolveEffectiveBadges(watchStats, isAdmin);
   const unlockedBadgesCount = effectiveBadges.filter((b) => b.progress.unlocked).length;
   const totalBadgesCount = ACHIEVEMENT_BADGES.length;
-  const equippedBadgeEntries = resolveEquippedBadgeObjects(equippedBadges, watchStats, isAdmin);
-
-  const scrollToBadgeCollection = () => {
-    const el = document.getElementById('badge-collection');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } else {
-      selectTab('achievements');
-    }
-  };
 
   return (
     <div className="mx-auto max-w-5xl space-y-8 px-4 py-6 sm:px-6 sm:py-10">
-      {/* Profile Header with Custom Profile Banner */}
-      <section className={`kuro-liquid-sheet relative overflow-hidden rounded-[28px] p-6 sm:p-8 ${profileAccent.border}`}>
-        {preferences.bannerURL && (
+      {/* Cosmic Purple & Obsidian Profile Header (Reference Row 2 Col 4) */}
+      <section className={`kuro-liquid-sheet relative overflow-hidden rounded-[28px] p-5 sm:p-7 ${profileAccent.border}`}>
+        {preferences.bannerURL ? (
           <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
             <OptimizedBannerImage
               src={preferences.bannerURL}
@@ -343,162 +244,160 @@ export const ProfilePage: React.FC = () => {
               priority
               className="h-full w-full object-cover filter brightness-[0.34] scale-105"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#020205]/95 via-[#020205]/82 to-[#020205]/60 pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#070512]/80 via-[#05040a]/85 to-black/95 pointer-events-none" />
           </div>
+        ) : (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(147,51,234,0.28),transparent_65%),radial-gradient(circle_at_bottom_right,rgba(239,68,68,0.12),transparent_55%)]"
+          />
         )}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-purple-600/20 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -left-16 -bottom-16 h-48 w-48 rounded-full bg-pink-600/15 blur-3xl"
-        />
 
-        <div className="relative z-10 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-5">
-            <button
-              type="button"
-              onClick={() => (user ? setShowAvatarGallery(true) : openAuthModal())}
-              aria-label="Change profile picture"
-              className={`group relative h-20 w-20 sm:h-24 sm:w-24 shrink-0 overflow-hidden rounded-[26px] border-2 bg-[#06070d] transition-transform duration-300 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 ${profileAccent.avatarRing}`}
-            >
-              <AnimeImage
-                src={preferences.photoURL}
-                alt={preferences.displayName}
-                variant="avatar"
-                className="h-full w-full object-cover object-top"
-              />
-              <span className="absolute inset-0 flex items-center justify-center bg-black/60 opacity-0 transition-opacity group-hover:opacity-100">
-                <Camera className="h-6 w-6 text-white" />
-              </span>
-            </button>
+        {/* Top Corners: Back & Settings */}
+        <div className="relative z-10 flex items-center justify-between">
+          <button
+            type="button"
+            onClick={() => (activeTab !== 'overview' ? selectTab('overview') : navigate(-1))}
+            aria-label="Back"
+            className="kuro-btn-glass flex h-10 w-10 items-center justify-center rounded-full"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </button>
 
-            <div className="min-w-0 space-y-1.5">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <h1
-                  className={`font-display text-xl sm:text-2xl font-black truncate ${
-                    preferences.bannerURL ? 'text-white' : 'text-slate-900 dark:text-white'
-                  }`}
-                >
-                  {preferences.displayName}
-                </h1>
-                <UserLevelBadge />
-              </div>
-              <p
-                className={`text-xs sm:text-sm truncate ${
-                  preferences.bannerURL ? 'text-slate-300' : 'text-slate-600 dark:text-slate-400'
-                }`}
-              >
-                {user ? user.email : 'Guest Session (Sign in to sync across devices)'}
-              </p>
-              {preferences.status && (
-                <p
-                  className={`text-xs italic truncate max-w-md ${
-                    preferences.bannerURL ? 'text-slate-200' : 'text-slate-700 dark:text-slate-300/90'
-                  }`}
-                >
-                  &ldquo;{preferences.status}&rdquo;
-                </p>
-              )}
-              {avatarSavedToast && (
-                <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-500 dark:text-emerald-400">
-                  <Check className="h-3.5 w-3.5" />
-                  <span>Profile picture updated successfully</span>
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            {user ? (
+          <div className="flex items-center gap-2">
+            {user && (
               <>
                 <button
                   type="button"
-                  onClick={() => navigate('/profile/edit')}
-                  className="kuro-btn-active inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 shadow-lg"
+                  onClick={() => setShowProfileSwitcher(true)}
+                  className="kuro-crimson-pill inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-bold"
                 >
-                  <Camera className="h-4 w-4" />
-                  <span>Edit Profile</span>
+                  <Users className="h-3.5 w-3.5" />
+                  <span>Switch Profile</span>
                 </button>
                 <button
                   type="button"
-                  onClick={signOut}
-                  className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 text-rose-600 hover:text-rose-700 dark:text-rose-300 dark:hover:text-rose-200"
+                  onClick={() => navigate('/profile/edit')}
+                  className="kuro-glass-chip-dark inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold"
                 >
-                  <span>Sign Out</span>
+                  <Camera className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Edit Profile</span>
                 </button>
               </>
-            ) : (
-              firebaseEnabled && (
-                <button
-                  type="button"
-                  onClick={openAuthModal}
-                  className="kuro-btn-primary inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 shadow-lg shadow-purple-950/50"
-                >
-                  <User className="h-4 w-4" />
-                  <span>Sign In / Create Account</span>
-                </button>
-              )
             )}
+            <Link
+              to="/settings"
+              aria-label="Settings"
+              className="kuro-btn-glass flex h-10 w-10 items-center justify-center rounded-full"
+            >
+              <Settings className="h-4.5 w-4.5" />
+            </Link>
           </div>
         </div>
 
-        {user && (
-          <form
-            onSubmit={handleSaveProfile}
-            className={`relative z-10 mt-6 space-y-2 border-t pt-5 ${
-              preferences.bannerURL ? 'border-white/[0.14]' : 'border-slate-200 dark:border-white/[0.08]'
+        {/* Centered Avatar + Name + Crown + Handle */}
+        <div className="relative z-10 mt-2 flex flex-col items-center text-center">
+          <button
+            type="button"
+            onClick={() => (user ? setShowAvatarGallery(true) : openAuthModal())}
+            aria-label="Change profile picture"
+            className={`group relative h-24 w-24 shrink-0 overflow-hidden rounded-full border-2 bg-[#06070d] transition-transform duration-300 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 ${profileAccent.avatarRing}`}
+          >
+            <AnimeImage
+              src={displayAvatar}
+              alt={displayProfileName}
+              variant="avatar"
+              className="h-full w-full object-cover object-top"
+            />
+            <span className="absolute inset-0 flex items-center justify-center bg-black/60 opacity-0 transition-opacity group-hover:opacity-100">
+              <Camera className="h-6 w-6 text-white" />
+            </span>
+          </button>
+
+          <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2">
+            <h1
+              className={`font-display text-xl sm:text-2xl font-black tracking-tight ${
+                preferences.bannerURL ? 'text-white' : 'text-slate-900 dark:text-white'
+              }`}
+            >
+              {displayProfileName}
+            </h1>
+            {isKidsProfile ? (
+              <span className="inline-flex items-center gap-1 rounded-full border border-red-500/40 bg-red-600/20 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-red-300">
+                Kids Mode
+              </span>
+            ) : (
+              <Crown className="h-4.5 w-4.5 text-amber-400 fill-amber-400/80 shrink-0" />
+            )}
+            <UserLevelBadge />
+          </div>
+
+          <p
+            className={`mt-0.5 text-xs sm:text-sm truncate max-w-full ${
+              preferences.bannerURL ? 'text-slate-300' : 'text-slate-600 dark:text-slate-400'
             }`}
           >
-            <div className="flex flex-col sm:flex-row sm:items-end gap-3">
-              <div className="w-full sm:max-w-md flex-1">
-                <label
-                  htmlFor="profile-name-input"
-                  className={`block text-xs font-medium mb-1.5 ${
-                    preferences.bannerURL ? 'text-slate-300' : 'text-slate-600 dark:text-slate-400'
-                  }`}
-                >
-                  Display Name
-                </label>
-                <input
-                  id="profile-name-input"
-                  type="text"
-                  maxLength={60}
-                  value={nameInput}
-                  onChange={(e) => {
-                    setNameInput(e.target.value);
-                    if (nameError) setNameError(null);
-                  }}
-                  placeholder="Enter display name (2-60 chars)"
-                  className="kuro-liquid-input h-11 w-full rounded-full px-4 text-sm"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={nameSaving}
-                className="kuro-btn-glass inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-full px-5 text-xs font-semibold disabled:opacity-60 whitespace-nowrap shrink-0"
-              >
-                {nameSaving ? (
-                  <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin text-purple-600 dark:text-purple-300" />
-                    <span>Saving...</span>
-                  </>
-                ) : savedToast ? (
-                  <>
-                    <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                    <span className="text-emerald-700 dark:text-emerald-300">Name Saved</span>
-                  </>
-                ) : (
-                  <span>Update Name</span>
-                )}
-              </button>
+            {user ? user.email : 'Guest Session · Sign in to sync across devices'}
+          </p>
+
+          {preferences.status && (
+            <p
+              className={`mt-1 text-xs italic truncate max-w-md ${
+                preferences.bannerURL ? 'text-slate-200' : 'text-slate-700 dark:text-slate-300/90'
+              }`}
+            >
+              &ldquo;{preferences.status}&rdquo;
+            </p>
+          )}
+
+          {avatarSavedToast && (
+            <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-500 dark:text-emerald-400">
+              <Check className="h-3.5 w-3.5" />
+              <span>Profile picture updated successfully</span>
+            </p>
+          )}
+
+          {/* 3-Column Stats Strip */}
+          <div className="mt-5 grid w-full max-w-md grid-cols-3 divide-x divide-slate-200/70 dark:divide-white/10 rounded-2xl border border-slate-200/70 dark:border-white/[0.08] bg-slate-100/60 dark:bg-black/45 px-2 py-3 backdrop-blur-md">
+            <div className="px-2 text-center">
+              <p className={`font-display text-base sm:text-lg font-extrabold tabular-nums ${preferences.bannerURL ? 'text-white' : 'text-slate-900 dark:text-white'}`}>
+                {watchTimeFormatted}
+              </p>
+              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Watch Time</p>
             </div>
-            {nameError && (
-              <p className="text-xs font-medium text-rose-500 dark:text-rose-300">{nameError}</p>
-            )}
-          </form>
-        )}
+            <button
+              type="button"
+              onClick={() => selectTab('favorites')}
+              className="px-2 text-center transition-opacity hover:opacity-80"
+            >
+              <p className={`font-display text-base sm:text-lg font-extrabold tabular-nums ${preferences.bannerURL ? 'text-white' : 'text-slate-900 dark:text-white'}`}>
+                {favorites.length + favoriteCharacters.length}
+              </p>
+              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Favorites</p>
+            </button>
+            <button
+              type="button"
+              onClick={() => selectTab('downloads')}
+              className="px-2 text-center transition-opacity hover:opacity-80"
+            >
+              <p className={`font-display text-base sm:text-lg font-extrabold tabular-nums ${preferences.bannerURL ? 'text-white' : 'text-slate-900 dark:text-white'}`}>
+                {downloads.length}
+              </p>
+              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Downloads</p>
+            </button>
+          </div>
+
+          {!user && firebaseEnabled && (
+            <button
+              type="button"
+              onClick={openAuthModal}
+              className="kuro-crimson-cta mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-full px-6 py-2.5 text-xs sm:text-sm font-bold whitespace-nowrap"
+            >
+              <User className="h-4 w-4" />
+              <span>Sign In / Create Account</span>
+            </button>
+          )}
+        </div>
       </section>
 
       {/* Subheader if viewing subsection */}
@@ -519,461 +418,78 @@ export const ProfilePage: React.FC = () => {
 
       {/* Overview Dashboard */}
       {activeTab === 'overview' && (
-        <div className="space-y-8">
-          {/* KUROSTREAM DIGITAL ID CARD & PREFERENCES CUSTOMIZATION */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-            <div>
-              <h2 className={`font-display text-sm font-bold px-1 mb-3 ${profileAccent.heading}`}>
-                Digital ID Card
-              </h2>
-              <KuroStreamIdCard />
-            </div>
-
-            <div className="space-y-4">
-              <h2 className={`font-display text-sm font-bold px-1 ${profileAccent.heading}`}>
-                Profile Customization &amp; Preferences
-              </h2>
-              <form onSubmit={handleSavePreferences} className="kuro-liquid-glass space-y-4 rounded-[28px] p-5 sm:p-6">
-                {/* Status / Bio */}
-                <div>
-                  <label htmlFor="profile-status-input" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                    Profile Status / Bio (Max 100 chars)
-                  </label>
-                  <input
-                    id="profile-status-input"
-                    type="text"
-                    maxLength={100}
-                    value={statusInput}
-                    onChange={(e) => setStatusInput(e.target.value)}
-                    placeholder="e.g. Watching One Piece & solo leveling..."
-                    className="kuro-liquid-input h-11 w-full rounded-full px-4 text-xs sm:text-sm"
-                  />
-                  <span className="mt-1 block text-[10px] text-slate-500 dark:text-slate-400 text-right tabular-nums">{statusInput.length}/100</span>
-                </div>
-
-                {/* Default Video Quality */}
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                    Default Video Quality
-                  </label>
-                  <div className="kuro-segment-track grid grid-cols-3 sm:grid-cols-6 gap-1 rounded-full p-1">
-                    {(['auto', '480p', '720p', '1080p', '1440p', '2160p'] as const).map((q) => (
-                      <button
-                        key={q}
-                        type="button"
-                        onClick={() => setSelectedQuality(q)}
-                        className={`min-h-[38px] rounded-full py-1.5 text-[11px] sm:text-xs font-bold uppercase transition-all truncate px-1 ${
-                          selectedQuality === q
-                            ? 'kuro-segment-active text-white'
-                            : 'kuro-segment-idle'
-                        }`}
-                      >
-                        {q === 'auto' ? 'Auto' : q === '1440p' ? '2K' : q === '2160p' ? '4K' : q}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Profile Theme Color */}
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                    Profile Theme Color
-                  </label>
-                  <div className="grid grid-cols-7 gap-2">
-                    {[
-                      { id: 'purple', bg: 'bg-purple-600' },
-                      { id: 'red', bg: 'bg-rose-600' },
-                      { id: 'blue', bg: 'bg-blue-600' },
-                      { id: 'pink', bg: 'bg-pink-600' },
-                      { id: 'gold', bg: 'bg-amber-500' },
-                      { id: 'cyan', bg: 'bg-cyan-500' },
-                      { id: 'emerald', bg: 'bg-emerald-600' },
-                    ].map((c) => (
-                      <button
-                        key={c.id}
-                        type="button"
-                        onClick={() => setSelectedThemeColor(c.id as 'purple' | 'red' | 'blue' | 'pink' | 'gold' | 'cyan' | 'emerald')}
-                        className={`h-10 rounded-full ${c.bg} flex items-center justify-center transition-transform hover:scale-105 ${
-                          selectedThemeColor === c.id ? 'ring-2 ring-slate-900 dark:ring-white shadow-lg scale-105' : 'opacity-70'
-                        }`}
-                        title={c.id}
-                      >
-                        {selectedThemeColor === c.id && <Check className="h-4 w-4 text-white" />}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Preferred Language */}
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                    Preferred Anime Audio / Language
-                  </label>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    {[
-                      { id: 'sub', label: 'Japanese SUB' },
-                      { id: 'dub', label: 'English DUB' },
-                      { id: 'hindi', label: 'Hindi DUB' },
-                      { id: 'bengali', label: 'Bengali DUB' },
-                    ].map((lang) => (
-                      <button
-                        key={lang.id}
-                        type="button"
-                        onClick={() => setSelectedLanguage(lang.id as 'sub' | 'dub' | 'hindi' | 'bengali')}
-                        className={`min-h-[40px] rounded-full px-2.5 py-2 text-xs font-bold transition-all truncate ${
-                          selectedLanguage === lang.id
-                            ? 'kuro-btn-active'
-                            : 'kuro-btn-glass text-slate-700 dark:text-slate-300'
-                        }`}
-                      >
-                        {lang.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Favorite Genres (Multi-select) */}
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                    Favorite Genres (Select up to 6)
-                  </label>
-                  <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto pr-1">
-                    {[
-                      'Action', 'Romance', 'Comedy', 'Fantasy', 'Horror', 'Adventure',
-                      'Mystery', 'Sci-Fi', 'Drama', 'Thriller', 'Sports', 'Slice of Life',
-                      'Supernatural', 'Isekai'
-                    ].map((genre) => {
-                      const isSelected = selectedGenres.includes(genre);
-                      return (
-                        <button
-                          key={genre}
-                          type="button"
-                          onClick={() => {
-                            if (isSelected) {
-                              setSelectedGenres(selectedGenres.filter((g) => g !== genre));
-                            } else if (selectedGenres.length < 6) {
-                              setSelectedGenres([...selectedGenres, genre]);
-                            }
-                          }}
-                          className={`min-h-[34px] rounded-full px-3.5 py-1.5 text-xs font-bold transition-all ${
-                            isSelected
-                              ? 'kuro-btn-active'
-                              : 'kuro-btn-glass text-slate-700 dark:text-slate-300'
-                          }`}
-                        >
-                          {genre}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Save Button */}
-                <div className="pt-2 flex flex-wrap items-center justify-between gap-2">
-                  {prefsSavedToast ? (
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                      <Check className="h-4 w-4" />
-                      <span>Preferences saved to Firebase!</span>
-                    </span>
-                  ) : <span />}
-                  <button
-                    type="submit"
-                    disabled={prefsSaving}
-                    className="kuro-btn-primary inline-flex min-h-[44px] items-center gap-2 rounded-full px-6 py-2.5 text-xs font-extrabold text-white shadow-lg whitespace-nowrap shrink-0"
-                  >
-                    {prefsSaving ? (
-                      <>
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                        <span>Saving...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Check className="h-4 w-4" />
-                        <span>Save Preferences</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-
-          {/* USER LEVEL & XP SHOWCASE */}
-          <UserLevelXpSection />
-
-          {/* MY BADGES SHOWCASE */}
-          <section className="kuro-liquid-glass relative overflow-hidden rounded-[28px] p-5 sm:p-6">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-14 -top-14 h-44 w-44 rounded-full bg-pink-600/15 blur-3xl"
+        <div className="space-y-6">
+          {/* Profile Switcher + Profile Customize + Main Top Menu Items */}
+          <section className="kuro-liquid-glass overflow-hidden rounded-[26px] divide-y divide-slate-200/70 dark:divide-white/[0.08]">
+            <ProfileMenuRow
+              icon={Users}
+              title="Switch / Manage Profiles"
+              badge={`${activeProfile.name} (${profiles.length}/5)`}
+              onClick={() => setShowProfileSwitcher(true)}
             />
-            <div className="relative z-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-purple-500/35 dark:border-purple-400/45 bg-purple-500/15 dark:bg-purple-500/20 text-purple-700 dark:text-purple-200 shadow-[0_0_18px_rgba(168,85,247,0.28)] dark:shadow-[0_0_18px_rgba(168,85,247,0.4)]">
-                  <Award className="h-5 w-5" />
-                </span>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h2 className="font-display text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
-                      My Badges
-                    </h2>
-                    <span className="kuro-liquid-pill rounded-full px-2.5 py-0.5 text-[11px] font-bold text-purple-700 dark:text-purple-200 tabular-nums">
-                      {equippedBadgeEntries.length} / {MAX_EQUIPPED_BADGES}
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-600 dark:text-slate-400">
-                    Showcase up to {MAX_EQUIPPED_BADGES} unlocked achievement badges on your profile
-                  </p>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={scrollToBadgeCollection}
-                className="kuro-btn-glass inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-purple-700 hover:text-purple-900 dark:text-purple-200 dark:hover:text-white whitespace-nowrap"
-              >
-                <Sparkles className="h-3.5 w-3.5 text-purple-600 dark:text-purple-300" />
-                <span>{equippedBadgeEntries.length > 0 ? 'Customize Badges' : 'Add Badges'}</span>
-              </button>
-            </div>
-
-            {equippedBadgeEntries.length === 0 ? (
-              <div className="relative z-10 mt-4 flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-slate-300 bg-slate-50/80 dark:border-white/15 dark:bg-white/[0.02] px-4 py-6 text-center">
-                <p className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200">
-                  No badges added to your profile yet
-                </p>
-                <p className="max-w-md text-[11px] sm:text-xs text-slate-600 dark:text-slate-400">
-                  {user
-                    ? 'Tap "Add to Profile" on any unlocked badge in your Achievement Badge Collection below to display it here.'
-                    : 'Sign in and unlock achievement badges to showcase them on your profile.'}
-                </p>
-              </div>
-            ) : (
-              <div className="relative z-10 mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
-                {equippedBadgeEntries.map(({ badge }) => {
-                  const artworkSrc = BADGE_ARTWORK_MAP[badge.id];
-                  const isBusy = equippingBadgeId === badge.id;
-                  return (
-                    <div
-                      key={badge.id}
-                      className="group relative flex flex-col items-center rounded-2xl border p-3 text-center transition-all duration-300 hover:-translate-y-0.5"
-                      style={{
-                        borderColor: `${badge.accentHex}88`,
-                        background: `linear-gradient(165deg, ${badge.accentHex}24 0%, rgba(10,12,22,0.96) 72%)`,
-                        boxShadow: `0 0 26px -8px ${badge.accentHex}99, inset 0 1px 0 0 ${badge.secondaryHex}55`,
-                      }}
-                    >
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => void unequipBadge(badge.id)}
-                        aria-label={`Remove ${badge.title} from My Badges`}
-                        title="Remove from Profile"
-                        className="absolute right-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-black/65 text-slate-300 transition-colors hover:border-rose-400/60 hover:bg-rose-500/25 hover:text-rose-200 disabled:opacity-60"
-                      >
-                        {isBusy ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        ) : (
-                          <X className="h-3.5 w-3.5" />
-                        )}
-                      </button>
-
-                      <div
-                        className="relative h-16 w-16 sm:h-20 sm:w-20 overflow-hidden rounded-2xl border shadow-lg"
-                        style={{
-                          borderColor: `${badge.secondaryHex}aa`,
-                          boxShadow: `0 0 22px -4px ${badge.accentHex}aa`,
-                        }}
-                      >
-                        {artworkSrc ? (
-                          <img
-                            src={artworkSrc}
-                            alt={badge.title}
-                            loading="eager"
-                            decoding="async"
-                            referrerPolicy="no-referrer"
-                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
-                          />
-                        ) : (
-                          <div className="flex h-full w-full items-center justify-center bg-[#0d1020] text-2xl">
-                            {badge.emoji}
-                          </div>
-                        )}
-                      </div>
-
-                      <h3 className="mt-2.5 line-clamp-1 text-xs font-extrabold text-white">
-                        {badge.title}
-                      </h3>
-                      <span
-                        className="mt-0.5 text-[10px] font-semibold uppercase tracking-wide"
-                        style={{ color: badge.secondaryHex }}
-                      >
-                        {badge.badgeLabel}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
+            <ProfileMenuLinkRow
+              icon={SlidersHorizontal}
+              title="Profile Customize"
+              badge="ID, Name & Theme"
+              to="/profile/customize"
+            />
+            <ProfileMenuRow
+              icon={Flame}
+              title="Watch Streak"
+              badge={`${currentStreak} Days · ${totalEpisodesCount} eps`}
+              onClick={() => selectTab('streak')}
+            />
+            <ProfileMenuRow
+              icon={Sparkles}
+              title="Daily Check-in"
+              badge="7-Day Streak"
+              onClick={() => selectTab('checkin')}
+            />
+            <ProfileMenuRow
+              icon={Award}
+              title="Profile Frames"
+              badge="8 Styles"
+              onClick={() => selectTab('frames')}
+            />
+            <ProfileMenuRow
+              icon={Trophy}
+              title="Achievements"
+              badge={`${unlockedBadgesCount} / ${totalBadgesCount}`}
+              onClick={() => selectTab('achievements')}
+            />
+            <ProfileMenuLinkRow
+              icon={Settings}
+              title="Settings"
+              to="/settings"
+            />
+            <ProfileMenuLinkRow
+              icon={Info}
+              title="About CINEFLIX"
+              to="/settings?section=about"
+            />
+            <ProfileMenuRow
+              icon={Send}
+              title="Telegram Support"
+              badge="@rifat_hossain125"
+              onClick={handleTelegramSupportClick}
+            />
+            {isAdmin && (
+              <ProfileMenuRow
+                icon={ShieldCheck}
+                title="Admin Dashboard"
+                badge="Admin"
+                tone="amber"
+                onClick={() => selectTab('admin')}
+              />
             )}
-          </section>
-
-          {/* MY ACTIVITY */}
-          <section className="space-y-4">
-            <h2 className="font-display text-sm font-bold text-violet-700 dark:text-violet-300 px-1">
-              My Activity &amp; Streaks
-            </h2>
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-              <ProfileCard
-                icon={Flame}
-                title="Watch Streak"
-                count={`${currentStreak} Days`}
-                description={`${totalWatchDaysCount} watch days · ${watchTimeFormatted} · ${totalEpisodesCount} eps`}
-                onClick={() => selectTab('streak')}
-                isAmber
+            {user && (
+              <ProfileMenuRow
+                icon={LogOut}
+                title="Log Out"
+                tone="danger"
+                onClick={signOut}
               />
-              <ProfileCard
-                icon={Trophy}
-                title="Achievements"
-                count={`${unlockedBadgesCount} / ${totalBadgesCount} Unlocked`}
-                description={
-                  isAdmin
-                    ? 'Admin Privilege: All badges permanently unlocked'
-                    : 'Collector badges & streaming milestones'
-                }
-                onClick={() => selectTab('achievements')}
-              />
-              <ProfileCard
-                icon={Play}
-                title="Continue Watching"
-                count={history.length}
-                description="Resume your currently playing shows"
-                onClick={() => selectTab('continue')}
-              />
-              <ProfileCard
-                icon={Download}
-                title="Downloads"
-                count={downloads.length}
-                description={`${completedDownloadsCount} ready offline · ${formatDownloadBytes(totalDownloadsBytes)}`}
-                onClick={() => selectTab('downloads')}
-              />
-              <ProfileCard
-                icon={Bookmark}
-                title="Watchlist"
-                count={watchlist.length}
-                description="Bookmarked series and movies queue"
-                onClick={() => selectTab('watchlist')}
-              />
-              <ProfileCard
-                icon={Heart}
-                title="Favorites"
-                count={favorites.length + favoriteCharacters.length}
-                description="Saved anime titles and favorite characters"
-                onClick={() => selectTab('favorites')}
-              />
-              <ProfileCard
-                icon={Clock}
-                title="Watch History"
-                count={history.length}
-                description="Previously watched episodes timeline"
-                onClick={() => selectTab('history')}
-              />
-            </div>
-          </section>
-
-          {/* DAILY REWARDS & PROFILE FRAMES */}
-          <section className="space-y-4">
-            <h2 className="font-display text-sm font-bold text-purple-700 dark:text-purple-300 px-1">
-              Daily Rewards &amp; Customization
-            </h2>
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-              <ProfileCard
-                icon={Sparkles}
-                title="Daily Check-in"
-                count="7-Day Streak"
-                description="Claim daily XP, coin bonuses and check-in rewards"
-                onClick={() => selectTab('checkin')}
-                isAmber
-              />
-              <ProfileCard
-                icon={Award}
-                title="Profile Frames"
-                count="8 Styles"
-                description="Equip neon, gold, demon, and galaxy avatar glow rings"
-                onClick={() => selectTab('frames')}
-              />
-            </div>
-          </section>
-
-          {/* APP & STREAMING SETTINGS */}
-          <section className="space-y-4">
-            <h2 className="font-display text-sm font-bold text-violet-700 dark:text-violet-300 px-1">
-              App &amp; Streaming Settings &amp; Support
-            </h2>
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-              <ProfileLinkCard
-                icon={Settings2}
-                title="Settings"
-                description="General configuration, audio language & themes"
-                to="/settings"
-              />
-              <ProfileCard
-                icon={Send}
-                title="Telegram Support"
-                count="@rifat_hossain125"
-                description="Need Help? Contact Support instantly on Telegram"
-                onClick={handleTelegramSupportClick}
-                isAmber
-              />
-            </div>
-          </section>
-
-          {/* ADMINISTRATION */}
-          {isAdmin && (
-            <section className="space-y-4">
-              <h2 className="font-display text-sm font-bold text-amber-700 dark:text-amber-300 px-1">
-                Administration
-              </h2>
-              <div className="grid grid-cols-1 gap-3.5">
-                <ProfileCard
-                  icon={ShieldCheck}
-                  title="Admin Dashboard"
-                  count="Protected"
-                  description="Telemetry, user stats and presence monitoring"
-                  onClick={() => selectTab('admin')}
-                  isAmber
-                />
-              </div>
-            </section>
-          )}
-
-          {/* EMBEDDED MONTHLY WATCH CALENDAR & ACHIEVEMENT BADGES INSIDE MY PROFILE */}
-          <section className="space-y-4 pt-2">
-            <div className="flex items-center justify-between px-1">
-              <h2 className="font-display text-sm font-bold text-violet-700 dark:text-violet-300">
-                Daily Watch Activity &amp; Streak Calendar
-              </h2>
-              <button
-                type="button"
-                onClick={() => selectTab('streak')}
-                className="text-xs font-semibold text-violet-700 hover:text-slate-900 dark:text-violet-300 dark:hover:text-white transition-colors"
-              >
-                Full View →
-              </button>
-            </div>
-            <StreakCalendarSection stats={watchStats} isAdmin={isAdmin} />
-          </section>
-
-          <section id="badge-collection" className="space-y-4 pt-2">
-            <AchievementsSection
-              stats={watchStats}
-              isAdmin={isAdmin}
-              variant="compact"
-              onViewAll={() => selectTab('achievements')}
-              equippedBadgeIds={equippedBadges}
-              maxEquipped={MAX_EQUIPPED_BADGES}
-              onToggleEquipBadge={toggleEquipBadge}
-              equippingBadgeId={equippingBadgeId}
-            />
+            )}
           </section>
         </div>
       )}
@@ -1057,7 +573,7 @@ export const ProfilePage: React.FC = () => {
                         </p>
                         <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-white/[0.1]">
                           <div
-                            className="h-full rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500"
+                            className="h-full rounded-full bg-gradient-to-r from-purple-500 to-rose-500"
                             style={{ width: `${Math.max(8, pct)}%` }}
                           />
                         </div>
@@ -1079,125 +595,189 @@ export const ProfilePage: React.FC = () => {
         </div>
       )}
 
-      {activeTab === 'downloads' && (
-        <div className="space-y-4">
-          <div className="kuro-liquid-glass flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3.5">
-            <div className="flex items-center gap-2.5 text-xs text-slate-700 dark:text-slate-300 tabular-nums">
-              <HardDrive className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-              <span>
-                {completedDownloadsCount} ready for offline playback ·{' '}
-                {formatDownloadBytes(totalDownloadsBytes)} used
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowDownloadManager(true)}
-              className="kuro-btn-glass inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-violet-700 dark:text-violet-200"
-            >
-              <Download className="h-3.5 w-3.5" />
-              <span>Open Download Manager</span>
-            </button>
-          </div>
+      {activeTab === 'downloads' && (() => {
+        const filteredDownloads =
+          downloadsFilter === 'completed'
+            ? downloads.filter((d) => d.status === 'completed')
+            : downloadsFilter === 'active'
+              ? downloads.filter((d) => d.status === 'downloading' || d.status === 'queued' || d.status === 'paused' || d.status === 'error')
+              : downloads;
+        const activeCount = downloads.filter(
+          (d) => d.status === 'downloading' || d.status === 'queued' || d.status === 'paused'
+        ).length;
+        const softQuotaBytes = 8 * 1024 * 1024 * 1024;
+        const storagePct = Math.min(
+          100,
+          Math.max(totalDownloadsBytes > 0 ? 4 : 0, Math.round((totalDownloadsBytes / softQuotaBytes) * 100))
+        );
 
-          {downloads.length === 0 ? (
-            <EmptyProfileState
-              title="No offline downloads"
-              description="Download episodes to watch them without an internet connection."
-            />
-          ) : (
-            <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
-              {downloads.map((item) => {
-                const isCompleted = item.status === 'completed';
-                const isDownloading = item.status === 'downloading';
-                const isQueued = item.status === 'queued';
-                const isPaused = item.status === 'paused';
-                const isError = item.status === 'error';
-
-                return (
-                  <div
-                    key={item.id}
-                    className="kuro-card-glass-rim flex flex-col justify-between gap-3 rounded-2xl p-4"
+        return (
+          <div className="space-y-4">
+            {/* Segmented Crimson Pills */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                {(
+                  [
+                    { id: 'all', label: `All (${downloads.length})` },
+                    { id: 'completed', label: `Ready (${completedDownloadsCount})` },
+                    { id: 'active', label: `Active (${activeCount})` },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setDownloadsFilter(tab.id)}
+                    className={`rounded-full px-4 py-2 text-xs font-bold transition-all ${
+                      downloadsFilter === tab.id ? 'kuro-crimson-cta text-white' : 'kuro-glass-chip-dark'
+                    }`}
                   >
-                    <div className="flex items-start gap-3.5 min-w-0">
-                      <AnimeImage
-                        src={item.coverImage}
-                        alt={item.animeTitle}
-                        className="h-20 w-14 shrink-0 rounded-xl object-cover"
-                      />
-                      <div className="min-w-0 flex-1 space-y-1">
-                        <div className="flex flex-wrap items-center gap-x-2 font-mono text-[11px] text-violet-700 dark:text-violet-300 tabular-nums">
-                          <span className="font-semibold">
-                            EP {item.episodeNumber} · {item.audioMode.toUpperCase()}
-                          </span>
-                          <span className="uppercase text-slate-500 dark:text-slate-400">
-                            · {formatDownloadBytes(item.fileSize || item.downloadedBytes)}
-                          </span>
-                        </div>
-                        <p className="truncate text-sm font-bold text-slate-900 dark:text-white">{item.animeTitle}</p>
-                        <p className="truncate text-xs text-slate-600 dark:text-slate-400">{item.episodeTitle}</p>
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowDownloadManager(true)}
+                className="kuro-glass-chip-dark inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold"
+              >
+                <Download className="h-3.5 w-3.5 text-red-500" />
+                <span>Download Manager</span>
+              </button>
+            </div>
 
-                        {isCompleted && (
-                          <p className="flex items-center gap-1.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
-                            <WifiOff className="h-3.5 w-3.5 shrink-0" />
-                            <span>Offline Ready</span>
+            {filteredDownloads.length === 0 ? (
+              <EmptyProfileState
+                title="No offline downloads"
+                description="Download episodes to watch them without an internet connection."
+              />
+            ) : (
+              <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+                {filteredDownloads.map((item) => {
+                  const isCompleted = item.status === 'completed';
+                  const isDownloading = item.status === 'downloading';
+                  const isQueued = item.status === 'queued';
+                  const isPaused = item.status === 'paused';
+                  const isError = item.status === 'error';
+
+                  return (
+                    <div
+                      key={item.id}
+                      className="kuro-card-glass-rim flex flex-col justify-between gap-3 rounded-[22px] p-3.5"
+                    >
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-2xl bg-slate-200 dark:bg-[#080910]">
+                          <AnimeImage
+                            src={item.coverImage}
+                            alt={item.animeTitle}
+                            className="h-full w-full object-cover"
+                          />
+                          {isCompleted && (
+                            <button
+                              type="button"
+                              onClick={() => setOfflinePlayerItem(item)}
+                              aria-label={`Play ${item.animeTitle} offline`}
+                              className="absolute inset-0 flex items-center justify-center bg-black/35 hover:bg-black/50 transition-colors"
+                            >
+                              <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/40 bg-black/60 text-white backdrop-blur-sm">
+                                <Play className="h-3.5 w-3.5 fill-current translate-x-[1px]" />
+                              </span>
+                            </button>
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="truncate text-sm font-bold text-slate-900 dark:text-white">{item.animeTitle}</p>
+                            <span className="shrink-0 font-mono text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+                              {formatDownloadBytes(item.fileSize || item.downloadedBytes)}
+                            </span>
+                          </div>
+                          <p className="truncate text-xs text-slate-600 dark:text-slate-400 tabular-nums">
+                            EP {item.episodeNumber} · {item.audioMode.toUpperCase()}
                           </p>
+
+                          {isCompleted && (
+                            <p className="flex items-center gap-1.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                              <WifiOff className="h-3.5 w-3.5 shrink-0" />
+                              <span>Offline Ready</span>
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-end gap-2 border-t border-slate-200 dark:border-white/[0.06] pt-2.5">
+                        {isCompleted && (
+                          <button
+                            type="button"
+                            onClick={() => setOfflinePlayerItem(item)}
+                            className="kuro-crimson-cta inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold"
+                          >
+                            <Play className="h-3.5 w-3.5 fill-current" />
+                            <span>Play Offline</span>
+                          </button>
                         )}
+                        {(isDownloading || isQueued) && (
+                          <button
+                            type="button"
+                            onClick={() => pauseDownload(item.id)}
+                            className="kuro-btn-glass min-h-[38px] rounded-full px-3.5 py-1.5 text-xs font-semibold"
+                          >
+                            Pause
+                          </button>
+                        )}
+                        {isPaused && (
+                          <button
+                            type="button"
+                            onClick={() => resumeDownload(item.id)}
+                            className="kuro-crimson-cta min-h-[38px] rounded-full px-4 py-1.5 text-xs font-semibold"
+                          >
+                            Resume
+                          </button>
+                        )}
+                        {isError && (
+                          <button
+                            type="button"
+                            onClick={() => void retryDownload(item.id)}
+                            className="kuro-crimson-cta min-h-[38px] rounded-full px-4 py-1.5 text-xs font-semibold"
+                          >
+                            Retry
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => void cancelOrDeleteDownload(item.id)}
+                          aria-label="Delete download"
+                          className="kuro-btn-glass flex h-10 w-10 items-center justify-center rounded-full text-rose-600 hover:text-rose-700 dark:text-rose-300 dark:hover:text-rose-200"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
                       </div>
                     </div>
+                  );
+                })}
+              </div>
+            )}
 
-                    <div className="flex items-center justify-end gap-2 border-t border-slate-200 dark:border-white/[0.06] pt-2.5">
-                      {isCompleted && (
-                        <button
-                          type="button"
-                          onClick={() => setOfflinePlayerItem(item)}
-                          className="kuro-btn-primary inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold"
-                        >
-                          <Play className="h-3.5 w-3.5 fill-current" />
-                          <span>Play Offline</span>
-                        </button>
-                      )}
-                      {(isDownloading || isQueued) && (
-                        <button
-                          type="button"
-                          onClick={() => pauseDownload(item.id)}
-                          className="kuro-btn-glass min-h-[38px] rounded-full px-3.5 py-1.5 text-xs font-semibold"
-                        >
-                          Pause
-                        </button>
-                      )}
-                      {isPaused && (
-                        <button
-                          type="button"
-                          onClick={() => resumeDownload(item.id)}
-                          className="kuro-btn-primary min-h-[38px] rounded-full px-4 py-1.5 text-xs font-semibold"
-                        >
-                          Resume
-                        </button>
-                      )}
-                      {isError && (
-                        <button
-                          type="button"
-                          onClick={() => void retryDownload(item.id)}
-                          className="kuro-btn-primary min-h-[38px] rounded-full px-4 py-1.5 text-xs font-semibold"
-                        >
-                          Retry
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => void cancelOrDeleteDownload(item.id)}
-                        className="kuro-btn-glass flex h-10 w-10 items-center justify-center rounded-full text-rose-600 hover:text-rose-700 dark:text-rose-300 dark:hover:text-rose-200"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
+            {/* Bottom Storage Used Card */}
+            <div className="kuro-liquid-glass rounded-[22px] p-4 space-y-2">
+              <div className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-200 tabular-nums">
+                <span className="inline-flex items-center gap-1.5">
+                  <HardDrive className="h-4 w-4 text-purple-500" />
+                  <span>Storage Used: {formatDownloadBytes(totalDownloadsBytes)}</span>
+                </span>
+                <span className="text-slate-500 dark:text-slate-400">
+                  {completedDownloadsCount} offline ready
+                </span>
+              </div>
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-red-500 via-rose-500 to-purple-500 transition-all duration-300"
+                  style={{ width: `${storagePct}%` }}
+                />
+              </div>
             </div>
-          )}
-        </div>
-      )}
+          </div>
+        );
+      })()}
 
       {activeTab === 'watchlist' && (() => {
         const filteredWatchlist = watchlist
@@ -1285,7 +865,7 @@ export const ProfilePage: React.FC = () => {
                           coverImage: { large: item.coverImage },
                         })
                       }
-                      className="absolute right-3.5 top-3.5 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-black/75 text-slate-200 backdrop-blur-md transition-colors hover:border-rose-400/60 hover:bg-rose-500/25 hover:text-rose-200"
+                      className="absolute right-3.5 top-3.5 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-black/85 text-slate-200 transition-colors hover:border-rose-400/60 hover:bg-rose-500/25 hover:text-rose-200"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
@@ -1311,7 +891,7 @@ export const ProfilePage: React.FC = () => {
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-2.5">
                   <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">Favorite Anime ({favorites.length})</h2>
-                  <Link to="/anime" className="text-xs font-semibold text-purple-600 hover:text-pink-600 dark:text-purple-400 dark:hover:text-pink-300 transition-colors">
+                  <Link to="/anime" className="text-xs font-semibold text-purple-600 hover:text-rose-600 dark:text-purple-400 dark:hover:text-rose-300 transition-colors">
                     Explore &rarr;
                   </Link>
                 </div>
@@ -1365,7 +945,7 @@ export const ProfilePage: React.FC = () => {
                             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                           />
                         </div>
-                        <p className="mt-2 truncate px-0.5 text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-pink-600 dark:group-hover:text-pink-300">
+                        <p className="mt-2 truncate px-0.5 text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-rose-600 dark:group-hover:text-rose-300">
                           {item.title}
                         </p>
                       </Link>
@@ -1380,7 +960,7 @@ export const ProfilePage: React.FC = () => {
                             coverImage: { large: item.coverImage },
                           })
                         }
-                        className="absolute right-3.5 top-3.5 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-black/75 text-rose-300 backdrop-blur-md transition-colors hover:border-rose-400/60 hover:bg-rose-500/25 hover:text-rose-200"
+                        className="absolute right-3.5 top-3.5 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-black/85 text-rose-300 transition-colors hover:border-rose-400/60 hover:bg-rose-500/25 hover:text-rose-200"
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>
@@ -1399,7 +979,7 @@ export const ProfilePage: React.FC = () => {
                     Favorite Characters ({favoriteCharacters.length})
                   </h2>
                 </div>
-                <Link to="/characters" className="text-xs font-semibold text-purple-600 hover:text-pink-600 dark:text-purple-400 dark:hover:text-pink-300 transition-colors">
+                <Link to="/characters" className="text-xs font-semibold text-purple-600 hover:text-rose-600 dark:text-purple-400 dark:hover:text-rose-300 transition-colors">
                   Browse Characters &rarr;
                 </Link>
               </div>
@@ -1518,12 +1098,19 @@ export const ProfilePage: React.FC = () => {
         <Suspense fallback={null}>
           <AvatarGalleryModal
             isOpen={showAvatarGallery}
-            currentAvatarUrl={preferences.photoURL}
-            displayName={preferences.displayName}
+            currentAvatarUrl={displayAvatar}
+            displayName={displayProfileName}
             onClose={() => setShowAvatarGallery(false)}
             onSave={handleSaveAvatar}
           />
         </Suspense>
+      )}
+
+      {showProfileSwitcher && (
+        <ProfileSwitcherModal
+          isOpen={showProfileSwitcher}
+          onClose={() => setShowProfileSwitcher(false)}
+        />
       )}
 
       {showDownloadManager && (
@@ -1548,93 +1135,88 @@ export const ProfilePage: React.FC = () => {
   );
 };
 
-interface ProfileCardProps {
+interface ProfileMenuRowProps {
   icon: React.ComponentType<{ className?: string }>;
   title: string;
-  count?: string | number;
-  description: string;
+  badge?: string;
+  tone?: 'default' | 'amber' | 'danger';
   onClick: () => void;
-  isAmber?: boolean;
 }
 
-const ProfileCard: React.FC<ProfileCardProps> = ({
+const ProfileMenuRow: React.FC<ProfileMenuRowProps> = ({
   icon: Icon,
   title,
-  count,
-  description,
+  badge,
+  tone = 'default',
   onClick,
-  isAmber = false,
 }) => (
   <button
     type="button"
     onClick={onClick}
-    className={`kuro-card-glass-rim group relative flex items-center justify-between gap-4 rounded-3xl p-5 text-left transition-all duration-300 hover:-translate-y-0.5 ${
-      isAmber ? 'hover:border-amber-500/50' : 'hover:border-purple-500/50'
-    }`}
+    className="group flex min-h-[54px] w-full items-center justify-between gap-3 px-4 sm:px-5 py-3.5 text-left transition-colors hover:bg-slate-100/70 dark:hover:bg-white/[0.04]"
   >
-    <div className="flex items-center gap-4 min-w-0">
-      <div
-        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border transition-transform duration-300 group-hover:scale-110 ${
-          isAmber
-            ? 'border-amber-500/35 dark:border-amber-400/35 bg-amber-500/15 text-amber-600 dark:text-amber-300'
-            : 'border-purple-500/35 dark:border-purple-400/35 bg-purple-500/15 dark:bg-purple-600/20 text-purple-600 dark:text-purple-300'
+    <div className="flex items-center gap-3.5 min-w-0">
+      <Icon
+        className={`h-5 w-5 shrink-0 transition-colors ${
+          tone === 'danger'
+            ? 'text-red-500 dark:text-red-400'
+            : tone === 'amber'
+              ? 'text-amber-500 dark:text-amber-400'
+              : 'text-slate-600 dark:text-slate-300 group-hover:text-red-500 dark:group-hover:text-red-400'
+        }`}
+      />
+      <span
+        className={`truncate text-sm font-semibold ${
+          tone === 'danger'
+            ? 'text-red-600 dark:text-red-400'
+            : 'text-slate-900 dark:text-white'
         }`}
       >
-        <Icon className="h-6 w-6" />
-      </div>
-      <div className="min-w-0">
-        <div className="flex items-center gap-2">
-          <h3 className="font-display truncate text-base font-bold text-slate-900 dark:text-white group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors">
-            {title}
-          </h3>
-          {count !== undefined && (
-            <span
-              className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold border tabular-nums ${
-                isAmber
-                  ? 'border-amber-500/35 dark:border-amber-400/35 bg-amber-500/15 text-amber-800 dark:text-amber-300'
-                  : 'border-purple-500/35 dark:border-purple-400/35 bg-purple-500/15 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300'
-              }`}
-            >
-              {count}
-            </span>
-          )}
-        </div>
-        <p className="mt-0.5 truncate text-xs text-slate-600 dark:text-slate-400">{description}</p>
-      </div>
+        {title}
+      </span>
     </div>
-    <ArrowRight className="h-5 w-5 shrink-0 text-slate-400 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-slate-900 dark:group-hover:text-white" />
+    <div className="flex items-center gap-2 shrink-0">
+      {badge && (
+        <span className="max-w-[140px] truncate rounded-full bg-slate-200/70 dark:bg-white/[0.06] px-2.5 py-0.5 text-[11px] font-medium text-slate-600 dark:text-slate-300 tabular-nums">
+          {badge}
+        </span>
+      )}
+      <ChevronRight className="h-4 w-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
+    </div>
   </button>
 );
 
-interface ProfileLinkCardProps {
+interface ProfileMenuLinkRowProps {
   icon: React.ComponentType<{ className?: string }>;
   title: string;
-  description: string;
+  badge?: string;
   to: string;
 }
 
-const ProfileLinkCard: React.FC<ProfileLinkCardProps> = ({
+const ProfileMenuLinkRow: React.FC<ProfileMenuLinkRowProps> = ({
   icon: Icon,
   title,
-  description,
+  badge,
   to,
 }) => (
   <Link
     to={to}
-    className="kuro-card-glass-rim group relative flex items-center justify-between gap-4 rounded-3xl p-5 text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-purple-500/50"
+    className="group flex min-h-[54px] w-full items-center justify-between gap-3 px-4 sm:px-5 py-3.5 text-left transition-colors hover:bg-slate-100/70 dark:hover:bg-white/[0.04]"
   >
-    <div className="flex items-center gap-4 min-w-0">
-      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-purple-500/35 dark:border-purple-400/35 bg-purple-500/15 dark:bg-purple-600/20 text-purple-600 dark:text-purple-300 transition-transform duration-300 group-hover:scale-110">
-        <Icon className="h-6 w-6" />
-      </div>
-      <div className="min-w-0">
-        <h3 className="font-display truncate text-base font-bold text-slate-900 dark:text-white group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors">
-          {title}
-        </h3>
-        <p className="mt-0.5 truncate text-xs text-slate-600 dark:text-slate-400">{description}</p>
-      </div>
+    <div className="flex items-center gap-3.5 min-w-0">
+      <Icon className="h-5 w-5 shrink-0 text-slate-600 dark:text-slate-300 group-hover:text-red-500 dark:group-hover:text-red-400 transition-colors" />
+      <span className="truncate text-sm font-semibold text-slate-900 dark:text-white">
+        {title}
+      </span>
     </div>
-    <ArrowRight className="h-5 w-5 shrink-0 text-slate-400 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-slate-900 dark:group-hover:text-white" />
+    <div className="flex items-center gap-2 shrink-0">
+      {badge && (
+        <span className="max-w-[140px] truncate rounded-full bg-slate-200/70 dark:bg-white/[0.06] px-2.5 py-0.5 text-[11px] font-medium text-slate-600 dark:text-slate-300 tabular-nums">
+          {badge}
+        </span>
+      )}
+      <ChevronRight className="h-4 w-4 text-slate-400 group-hover:translate-x-0.5 transition-transform shrink-0" />
+    </div>
   </Link>
 );
 
@@ -1647,7 +1229,7 @@ const EmptyProfileState: React.FC<{ title: string; description: string }> = ({
     <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{description}</p>
     <Link
       to="/anime"
-      className="kuro-btn-primary mt-4 inline-flex min-h-[44px] items-center rounded-full px-6 py-2 text-sm font-semibold"
+      className="kuro-crimson-cta mt-4 inline-flex min-h-[44px] items-center rounded-full px-6 py-2 text-sm font-semibold"
     >
       Explore Anime Catalog
     </Link>

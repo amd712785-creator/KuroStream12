@@ -515,7 +515,7 @@ export const AchievementsSection: React.FC<AchievementsSectionProps> = ({
                 <span className="block text-[10px] font-semibold text-slate-500 dark:text-slate-400">
                   Episodes
                 </span>
-                <span className="text-base sm:text-lg font-black text-pink-600 dark:text-pink-300 tabular-nums">
+                <span className="text-base sm:text-lg font-black text-rose-600 dark:text-rose-300 tabular-nums">
                   {stats.totalEpisodesCompleted || 0}
                 </span>
               </div>
@@ -539,7 +539,7 @@ export const AchievementsSection: React.FC<AchievementsSectionProps> = ({
                 className="h-full rounded-full transition-all duration-500"
                 style={{
                   width: `${completionPercentage}%`,
-                  background: 'linear-gradient(90deg, #a855f7 0%, #ec4899 100%)',
+                  background: 'linear-gradient(90deg, #9333ea 0%, #e11d48 100%)',
                 }}
               />
             </div>
@@ -612,7 +612,7 @@ export const AchievementsSection: React.FC<AchievementsSectionProps> = ({
           <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
             {filter === 'unlocked'
               ? 'Watch anime episodes to start earning collector badges.'
-              : 'Amazing dedication across KuroStream.'}
+              : 'Amazing dedication across CINEFLIX.'}
           </p>
         </div>
       ) : (

@@ -54,7 +54,7 @@ export const ThemeModeSelector: React.FC<ThemeModeSelectorProps> = ({
       // Theme mode is already persisted to localStorage via applyThemeMode
     }
     setModeToast(
-      mode === 'dark' ? 'Dark Mode 🌙 applied across KuroStream' : 'Light Mode ☀️ applied across KuroStream'
+      mode === 'dark' ? 'Dark Mode 🌙 applied across CINEFLIX' : 'Light Mode ☀️ applied across CINEFLIX'
     );
     window.setTimeout(() => setModeToast(null), 2400);
   };
@@ -121,7 +121,7 @@ export const ThemeModeSelector: React.FC<ThemeModeSelectorProps> = ({
             <span
               className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors ${
                 activeMode === 'dark'
-                  ? 'border-purple-300/60 bg-gradient-to-br from-purple-500 to-fuchsia-500 text-white shadow-md'
+                  ? 'border-purple-300/60 bg-gradient-to-br from-purple-500 to-rose-500 text-white shadow-md'
                   : 'border-white/20 bg-white/[0.06] text-transparent'
               }`}
             >
@@ -139,7 +139,7 @@ export const ThemeModeSelector: React.FC<ThemeModeSelectorProps> = ({
                     <div className="h-1.5 w-14 rounded-full bg-slate-500" />
                   </div>
                 </div>
-                <span className="rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500 px-2.5 py-0.5 text-[10px] font-bold text-white">
+                <span className="rounded-full bg-gradient-to-r from-purple-500 to-rose-500 px-2.5 py-0.5 text-[10px] font-bold text-white">
                   AMOLED
                 </span>
               </div>

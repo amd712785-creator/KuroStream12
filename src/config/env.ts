@@ -8,14 +8,16 @@ const DEFAULT_BACKEND_ORIGIN = 'https://animeworldbd.vercel.app';
 
 const BACKEND_OVERRIDE_STORAGE_KEY = 'kurostream_backend_api_override_v1';
 
-export const OFFICIAL_KUROSTREAM_LOGO =
-  '/assets/aistudio/ac5d2e516776a102259cbb37dc1ed34f_f03be397.jpg';
+export const OFFICIAL_CINEFLIX_LOGO =
+  '/assets/aistudio/file_000000009d308208942cb6b9dc9f1438_dfabdfbd.png';
+
+export const OFFICIAL_KUROSTREAM_LOGO = OFFICIAL_CINEFLIX_LOGO;
 
 export const ASSETS = {
   heroFallback: heroFallbackImg,
   posterFallback: posterFallbackImg,
   defaultAvatar: defaultAvatarImg,
-  officialLogo: OFFICIAL_KUROSTREAM_LOGO,
+  officialLogo: OFFICIAL_CINEFLIX_LOGO,
 };
 
 export function isNativeCapacitorRuntime(): boolean {

@@ -144,7 +144,7 @@ export const FeaturedCharactersSection: React.FC = () => {
                 />
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#040409]/88 via-transparent to-transparent opacity-90" />
                 <div className="pointer-events-none absolute inset-0 rounded-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]" />
-                <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-lg border border-white/15 bg-[#06070d]/72 px-2 py-0.5 text-[10px] font-semibold text-slate-100 backdrop-blur-md">
+                <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-lg border border-white/15 bg-[#040409]/85 px-2 py-0.5 text-[10px] font-semibold text-slate-100">
                   {ch.role}
                 </span>
               </div>

@@ -71,8 +71,8 @@ export const CharacterDetailPage: React.FC = () => {
     if (!character) return;
     const shareUrl = window.location.href;
     const shareData = {
-      title: `${character.name} · KuroStream Character`,
-      text: `Check out ${character.name} from ${character.animeTitle || 'Anime'} on KuroStream!`,
+      title: `${character.name} · CINEFLIX Character`,
+      text: `Check out ${character.name} from ${character.animeTitle || 'Anime'} on CINEFLIX!`,
       url: shareUrl,
     };
     try {

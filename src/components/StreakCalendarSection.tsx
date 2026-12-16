@@ -177,12 +177,12 @@ export const StreakCalendarSection: React.FC<StreakCalendarSectionProps> = ({
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-12 -bottom-12 h-44 w-44 rounded-full bg-pink-600/15 blur-3xl"
+          className="pointer-events-none absolute -right-12 -bottom-12 h-44 w-44 rounded-full bg-rose-600/15 blur-3xl"
         />
 
         <div className="relative z-10 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-start gap-4 sm:items-center">
-            <div className="relative flex h-14 w-14 sm:h-16 sm:w-16 shrink-0 items-center justify-center rounded-2xl border border-purple-300 dark:border-purple-400/45 bg-gradient-to-br from-purple-100 to-pink-100 dark:from-purple-500/30 dark:to-pink-600/20 shadow-[0_0_24px_rgba(168,85,247,0.2)] dark:shadow-[0_0_24px_rgba(168,85,247,0.35)]">
+            <div className="relative flex h-14 w-14 sm:h-16 sm:w-16 shrink-0 items-center justify-center rounded-2xl border border-purple-300 dark:border-purple-400/45 bg-gradient-to-br from-purple-100 to-rose-100 dark:from-purple-500/30 dark:to-rose-600/20 shadow-[0_0_24px_rgba(168,85,247,0.2)] dark:shadow-[0_0_24px_rgba(168,85,247,0.35)]">
               <Flame className="h-8 w-8 sm:h-9 sm:w-9 text-purple-600 dark:text-purple-300" />
               {isWatchedToday && (
                 <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-white shadow">
@@ -238,7 +238,7 @@ export const StreakCalendarSection: React.FC<StreakCalendarSectionProps> = ({
               <span className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                 Total Watch Days
               </span>
-              <span className="mt-0.5 block text-lg font-black text-pink-600 dark:text-pink-300 tabular-nums">
+              <span className="mt-0.5 block text-lg font-black text-rose-600 dark:text-rose-300 tabular-nums">
                 {totalWatchDays} <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Days</span>
               </span>
             </div>
@@ -342,7 +342,7 @@ export const StreakCalendarSection: React.FC<StreakCalendarSectionProps> = ({
             } else if (cell.isWatched) {
               if (mins >= 60) {
                 activityClass =
-                  'border-fuchsia-400 dark:border-fuchsia-400/80 bg-gradient-to-b from-violet-500/20 to-fuchsia-500/20 dark:from-violet-500/35 dark:to-fuchsia-600/25 text-slate-900 dark:text-white shadow-[0_0_20px_-4px_rgba(192,38,211,0.35)] dark:shadow-[0_0_20px_-4px_rgba(192,38,211,0.65)]';
+                  'border-rose-400 dark:border-rose-400/80 bg-gradient-to-b from-purple-500/20 to-rose-500/20 dark:from-purple-500/35 dark:to-rose-600/25 text-slate-900 dark:text-white shadow-[0_0_20px_-4px_rgba(225,29,72,0.35)] dark:shadow-[0_0_20px_-4px_rgba(225,29,72,0.65)]';
               } else if (mins >= 15) {
                 activityClass =
                   'border-violet-400/80 dark:border-violet-400/75 bg-gradient-to-b from-violet-500/15 to-purple-500/15 dark:from-violet-600/30 dark:to-purple-900/30 text-slate-900 dark:text-white shadow-[0_0_14px_-4px_rgba(139,92,246,0.3)] dark:shadow-[0_0_14px_-4px_rgba(139,92,246,0.55)]';
@@ -395,7 +395,7 @@ export const StreakCalendarSection: React.FC<StreakCalendarSectionProps> = ({
                       aria-hidden="true"
                       className={`h-2 w-2 rounded-full ${
                         mins >= 60
-                          ? 'bg-fuchsia-500 dark:bg-fuchsia-400 shadow-[0_0_8px_#e879f9]'
+                          ? 'bg-rose-500 dark:bg-rose-400 shadow-[0_0_8px_#f43f5e]'
                           : 'bg-violet-500 dark:bg-violet-400 shadow-[0_0_8px_#a78bfa]'
                       }`}
                     />
@@ -458,7 +458,7 @@ export const StreakCalendarSection: React.FC<StreakCalendarSectionProps> = ({
               <span>15m+</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full border border-fuchsia-500 dark:border-fuchsia-400 bg-fuchsia-500/60 shadow-[0_0_8px_rgba(217,70,239,0.85)]" />
+              <span className="h-2.5 w-2.5 rounded-full border border-rose-500 dark:border-rose-400 bg-rose-500/60 shadow-[0_0_8px_rgba(225,29,72,0.85)]" />
               <span>1h+</span>
             </span>
           </div>

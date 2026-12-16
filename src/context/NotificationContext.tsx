@@ -7,6 +7,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { ASSETS } from '@/src/config/env';
 import { useAuth } from '@/src/context/AuthContext';
 import {
   DEFAULT_ENABLED_CATEGORIES,
@@ -55,7 +56,7 @@ const DEFAULT_SETTINGS: NotificationCategorySettings = {
 const NotificationContext = createContext<NotificationContextValue | null>(null);
 
 export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { user, authReady, watchlist } = useAuth();
+  const { user, authReady, watchlist, preferences } = useAuth();
   const verifiedUid = authReady && user && user.emailVerified ? user.uid : '';
 
   const [categorySettings, setCategorySettings] =
@@ -68,11 +69,30 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
   const syncedUpdateVersionsRef = useRef<Set<string>>(new Set());
   const syncedCalendarKeysRef = useRef<Set<string>>(new Set());
+  const initializedNotifIdsRef = useRef<boolean>(false);
+  const alertedNotifIdsRef = useRef<Set<string>>(new Set());
 
   // Reset per-user local caches on uid change
   useEffect(() => {
     syncedUpdateVersionsRef.current.clear();
     syncedCalendarKeysRef.current.clear();
+    initializedNotifIdsRef.current = false;
+    alertedNotifIdsRef.current.clear();
+    if (verifiedUid) {
+      try {
+        const stored = localStorage.getItem(`cineflix_alerted_notifs_${verifiedUid}`);
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed)) {
+            parsed.forEach((id) => {
+              if (typeof id === 'string') alertedNotifIdsRef.current.add(id);
+            });
+          }
+        }
+      } catch {
+        // ignore storage errors
+      }
+    }
     if (!verifiedUid) {
       setGlobalItems([]);
       setPersonalItems([]);
@@ -165,7 +185,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
         verifiedUid,
         cfg.latestVersion,
         cfg.title,
-        cfg.description || `KuroStream ${cfg.latestVersion} is now available for download.`,
+        cfg.description || `CINEFLIX ${cfg.latestVersion} is now available for download.`,
         personalIdSet
       );
     });
@@ -174,8 +194,61 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
   }, [verifiedUid, personalLoaded, categorySettings.enabledCategories.app_update, personalIdSet]);
 
   const notifications = useMemo(() => {
-    return mergeUserNotifications(globalItems, personalItems, stateMap, categorySettings);
-  }, [globalItems, personalItems, stateMap, categorySettings]);
+    return mergeUserNotifications(
+      globalItems,
+      personalItems,
+      stateMap,
+      categorySettings,
+      preferences.notificationPreferences
+    );
+  }, [
+    globalItems,
+    personalItems,
+    stateMap,
+    categorySettings,
+    preferences.notificationPreferences,
+  ]);
+
+  // Trigger optional native browser notification ONLY for genuinely new unread notifications
+  useEffect(() => {
+    if (!verifiedUid || loading) return;
+    if (!initializedNotifIdsRef.current) {
+      initializedNotifIdsRef.current = true;
+      notifications.forEach((n) => alertedNotifIdsRef.current.add(n.id));
+      return;
+    }
+
+    const newlyArrived = notifications.filter(
+      (n) => !n.read && !alertedNotifIdsRef.current.has(n.id)
+    );
+    if (newlyArrived.length === 0) return;
+
+    newlyArrived.forEach((n) => alertedNotifIdsRef.current.add(n.id));
+    try {
+      const recentIds = Array.from(alertedNotifIdsRef.current).slice(-200);
+      localStorage.setItem(`cineflix_alerted_notifs_${verifiedUid}`, JSON.stringify(recentIds));
+    } catch {
+      // ignore storage errors
+    }
+
+    if (
+      typeof window !== 'undefined' &&
+      'Notification' in window &&
+      window.Notification.permission === 'granted'
+    ) {
+      newlyArrived.slice(0, 2).forEach((item) => {
+        try {
+          new window.Notification(`CINEFLIX · ${item.title}`, {
+            body: item.message.slice(0, 140),
+            icon: ASSETS.officialLogo,
+            tag: `cineflix-${item.id}`,
+          });
+        } catch {
+          // Notification constructor may be unavailable in some Android WebViews
+        }
+      });
+    }
+  }, [verifiedUid, loading, notifications]);
 
   const unreadCount = useMemo(() => {
     return notifications.reduce((count, item) => (item.read ? count : count + 1), 0);

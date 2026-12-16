@@ -2,24 +2,32 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
+  Bell,
   Bookmark,
   Camera,
   Check,
+  ChevronRight,
   Clock,
   Download,
+  ExternalLink,
   HardDrive,
   Heart,
   Info,
   Loader2,
+  Moon,
   Pause,
   Play,
   RefreshCw,
+  Send,
   Settings2,
   ShieldCheck,
+  Sliders,
+  Sparkles,
   Trash2,
   User,
+  Users,
+  Volume2,
   WifiOff,
-  Sliders,
 } from 'lucide-react';
 import { AdminDashboardSection } from '@/src/components/AdminDashboardSection';
 import { AnimeImage } from '@/src/components/AnimeImage';
@@ -30,11 +38,17 @@ import {
   formatDownloadSpeed,
 } from '@/src/components/DownloadManagerModal';
 import { OfflinePlayerModal } from '@/src/components/OfflinePlayerModal';
+import { ProfileSwitcherModal } from '@/src/components/ProfileSwitcherModal';
 import { ThemeModeSelector, ThemeSelector } from '@/src/components/ThemeSelector';
 import { ASSETS } from '@/src/config/env';
 import { LOADING_STYLE_DEFINITIONS } from '@/src/services/dynamicLoadingService';
 import { useAuth } from '@/src/context/AuthContext';
-import { CURRENT_CLIENT_VERSION_CODE } from '@/src/services/updateService';
+import {
+  ALL_NOTIFICATION_CATEGORIES,
+  DEFAULT_USER_NOTIFICATION_PREFERENCES,
+  NOTIFICATION_CATEGORY_LABELS,
+} from '@/src/services/notificationService';
+import { APP_VERSION_NAME, CURRENT_CLIENT_VERSION_CODE } from '@/src/services/updateService';
 import {
   cancelOrDeleteDownload,
   getStoredDownloads,
@@ -43,6 +57,7 @@ import {
   retryDownload,
   type DownloadItem,
 } from '@/src/services/downloadService';
+import type { NotificationCategory } from '@/src/types/anime';
 
 type SettingsSectionId =
   | 'overview'
@@ -51,6 +66,7 @@ type SettingsSectionId =
   | 'watchlist'
   | 'favorites'
   | 'history'
+  | 'notifications'
   | 'general-settings'
   | 'about'
   | 'admin';
@@ -61,6 +77,9 @@ export const SettingsPage: React.FC = () => {
     authReady,
     isAdmin,
     preferences,
+    profiles,
+    activeProfile,
+    isKidsProfile,
     watchlist,
     favorites,
     history,
@@ -76,6 +95,10 @@ export const SettingsPage: React.FC = () => {
 
   const [downloads, setDownloads] = useState<DownloadItem[]>(() => getStoredDownloads());
   const [showAvatarGallery, setShowAvatarGallery] = useState(false);
+  const [profileSwitcherOpen, setProfileSwitcherOpen] = useState(false);
+  const [browserNotifPermission, setBrowserNotifPermission] = useState<NotificationPermission | 'unsupported'>(() =>
+    typeof window !== 'undefined' && 'Notification' in window ? window.Notification.permission : 'unsupported'
+  );
   const [avatarSavedToast, setAvatarSavedToast] = useState(false);
   const [nameInput, setNameInput] = useState(preferences.displayName);
   const [nameSaving, setNameSaving] = useState(false);
@@ -160,8 +183,8 @@ export const SettingsPage: React.FC = () => {
   return (
     <div className="mx-auto max-w-6xl space-y-6 sm:space-y-8 px-4 py-6 sm:px-6 sm:py-8">
       {/* Settings Header */}
-      <div className="kuro-liquid-sheet flex items-center justify-between gap-4 rounded-[28px] p-5 sm:p-6">
-        <div className="flex items-center gap-3.5">
+      <div className="kuro-liquid-sheet flex items-center justify-between gap-4 rounded-[26px] p-4 sm:p-5">
+        <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => {
@@ -172,22 +195,19 @@ export const SettingsPage: React.FC = () => {
               }
             }}
             aria-label="Back"
-            className="kuro-btn-glass flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
+            className="kuro-btn-glass flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
           >
             <ArrowLeft className="h-5 w-5" />
           </button>
           <div>
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-purple-600/15 to-pink-600/10 dark:from-purple-600/25 dark:to-pink-600/20 text-violet-700 dark:text-purple-300 border border-purple-500/30 dark:border-purple-500/35">
-                <Settings2 className="h-4 w-4" />
-              </span>
-              <h1 className="font-display text-xl sm:text-2xl font-black text-slate-900 dark:text-white">KuroStream Settings</h1>
-            </div>
-            <p className="mt-0.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-              {activeSection === 'overview'
-                ? 'Manage your theme mode, streaming library, playback preferences, and account settings.'
-                : `Viewing ${activeSection.replace('-', ' ')}`}
-            </p>
+            <h1 className="font-display text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
+              Settings
+            </h1>
+            {activeSection !== 'overview' && (
+              <p className="text-xs text-slate-500 dark:text-slate-400 capitalize">
+                {activeSection.replace('-', ' ')}
+              </p>
+            )}
           </div>
         </div>
 
@@ -195,150 +215,133 @@ export const SettingsPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setSection('overview')}
-            className="kuro-btn-glass inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-violet-700 dark:text-purple-300 whitespace-nowrap shrink-0"
+            className="kuro-glass-chip-dark inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0"
           >
-            <span>All Settings</span>
+            All Settings
           </button>
         )}
       </div>
 
-      {/* Overview Dashboard Menu Grid (when activeSection === 'overview') */}
+      {/* Overview iOS-style Black Glass Grouped Menu (Reference Row 3 Col 2) */}
       {activeSection === 'overview' && (
-        <div className="space-y-8">
-          {/* APPEARANCE & THEME MODE */}
-          <section className="space-y-3">
-            <h2 className="font-display text-sm font-bold text-violet-700 dark:text-violet-300 px-1">
-              Appearance
-            </h2>
-            <div className="kuro-liquid-glass rounded-[28px] p-5 sm:p-6">
-              <ThemeModeSelector />
-            </div>
+        <div className="space-y-6">
+          {/* Primary App & Player Settings List */}
+          <section className="kuro-liquid-glass overflow-hidden rounded-[26px] divide-y divide-slate-200/70 dark:divide-white/[0.08]">
+            <SettingsMenuRow
+              icon={Sliders}
+              title="Player & Video Settings"
+              value={(preferences.defaultQuality || 'auto').toUpperCase()}
+              onClick={() => setSection('general-settings')}
+            />
+            <SettingsMenuRow
+              icon={Volume2}
+              title="Audio Language"
+              value={preferences.preferredAudio.toUpperCase()}
+              onClick={() => setSection('general-settings')}
+            />
+            <SettingsMenuRow
+              icon={Moon}
+              title="Appearance"
+              value={preferences.themeMode === 'light' ? 'Light Mode' : 'Dark Mode'}
+              onClick={() => setSection('general-settings')}
+            />
+            <SettingsMenuRow
+              icon={Download}
+              title="Downloads & Storage"
+              value={
+                downloads.length > 0
+                  ? `${completedDownloadsCount} · ${formatDownloadBytes(totalDownloadsBytes)}`
+                  : 'Empty'
+              }
+              onClick={() => setSection('downloads')}
+            />
+            <SettingsMenuRow
+              icon={Sparkles}
+              title="Dynamic Loading Themes"
+              value={preferences.loadingTheme && preferences.loadingTheme !== 'default' ? preferences.loadingTheme : 'Default'}
+              onClick={() => setSection('general-settings')}
+            />
+            <SettingsMenuRow
+              icon={Users}
+              title="Profiles & Kids Mode"
+              value={`${profiles.length}/5 · ${activeProfile.name}${isKidsProfile ? ' (Kids)' : ''}`}
+              onClick={() => setProfileSwitcherOpen(true)}
+            />
+            <SettingsMenuRow
+              icon={Bell}
+              title="Notification Preferences"
+              value={`${ALL_NOTIFICATION_CATEGORIES.filter((c) => (preferences.notificationPreferences?.[c] ?? true)).length}/${ALL_NOTIFICATION_CATEGORIES.length} active`}
+              onClick={() => setSection('notifications')}
+            />
+            <SettingsMenuRow
+              icon={User}
+              title="Account & Profile"
+              value={preferences.displayName}
+              onClick={() => setSection('general-settings')}
+            />
+            <SettingsMenuRow
+              icon={Info}
+              title="About CINEFLIX"
+              value={`v${APP_VERSION_NAME}`}
+              onClick={() => setSection('about')}
+            />
           </section>
 
-          {/* MY LIBRARY */}
-          <section className="space-y-3">
-            <h2 className="font-display text-sm font-bold text-violet-700 dark:text-violet-300 px-1">
+          {/* Instant Theme Mode Switcher */}
+          <section className="kuro-liquid-glass rounded-[26px] p-4 sm:p-5">
+            <ThemeModeSelector compact />
+          </section>
+
+          {/* My Library Grouped List */}
+          <section className="space-y-2.5">
+            <h2 className="font-display px-2 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               My Library
             </h2>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              <SettingsCard
+            <div className="kuro-liquid-glass overflow-hidden rounded-[26px] divide-y divide-slate-200/70 dark:divide-white/[0.08]">
+              <SettingsMenuRow
                 icon={Play}
                 title="Continue Watching"
-                subtitle={`${history.length} active show${history.length === 1 ? '' : 's'}`}
-                badge={history.length}
+                value={`${history.length}`}
                 onClick={() => setSection('continue')}
               />
-              <SettingsCard
-                icon={Download}
-                title="Downloads"
-                subtitle={`${completedDownloadsCount} ready · ${formatDownloadBytes(totalDownloadsBytes)}`}
-                badge={downloads.length}
-                onClick={() => setSection('downloads')}
-              />
-              <SettingsCard
+              <SettingsMenuRow
                 icon={Bookmark}
                 title="Watchlist"
-                subtitle={`${watchlist.length} saved anime`}
-                badge={watchlist.length}
+                value={`${watchlist.length}`}
                 onClick={() => setSection('watchlist')}
               />
-              <SettingsCard
+              <SettingsMenuRow
                 icon={Heart}
                 title="Favorites"
-                subtitle={`${favorites.length} favorited items`}
-                badge={favorites.length}
+                value={`${favorites.length}`}
                 onClick={() => setSection('favorites')}
               />
-              <SettingsCard
+              <SettingsMenuRow
                 icon={Clock}
                 title="Watch History"
-                subtitle={`${history.length} watched entries`}
-                badge={history.length}
+                value={`${history.length}`}
                 onClick={() => setSection('history')}
               />
             </div>
           </section>
 
-          {/* APP SETTINGS */}
-          <section className="space-y-3">
-            <h2 className="font-display text-sm font-bold text-violet-700 dark:text-violet-300 px-1">
-              App Settings
-            </h2>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              <SettingsCard
-                icon={User}
-                title="General Settings"
-                subtitle="Display name, avatar & profile info"
-                onClick={() => setSection('general-settings')}
-              />
-              <SettingsCard
-                icon={Settings2}
-                title="Playback & Audio"
-                subtitle={`Audio: ${preferences.preferredAudio.toUpperCase()} · Auto Next: ${preferences.autoNext ? 'On' : 'Off'}`}
-                onClick={() => setSection('general-settings')}
-              />
-              <SettingsCard
-                icon={Sliders}
-                title="Custom Themes & Accent Colors"
-                subtitle="Personalize Dark/Light mode and accent color themes"
-                onClick={() => setSection('general-settings')}
-              />
-            </div>
-          </section>
-
-          {/* ADMINISTRATION */}
+          {/* Administration (Admin only) */}
           {isAdmin && (
-            <section className="space-y-3">
-              <h2 className="font-display text-sm font-bold text-amber-600 dark:text-amber-300 px-1">
+            <section className="space-y-2.5">
+              <h2 className="font-display px-2 text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
                 Administration
               </h2>
-              <div className="grid grid-cols-1 gap-3">
-                <SettingsCard
+              <div className="kuro-liquid-glass overflow-hidden rounded-[26px]">
+                <SettingsMenuRow
                   icon={ShieldCheck}
                   title="Admin Dashboard"
-                  subtitle="System telemetry, presence metrics, and user management"
-                  badge="Admin"
+                  value="Admin"
+                  accent="amber"
                   onClick={() => setSection('admin')}
                 />
               </div>
             </section>
           )}
-
-          {/* ABOUT KUROSTREAM */}
-          <section className="space-y-3">
-            <h2 className="font-display text-sm font-bold text-violet-700 dark:text-violet-300 px-1">
-              About
-            </h2>
-            <button
-              type="button"
-              onClick={() => setSection('about')}
-              className="kuro-card-glass-rim group flex w-full items-center justify-between gap-4 rounded-3xl p-5 text-left transition-all duration-300"
-            >
-              <div className="flex items-center gap-4 min-w-0">
-                <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-2xl border border-purple-400/45 bg-slate-100 dark:bg-[#080910] shadow-[0_0_20px_rgba(168,85,247,0.28)] dark:shadow-[0_0_20px_rgba(168,85,247,0.42)] transition-transform duration-300 group-hover:scale-105">
-                  <img
-                    src={ASSETS.officialLogo}
-                    alt="KuroStream Official Logo"
-                    className="h-full w-full object-cover object-center"
-                  />
-                </div>
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="font-display text-base font-bold text-slate-900 dark:text-white group-hover:text-violet-700 dark:group-hover:text-purple-300 transition-colors">
-                      About KuroStream
-                    </h3>
-                    <span className="font-mono text-[11px] font-semibold text-violet-700 dark:text-purple-300 tabular-nums">
-                      v2.0.1 · Build {CURRENT_CLIENT_VERSION_CODE}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-                    Official app info, streaming architecture &amp; release details
-                  </p>
-                </div>
-              </div>
-              <Info className="h-5 w-5 shrink-0 text-slate-500 dark:text-slate-400 group-hover:text-violet-700 dark:group-hover:text-purple-300 transition-colors" />
-            </button>
-          </section>
         </div>
       )}
 
@@ -394,7 +397,7 @@ export const SettingsPage: React.FC = () => {
                         </p>
                         <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-white/[0.1]">
                           <div
-                            className="h-full rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500"
+                            className="h-full rounded-full bg-gradient-to-r from-purple-500 to-rose-500"
                             style={{ width: `${Math.max(8, pct)}%` }}
                           />
                         </div>
@@ -500,7 +503,7 @@ export const SettingsPage: React.FC = () => {
                             </div>
                             <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
                               <div
-                                className="h-full bg-gradient-to-r from-violet-500 to-fuchsia-500"
+                                className="h-full bg-gradient-to-r from-purple-500 to-rose-500"
                                 style={{ width: `${Math.max(2, item.progress)}%` }}
                               />
                             </div>
@@ -621,14 +624,14 @@ export const SettingsPage: React.FC = () => {
                   to={`/anime/${item.animeId}`}
                   className="group flex flex-col"
                 >
-                  <div className="aspect-[2/3] overflow-hidden rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-slate-100 dark:bg-[#080910] group-hover:border-pink-500/50 transition-colors">
+                  <div className="aspect-[2/3] overflow-hidden rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-slate-100 dark:bg-[#080910] group-hover:border-rose-500/50 transition-colors">
                     <AnimeImage
                       src={item.coverImage}
                       alt={item.title}
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                     />
                   </div>
-                  <p className="mt-2 truncate text-sm font-semibold text-slate-800 dark:text-slate-100 group-hover:text-pink-600 dark:group-hover:text-pink-300">
+                  <p className="mt-2 truncate text-sm font-semibold text-slate-800 dark:text-slate-100 group-hover:text-rose-600 dark:group-hover:text-rose-300">
                     {item.title}
                   </p>
                 </Link>
@@ -930,55 +933,226 @@ export const SettingsPage: React.FC = () => {
         </div>
       )}
 
+      {activeSection === 'notifications' && (
+        <div className="space-y-6">
+          <section className="kuro-liquid-glass rounded-[28px] p-5 sm:p-6 space-y-5">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">
+                  Notification Preferences
+                </h2>
+                <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
+                  Choose which CINEFLIX alerts appear in your Notification Center.
+                </p>
+              </div>
+              <Link
+                to="/notifications"
+                className="kuro-btn-glass inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold whitespace-nowrap self-start sm:self-auto"
+              >
+                <Bell className="h-3.5 w-3.5 text-red-500" />
+                <span>Open Notification Center</span>
+              </Link>
+            </div>
+
+            {browserNotifPermission !== 'unsupported' && (
+              <div className="flex flex-col gap-3 rounded-2xl border border-red-500/25 bg-black/40 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="text-sm font-bold text-white">Device Alert Popups</p>
+                  <p className="text-xs text-slate-300">
+                    {browserNotifPermission === 'granted'
+                      ? 'System notification alerts are active for newly received CINEFLIX updates.'
+                      : browserNotifPermission === 'denied'
+                        ? 'System alert permissions were blocked in your browser or device settings.'
+                        : 'Allow device alerts when new episodes or announcements arrive.'}
+                  </p>
+                </div>
+                {browserNotifPermission === 'default' ? (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (typeof window === 'undefined' || !('Notification' in window)) return;
+                      try {
+                        const result = await window.Notification.requestPermission();
+                        setBrowserNotifPermission(result);
+                      } catch {
+                        // ignore unsupported permission prompt
+                      }
+                    }}
+                    className="kuro-crimson-cta inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-full px-4 text-xs font-bold"
+                  >
+                    <Bell className="h-3.5 w-3.5" />
+                    <span>Enable Alerts</span>
+                  </button>
+                ) : (
+                  <span
+                    className={`inline-flex shrink-0 items-center rounded-full border px-3 py-1 text-[11px] font-bold ${
+                      browserNotifPermission === 'granted'
+                        ? 'border-emerald-400/35 bg-emerald-500/15 text-emerald-300'
+                        : 'border-white/15 bg-white/5 text-slate-300'
+                    }`}
+                  >
+                    {browserNotifPermission === 'granted' ? 'Granted' : 'Blocked'}
+                  </span>
+                )}
+              </div>
+            )}
+
+            <div className="divide-y divide-slate-200/70 dark:divide-white/[0.08] overflow-hidden rounded-2xl border border-slate-200/80 dark:border-white/[0.08]">
+              {ALL_NOTIFICATION_CATEGORIES.map((cat: NotificationCategory) => {
+                const currentPrefs = {
+                  ...DEFAULT_USER_NOTIFICATION_PREFERENCES,
+                  ...(preferences.notificationPreferences || {}),
+                };
+                const enabled = currentPrefs[cat] !== false;
+                return (
+                  <div
+                    key={cat}
+                    className="flex items-center justify-between gap-4 px-4 py-3.5 bg-white/50 dark:bg-black/35"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                        {NOTIFICATION_CATEGORY_LABELS[cat]}
+                      </p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        {enabled ? 'Showing in Notification Center' : 'Hidden for your account'}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={enabled}
+                      onClick={() =>
+                        void updatePreferences({
+                          notificationPreferences: {
+                            ...currentPrefs,
+                            [cat]: !enabled,
+                          },
+                        })
+                      }
+                      className={`min-h-[38px] min-w-[82px] shrink-0 rounded-full px-3.5 text-xs font-bold transition-colors ${
+                        enabled ? 'kuro-crimson-cta' : 'kuro-btn-glass text-slate-400'
+                      }`}
+                    >
+                      {enabled ? 'On' : 'Off'}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        </div>
+      )}
+
       {activeSection === 'about' && (
         <div className="space-y-6">
-          <section className="kuro-liquid-sheet relative overflow-hidden rounded-[28px] p-6 sm:p-8">
+          <section className="kuro-liquid-sheet relative overflow-hidden rounded-[28px] border border-red-500/25 p-6 sm:p-8">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-violet-600/15 dark:bg-violet-600/20 blur-3xl"
+              className="pointer-events-none absolute -right-16 -top-16 h-60 w-60 rounded-full bg-red-600/20 blur-3xl"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-20 left-6 h-52 w-52 rounded-full bg-red-600/10 blur-3xl"
             />
             <div className="relative z-10 flex flex-col items-center text-center sm:flex-row sm:items-start sm:text-left gap-6">
-              <div className="relative h-24 w-24 sm:h-28 sm:w-28 shrink-0 overflow-hidden rounded-[26px] border border-violet-400/50 bg-slate-100 dark:bg-[#120e1e] shadow-[0_0_24px_rgba(168,85,247,0.28)] dark:shadow-[0_0_32px_rgba(168,85,247,0.48),0_0_20px_rgba(236,72,153,0.28)]">
+              <div className="relative h-24 w-24 sm:h-28 sm:w-28 shrink-0 overflow-hidden rounded-[26px] border border-red-500/50 bg-black shadow-[0_0_28px_rgba(239,68,68,0.36)]">
                 <img
                   src={ASSETS.officialLogo}
-                  alt="KuroStream Official Logo"
+                  alt="CINEFLIX Official Logo"
                   className="h-full w-full object-cover object-center"
                 />
               </div>
               <div className="flex-1 space-y-3">
                 <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
-                  <h2 className="font-display text-2xl font-black tracking-tight text-slate-900 dark:text-white">
-                    <span className="text-slate-900 dark:text-white">Kuro</span>
-                    <span className="bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-600 dark:from-violet-300 dark:via-fuchsia-300 dark:to-pink-300 bg-clip-text text-transparent">
-                      Stream
-                    </span>
+                  <h2 className="font-display text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white">
+                    <span>CINE</span>
+                    <span className="text-red-600 dark:text-red-500">FLIX</span>
                   </h2>
-                  <span className="kuro-liquid-pill rounded-full border-violet-400/40 bg-violet-500/15 dark:bg-violet-500/20 px-3 py-1 text-xs font-bold text-violet-700 dark:text-violet-200 tabular-nums">
-                    v2.0.1 (Build {CURRENT_CLIENT_VERSION_CODE})
+                  <span className="kuro-liquid-pill rounded-full border-red-500/45 bg-red-500/15 px-3 py-1 text-xs font-bold text-red-700 dark:text-red-200 tabular-nums">
+                    v{APP_VERSION_NAME} · Build {CURRENT_CLIENT_VERSION_CODE}
                   </span>
                 </div>
-                <p className="max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                  KuroStream is a Liquid Glass anime streaming platform engineered for smooth playback
-                  across Web and Android, powered by AnimeWorld India with offline downloads, daily
-                  check-in XP rewards, and community feeds.
+                <p className="text-xs font-bold uppercase tracking-[0.22em] text-slate-600 dark:text-slate-300">
+                  Movies • Anime • Series
                 </p>
-                <div className="grid grid-cols-1 gap-2.5 pt-2 sm:grid-cols-2 text-left">
-                  <div className="kuro-card-glass-rim rounded-2xl px-3.5 py-2.5">
-                    <p className="text-[11px] font-semibold text-amber-600 dark:text-amber-300">
+                <p className="max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                  CINEFLIX is a modern cinema and anime streaming platform built for seamless
+                  playback on Android and Web—featuring multi-profile household accounts with Kids
+                  Mode, movies, trending anime, offline downloads, and cloud sync.
+                </p>
+
+                <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2 lg:grid-cols-3 text-left">
+                  <div className="kuro-card-glass-rim rounded-2xl px-4 py-3">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-red-500">
+                      Developer
+                    </p>
+                    <p className="mt-1 text-sm font-bold text-slate-900 dark:text-white">
+                      Rifat Hossain
+                    </p>
+                  </div>
+
+                  <div className="kuro-card-glass-rim rounded-2xl px-4 py-3">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      App Version
+                    </p>
+                    <p className="mt-1 text-sm font-bold text-slate-900 dark:text-white tabular-nums">
+                      v{APP_VERSION_NAME} (Code {CURRENT_CLIENT_VERSION_CODE})
+                    </p>
+                  </div>
+
+                  <a
+                    href="https://t.me/rifat_hossain125"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="kuro-card-glass-rim group flex items-center justify-between rounded-2xl px-4 py-3 transition hover:border-red-500/45"
+                  >
+                    <div>
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-sky-500">
+                        Telegram Support
+                      </p>
+                      <p className="mt-1 text-sm font-bold text-slate-900 dark:text-white">
+                        @rifat_hossain125
+                      </p>
+                    </div>
+                    <div className="flex h-8 w-8 items-center justify-center rounded-full border border-sky-500/35 bg-sky-500/15 text-sky-400 group-hover:scale-105 transition-transform">
+                      <Send className="h-3.5 w-3.5" />
+                    </div>
+                  </a>
+
+                  <div className="kuro-card-glass-rim rounded-2xl px-4 py-3">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-500">
                       Streaming Server
                     </p>
-                    <p className="mt-0.5 text-xs font-bold text-slate-900 dark:text-white">AnimeWorld India</p>
+                    <p className="mt-1 text-xs font-bold text-slate-900 dark:text-white">
+                      AnimeWorld India &amp; IMDbPlay
+                    </p>
                   </div>
-                  <div className="kuro-card-glass-rim rounded-2xl px-3.5 py-2.5">
-                    <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+
+                  <div className="kuro-card-glass-rim rounded-2xl px-4 py-3">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                       Android Package
                     </p>
-                    <p className="mt-0.5 text-xs font-mono text-slate-900 dark:text-white">com.kurostream.app</p>
+                    <p className="mt-1 text-xs font-mono text-slate-900 dark:text-white">
+                      com.kurostream.app
+                    </p>
                   </div>
+
+                  <a
+                    href="https://t.me/rifat_hossain125"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="kuro-crimson-cta flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-xs font-bold"
+                  >
+                    <Send className="h-3.5 w-3.5" />
+                    <span>Contact Support</span>
+                    <ExternalLink className="h-3 w-3 opacity-80" />
+                  </a>
                 </div>
-                <p className="pt-1 text-xs text-slate-500">
-                  Metadata powered by AniList · Cloud sync powered by Firebase.
-                </p>
+
+                <div className="border-t border-slate-200/80 dark:border-white/[0.08] pt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                  <span>© 2026 CINEFLIX. All rights reserved.</span>
+                  <span>Movies • Anime • Series</span>
+                </div>
               </div>
             </div>
           </section>
@@ -1011,45 +1185,54 @@ export const SettingsPage: React.FC = () => {
         item={offlinePlayerItem}
         onClose={() => setOfflinePlayerItem(null)}
       />
+
+      <ProfileSwitcherModal
+        isOpen={profileSwitcherOpen}
+        onClose={() => setProfileSwitcherOpen(false)}
+      />
     </div>
   );
 };
 
-interface SettingsCardProps {
+interface SettingsMenuRowProps {
   icon: React.ComponentType<{ className?: string }>;
   title: string;
-  subtitle: string;
-  badge?: string | number;
+  value?: string;
+  accent?: 'default' | 'amber';
   onClick: () => void;
 }
 
-const SettingsCard: React.FC<SettingsCardProps> = ({
+const SettingsMenuRow: React.FC<SettingsMenuRowProps> = ({
   icon: Icon,
   title,
-  subtitle,
-  badge,
+  value,
+  accent = 'default',
   onClick,
 }) => (
   <button
     type="button"
     onClick={onClick}
-    className="kuro-card-glass-rim group relative flex items-start gap-4 rounded-3xl p-5 text-left transition-all duration-300 hover:-translate-y-0.5"
+    className="group flex min-h-[54px] w-full items-center justify-between gap-3 px-4 sm:px-5 py-3.5 text-left transition-colors hover:bg-slate-100/70 dark:hover:bg-white/[0.04]"
   >
-    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-600/15 to-pink-600/10 dark:from-purple-600/30 dark:to-pink-600/20 text-violet-700 dark:text-purple-300 border border-purple-500/30 dark:border-purple-500/35 transition-transform duration-300 group-hover:scale-110">
-      <Icon className="h-6 w-6" />
+    <div className="flex items-center gap-3.5 min-w-0">
+      <Icon
+        className={`h-5 w-5 shrink-0 ${
+          accent === 'amber'
+            ? 'text-amber-500 dark:text-amber-400'
+            : 'text-slate-600 dark:text-slate-300 group-hover:text-red-500 dark:group-hover:text-red-400'
+        } transition-colors`}
+      />
+      <span className="truncate text-sm font-semibold text-slate-900 dark:text-white">
+        {title}
+      </span>
     </div>
-    <div className="min-w-0 flex-1">
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="font-display truncate text-base font-bold text-slate-900 dark:text-white group-hover:text-violet-700 dark:group-hover:text-purple-300 transition-colors">
-          {title}
-        </h3>
-        {badge !== undefined && (
-          <span className="shrink-0 rounded-full bg-purple-500/12 dark:bg-purple-500/20 px-2.5 py-0.5 text-xs font-semibold text-violet-700 dark:text-purple-300 border border-purple-500/25 dark:border-purple-500/30 tabular-nums">
-            {badge}
-          </span>
-        )}
-      </div>
-      <p className="mt-1 line-clamp-2 text-xs text-slate-600 dark:text-slate-400">{subtitle}</p>
+    <div className="flex items-center gap-2 shrink-0">
+      {value !== undefined && (
+        <span className="max-w-[140px] truncate text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+          {value}
+        </span>
+      )}
+      <ChevronRight className="h-4 w-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
     </div>
   </button>
 );
@@ -1063,7 +1246,7 @@ const EmptySectionState: React.FC<{ title: string; description: string }> = ({
     <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{description}</p>
     <Link
       to="/anime"
-      className="kuro-btn-primary mt-4 inline-flex min-h-[44px] items-center rounded-full px-6 py-2 text-sm font-semibold"
+      className="kuro-crimson-cta mt-4 inline-flex min-h-[44px] items-center rounded-full px-6 py-2 text-sm font-semibold"
     >
       Explore Anime Catalog
     </Link>

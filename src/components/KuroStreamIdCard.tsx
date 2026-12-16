@@ -22,13 +22,13 @@ interface ThemeAccentSpec {
 const THEME_ACCENT_CLASSES: Record<string, ThemeAccentSpec> = {
   purple: {
     border: 'border-purple-500/45',
-    bg: 'from-purple-600/25 via-fuchsia-600/15 to-pink-600/25',
+    bg: 'from-purple-600/25 via-violet-600/15 to-rose-600/25',
     text: 'text-purple-700 dark:text-purple-300',
     badgeBg: 'bg-purple-100 dark:bg-purple-500/15 border-purple-300 dark:border-purple-400/35 text-purple-800 dark:text-purple-200',
     glow: 'shadow-[0_0_36px_-10px_rgba(168,85,247,0.35)] dark:shadow-[0_0_36px_-10px_rgba(168,85,247,0.45)]',
     hexPrimary: '#a855f7',
-    hexSecondary: '#ec4899',
-    btnGradient: 'from-purple-600 via-fuchsia-600 to-pink-600',
+    hexSecondary: '#e11d48',
+    btnGradient: 'from-purple-600 via-violet-600 to-rose-600',
   },
   red: {
     border: 'border-rose-500/45',
@@ -140,7 +140,7 @@ export const KuroStreamIdCard: React.FC<KuroStreamIdCardProps> = () => {
   const [downloading, setDownloading] = useState(false);
   const [downloadToast, setDownloadToast] = useState<string | null>(null);
 
-  const displayName = preferences.displayName || user?.displayName || 'KuroStream Otaku';
+  const displayName = preferences.displayName || user?.displayName || 'CINEFLIX Member';
   const photoURL = preferences.photoURL || user?.photoURL || '';
   const kurostreamId =
     preferences.kurostreamId ||
@@ -165,11 +165,11 @@ export const KuroStreamIdCard: React.FC<KuroStreamIdCardProps> = () => {
   const languageLabel = LANGUAGE_LABELS[preferredLanguage] || preferredLanguage.toUpperCase();
 
   const handleShare = async () => {
-    const shareText = `My KuroStream Anime ID Card: ${displayName} (${kurostreamId}) · Level ${levelInfo.level} · Favorite: ${favoriteAnimeTitle}`;
+    const shareText = `My CINEFLIX Digital ID Card: ${displayName} (${kurostreamId}) · Level ${levelInfo.level} · Favorite: ${favoriteAnimeTitle}`;
     if (navigator.share) {
       try {
         await navigator.share({
-          title: 'KuroStream ID Card',
+          title: 'CINEFLIX ID Card',
           text: shareText,
           url: window.location.href,
         });
@@ -226,7 +226,7 @@ export const KuroStreamIdCard: React.FC<KuroStreamIdCardProps> = () => {
       // Header line
       ctx.fillStyle = '#ffffff';
       ctx.font = '800 22px system-ui, sans-serif';
-      ctx.fillText('KUROSTREAM DIGITAL ID CARD', 64, 86);
+      ctx.fillText('CINEFLIX DIGITAL ID CARD', 64, 86);
 
       // ID Pill
       drawRoundedRect(ctx, width - 270, 56, 206, 42, 21);
@@ -328,10 +328,10 @@ export const KuroStreamIdCard: React.FC<KuroStreamIdCardProps> = () => {
       ctx.fillStyle = accent.hexPrimary;
       ctx.font = '800 16px system-ui, sans-serif';
       ctx.textAlign = 'right';
-      ctx.fillText('Verified KuroStream Member', width - 64, 518);
+      ctx.fillText('Verified CINEFLIX Member', width - 64, 518);
       ctx.textAlign = 'left';
 
-      const filename = `kurostream-id-${kurostreamId.toLowerCase()}.png`;
+      const filename = `cineflix-id-${kurostreamId.toLowerCase()}.png`;
       await new Promise<void>((resolve) => {
         canvas.toBlob((blob) => {
           const url = blob ? URL.createObjectURL(blob) : canvas.toDataURL('image/png');
@@ -391,7 +391,7 @@ export const KuroStreamIdCard: React.FC<KuroStreamIdCardProps> = () => {
             <Sparkles className="h-4 w-4" />
           </span>
           <span className="font-display text-xs font-black tracking-wide text-slate-900 dark:text-white truncate">
-            KuroStream ID
+            CINEFLIX ID
           </span>
         </div>
         <span

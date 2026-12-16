@@ -27,7 +27,7 @@ export const PROFILE_FRAMES: ProfileFrameDefinition[] = [
   {
     id: 'purple_neon',
     name: 'Purple Neon',
-    description: 'Vibrant neon purple glowing border with KuroStream cyberpunk aesthetic.',
+    description: 'Vibrant neon purple glowing border with CINEFLIX cyberpunk aesthetic.',
     badgeLabel: 'Neon Glow',
     colorHex: '#a855f7',
     gradient: 'from-purple-500 via-fuchsia-500 to-indigo-600',

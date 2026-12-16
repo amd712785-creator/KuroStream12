@@ -225,6 +225,10 @@
           "items": { "type": "string", "maxLength": 40 },
           "maxItems": 20
         },
+        "notificationPreferences": {
+          "type": "object",
+          "additionalProperties": { "type": "boolean" }
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time"
@@ -235,6 +239,46 @@
         }
       },
       "required": ["uid", "displayName", "preferredAudio", "autoNext", "createdAt", "updatedAt"]
+    },
+    "HouseholdProfile": {
+      "title": "HouseholdProfile",
+      "description": "Additional viewer profile (up to 4 secondary per account) with optional Kids Mode restriction.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "avatarUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "isKids": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ownerId", "name", "avatarUrl", "isKids", "createdAt", "updatedAt"]
     },
     "ProfileBanner": {
       "title": "ProfileBanner",
@@ -728,7 +772,7 @@
         "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "category": {
           "type": "string",
-          "enum": ["new_episode", "new_release", "app_update", "admin_announcement", "maintenance", "service_alert"]
+          "enum": ["new_episode", "new_release", "new_movie", "new_content", "app_update", "admin_announcement", "maintenance", "service_alert", "account_alert"]
         },
         "title": { "type": "string", "minLength": 1, "maxLength": 160 },
         "message": { "type": "string", "minLength": 1, "maxLength": 1200 },
@@ -769,7 +813,7 @@
         "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "category": {
           "type": "string",
-          "enum": ["new_episode", "new_release", "app_update", "admin_announcement", "maintenance", "service_alert"]
+          "enum": ["new_episode", "new_release", "new_movie", "new_content", "app_update", "admin_announcement", "maintenance", "service_alert", "account_alert"]
         },
         "title": { "type": "string", "minLength": 1, "maxLength": 160 },
         "message": { "type": "string", "minLength": 1, "maxLength": 1200 },
@@ -1020,6 +1064,22 @@
     "/users/{userId}/xpHistory/{entryId}": {
       "schema": { "$ref": "#/entities/XpHistoryEntry" },
       "description": "Verified XP earning history subcollection."
+    },
+    "/users/{userId}/profiles/{profileId}": {
+      "schema": { "$ref": "#/entities/HouseholdProfile" },
+      "description": "Secondary viewer profiles under a household account."
+    },
+    "/users/{userId}/profiles/{profileId}/watchlist/{animeId}": {
+      "schema": { "$ref": "#/entities/WatchlistItem" },
+      "description": "Secondary profile isolated watchlist."
+    },
+    "/users/{userId}/profiles/{profileId}/favorites/{animeId}": {
+      "schema": { "$ref": "#/entities/FavoriteItem" },
+      "description": "Secondary profile isolated favorites."
+    },
+    "/users/{userId}/profiles/{profileId}/history/{animeId}": {
+      "schema": { "$ref": "#/entities/HistoryItem" },
+      "description": "Secondary profile isolated continue-watching history."
     },
     "/banners/{bannerId}": {
       "schema": { "$ref": "#/entities/PopupBanner" },

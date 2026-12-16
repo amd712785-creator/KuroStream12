@@ -1,16 +1,18 @@
 import React, { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Bell,
   Check,
   CheckCheck,
   ExternalLink,
+  Settings2,
   Trash2,
 } from 'lucide-react';
 import {
   formatRelativeNotificationTime,
   getNotificationCategoryMeta,
 } from '@/src/components/NotificationBell';
+import { ASSETS } from '@/src/config/env';
 import { useNotifications } from '@/src/context/NotificationContext';
 import {
   ALL_NOTIFICATION_CATEGORIES,
@@ -63,40 +65,53 @@ export const NotificationsPage: React.FC = () => {
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
       {/* Header */}
-      <div className="kuro-liquid-sheet rounded-[28px] p-5 sm:p-6">
+      <div className="kuro-liquid-sheet rounded-[28px] border border-red-500/20 p-5 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3.5">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-purple-500/35 dark:border-purple-400/40 bg-gradient-to-br from-purple-500/15 to-pink-500/10 dark:from-purple-500/25 dark:to-pink-500/20 text-purple-700 dark:text-purple-200 shadow-[0_0_24px_rgba(168,85,247,0.2)] dark:shadow-[0_0_24px_rgba(168,85,247,0.35)]">
-              <Bell className="h-6 w-6" />
+            <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-2xl border border-red-500/45 bg-black shadow-[0_0_24px_rgba(239,68,68,0.3)]">
+              <img
+                src={ASSETS.officialLogo}
+                alt="CINEFLIX"
+                className="h-full w-full object-cover object-center"
+              />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2.5">
                 <h1 className="font-display text-balance text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white">
-                  Notification Center
+                  CINEFLIX Notifications
                 </h1>
                 {unreadCount > 0 && (
-                  <span className="kuro-liquid-pill rounded-full border-purple-500/35 dark:border-purple-400/40 px-3 py-0.5 text-xs font-bold text-purple-700 dark:text-purple-200 tabular-nums">
+                  <span className="kuro-liquid-pill rounded-full border-red-500/45 bg-red-500/15 px-3 py-0.5 text-xs font-bold text-red-700 dark:text-red-200 tabular-nums">
                     {unreadCount} unread
                   </span>
                 )}
               </div>
               <p className="mt-0.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-                Real-time episode releases, service alerts, app updates, and announcements
+                Episodes, movies, new releases, service alerts, account &amp; app updates
               </p>
             </div>
           </div>
 
-          {unreadCount > 0 && (
-            <button
-              type="button"
-              disabled={markingAll}
-              onClick={handleMarkAll}
-              className="kuro-btn-primary inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full px-5 py-2 text-xs sm:text-sm font-semibold text-white whitespace-nowrap"
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <Link
+              to="/settings?section=notifications"
+              className="kuro-btn-glass inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold whitespace-nowrap"
             >
-              <CheckCheck className="h-4 w-4" />
-              <span>{markingAll ? 'Updating...' : 'Mark All as Read'}</span>
-            </button>
-          )}
+              <Settings2 className="h-4 w-4" />
+              <span>Preferences</span>
+            </Link>
+            {unreadCount > 0 && (
+              <button
+                type="button"
+                disabled={markingAll}
+                onClick={handleMarkAll}
+                className="kuro-crimson-cta inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full px-5 py-2 text-xs sm:text-sm font-semibold text-white whitespace-nowrap"
+              >
+                <CheckCheck className="h-4 w-4" />
+                <span>{markingAll ? 'Updating...' : 'Mark All Read'}</span>
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Category Filter Tabs */}
@@ -166,7 +181,7 @@ export const NotificationsPage: React.FC = () => {
                 className={`kuro-card-glass-rim rounded-3xl p-4 sm:p-5 transition-colors ${
                   item.read
                     ? ''
-                    : 'border-purple-500/45 shadow-[0_0_24px_-12px_rgba(124,58,237,0.28)] dark:shadow-[0_0_28px_-12px_rgba(168,85,247,0.45)]'
+                    : 'border-red-500/45 shadow-[0_0_24px_-12px_rgba(239,68,68,0.32)] dark:shadow-[0_0_28px_-12px_rgba(239,68,68,0.48)]'
                 }`}
               >
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -185,7 +200,7 @@ export const NotificationsPage: React.FC = () => {
                           {meta.label}
                         </span>
                         {!item.read && (
-                          <span className="rounded-full border border-pink-500/35 dark:border-pink-400/35 bg-pink-500/15 dark:bg-pink-500/20 px-2.5 py-0.5 text-[10px] font-bold text-pink-700 dark:text-pink-200">
+                          <span className="rounded-full border border-rose-500/35 dark:border-rose-400/35 bg-rose-500/15 dark:bg-rose-500/20 px-2.5 py-0.5 text-[10px] font-bold text-rose-700 dark:text-rose-200">
                             Unread
                           </span>
                         )}

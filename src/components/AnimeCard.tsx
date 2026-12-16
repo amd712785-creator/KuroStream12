@@ -60,7 +60,7 @@ export const AnimeCard: React.FC<AnimeCardProps> = React.memo(({
 
         {isHindiVerified && (
           <div className="pointer-events-none absolute top-2.5 left-2.5 z-10">
-            <span className="inline-flex items-center rounded-full border border-amber-300/45 bg-amber-400/90 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-[#07080d] shadow-md backdrop-blur-md">
+            <span className="inline-flex items-center rounded-full border border-amber-300/45 bg-amber-400/95 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-[#07080d] shadow-md">
               Hindi Dubbed
             </span>
           </div>
@@ -74,7 +74,7 @@ export const AnimeCard: React.FC<AnimeCardProps> = React.memo(({
 
         {badgeText && (
           <div className="pointer-events-none absolute bottom-2.5 left-2.5 right-2.5 z-10">
-            <span className="kuro-liquid-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-violet-100 tabular-nums">
+            <span className="inline-flex items-center rounded-full border border-white/15 bg-black/80 px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-purple-100 tabular-nums">
               {badgeText}
             </span>
           </div>

@@ -118,7 +118,7 @@ export const RandomAnimeModal: React.FC<RandomAnimeModalProps> = ({
                   </span>
                 </h3>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Real, hand-verified anime from KuroStream catalog
+                  Real, hand-verified anime from CINEFLIX catalog
                 </p>
               </div>
             </div>
@@ -138,7 +138,7 @@ export const RandomAnimeModal: React.FC<RandomAnimeModalProps> = ({
             {loading && !currentAnime ? (
               <div className="flex min-h-[300px] flex-col items-center justify-center gap-3 text-center">
                 <Loader2 className="h-8 w-8 animate-spin text-violet-600 dark:text-violet-400" />
-                <p className="text-sm font-medium text-slate-700 dark:text-slate-300">Shuffling KuroStream anime...</p>
+                <p className="text-sm font-medium text-slate-700 dark:text-slate-300">Shuffling CINEFLIX anime...</p>
               </div>
             ) : error && !currentAnime ? (
               <div className="kuro-card-glass-rim rounded-3xl border-rose-500/30 bg-rose-500/10 p-6 text-center">

@@ -561,7 +561,7 @@ export const CURATED_PROFILE_BANNERS: ProfileBanner[] = [
   // 15. Purple Neon
   {
     id: 'curated_purple_horizon',
-    title: 'KuroStream Cyber Neon Horizon',
+    title: 'CINEFLIX Cyber Neon Horizon',
     category: 'Purple Neon',
     imageUrl: 'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&w=1600&q=85',
     thumbnailUrl: 'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&w=480&q=65',

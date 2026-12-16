@@ -1,6 +1,6 @@
 {
 	"appId": "com.kurostream.app",
-	"appName": "KuroStream",
+	"appName": "CINEFLIX",
 	"webDir": "dist",
 	"server": {
 		"androidScheme": "https",
@@ -41,7 +41,7 @@
 		"StatusBar": {
 			"overlaysWebView": false,
 			"style": "DARK",
-			"backgroundColor": "#08090d"
+			"backgroundColor": "#000000"
 		},
 		"SocialLogin": {
 			"providers": {
@@ -54,6 +54,6 @@
 	},
 	"android": {
 		"allowMixedContent": true,
-		"backgroundColor": "#08090d"
+		"backgroundColor": "#000000"
 	}
 }

@@ -125,7 +125,7 @@ export const CharacterDatabasePage: React.FC = () => {
         <div className="relative z-10 space-y-2.5">
           <div className="flex items-center gap-2">
             <span className="kuro-liquid-pill inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold text-purple-700 dark:text-purple-200">
-              <Users className="h-3.5 w-3.5 text-pink-600 dark:text-pink-300" />
+              <Users className="h-3.5 w-3.5 text-rose-600 dark:text-rose-300" />
               <span>Official Character Database</span>
             </span>
           </div>
@@ -294,7 +294,7 @@ export const CharacterDatabasePage: React.FC = () => {
                       toggleFavoriteCharacter(ch);
                     }}
                     aria-label={favorited ? 'Remove from favorite characters' : 'Add to favorite characters'}
-                    className={`absolute top-3.5 right-3.5 z-10 flex h-10 w-10 items-center justify-center rounded-full backdrop-blur-md transition-transform active:scale-95 ${
+                    className={`absolute top-3.5 right-3.5 z-10 flex h-10 w-10 items-center justify-center rounded-full transition-transform active:scale-95 ${
                       favorited
                         ? 'bg-rose-500 text-white shadow-lg shadow-rose-950/50 border border-rose-300/40'
                         : 'kuro-liquid-pill text-slate-800 dark:text-white hover:bg-black/10 dark:hover:bg-white/15'

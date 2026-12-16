@@ -506,7 +506,7 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
           sub="Real presence + watch logs"
         />
         <KpiCard
-          icon={<Clock className="h-4 w-4 text-fuchsia-600 dark:text-fuchsia-300" />}
+          icon={<Clock className="h-4 w-4 text-rose-600 dark:text-rose-300" />}
           label="Watch Time (Range)"
           value={formatWatchDuration(computed.rangeWatchSeconds, 'compact')}
           sub={`Lifetime: ${formatWatchDuration(computed.lifetimeWatchSeconds, 'compact')}`}
@@ -569,7 +569,7 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
           rows={[
             { label: 'Active Today', value: computed.totalUsersToday, color: '#22d3ee' },
             { label: 'Weekly Active (WAU)', value: computed.wauCount, color: '#8b5cf6' },
-            { label: 'Monthly Active (MAU)', value: computed.mauCount, color: '#ec4899' },
+            { label: 'Monthly Active (MAU)', value: computed.mauCount, color: '#e11d48' },
             { label: 'Total Registered', value: computed.totalRegisteredUsers, color: '#10b981' },
           ]}
           unit="users"
@@ -584,7 +584,7 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
             value: d.watchMins,
             tooltip: `${d.date}: ${d.watchMins} mins`,
           }))}
-          barColor="#ec4899"
+          barColor="#e11d48"
           valueFormatter={(v) => `${v}m`}
         />
 
@@ -657,7 +657,7 @@ export const AdminAdvancedAnalyticsSection: React.FC = () => {
                     </div>
                     <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-white/[0.06]">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-purple-500 to-pink-500"
+                        className="h-full rounded-full bg-gradient-to-r from-purple-500 to-rose-500"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
@@ -1195,7 +1195,7 @@ const UserDetailsModal: React.FC<{
           </div>
           <div className="kuro-card-glass-rim rounded-2xl p-3">
             <p className="text-[11px] text-slate-600 dark:text-slate-400">Monthly Watch Time</p>
-            <p className="font-display mt-1 text-base font-extrabold text-pink-600 dark:text-pink-300 tabular-nums">
+            <p className="font-display mt-1 text-base font-extrabold text-rose-600 dark:text-rose-300 tabular-nums">
               {formatWatchDuration(user.monthlyWatchSeconds, 'compact')}
             </p>
           </div>

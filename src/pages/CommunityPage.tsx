@@ -153,8 +153,8 @@ export const CommunityPage: React.FC = () => {
       <div className="kuro-liquid-sheet rounded-[28px] p-5 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="min-w-0">
           <div className="mb-2 inline-flex items-center gap-1.5 rounded-full kuro-liquid-pill px-3 py-1 text-[11px] font-semibold text-purple-700 dark:text-purple-200">
-            <Sparkles className="h-3.5 w-3.5 text-pink-600 dark:text-pink-300" />
-            <span>KuroStream Lounge</span>
+            <Sparkles className="h-3.5 w-3.5 text-rose-600 dark:text-rose-300" />
+            <span>CINEFLIX Lounge</span>
           </div>
           <h1 className="font-display text-balance text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-3">
             <MessageSquare className="w-7 h-7 sm:w-8 sm:h-8 text-purple-600 dark:text-purple-400 shrink-0" />

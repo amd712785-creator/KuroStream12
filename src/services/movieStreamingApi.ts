@@ -174,7 +174,7 @@ async function tmdbAuthorizedRequest<T>(
       throw new TmdbClientError(
         'AUTH_REQUIRED',
         401,
-        'Sign in to your KuroStream account to browse and play movies.'
+        'Sign in to your CINEFLIX account to browse and play movies.'
       );
     }
     if (payloadCode === 'TMDB_CREDENTIALS_MISSING') {
@@ -427,7 +427,7 @@ export async function fetchMovieStreams(options: {
           endpointUrl,
           message:
             res.status === 401
-              ? 'Sign in to your KuroStream account to play movies on IMDbPlay.'
+              ? 'Sign in to your CINEFLIX account to play movies on IMDbPlay.'
               : 'Failed to connect to the IMDbPlay movie stream service.',
         },
       };

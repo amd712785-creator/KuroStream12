@@ -67,13 +67,13 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ items, loading = false }
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#020205] via-[#020205]/45 to-[#020205]/15" />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#020205]/92 via-[#020205]/45 to-transparent" />
         <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-purple-600/25 blur-3xl" />
-        <div className="pointer-events-none absolute -top-24 right-8 h-56 w-56 rounded-full bg-pink-500/15 blur-3xl" />
+        <div className="pointer-events-none absolute -top-24 right-8 h-56 w-56 rounded-full bg-rose-600/18 blur-3xl" />
 
         <div className="absolute inset-0 flex items-end p-4 sm:p-7 lg:p-10">
           <div className="kuro-hero-glass-stage w-full max-w-2xl rounded-[26px] p-5 sm:p-7">
             <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300 tabular-nums">
               <span className="inline-flex items-center gap-1.5 font-semibold text-violet-700 dark:text-violet-200">
-                <Sparkles className="h-3.5 w-3.5 text-pink-600 dark:text-pink-300" />
+                <Sparkles className="h-3.5 w-3.5 text-rose-500 dark:text-rose-400" />
                 <span>#{index + 1} Spotlight</span>
               </span>
               {isHindiVerified && (
@@ -95,7 +95,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ items, loading = false }
             </h1>
 
             {current.genres && current.genres.length > 0 && (
-              <p className="mt-2 text-xs font-semibold text-pink-700 dark:text-pink-200/90">
+              <p className="mt-2 text-xs font-semibold text-rose-600 dark:text-rose-300/90">
                 {current.genres.slice(0, 4).join(' · ')}
               </p>
             )}
@@ -152,7 +152,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ items, loading = false }
                   aria-label={`Show featured anime ${i + 1}`}
                   className={`h-1.5 rounded-full transition-all duration-200 ${
                     i === index
-                      ? 'w-6 bg-gradient-to-r from-violet-400 to-pink-400'
+                      ? 'w-6 bg-gradient-to-r from-purple-400 to-rose-500'
                       : 'w-1.5 bg-white/30 hover:bg-white/55'
                   }`}
                 />

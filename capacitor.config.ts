@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.kurostream.app',
-  appName: 'KuroStream',
+  appName: 'CINEFLIX',
   webDir: 'dist',
   server: {
     androidScheme: 'https',
@@ -43,7 +43,7 @@ const config: CapacitorConfig = {
     StatusBar: {
       overlaysWebView: false,
       style: 'DARK',
-      backgroundColor: '#08090d',
+      backgroundColor: '#000000',
     },
     SocialLogin: {
       providers: {
@@ -56,7 +56,7 @@ const config: CapacitorConfig = {
   },
   android: {
     allowMixedContent: true,
-    backgroundColor: '#08090d',
+    backgroundColor: '#000000',
   },
 };
 

@@ -14,7 +14,7 @@ import {
 import { ASSETS } from '@/src/config/env';
 import { useAuth } from '@/src/context/AuthContext';
 
-const KUROSTREAM_LOGO_SRC = ASSETS.officialLogo;
+const CINEFLIX_LOGO_SRC = ASSETS.officialLogo;
 
 interface FlowerSparkle {
   id: number;
@@ -262,14 +262,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mandatory = false }) => {
             </button>
           )}
 
-          {/* Official Animated KuroStream Brand Header */}
+          {/* Official Animated CINEFLIX Brand Header */}
           <div className="flex flex-col items-center text-center">
             <div
               className={`relative flex h-24 w-24 items-center justify-center sm:h-[108px] sm:w-[108px] ${
                 reducedMotion ? '' : 'kuro-auth-logo-enter'
               }`}
             >
-              {/* Soft purple & pink neon aura */}
+              {/* Soft crimson neon aura */}
               <div
                 aria-hidden="true"
                 className={`pointer-events-none absolute -inset-4 rounded-[34px] ${
@@ -277,7 +277,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mandatory = false }) => {
                 }`}
                 style={{
                   background:
-                    'radial-gradient(circle at 35% 35%, rgba(168, 85, 247, 0.55) 0%, rgba(236, 72, 153, 0.36) 48%, transparent 74%)',
+                    'radial-gradient(circle at 35% 35%, rgba(239, 68, 68, 0.5) 0%, rgba(185, 28, 28, 0.28) 48%, transparent 74%)',
                 }}
               />
 
@@ -287,10 +287,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mandatory = false }) => {
                   reducedMotion ? '' : 'kuro-auth-logo-idle'
                 }`}
               >
-                <div className="relative h-full w-full overflow-hidden rounded-[26px] border border-violet-300/45 bg-[#120e1e] shadow-[0_0_28px_rgba(168,85,247,0.48),0_0_18px_rgba(236,72,153,0.34)] ring-1 ring-pink-300/25">
+                <div className="relative h-full w-full overflow-hidden rounded-[26px] border border-red-500/45 bg-black shadow-[0_0_28px_rgba(239,68,68,0.45),0_0_16px_rgba(255,255,255,0.12)] ring-1 ring-red-500/25">
                   <img
-                    src={KUROSTREAM_LOGO_SRC}
-                    alt="KuroStream Official Logo"
+                    src={CINEFLIX_LOGO_SRC}
+                    alt="CINEFLIX Official Logo"
                     loading="eager"
                     decoding="async"
                     draggable={false}
@@ -298,15 +298,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mandatory = false }) => {
                   />
                 </div>
 
-                {/* Subtle sparkling particles positioned near the pink and blue flowers */}
+                {/* Subtle sparkling particles around logo emblem */}
                 {!reducedMotion &&
                   FLOWER_SPARKLES.map((spark) => {
                     const sparkleColor =
                       spark.tone === 'pink'
-                        ? '#f9a8d4'
+                        ? '#f87171'
                         : spark.tone === 'blue'
-                          ? '#93c5fd'
-                          : '#d8b4fe';
+                          ? '#ffffff'
+                          : '#fca5a5';
                     return (
                       <span
                         key={spark.id}
@@ -327,18 +327,22 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mandatory = false }) => {
               </div>
             </div>
 
-            {/* Glowing KuroStream Brand Title */}
+            {/* Glowing CINEFLIX Brand Title */}
             <div
               className={`mt-3.5 ${reducedMotion ? '' : 'kuro-auth-brand-text-enter'}`}
             >
-              <span className="font-display text-[26px] sm:text-[30px] font-black tracking-[-0.025em] bg-gradient-to-r from-violet-700 via-purple-600 to-pink-600 dark:from-white dark:via-violet-200 dark:to-pink-300 bg-clip-text text-transparent drop-shadow-[0_0_16px_rgba(168,85,247,0.35)] dark:drop-shadow-[0_0_16px_rgba(168,85,247,0.62)]">
-                KuroStream
+              <span className="font-display text-[26px] sm:text-[30px] font-black tracking-[-0.025em] drop-shadow-[0_0_16px_rgba(239,68,68,0.42)]">
+                <span className="text-slate-900 dark:text-white">CINE</span>
+                <span className="text-red-600 dark:text-red-500">FLIX</span>
               </span>
+              <p className="mt-0.5 text-[11px] font-semibold tracking-wider text-slate-600 dark:text-slate-300/85">
+                Movies <span className="text-red-500">•</span> Anime <span className="text-red-500">•</span> Series
+              </p>
             </div>
 
             <h2
               id="auth-modal-title"
-              className="mt-1 font-display text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white/95"
+              className="mt-1.5 font-display text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white/95"
             >
               {isPendingEmailVerification
                 ? 'Verify Your Email'
@@ -351,7 +355,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mandatory = false }) => {
                 ? 'Complete verification to unlock cloud sync across your devices.'
                 : authTab === 'signin'
                   ? 'Sign in to sync your watchlist, favorites, and progress.'
-                  : 'Create your account to sync anime across Android and web.'}
+                  : 'Create your account to sync movies, anime, and series across Android and web.'}
             </p>
           </div>
 

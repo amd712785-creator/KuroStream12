@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   AlertTriangle,
+  ArrowLeft,
   Bookmark,
   Check,
   CheckCircle2,
@@ -19,7 +20,9 @@ import {
 import { AnimeCard } from '@/src/components/AnimeCard';
 import { AnimeImage } from '@/src/components/AnimeImage';
 import { DownloadManagerModal } from '@/src/components/DownloadManagerModal';
+import { KidsModeRestrictedNotice } from '@/src/components/KidsModeRestrictedNotice';
 import { OfflinePlayerModal } from '@/src/components/OfflinePlayerModal';
+import { ProfileSwitcherModal } from '@/src/components/ProfileSwitcherModal';
 import { useAuth } from '@/src/context/AuthContext';
 import { getAnimeDetails, getDisplayTitle, stripHtml } from '@/src/services/anilistApi';
 import {
@@ -34,6 +37,7 @@ import {
   resolveEpisodeDuration,
 } from '@/src/services/collectionService';
 import { fetchAnimeEpisodes } from '@/src/services/streamingApi';
+import { isKidsRestrictedAnime } from '@/src/utils/kidsFilter';
 import type { AnimeDetail, EpisodeItem } from '@/src/types/anime';
 
 const CHUNK_SIZE = 50;
@@ -44,12 +48,14 @@ export const AnimeDetailPage: React.FC = () => {
 
   const {
     preferences,
+    isKidsProfile,
     isInWatchlist,
     isFavorite,
     toggleWatchlist,
     toggleFavorite,
     getHistoryForAnime,
   } = useAuth();
+  const [profileSwitcherOpen, setProfileSwitcherOpen] = useState(false);
 
   const [anime, setAnime] = useState<AnimeDetail | null>(null);
   const [episodes, setEpisodes] = useState<EpisodeItem[]>([]);
@@ -65,6 +71,9 @@ export const AnimeDetailPage: React.FC = () => {
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [showDownloadManager, setShowDownloadManager] = useState(false);
   const [offlinePlayerItem, setOfflinePlayerItem] = useState<DownloadItem | null>(null);
+  const [sectionTab, setSectionTab] = useState<'episodes' | 'trailer' | 'similar' | 'details'>(
+    'episodes'
+  );
 
   useEffect(() => {
     const sync = () => {
@@ -186,6 +195,22 @@ export const AnimeDetailPage: React.FC = () => {
   }
 
   const displayTitle = getDisplayTitle(anime.title);
+  if (isKidsProfile && isKidsRestrictedAnime(anime)) {
+    return (
+      <>
+        <KidsModeRestrictedNotice
+          title={displayTitle}
+          backTo="/anime"
+          backLabel="Back to Anime"
+          onSwitchProfile={() => setProfileSwitcherOpen(true)}
+        />
+        <ProfileSwitcherModal
+          isOpen={profileSwitcherOpen}
+          onClose={() => setProfileSwitcherOpen(false)}
+        />
+      </>
+    );
+  }
   const inWatchlist = isInWatchlist(anime.id);
   const favored = isFavorite(anime.id);
   const historyEntry = getHistoryForAnime(anime.id);
@@ -287,25 +312,64 @@ export const AnimeDetailPage: React.FC = () => {
     .slice(0, 6);
 
   return (
-    <div className="pb-16">
-      {/* Cinematic Atmospheric Backdrop */}
-      <div className="relative h-64 w-full overflow-hidden sm:h-80 lg:h-[26rem]">
+    <div className="pb-28 md:pb-14">
+      {/* Cinematic Full-bleed Atmospheric Backdrop with Floating Top Controls */}
+      <div className="relative h-[290px] w-full overflow-hidden bg-[#000000] sm:h-[380px] lg:h-[420px]">
         <AnimeImage
           src={anime.bannerImage || anime.coverImage?.extraLarge}
           alt={displayTitle}
           variant="banner"
+          priority
           className="h-full w-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[var(--theme-bg,#020205)] via-[var(--theme-bg,#020205)]/72 to-[#020205]/25" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[var(--theme-bg,#000000)] via-[var(--theme-bg,#000000)]/65 to-black/30" />
         <div className="pointer-events-none absolute -bottom-24 right-1/4 h-72 w-72 rounded-full bg-purple-600/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 left-1/4 h-64 w-64 rounded-full bg-pink-600/15 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 left-1/4 h-64 w-64 rounded-full bg-red-600/15 blur-3xl" />
+
+        <div className="absolute inset-x-0 top-0 z-20 mx-auto flex max-w-7xl items-center justify-between px-4 pt-4 sm:px-6 sm:pt-6">
+          <Link
+            to="/anime"
+            aria-label="Back to Anime"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/55 text-white backdrop-blur-md transition hover:border-white/40 hover:bg-black/75"
+          >
+            <ArrowLeft className="h-4.5 w-4.5" />
+          </Link>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => toggleFavorite(anime)}
+              aria-label={favored ? 'Remove from Favorites' : 'Favorite'}
+              className={`flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition ${
+                favored
+                  ? 'border-red-500/70 bg-red-600/80 text-white'
+                  : 'border-white/20 bg-black/55 text-white hover:border-white/40 hover:bg-black/75'
+              }`}
+            >
+              <Heart className={`h-4.5 w-4.5 ${favored ? 'fill-current' : ''}`} />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => toggleWatchlist(anime)}
+              aria-label={inWatchlist ? 'Remove from My List' : 'Add to My List'}
+              className={`flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition ${
+                inWatchlist
+                  ? 'border-red-500/70 bg-red-600/80 text-white'
+                  : 'border-white/20 bg-black/55 text-white hover:border-white/40 hover:bg-black/75'
+              }`}
+            >
+              {inWatchlist ? <Check className="h-4.5 w-4.5" /> : <Bookmark className="h-4.5 w-4.5" />}
+            </button>
+          </div>
+        </div>
       </div>
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="-mt-28 relative z-10 grid grid-cols-1 gap-7 md:grid-cols-[240px_1fr]">
-          {/* Poster Frame */}
-          <div className="mx-auto w-44 sm:w-52 md:w-full">
-            <div className="kuro-card-glass-rim relative aspect-[2/3] overflow-hidden rounded-3xl shadow-xl shadow-slate-900/20 dark:shadow-2xl dark:shadow-black/90">
+        <div className="-mt-20 sm:-mt-28 relative z-10 grid grid-cols-1 gap-6 md:grid-cols-[220px_1fr] md:items-end">
+          {/* Poster Frame (md+) */}
+          <div className="hidden md:block">
+            <div className="kuro-card-glass-rim relative aspect-[2/3] overflow-hidden rounded-3xl shadow-2xl">
               <AnimeImage
                 src={anime.coverImage?.extraLarge || anime.coverImage?.large}
                 alt={displayTitle}
@@ -322,57 +386,82 @@ export const AnimeDetailPage: React.FC = () => {
           </div>
 
           {/* Info */}
-          <div className="space-y-5 pt-1 md:pt-12">
+          <div className="space-y-3.5 md:pb-1">
             <div>
-              <p className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-amber-300">
+              <p className="mb-1.5 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-amber-500 dark:text-amber-300">
                 <Server className="h-3.5 w-3.5" />
                 <span>AnimeWorld India</span>
               </p>
               <h1 className="font-display text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl text-balance">
                 {displayTitle}
               </h1>
-              <div className="mt-2 space-y-0.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-                {anime.title.romaji && anime.title.romaji !== displayTitle && (
-                  <p>Romaji: {anime.title.romaji}</p>
-                )}
-                {anime.title.native && <p>Japanese: {anime.title.native}</p>}
-              </div>
+              {anime.title.romaji && anime.title.romaji !== displayTitle && (
+                <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+                  {anime.title.romaji}
+                </p>
+              )}
             </div>
 
-            {/* Action Capsules */}
-            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+            {/* Compact Rating & Metadata Strip */}
+            <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 tabular-nums">
+              {anime.averageScore && (
+                <span className="inline-flex items-center gap-1 text-amber-500 dark:text-amber-400">
+                  ★ {score}
+                </span>
+              )}
+              {anime.seasonYear && <span>{anime.seasonYear}</span>}
+              <span className="rounded border border-slate-300/80 dark:border-white/25 px-1.5 py-0.5 text-[10px] font-bold uppercase">
+                HD
+              </span>
+              <span>{anime.episodes || episodes.length || 'Ongoing'} Eps</span>
+              {anime.status && (
+                <span className="text-slate-500 dark:text-slate-400">
+                  {anime.status.replace(/_/g, ' ')}
+                </span>
+              )}
+            </div>
+
+            {/* Genre Chips */}
+            {anime.genres && anime.genres.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                {anime.genres.map((g) => (
+                  <Link
+                    key={g}
+                    to={`/anime?genre=${encodeURIComponent(g)}`}
+                    className="kuro-glass-chip-dark rounded-lg px-2.5 py-1 text-[11px] font-semibold transition hover:border-red-500/40"
+                  >
+                    {g}
+                  </Link>
+                ))}
+              </div>
+            )}
+
+            {/* Short Synopsis Preview */}
+            <p className="max-w-3xl text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300 line-clamp-3">
+              {stripHtml(anime.description)}
+            </p>
+
+            {/* Primary Dual CTAs: Watch Now + My List + Quick Offline Download */}
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
               <Link
                 to={watchTarget}
-                className="kuro-btn-primary inline-flex min-h-[46px] items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold whitespace-nowrap shrink-0"
+                className="kuro-crimson-cta flex-1 sm:flex-initial inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full px-7 py-3 text-sm font-bold whitespace-nowrap shrink-0"
               >
                 <Play className="h-4 w-4 fill-current" />
                 <span>
-                  {historyEntry ? `Resume Episode ${historyEntry.episodeNumber}` : 'Watch Now'}
+                  {historyEntry ? `Resume EP ${historyEntry.episodeNumber}` : 'Watch Now'}
                 </span>
               </Link>
 
               <button
                 type="button"
                 onClick={() => toggleWatchlist(anime)}
-                className={`inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold whitespace-nowrap shrink-0 ${
-                  inWatchlist ? 'kuro-btn-active' : 'kuro-btn-glass'
+                className={`flex-1 sm:flex-initial inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold whitespace-nowrap shrink-0 ${
+                  inWatchlist ? 'kuro-btn-active' : 'kuro-glass-chip-dark'
                 }`}
               >
-                {inWatchlist ? <Check className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
-                <span>{inWatchlist ? 'In Watchlist' : 'Add to Watchlist'}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => toggleFavorite(anime)}
-                className={`inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold whitespace-nowrap shrink-0 transition-[transform,filter,box-shadow] duration-150 active:scale-[0.97] ${
-                  favored
-                    ? 'border border-rose-500/45 bg-rose-500/15 text-rose-700 dark:border-rose-400/50 dark:bg-gradient-to-b dark:from-rose-500/35 dark:to-rose-700/25 dark:text-rose-100 shadow-[0_4px_14px_-3px_rgba(225,29,72,0.28)]'
-                    : 'kuro-btn-glass'
-                }`}
-              >
-                <Heart className={`h-4 w-4 ${favored ? 'fill-current text-rose-500 dark:text-rose-400' : ''}`} />
-                <span>{favored ? 'Favorited' : 'Favorite'}</span>
+                {inWatchlist ? <Check className="h-4 w-4 text-emerald-400" /> : <span className="text-base leading-none">+</span>}
+                <span>{inWatchlist ? 'In My List' : 'My List'}</span>
               </button>
 
               {primaryEpisodeForDownload && (() => {
@@ -392,7 +481,7 @@ export const AnimeDetailPage: React.FC = () => {
                     type="button"
                     onClick={() => void handleEpisodeDownload(primaryEpisodeForDownload)}
                     disabled={resolvingEpId === primaryEpisodeForDownload.id}
-                    className={`inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold whitespace-nowrap shrink-0 disabled:opacity-60 ${
+                    className={`inline-flex min-h-[46px] items-center gap-2 rounded-full px-4.5 py-3 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 disabled:opacity-60 ${
                       isPrimaryCompleted
                         ? 'kuro-btn-active text-emerald-700 dark:text-emerald-200'
                         : isPrimaryUnsupported
@@ -411,27 +500,16 @@ export const AnimeDetailPage: React.FC = () => {
                     )}
                     <span>
                       {isPrimaryCompleted
-                        ? `Play EP ${primaryEpisodeForDownload.number} Offline`
+                        ? `Offline EP ${primaryEpisodeForDownload.number}`
                         : isPrimaryDownloading && primaryDl
-                          ? `Downloading (${primaryDl.progress}%)`
+                          ? `${primaryDl.progress}%`
                           : isPrimaryUnsupported
-                            ? 'Download Not Supported'
+                            ? 'Unsupported'
                             : `Download EP ${primaryEpisodeForDownload.number}`}
                     </span>
                   </button>
                 );
               })()}
-
-              {anime.trailer?.site === 'youtube' && anime.trailer.id && (
-                <button
-                  type="button"
-                  onClick={() => setShowTrailer(true)}
-                  className="kuro-btn-glass inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold whitespace-nowrap shrink-0"
-                >
-                  <Film className="h-4 w-4" />
-                  <span>Trailer</span>
-                </button>
-              )}
             </div>
 
             {downloadError && (
@@ -447,9 +525,156 @@ export const AnimeDetailPage: React.FC = () => {
                 </button>
               </div>
             )}
+          </div>
+        </div>
 
-            {/* Frosted Liquid Glass Metadata Grid */}
-            <dl className="kuro-liquid-glass grid grid-cols-2 gap-4 rounded-3xl p-4 sm:p-5 sm:grid-cols-5">
+        {/* Crimson-Underlined Tab Switcher: Episodes | Trailer | Similar | Details */}
+        <div className="mt-8 border-b border-slate-200/70 dark:border-white/10">
+          <div className="flex items-center gap-6 overflow-x-auto no-scrollbar">
+            <button
+              type="button"
+              onClick={() => setSectionTab('episodes')}
+              className={`shrink-0 pb-3 text-xs sm:text-sm font-bold transition-colors border-b-2 ${
+                sectionTab === 'episodes'
+                  ? 'border-red-500 text-slate-900 dark:text-white'
+                  : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+              }`}
+            >
+              Episodes ({episodes.length})
+            </button>
+
+            {anime.trailer?.site === 'youtube' && anime.trailer.id && (
+              <button
+                type="button"
+                onClick={() => setSectionTab('trailer')}
+                className={`shrink-0 pb-3 text-xs sm:text-sm font-bold transition-colors border-b-2 ${
+                  sectionTab === 'trailer'
+                    ? 'border-red-500 text-slate-900 dark:text-white'
+                    : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+                }`}
+              >
+                Trailer
+              </button>
+            )}
+
+            {related.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setSectionTab('similar')}
+                className={`shrink-0 pb-3 text-xs sm:text-sm font-bold transition-colors border-b-2 ${
+                  sectionTab === 'similar'
+                    ? 'border-red-500 text-slate-900 dark:text-white'
+                    : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+                }`}
+              >
+                Similar ({related.length})
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setSectionTab('details')}
+              className={`shrink-0 pb-3 text-xs sm:text-sm font-bold transition-colors border-b-2 ${
+                sectionTab === 'details'
+                  ? 'border-red-500 text-slate-900 dark:text-white'
+                  : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+              }`}
+            >
+              Details
+            </button>
+          </div>
+        </div>
+
+        {/* Ordered Seasons & Franchise Selector */}
+        {sectionTab === 'episodes' && hasMultipleSeasons && (
+          <section className="mt-6 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+                <Layers className="h-4 w-4 text-red-500 dark:text-red-400" />
+                <h2>Seasons in Order</h2>
+              </div>
+              <Link
+                to={`/collection?tab=seasons&series=${anime.id}`}
+                className="text-xs font-semibold text-red-500 hover:text-red-400"
+              >
+                Collection Box &rsaquo;
+              </Link>
+            </div>
+            <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1">
+              {orderedSeasons.map((season) => (
+                <Link
+                  key={`season-${season.id}`}
+                  to={`/anime/${season.id}`}
+                  className={`flex w-[228px] shrink-0 items-center gap-3 rounded-3xl border p-2.5 transition-all ${
+                    season.isCurrent
+                      ? 'kuro-liquid-glass border-red-500/60 bg-red-500/10 dark:border-red-500/65 dark:bg-gradient-to-br dark:from-red-600/20 dark:to-purple-600/14 shadow-[0_8px_24px_-10px_rgba(239,68,68,0.3)]'
+                      : 'kuro-card-glass-rim hover:-translate-y-0.5'
+                  }`}
+                >
+                  <AnimeImage
+                    src={season.coverImage}
+                    alt={season.title}
+                    className="h-14 w-10 shrink-0 rounded-2xl object-cover"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <span className="block font-mono text-[11px] font-semibold text-red-500 dark:text-red-400 tabular-nums">
+                      {season.label}
+                      {season.seasonYear ? ` · ${season.seasonYear}` : ''}
+                    </span>
+                    <p className="truncate text-xs font-semibold text-slate-900 dark:text-white">{season.title}</p>
+                    <span className="block font-mono text-[10px] text-slate-600 dark:text-slate-400 tabular-nums">
+                      {season.episodes ? `${season.episodes} eps` : season.format || 'Anime'}
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Trailer Tab Content */}
+        {sectionTab === 'trailer' && anime.trailer?.site === 'youtube' && anime.trailer.id && (
+          <section className="mt-6 space-y-3">
+            <div className="kuro-liquid-glass overflow-hidden rounded-3xl">
+              <div className="flex items-center justify-between border-b border-slate-200/70 px-5 py-3 dark:border-white/[0.08]">
+                <span className="inline-flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+                  <Film className="h-4 w-4 text-red-500" />
+                  Official Trailer
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowTrailer(true)}
+                  className="text-xs font-semibold text-red-500 hover:text-red-400"
+                >
+                  Expand Modal
+                </button>
+              </div>
+              <div className="aspect-video w-full bg-black">
+                <iframe
+                  src={`https://www.youtube.com/embed/${anime.trailer.id}`}
+                  title={`${displayTitle} Trailer`}
+                  allowFullScreen
+                  allow="autoplay; encrypted-media"
+                  className="h-full w-full border-0"
+                />
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Details Tab Content */}
+        {sectionTab === 'details' && (
+          <section className="mt-6 space-y-5">
+            <div className="kuro-liquid-glass rounded-3xl p-5 sm:p-6 space-y-2">
+              <h2 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                Synopsis
+              </h2>
+              <p className="whitespace-pre-line text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+                {stripHtml(anime.description)}
+              </p>
+            </div>
+
+            <dl className="kuro-liquid-glass grid grid-cols-2 gap-4 rounded-3xl p-5 sm:grid-cols-5">
               <div>
                 <dt className="text-xs text-slate-600 dark:text-slate-400">Release Year</dt>
                 <dd className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-white tabular-nums">
@@ -479,82 +704,12 @@ export const AnimeDetailPage: React.FC = () => {
                 <dd className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-white truncate">{studio}</dd>
               </div>
             </dl>
-
-            {/* Genres */}
-            {anime.genres && anime.genres.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2 text-sm">
-                <span className="text-xs font-medium text-slate-600 dark:text-slate-500 mr-1">Genres:</span>
-                {anime.genres.map((g) => (
-                  <Link
-                    key={g}
-                    to={`/anime?genre=${encodeURIComponent(g)}`}
-                    className="kuro-btn-glass rounded-full px-3 py-1 text-xs font-medium text-violet-700 hover:text-violet-950 dark:text-violet-200 dark:hover:text-white"
-                  >
-                    {g}
-                  </Link>
-                ))}
-              </div>
-            )}
-
-            {/* Synopsis */}
-            <div className="kuro-liquid-glass rounded-3xl p-4 sm:p-5 space-y-1.5">
-              <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-300">Synopsis</h2>
-              <p className="max-w-4xl whitespace-pre-line text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-                {stripHtml(anime.description)}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Ordered Seasons & Franchise Selector */}
-        {hasMultipleSeasons && (
-          <section className="mt-10 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-                <Layers className="h-4 w-4 text-violet-600 dark:text-violet-400" />
-                <h2>Seasons in Order</h2>
-              </div>
-              <Link
-                to={`/collection?tab=seasons&series=${anime.id}`}
-                className="kuro-btn-glass rounded-full px-3.5 py-1.5 text-xs font-semibold text-violet-700 hover:text-violet-950 dark:text-violet-200 dark:hover:text-white"
-              >
-                Open in Collection Box
-              </Link>
-            </div>
-            <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1">
-              {orderedSeasons.map((season) => (
-                <Link
-                  key={`season-${season.id}`}
-                  to={`/anime/${season.id}`}
-                  className={`flex w-[228px] shrink-0 items-center gap-3 rounded-3xl border p-2.5 transition-all ${
-                    season.isCurrent
-                      ? 'kuro-liquid-glass border-purple-500/60 bg-purple-500/10 dark:border-purple-400/70 dark:bg-gradient-to-br dark:from-purple-600/22 dark:to-pink-500/14 shadow-[0_8px_24px_-10px_rgba(168,85,247,0.3)]'
-                      : 'kuro-card-glass-rim hover:-translate-y-0.5'
-                  }`}
-                >
-                  <AnimeImage
-                    src={season.coverImage}
-                    alt={season.title}
-                    className="h-14 w-10 shrink-0 rounded-2xl object-cover"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <span className="block font-mono text-[11px] font-semibold text-purple-700 dark:text-purple-300 tabular-nums">
-                      {season.label}
-                      {season.seasonYear ? ` · ${season.seasonYear}` : ''}
-                    </span>
-                    <p className="truncate text-xs font-semibold text-slate-900 dark:text-white">{season.title}</p>
-                    <span className="block font-mono text-[10px] text-slate-600 dark:text-slate-400 tabular-nums">
-                      {season.episodes ? `${season.episodes} eps` : season.format || 'Anime'}
-                    </span>
-                  </div>
-                </Link>
-              ))}
-            </div>
           </section>
         )}
 
-        {/* Episodes Section */}
-        <section className="mt-12 space-y-4">
+        {/* Episodes Section (visible when sectionTab === 'episodes') */}
+        {sectionTab === 'episodes' && (
+        <section className="mt-6 space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white">Episodes</h2>
@@ -628,7 +783,7 @@ export const AnimeDetailPage: React.FC = () => {
                     key={ep.id}
                     className={`flex items-center justify-between gap-2.5 rounded-3xl border p-2.5 transition-all ${
                       isLastWatched
-                        ? 'kuro-liquid-glass border-purple-400/65 bg-gradient-to-br from-purple-600/22 to-pink-500/14 shadow-[0_8px_28px_-12px_rgba(168,85,247,0.45)]'
+                        ? 'kuro-liquid-glass border-purple-400/65 bg-gradient-to-br from-purple-600/22 to-rose-500/14 shadow-[0_8px_28px_-12px_rgba(168,85,247,0.45)]'
                         : 'kuro-card-glass-rim'
                     }`}
                   >
@@ -734,10 +889,11 @@ export const AnimeDetailPage: React.FC = () => {
             </div>
           )}
         </section>
+        )}
 
         {/* Related Anime */}
-        {related.length > 0 && (
-          <section className="mt-14 space-y-4">
+        {sectionTab === 'similar' && related.length > 0 && (
+          <section className="mt-6 space-y-4">
             <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white">Related Anime</h2>
             <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-6">
               {related.map((edge) => (

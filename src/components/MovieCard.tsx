@@ -54,7 +54,7 @@ export const MovieCard: React.FC<MovieCardProps> = React.memo(
 
           {movie.hindi_audio_verified === true && (
             <div className="pointer-events-none absolute top-2.5 left-2.5 z-10">
-              <span className="inline-flex items-center rounded-full border border-amber-300/45 bg-amber-400/90 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-[#07080d] shadow-md backdrop-blur-md">
+              <span className="inline-flex items-center rounded-full border border-amber-300/45 bg-amber-400/95 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-[#07080d] shadow-md">
                 Hindi Dubbed
               </span>
             </div>

@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  Calendar,
   ChevronLeft,
   ChevronRight,
+  Clapperboard,
   Clock,
   Film,
   Flame,
@@ -20,6 +22,8 @@ import {
   AnimeWorldMediaCard,
 } from '@/src/components/AnimeWorldCatalogView';
 import { FeaturedCharactersSection } from '@/src/components/FeaturedCharactersSection';
+import { MovieSection } from '@/src/components/MovieSection';
+import { ProfileSwitcherModal } from '@/src/components/ProfileSwitcherModal';
 import { useAuth } from '@/src/context/AuthContext';
 import {
   buildAnimeWorldProxyImageUrl,
@@ -29,7 +33,12 @@ import {
   peekAnimeWorldHomeSnapshot,
   type AnimeWorldFeaturedEpisode,
 } from '@/src/services/animeWorldApi';
-import type { AnimeWorldItem } from '@/src/types/anime';
+import { fetchTmdbHomeCatalog } from '@/src/services/movieStreamingApi';
+import {
+  filterKidsSafeCatalogItems,
+  filterKidsSafeMovies,
+} from '@/src/utils/kidsFilter';
+import type { AnimeWorldItem, TmdbHomeCatalogResponse } from '@/src/types/anime';
 
 const AnimeWorldHeroSpotlight: React.FC<{
   items: AnimeWorldItem[];
@@ -78,9 +87,9 @@ const AnimeWorldHeroSpotlight: React.FC<{
   return (
     <section
       aria-label="Featured Anime Spotlight"
-      className="relative w-full overflow-hidden bg-[#020205]"
+      className="relative w-full px-3 pt-3 sm:px-0 sm:pt-0"
     >
-      <div className="relative h-[460px] w-full sm:h-[540px] lg:h-[620px] xl:h-[660px]">
+      <div className="relative h-[235px] max-[359px]:h-[215px] w-full overflow-hidden rounded-3xl border border-white/[0.12] bg-[#020205] shadow-[0_18px_46px_-16px_rgba(0,0,0,0.92)] sm:h-[460px] sm:rounded-none sm:border-0 lg:h-[580px] xl:h-[620px]">
         <AnimeImage
           key={`${current.seriesId || current.movieId || current.title}-${index}`}
           src={current.image}
@@ -92,20 +101,19 @@ const AnimeWorldHeroSpotlight: React.FC<{
         />
 
         {/* Cinema-grade multi-directional dark vignettes */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--theme-bg,#020205)] via-[#020205]/58 to-[#020205]/20" />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#020205]/95 via-[#020205]/55 to-transparent" />
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#020205]/65 to-transparent" />
-        <div className="pointer-events-none absolute -bottom-24 left-6 h-72 w-72 rounded-full bg-violet-600/20 blur-3xl" />
-        <div className="pointer-events-none absolute top-10 right-16 h-64 w-64 rounded-full bg-pink-500/12 blur-3xl" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black via-[#020205]/55 to-[#020205]/15" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/95 via-[#020205]/55 to-transparent" />
+        <div className="pointer-events-none absolute -bottom-20 left-4 h-64 w-64 rounded-full bg-purple-600/20 blur-3xl" />
+        <div className="pointer-events-none absolute top-6 right-10 h-56 w-56 rounded-full bg-rose-600/18 blur-3xl" />
 
         {/* Aligned content stage */}
-        <div className="absolute inset-0 flex items-end pb-12 pt-16 sm:pb-16 lg:pb-20">
-          <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 sm:px-6 lg:flex-row lg:items-end lg:justify-between">
+        <div className="absolute inset-0 flex items-end p-4 sm:pb-14 sm:pt-16 lg:pb-16">
+          <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 sm:px-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-200/90 tabular-nums">
-                <span className="inline-flex items-center gap-1.5 font-semibold text-violet-300">
-                  <Sparkles className="h-3.5 w-3.5 text-pink-400" />
-                  <span>#{index + 1} Featured Spotlight</span>
+              <div className="flex flex-wrap items-center gap-2 text-[11px] sm:text-xs font-medium text-slate-200/90 tabular-nums">
+                <span className="inline-flex items-center gap-1 font-semibold text-purple-300">
+                  <Sparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-rose-400" />
+                  <span>#{index + 1} Featured</span>
                 </span>
                 {metaLine && (
                   <>
@@ -115,75 +123,92 @@ const AnimeWorldHeroSpotlight: React.FC<{
                 )}
               </div>
 
-              <h1 className="font-display mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-[52px] leading-[1.06] text-balance drop-shadow-[0_6px_28px_rgba(0,0,0,0.85)] line-clamp-2">
+              <h1 className="font-display mt-1 sm:mt-2.5 text-xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-[50px] leading-[1.08] text-balance drop-shadow-[0_6px_24px_rgba(0,0,0,0.9)] line-clamp-2">
                 {current.title}
               </h1>
 
-              <p className="mt-3 max-w-xl text-xs sm:text-sm md:text-[15px] leading-relaxed text-slate-200/90 drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)]">
+              <p className="mt-1 sm:mt-2.5 hidden sm:block max-w-xl text-xs sm:text-sm md:text-[15px] leading-relaxed text-slate-200/90 drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)]">
                 Stream episodes and movies with Hindi dubbed, English dubbed, and Japanese subbed audio support.
               </p>
+              <p className="mt-0.5 sm:hidden text-[11px] text-slate-300/90 line-clamp-1">
+                Hindi Dubbed · English Dub · Subbed HD Streaming
+              </p>
 
-              <div className="mt-6 flex flex-wrap items-center gap-3">
+              <div className="mt-3 sm:mt-5 flex flex-wrap items-center gap-2.5 sm:gap-3">
                 <Link
                   to={watchTarget}
-                  className="kuro-btn-primary inline-flex min-h-[44px] items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold whitespace-nowrap shrink-0"
+                  className="kuro-crimson-cta inline-flex min-h-[38px] sm:min-h-[44px] items-center gap-1.5 sm:gap-2 rounded-full px-4 sm:px-6 py-2 text-xs sm:text-sm font-bold whitespace-nowrap shrink-0"
                 >
-                  <Play className="h-4 w-4 fill-current" />
-                  <span>{current.seriesId ? 'Play Now' : 'Watch Movie'}</span>
+                  <Play className="h-3.5 w-3.5 sm:h-4 sm:w-4 fill-current" />
+                  <span>Watch Now</span>
                 </Link>
                 <Link
                   to={current.seriesId ? watchTarget : '/anime'}
-                  className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium whitespace-nowrap shrink-0"
+                  className="kuro-btn-glass inline-flex min-h-[38px] sm:min-h-[44px] items-center gap-1.5 rounded-full px-4 sm:px-5 py-2 text-xs sm:text-sm font-medium whitespace-nowrap shrink-0"
                 >
-                  <Info className="h-4 w-4 text-violet-600 dark:text-violet-300" />
-                  <span>{current.seriesId ? 'Details' : 'Explore Catalog'}</span>
+                  <Info className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-violet-300" />
+                  <span>{current.seriesId ? 'Details' : 'Explore'}</span>
                 </Link>
               </div>
             </div>
 
             {featured.length > 1 && (
-              <div className="flex items-center justify-between gap-3 sm:justify-end lg:pb-1">
-                <span className="font-mono text-[11px] font-semibold tracking-wider text-slate-300/80 tabular-nums lg:hidden">
-                  {String(index + 1).padStart(2, '0')} / {String(featured.length).padStart(2, '0')}
-                </span>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setIndex((prev) => (prev - 1 + featured.length) % featured.length)}
-                    aria-label="Previous featured title"
-                    className="kuro-btn-glass flex h-9 w-9 items-center justify-center rounded-full"
-                  >
-                    <ChevronLeft className="h-4 w-4" />
-                  </button>
-                  <div className="kuro-liquid-pill flex items-center gap-1.5 rounded-full px-3 py-2">
-                    {featured.map((item, i) => (
-                      <button
-                        key={`${item.seriesId || item.movieId || item.title}-${i}`}
-                        type="button"
-                        onClick={() => setIndex(i)}
-                        aria-label={`Show featured title ${i + 1}`}
-                        className={`h-1.5 rounded-full transition-all duration-200 ${
-                          i === index
-                            ? 'w-6 bg-gradient-to-r from-violet-400 to-pink-400 shadow-[0_0_10px_rgba(168,85,247,0.75)]'
-                            : 'w-1.5 bg-white/30 hover:bg-white/55'
-                        }`}
-                      />
-                    ))}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setIndex((prev) => (prev + 1) % featured.length)}
-                    aria-label="Next featured title"
-                    className="kuro-btn-glass flex h-9 w-9 items-center justify-center rounded-full"
-                  >
-                    <ChevronRight className="h-4 w-4" />
-                  </button>
+              <div className="hidden sm:flex items-center justify-end gap-2 lg:pb-1">
+                <button
+                  type="button"
+                  onClick={() => setIndex((prev) => (prev - 1 + featured.length) % featured.length)}
+                  aria-label="Previous featured title"
+                  className="kuro-btn-glass flex h-9 w-9 items-center justify-center rounded-full"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <div className="kuro-liquid-pill flex items-center gap-1.5 rounded-full px-3 py-2">
+                  {featured.map((item, i) => (
+                    <button
+                      key={`${item.seriesId || item.movieId || item.title}-${i}`}
+                      type="button"
+                      onClick={() => setIndex(i)}
+                      aria-label={`Show featured title ${i + 1}`}
+                      className={`h-1.5 rounded-full transition-all duration-200 ${
+                        i === index
+                          ? 'w-6 bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.85)]'
+                          : 'w-1.5 bg-white/30 hover:bg-white/55'
+                      }`}
+                    />
+                  ))}
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setIndex((prev) => (prev + 1) % featured.length)}
+                  aria-label="Next featured title"
+                  className="kuro-btn-glass flex h-9 w-9 items-center justify-center rounded-full"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
               </div>
             )}
           </div>
         </div>
       </div>
+
+      {/* Reference-style centered mobile dot pagination under hero card */}
+      {featured.length > 1 && (
+        <div className="mt-2.5 flex items-center justify-center gap-1.5 sm:hidden">
+          {featured.map((item, i) => (
+            <button
+              key={`mob-dot-${item.seriesId || item.movieId || item.title}-${i}`}
+              type="button"
+              onClick={() => setIndex(i)}
+              aria-label={`Slide ${i + 1}`}
+              className={`h-1.5 rounded-full transition-all duration-200 ${
+                i === index
+                  ? 'w-5 bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.75)]'
+                  : 'w-1.5 bg-slate-400/40 dark:bg-white/25'
+              }`}
+            />
+          ))}
+        </div>
+      )}
     </section>
   );
 };
@@ -258,10 +283,10 @@ const AnimeWorldSectionGrid: React.FC<AnimeWorldSectionGridProps> = ({
 
           <Link
             to={viewAllTo}
-            className="kuro-btn-glass inline-flex min-h-[38px] items-center gap-1 rounded-full px-4 py-1.5 text-xs font-semibold text-violet-700 dark:text-violet-200 whitespace-nowrap shrink-0"
+            className="inline-flex min-h-[38px] items-center gap-0.5 rounded-full px-2.5 py-1 text-xs sm:text-sm font-semibold text-red-600 dark:text-red-500 hover:text-red-500 dark:hover:text-red-400 whitespace-nowrap shrink-0 transition-colors"
           >
-            <span>{viewAllLabel}</span>
-            <ChevronRight className="h-3.5 w-3.5" />
+            <span>{viewAllLabel === 'View all' ? 'See All' : viewAllLabel}</span>
+            <ChevronRight className="h-4 w-4" />
           </Link>
         </div>
       </div>
@@ -374,7 +399,8 @@ function rankPopularAnimeWorldItems(
 }
 
 export const HomePage: React.FC = () => {
-  const { history, favorites, watchlist, preferences } = useAuth();
+  const { history, favorites, watchlist, preferences, isKidsProfile, activeProfile } = useAuth();
+  const [profileSwitcherOpen, setProfileSwitcherOpen] = useState(false);
   const episodesScrollerRef = React.useRef<HTMLDivElement>(null);
 
   const [initialAwSnapshot] = useState(() => peekAnimeWorldHomeSnapshot());
@@ -392,6 +418,7 @@ export const HomePage: React.FC = () => {
   );
   const [awEpisodes, setAwEpisodes] = useState<AnimeWorldFeaturedEpisode[]>([]);
   const [awEpisodesLoading, setAwEpisodesLoading] = useState(false);
+  const [tmdbHome, setTmdbHome] = useState<TmdbHomeCatalogResponse | null>(null);
 
   const scrollEpisodesRail = (direction: 'left' | 'right') => {
     const el = episodesScrollerRef.current;
@@ -506,20 +533,53 @@ export const HomePage: React.FC = () => {
 
     loadAnimeWorldContent(checkActive);
 
+    fetchTmdbHomeCatalog()
+      .then((catalog) => {
+        if (active) setTmdbHome(catalog);
+      })
+      .catch(() => {
+        // Non-blocking on Home: Movie page renders explicit configuration/error UI if needed
+      });
+
     return () => {
       active = false;
     };
   }, [loadAnimeWorldContent]);
 
+  const safeLatestSeries = useMemo(
+    () => filterKidsSafeCatalogItems(awLatestSeries, isKidsProfile),
+    [awLatestSeries, isKidsProfile]
+  );
+
+  const safeLatestMovies = useMemo(
+    () => filterKidsSafeCatalogItems(awLatestMovies, isKidsProfile),
+    [awLatestMovies, isKidsProfile]
+  );
+
+  const safeSeriesCatalog = useMemo(
+    () => filterKidsSafeCatalogItems(awSeriesCatalog, isKidsProfile),
+    [awSeriesCatalog, isKidsProfile]
+  );
+
+  const safeAwEpisodes = useMemo(
+    () =>
+      isKidsProfile
+        ? awEpisodes.filter(
+            (ep) => !filterKidsSafeCatalogItems([{ title: ep.seriesTitle }], true).length === false
+          )
+        : awEpisodes,
+    [awEpisodes, isKidsProfile]
+  );
+
   const awRankedPopular = useMemo(
-    () => rankPopularAnimeWorldItems(awLatestSeries, awLatestMovies, awSeriesCatalog),
-    [awLatestSeries, awLatestMovies, awSeriesCatalog]
+    () => rankPopularAnimeWorldItems(safeLatestSeries, safeLatestMovies, safeSeriesCatalog),
+    [safeLatestSeries, safeLatestMovies, safeSeriesCatalog]
   );
 
   const awTrendingItems = useMemo(() => {
     const merged: AnimeWorldItem[] = [];
     const seen = new Set<string>();
-    for (const item of [...awLatestSeries, ...awLatestMovies]) {
+    for (const item of [...safeLatestSeries, ...safeLatestMovies]) {
       const k = getAnimeWorldItemKey(item);
       if (seen.has(k)) continue;
       seen.add(k);
@@ -527,7 +587,7 @@ export const HomePage: React.FC = () => {
       if (merged.length >= 6) break;
     }
     return merged;
-  }, [awLatestSeries, awLatestMovies]);
+  }, [safeLatestSeries, safeLatestMovies]);
 
   const awPopularItems = useMemo(() => awRankedPopular.slice(0, 12), [awRankedPopular]);
 
@@ -581,33 +641,57 @@ export const HomePage: React.FC = () => {
   const awRemainingSeries = useMemo(() => {
     const merged: AnimeWorldItem[] = [];
     const seen = new Set<string>();
-    for (const item of [...awLatestSeries, ...awSeriesCatalog]) {
+    for (const item of [...safeLatestSeries, ...safeSeriesCatalog]) {
       const key = getAnimeWorldItemKey(item);
       if (seen.has(key) || awPopularKeys.has(key)) continue;
       seen.add(key);
       merged.push(item);
     }
-    return merged.length > 0 ? merged : awSeriesCatalog;
-  }, [awLatestSeries, awSeriesCatalog, awPopularKeys]);
+    return merged.length > 0 ? merged : safeSeriesCatalog;
+  }, [safeLatestSeries, safeSeriesCatalog, awPopularKeys]);
 
   const awRemainingMovies = useMemo(() => {
-    const filtered = awLatestMovies.filter(
+    const filtered = safeLatestMovies.filter(
       (item) => !awPopularKeys.has(getAnimeWorldItemKey(item))
     );
-    return filtered.length > 0 ? filtered : awLatestMovies;
-  }, [awLatestMovies, awPopularKeys]);
+    return filtered.length > 0 ? filtered : safeLatestMovies;
+  }, [safeLatestMovies, awPopularKeys]);
 
   const awSpotlightItems =
     awPopularItems.length > 0
       ? awPopularItems.slice(0, 6)
-      : awLatestSeries.length > 0
-        ? [...awLatestSeries.slice(0, 4), ...awLatestMovies.slice(0, 2)]
-        : awLatestMovies;
+      : safeLatestSeries.length > 0
+        ? [...safeLatestSeries.slice(0, 4), ...safeLatestMovies.slice(0, 2)]
+        : safeLatestMovies;
 
   const prefSubtitle =
     preferences.favoriteGenres && preferences.favoriteGenres.length > 0
       ? `Tuned to your favorite genres (${preferences.favoriteGenres.slice(0, 3).join(', ')})`
-      : 'Top-rated picks tailored to your KuroStream activity';
+      : 'Top-rated picks tailored to your CINEFLIX activity';
+
+  const tmdbTrendingMovies = useMemo(() => {
+    if (!tmdbHome?.sections?.length) return [];
+    const raw =
+      tmdbHome.sections.find((s) => s.id === 'trending-hindi')?.items ||
+      tmdbHome.sections.find((s) => s.id === 'all')?.items ||
+      [];
+    return filterKidsSafeMovies(raw, isKidsProfile);
+  }, [tmdbHome, isKidsProfile]);
+
+  const tmdbPopularHindiMovies = useMemo(() => {
+    if (!tmdbHome?.sections?.length) return [];
+    const raw =
+      tmdbHome.sections.find((s) => s.id === 'popular-hindi')?.items ||
+      tmdbHome.sections.find((s) => s.id === 'hindi')?.items ||
+      [];
+    return filterKidsSafeMovies(raw, isKidsProfile);
+  }, [tmdbHome, isKidsProfile]);
+
+  const tmdbHindiDubbedMovies = useMemo(() => {
+    if (!tmdbHome?.sections?.length) return [];
+    const raw = tmdbHome.sections.find((s) => s.id === 'hindi-dubbed')?.items || [];
+    return filterKidsSafeMovies(raw, isKidsProfile);
+  }, [tmdbHome, isKidsProfile]);
 
   return (
     <div className="pb-10">
@@ -631,21 +715,94 @@ export const HomePage: React.FC = () => {
       )}
 
       <div
-        className={`relative z-10 mx-auto max-w-7xl space-y-11 sm:space-y-14 px-4 sm:px-6 ${
-          awError ? 'pt-8' : '-mt-5 sm:-mt-8'
+        className={`relative z-10 mx-auto max-w-7xl space-y-9 sm:space-y-12 px-4 sm:px-6 ${
+          awError ? 'pt-8' : 'pt-4 sm:-mt-6'
         }`}
       >
+        {isKidsProfile && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-500/35 bg-black/85 px-4 py-3 text-xs text-slate-200 shadow-[0_12px_32px_-12px_rgba(239,68,68,0.45)]">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white shrink-0">
+                Kids Mode
+              </span>
+              <span className="truncate">
+                Viewing safe content for <strong>{activeProfile.name}</strong>. Mature &amp; 18+ titles are filtered.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setProfileSwitcherOpen(true)}
+              className="kuro-crimson-pill shrink-0 rounded-full px-3.5 py-1.5 text-[11px] font-bold"
+            >
+              Switch Profile
+            </button>
+          </div>
+        )}
+
         {history.length > 0 && <ContinueWatchingSection history={history} />}
 
         {!awError && awTrendingItems.length > 0 && (
           <AnimeWorldSectionGrid
-            title="Trending Anime"
+            title="Trending Now"
             subtitle="Fresh releases climbing AnimeWorld India today"
             icon={Flame}
             items={awTrendingItems}
             loading={awLoading}
             viewAllTo="/anime?tab=home"
             badgeResolver={(_, idx) => `#${idx + 1} Trending`}
+          />
+        )}
+
+        {/* 4-Tile Category Shortcut Grid matching reference screen */}
+        <section aria-label="Browse Categories" className="grid grid-cols-4 gap-2.5 sm:gap-4">
+          <Link
+            to="/anime"
+            className="group relative flex flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-purple-500/35 bg-gradient-to-b from-purple-700/45 via-purple-900/35 to-[#090812] p-3 sm:p-4 text-center shadow-[0_12px_28px_-12px_rgba(147,51,234,0.55)] transition-transform duration-150 active:scale-95 hover:-translate-y-0.5"
+          >
+            <span className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-xl bg-purple-500/25 text-purple-200 ring-1 ring-purple-400/35">
+              <Film className="h-5 w-5 sm:h-6 sm:w-6" />
+            </span>
+            <span className="text-xs sm:text-sm font-bold text-white">Anime</span>
+          </Link>
+
+          <Link
+            to="/movie"
+            className="group relative flex flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-red-500/35 bg-gradient-to-b from-red-700/45 via-rose-900/35 to-[#120709] p-3 sm:p-4 text-center shadow-[0_12px_28px_-12px_rgba(239,68,68,0.55)] transition-transform duration-150 active:scale-95 hover:-translate-y-0.5"
+          >
+            <span className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-xl bg-red-500/25 text-rose-200 ring-1 ring-red-400/35">
+              <Clapperboard className="h-5 w-5 sm:h-6 sm:w-6" />
+            </span>
+            <span className="text-xs sm:text-sm font-bold text-white">Movies</span>
+          </Link>
+
+          <Link
+            to="/tv-series"
+            className="group relative flex flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-blue-500/35 bg-gradient-to-b from-blue-700/45 via-indigo-900/35 to-[#070b14] p-3 sm:p-4 text-center shadow-[0_12px_28px_-12px_rgba(59,130,246,0.5)] transition-transform duration-150 active:scale-95 hover:-translate-y-0.5"
+          >
+            <span className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-xl bg-blue-500/25 text-blue-200 ring-1 ring-blue-400/35">
+              <Tv className="h-5 w-5 sm:h-6 sm:w-6" />
+            </span>
+            <span className="text-xs sm:text-sm font-bold text-white">Series</span>
+          </Link>
+
+          <Link
+            to="/schedule"
+            className="group relative flex flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-amber-500/35 bg-gradient-to-b from-amber-600/40 via-amber-900/30 to-[#120d06] p-3 sm:p-4 text-center shadow-[0_12px_28px_-12px_rgba(245,158,11,0.48)] transition-transform duration-150 active:scale-95 hover:-translate-y-0.5"
+          >
+            <span className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-xl bg-amber-500/25 text-amber-200 ring-1 ring-amber-400/35">
+              <Calendar className="h-5 w-5 sm:h-6 sm:w-6" />
+            </span>
+            <span className="text-xs sm:text-sm font-bold text-white">Schedule</span>
+          </Link>
+        </section>
+
+        {tmdbTrendingMovies.length > 0 && (
+          <MovieSection
+            title="Trending Movies"
+            subtitle="Top trending Hindi & multi-audio movies streaming on CINEFLIX"
+            items={tmdbTrendingMovies}
+            viewAllTo="/movie?section=trending-hindi"
+            priorityFirstItems
           />
         )}
 
@@ -662,6 +819,15 @@ export const HomePage: React.FC = () => {
           />
         )}
 
+        {tmdbPopularHindiMovies.length > 0 && (
+          <MovieSection
+            title="Popular Hindi Movies"
+            subtitle="Blockbuster Bollywood & popular Hindi releases"
+            items={tmdbPopularHindiMovies}
+            viewAllTo="/movie?section=popular-hindi"
+          />
+        )}
+
         {!awError && recommendedItems.length > 0 && (
           <AnimeWorldSectionGrid
             title="Recommended For You"
@@ -674,16 +840,26 @@ export const HomePage: React.FC = () => {
           />
         )}
 
+        {tmdbHindiDubbedMovies.length > 0 && (
+          <MovieSection
+            title="Hindi Dubbed Movies"
+            subtitle="Verified Hindi dubbed blockbusters & international hits"
+            items={tmdbHindiDubbedMovies}
+            viewAllTo="/movie?section=hindi-dubbed"
+            verifiedDubOnly
+          />
+        )}
+
         <FeaturedCharactersSection />
 
         {!awError && (
           <>
-            {(awEpisodesLoading || awEpisodes.length > 0) && (
+            {(awEpisodesLoading || safeAwEpisodes.length > 0) && (
               <section className="kuro-content-auto space-y-5">
                 <div className="flex items-end justify-between gap-4">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2.5">
-                      <Play className="h-5 w-5 shrink-0 fill-pink-500 text-pink-500 dark:fill-pink-400 dark:text-pink-400" />
+                      <Play className="h-5 w-5 shrink-0 fill-rose-500 text-rose-500 dark:fill-rose-400 dark:text-rose-400" />
                       <h2 className="font-display text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl text-balance">
                         Latest Episodes
                       </h2>
@@ -694,7 +870,7 @@ export const HomePage: React.FC = () => {
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
-                    {!awEpisodesLoading && awEpisodes.length > 0 && (
+                    {!awEpisodesLoading && safeAwEpisodes.length > 0 && (
                       <div className="hidden md:flex items-center gap-1.5 mr-1">
                         <button
                           type="button"
@@ -739,7 +915,7 @@ export const HomePage: React.FC = () => {
                     ref={episodesScrollerRef}
                     className="flex gap-3.5 sm:gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-2"
                   >
-                    {awEpisodes.map((entry) => (
+                    {safeAwEpisodes.map((entry) => (
                       <div
                         key={`${entry.seriesId}-${entry.seasonId}-${entry.episode.episodeId}`}
                         className="w-[240px] sm:w-[270px] md:w-[290px] shrink-0 snap-start"
@@ -754,8 +930,8 @@ export const HomePage: React.FC = () => {
 
             {awRemainingSeries.length > 0 && (
               <AnimeWorldSectionGrid
-                title="Recently Updated & Series"
-                subtitle="More Hindi dubbed & multi-audio anime series"
+                title="Recently Added"
+                subtitle="Recently added Hindi dubbed & multi-audio anime series"
                 icon={Tv}
                 items={awRemainingSeries}
                 loading={awLoading}
@@ -765,17 +941,22 @@ export const HomePage: React.FC = () => {
             )}
 
             <AnimeWorldSectionGrid
-              title="Popular Movies"
+              title="Popular Anime Movies"
               subtitle="Feature-length anime cinema streaming directly"
               icon={Film}
               items={awRemainingMovies}
               loading={awLoading}
               viewAllTo="/anime?tab=movies"
-              viewAllLabel="All Movies"
+              viewAllLabel="All Anime Movies"
             />
           </>
         )}
       </div>
+
+      <ProfileSwitcherModal
+        isOpen={profileSwitcherOpen}
+        onClose={() => setProfileSwitcherOpen(false)}
+      />
     </div>
   );
 };
@@ -838,7 +1019,7 @@ const ContinueWatchingSection: React.FC<{
               </p>
               <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-white/[0.1]">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-violet-500 to-pink-500 shadow-[0_0_8px_rgba(168,85,247,0.6)]"
+                  className="h-full rounded-full bg-gradient-to-r from-purple-500 to-rose-500 shadow-[0_0_8px_rgba(225,29,72,0.55)]"
                   style={{ width: `${Math.max(8, pct)}%` }}
                 />
               </div>

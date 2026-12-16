@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Capacitor } from '@capacitor/core';
 import { ASSETS } from '@/src/config/env';
 
-const INTRO_SESSION_KEY = 'kurostream_startup_intro_seen_v1';
+const INTRO_SESSION_KEY = 'cineflix_startup_intro_seen_v1';
 const LOGO_SRC = ASSETS.officialLogo;
 
 interface ParticleSpec {
@@ -12,7 +11,7 @@ interface ParticleSpec {
   size: number;
   delay: string;
   duration: string;
-  color: 'purple' | 'magenta';
+  tone: 'crimson' | 'white';
 }
 
 interface OrbitalParticleSpec {
@@ -23,25 +22,25 @@ interface OrbitalParticleSpec {
   delay: string;
   tx: string;
   ty: string;
-  color: 'purple' | 'magenta';
+  tone: 'crimson' | 'white';
 }
 
-// Fast ambient glow particles (no expensive box-shadow blur passes)
+// Lightweight ambient glow embers (GPU transform/opacity only)
 const AMBIENT_PARTICLES: ParticleSpec[] = [
-  { id: 1, left: '14%', bottom: '18%', size: 4, delay: '0.00s', duration: '0.9s', color: 'purple' },
-  { id: 2, left: '28%', bottom: '14%', size: 4, delay: '0.06s', duration: '0.9s', color: 'magenta' },
-  { id: 3, left: '46%', bottom: '12%', size: 4, delay: '0.04s', duration: '0.9s', color: 'purple' },
-  { id: 4, left: '66%', bottom: '15%', size: 4, delay: '0.08s', duration: '0.9s', color: 'magenta' },
-  { id: 5, left: '82%', bottom: '20%', size: 4, delay: '0.05s', duration: '0.9s', color: 'purple' },
-  { id: 6, left: '18%', bottom: '68%', size: 3, delay: '0.10s', duration: '0.85s', color: 'magenta' },
+  { id: 1, left: '14%', bottom: '18%', size: 4, delay: '0.00s', duration: '0.9s', tone: 'crimson' },
+  { id: 2, left: '28%', bottom: '14%', size: 3, delay: '0.06s', duration: '0.9s', tone: 'white' },
+  { id: 3, left: '46%', bottom: '12%', size: 4, delay: '0.04s', duration: '0.9s', tone: 'crimson' },
+  { id: 4, left: '66%', bottom: '15%', size: 3, delay: '0.08s', duration: '0.9s', tone: 'white' },
+  { id: 5, left: '82%', bottom: '20%', size: 4, delay: '0.05s', duration: '0.9s', tone: 'crimson' },
+  { id: 6, left: '18%', bottom: '68%', size: 3, delay: '0.10s', duration: '0.85s', tone: 'white' },
 ];
 
-// Subtle accent particles around the centered logo during reveal
+// Subtle accent sparks around the centered official logo
 const ORBITAL_PARTICLES: OrbitalParticleSpec[] = [
-  { id: 1, left: '10%', top: '20%', size: 4, delay: '0.24s', tx: '-14px', ty: '-16px', color: 'purple' },
-  { id: 2, left: '90%', top: '22%', size: 4, delay: '0.28s', tx: '16px', ty: '-14px', color: 'magenta' },
-  { id: 3, left: '8%', top: '76%', size: 3, delay: '0.32s', tx: '-16px', ty: '12px', color: 'magenta' },
-  { id: 4, left: '92%', top: '74%', size: 4, delay: '0.35s', tx: '16px', ty: '12px', color: 'purple' },
+  { id: 1, left: '10%', top: '20%', size: 4, delay: '0.22s', tx: '-14px', ty: '-16px', tone: 'crimson' },
+  { id: 2, left: '90%', top: '22%', size: 4, delay: '0.26s', tx: '16px', ty: '-14px', tone: 'white' },
+  { id: 3, left: '8%', top: '76%', size: 3, delay: '0.30s', tx: '-16px', ty: '12px', tone: 'white' },
+  { id: 4, left: '92%', top: '74%', size: 4, delay: '0.33s', tx: '16px', ty: '12px', tone: 'crimson' },
 ];
 
 let hasPlayedInCurrentProcess = false;
@@ -83,9 +82,9 @@ export const StartupSplashIntro: React.FC = () => {
     const prefersReduced = Boolean(mediaQuery?.matches);
     setReducedMotion(prefersReduced);
 
-    // Crisp, fast ~1.0s startup intro so Home content appears immediately
-    const exitStartMs = prefersReduced ? 240 : 680;
-    const unmountMs = prefersReduced ? 440 : 1020;
+    // Lightweight launch transition (~1.1s total) straight to Login or Home
+    const exitStartMs = prefersReduced ? 260 : 780;
+    const unmountMs = prefersReduced ? 460 : 1120;
 
     const exitTimer = window.setTimeout(() => {
       setExiting(true);
@@ -116,14 +115,14 @@ export const StartupSplashIntro: React.FC = () => {
         paddingRight: 'env(safe-area-inset-right)',
       }}
     >
-      {/* Subtle purple and magenta atmospheric neon depth on pure black */}
+      {/* Subtle crimson red atmospheric lighting on pure black */}
       <div
         className={`pointer-events-none absolute -left-24 -top-24 h-[62vmax] w-[62vmax] rounded-full ${
           reducedMotion ? 'opacity-25' : 'kuro-splash-atmosphere'
         }`}
         style={{
           background:
-            'radial-gradient(circle, rgba(147, 51, 234, 0.28) 0%, rgba(126, 34, 206, 0.1) 42%, rgba(0, 0, 0, 0) 72%)',
+            'radial-gradient(circle, rgba(220, 38, 38, 0.24) 0%, rgba(153, 27, 27, 0.08) 42%, rgba(0, 0, 0, 0) 72%)',
         }}
       />
       <div
@@ -132,16 +131,16 @@ export const StartupSplashIntro: React.FC = () => {
         }`}
         style={{
           background:
-            'radial-gradient(circle, rgba(217, 70, 239, 0.24) 0%, rgba(190, 24, 93, 0.1) 42%, rgba(0, 0, 0, 0) 72%)',
+            'radial-gradient(circle, rgba(239, 68, 68, 0.22) 0%, rgba(127, 29, 29, 0.08) 42%, rgba(0, 0, 0, 0) 72%)',
         }}
       />
 
-      {/* Ambient particles (GPU transform/opacity only) */}
+      {/* Ambient crimson & white embers (GPU transform/opacity only) */}
       {!reducedMotion && (
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           {AMBIENT_PARTICLES.map((p) => {
             const bg =
-              p.color === 'magenta' ? 'rgba(232, 121, 249, 0.85)' : 'rgba(168, 85, 247, 0.85)';
+              p.tone === 'crimson' ? 'rgba(239, 68, 68, 0.88)' : 'rgba(255, 255, 255, 0.72)';
             return (
               <span
                 key={p.id}
@@ -161,96 +160,103 @@ export const StartupSplashIntro: React.FC = () => {
         </div>
       )}
 
-      {/* Fast purple neon light sweep */}
+      {/* Sleek crimson-red & white cinema light sweep */}
       {!reducedMotion && (
         <div className="kuro-splash-sweep pointer-events-none fixed inset-0 z-20 flex items-center justify-center">
           <div
             className="h-[140vh] w-28 sm:w-36 -rotate-12"
             style={{
               background:
-                'linear-gradient(90deg, transparent 0%, rgba(147, 51, 234, 0.16) 32%, rgba(217, 70, 239, 0.34) 50%, rgba(168, 85, 247, 0.28) 58%, transparent 100%)',
+                'linear-gradient(90deg, transparent 0%, rgba(220, 38, 38, 0.14) 30%, rgba(239, 68, 68, 0.34) 50%, rgba(255, 255, 255, 0.16) 60%, transparent 100%)',
             }}
           />
         </div>
       )}
 
-      {/* Center Stage: Official KuroStream Logo + Glow + Tagline */}
-      <div className="relative z-10 flex flex-col items-center px-6">
-        <div className="relative aspect-square w-48 sm:w-56">
-          <div
-            className={`pointer-events-none absolute -inset-8 rounded-full ${
-              reducedMotion ? 'opacity-30' : 'kuro-splash-halo'
-            }`}
-            style={{
-              background:
-                'radial-gradient(circle, rgba(168, 85, 247, 0.42) 0%, rgba(217, 70, 239, 0.22) 45%, rgba(0, 0, 0, 0) 74%)',
-            }}
-          />
+      {/* Center Stage: Official CINEFLIX Logo + Wordmark + Tagline + Bottom Spinner */}
+      <div className="relative z-10 flex h-full w-full flex-col items-center justify-between py-14 px-6">
+        <div aria-hidden="true" className="h-10" />
 
-          {!reducedMotion && (
-            <div className="pointer-events-none absolute -inset-6">
-              {ORBITAL_PARTICLES.map((p) => {
-                const bg =
-                  p.color === 'magenta' ? 'rgba(240, 171, 252, 0.9)' : 'rgba(192, 132, 252, 0.9)';
-                return (
-                  <span
-                    key={p.id}
-                    className="kuro-splash-ring-particle absolute rounded-full"
-                    style={
-                      {
-                        left: p.left,
-                        top: p.top,
-                        width: `${p.size}px`,
-                        height: `${p.size}px`,
-                        backgroundColor: bg,
-                        animationDelay: p.delay,
-                        '--tx': p.tx,
-                        '--ty': p.ty,
-                      } as React.CSSProperties
-                    }
-                  />
-                );
-              })}
+        <div className="flex flex-col items-center">
+          <div className="relative flex flex-col items-center">
+            <div
+              className={`pointer-events-none absolute -inset-12 rounded-full ${
+                reducedMotion ? 'opacity-35' : 'kuro-splash-halo'
+              }`}
+              style={{
+                background:
+                  'radial-gradient(circle, rgba(239, 68, 68, 0.38) 0%, rgba(185, 28, 28, 0.2) 46%, rgba(0, 0, 0, 0) 74%)',
+              }}
+            />
+
+            {!reducedMotion && (
+              <div className="pointer-events-none absolute -inset-6">
+                {ORBITAL_PARTICLES.map((p) => {
+                  const bg =
+                    p.tone === 'crimson' ? 'rgba(248, 113, 113, 0.94)' : 'rgba(255, 255, 255, 0.85)';
+                  return (
+                    <span
+                      key={p.id}
+                      className="kuro-splash-ring-particle absolute rounded-full"
+                      style={
+                        {
+                          left: p.left,
+                          top: p.top,
+                          width: `${p.size}px`,
+                          height: `${p.size}px`,
+                          backgroundColor: bg,
+                          animationDelay: p.delay,
+                          '--tx': p.tx,
+                          '--ty': p.ty,
+                        } as React.CSSProperties
+                      }
+                    />
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Official CINEFLIX Brand Emblem */}
+            <div
+              className={`relative flex items-center justify-center ${
+                reducedMotion ? 'kuro-splash-logo-reduced' : 'kuro-splash-logo-reveal'
+              }`}
+            >
+              <div className="relative h-32 w-32 sm:h-36 sm:w-36 overflow-hidden rounded-[28px] border border-red-500/45 bg-black shadow-[0_0_44px_rgba(239,68,68,0.45),0_0_20px_rgba(255,255,255,0.1)]">
+                <img
+                  src={LOGO_SRC}
+                  alt="CINEFLIX"
+                  loading="eager"
+                  decoding="async"
+                  draggable={false}
+                  className="h-full w-full object-cover object-center"
+                />
+              </div>
             </div>
-          )}
+          </div>
 
-          <div
-            className={`relative h-full w-full overflow-hidden rounded-[36px] border border-violet-400/45 bg-[#120e1e] shadow-[0_0_38px_rgba(168,85,247,0.48),0_0_22px_rgba(236,72,153,0.3)] ${
-              reducedMotion ? 'kuro-splash-logo-reduced' : 'kuro-splash-logo-reveal'
+          <h1
+            className={`mt-7 font-display text-4xl sm:text-5xl font-black tracking-tight text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)] ${
+              reducedMotion ? 'kuro-splash-tagline-reduced' : 'kuro-splash-tagline'
             }`}
           >
-            <img
-              src={LOGO_SRC}
-              alt="KuroStream"
-              loading="eager"
-              decoding="async"
-              draggable={false}
-              className="h-full w-full object-cover object-center"
-            />
-          </div>
+            <span>CINE</span>
+            <span className="text-red-500">FLIX</span>
+          </h1>
+
+          <p
+            className={`mt-2 text-sm sm:text-base font-medium tracking-wider text-slate-200/90 ${
+              reducedMotion ? 'kuro-splash-tagline-reduced' : 'kuro-splash-tagline'
+            }`}
+          >
+            Movies <span className="text-red-500">•</span> Anime <span className="text-red-500">•</span> Series
+          </p>
         </div>
 
-        <div
-          className={`mt-5 flex items-center gap-3.5 ${
-            reducedMotion ? 'kuro-splash-tagline-reduced' : 'kuro-splash-tagline'
-          }`}
-        >
-          <span
-            className="h-px w-8 sm:w-12"
-            style={{
-              background: 'linear-gradient(90deg, transparent, rgba(168, 85, 247, 0.9))',
-            }}
-          />
-          <p className="font-display text-sm sm:text-base font-semibold tracking-[0.2em] text-white whitespace-nowrap">
-            Watch <span className="text-purple-400">•</span> Stream{' '}
-            <span className="text-fuchsia-400">•</span> Enjoy
-          </p>
-          <span
-            className="h-px w-8 sm:w-12"
-            style={{
-              background: 'linear-gradient(90deg, rgba(217, 70, 239, 0.9), transparent)',
-            }}
-          />
+        {/* Bottom Crimson Indicator */}
+        <div className="flex flex-col items-center gap-2.5">
+          <div className="h-8 w-8 rounded-full border-[3px] border-white/15 border-t-red-500 border-r-red-400 animate-spin" />
+          <span className="text-xs font-medium tracking-wider text-slate-300/85">Loading...</span>
         </div>
       </div>
     </div>

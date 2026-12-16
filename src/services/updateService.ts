@@ -22,13 +22,14 @@ export const DEFAULT_APP_UPDATE_CONFIG: AppUpdateConfig = {
   latestVersion: 'v2.1.0',
   versionCode: 210,
   apkUrl: 'https://github.com/rifat-hossain125/KuroStream/releases/latest/download/kurostream-v2.1.0.apk',
-  title: 'KuroStream v2.1.0 Update Available',
+  title: 'CINEFLIX v2.1.0 Update Available',
   description: 'Performance enhancements, faster WebP/AVIF banner loading, and new Daily Watch Activity features.',
   releaseNotes: '- Optimized WebP/AVIF banner image caching\n- Enhanced Daily Watch Activity Calendar\n- Improved streaming reliability and speed',
   buttonText: 'Update Now',
   mandatory: false,
 };
 
+export const APP_VERSION_NAME = '2.0.1'; // Synced with android/app/build.gradle versionName
 export const CURRENT_CLIENT_VERSION_CODE = 201; // Synced with android/app/build.gradle versionCode
 
 export async function fetchAppUpdateConfig(): Promise<AppUpdateConfig> {

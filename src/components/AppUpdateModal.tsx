@@ -130,14 +130,14 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
         )}
 
         <div className="relative z-10 flex flex-col items-center text-center">
-          {/* KuroStream Logo / Update Icon */}
-          <div className="kuro-card-glass-rim relative flex h-20 w-20 items-center justify-center rounded-3xl border-purple-500/40 dark:border-purple-400/50 bg-gradient-to-br from-purple-600/20 via-slate-900 to-pink-600/20 dark:from-purple-600/30 dark:via-[#080910] dark:to-pink-600/30 shadow-[0_0_35px_rgba(168,85,247,0.35)] dark:shadow-[0_0_35px_rgba(168,85,247,0.45)]">
+          {/* CINEFLIX Logo / Update Icon */}
+          <div className="kuro-card-glass-rim relative flex h-20 w-20 items-center justify-center rounded-3xl border-red-500/40 dark:border-red-400/50 bg-black shadow-[0_0_35px_rgba(239,68,68,0.35)]">
             <span className="absolute -top-2 -right-2 flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500 text-white shadow-md ring-2 ring-white dark:ring-[#06070c]">
               <Sparkles className="h-3.5 w-3.5" />
             </span>
             <img
               src={ASSETS.officialLogo}
-              alt="KuroStream Logo"
+              alt="CINEFLIX Logo"
               className="h-14 w-14 rounded-2xl object-cover object-center"
             />
           </div>
@@ -159,7 +159,7 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
           </div>
 
           <h2 className="font-display mt-2.5 text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight text-balance">
-            {config.title || 'New KuroStream Update Available'}
+            {config.title || 'New CINEFLIX Update Available'}
           </h2>
 
           {config.description && (
@@ -191,7 +191,7 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
                     <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                   )}
                   <span>
-                    {downloadComplete ? 'APK Download Ready' : 'Downloading KuroStream APK...'}
+                    {downloadComplete ? 'APK Download Ready' : 'Downloading CINEFLIX APK...'}
                   </span>
                 </span>
                 <span className="font-mono text-purple-700 dark:text-purple-300 tabular-nums">{downloadProgress}%</span>
@@ -199,7 +199,7 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
 
               <div className="h-2 w-full overflow-hidden rounded-full border border-slate-300 dark:border-white/10 bg-slate-200 dark:bg-black/60">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-purple-500 to-pink-500 transition-all duration-300"
+                  className="h-full rounded-full bg-gradient-to-r from-purple-500 to-rose-500 transition-all duration-300"
                   style={{ width: `${downloadProgress}%` }}
                 />
               </div>
@@ -256,7 +256,7 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
           </div>
 
           <p className="mt-4 text-[11px] text-slate-500">
-            Secure KuroStream APK updater · Installs over previous version while preserving logins, watch history &amp; preferences.
+            Secure CINEFLIX APK updater · Installs over previous version while preserving logins, watch history &amp; preferences.
           </p>
         </div>
       </div>

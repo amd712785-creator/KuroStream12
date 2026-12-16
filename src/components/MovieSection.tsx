@@ -75,10 +75,10 @@ export const MovieSection: React.FC<MovieSectionProps> = React.memo(
             {viewAllTo && (
               <Link
                 to={viewAllTo}
-                className="kuro-btn-glass inline-flex min-h-[38px] items-center gap-1 rounded-full px-4 py-1.5 text-xs font-semibold text-violet-700 dark:text-violet-200 whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[38px] items-center gap-0.5 rounded-full px-2.5 py-1 text-xs sm:text-sm font-semibold text-red-600 dark:text-red-500 hover:text-red-500 dark:hover:text-red-400 whitespace-nowrap shrink-0 transition-colors"
               >
-                <span>View all</span>
-                <ChevronRight className="h-3.5 w-3.5" />
+                <span>See All</span>
+                <ChevronRight className="h-4 w-4" />
               </Link>
             )}
           </div>

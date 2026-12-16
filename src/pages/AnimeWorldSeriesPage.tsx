@@ -12,12 +12,16 @@ import {
   Star,
 } from 'lucide-react';
 import { AnimeImage } from '@/src/components/AnimeImage';
+import { KidsModeRestrictedNotice } from '@/src/components/KidsModeRestrictedNotice';
+import { ProfileSwitcherModal } from '@/src/components/ProfileSwitcherModal';
+import { useAuth } from '@/src/context/AuthContext';
 import {
   buildAnimeWorldProxyImageUrl,
   fetchAnimeWorldEpisodes,
   fetchAnimeWorldSeasons,
   type AnimeWorldSeasonsResponse,
 } from '@/src/services/animeWorldApi';
+import { isKidsRestrictedTitle } from '@/src/utils/kidsFilter';
 import type { AnimeWorldEpisode, AnimeWorldSeason } from '@/src/types/anime';
 
 function parseEpisodeNumText(ep: AnimeWorldEpisode, fallbackIdx: number): number {
@@ -31,6 +35,8 @@ function parseEpisodeNumText(ep: AnimeWorldEpisode, fallbackIdx: number): number
 export const AnimeWorldSeriesPage: React.FC = () => {
   const { seriesId } = useParams<{ seriesId: string }>();
   const decodedSeriesId = seriesId ? decodeURIComponent(seriesId) : '';
+  const { isKidsProfile } = useAuth();
+  const [profileSwitcherOpen, setProfileSwitcherOpen] = useState(false);
 
   const [seriesData, setSeriesData] = useState<AnimeWorldSeasonsResponse | null>(null);
   const [loadingSeries, setLoadingSeries] = useState(true);
@@ -158,6 +164,22 @@ export const AnimeWorldSeriesPage: React.FC = () => {
   }
 
   const { series, seasons } = seriesData;
+  if (isKidsProfile && isKidsRestrictedTitle(series.title, series.genres)) {
+    return (
+      <>
+        <KidsModeRestrictedNotice
+          title={series.title}
+          backTo="/animeworld-india"
+          backLabel="Back to AnimeWorld India"
+          onSwitchProfile={() => setProfileSwitcherOpen(true)}
+        />
+        <ProfileSwitcherModal
+          isOpen={profileSwitcherOpen}
+          onClose={() => setProfileSwitcherOpen(false)}
+        />
+      </>
+    );
+  }
   const firstEpisode = episodes[0];
   const firstWatchUrl =
     firstEpisode && activeSeason
@@ -172,7 +194,7 @@ export const AnimeWorldSeriesPage: React.FC = () => {
     <div className="pb-12">
       {/* Backdrop Header */}
       <section className="relative overflow-hidden">
-        <div className="absolute inset-0">
+        <div className="relative h-[260px] w-full overflow-hidden bg-[#000000] sm:h-[340px]">
           <AnimeImage
             src={series.banner || series.poster}
             fallbackSrc={buildAnimeWorldProxyImageUrl(
@@ -182,31 +204,31 @@ export const AnimeWorldSeriesPage: React.FC = () => {
             alt={series.title}
             variant="banner"
             priority
-            className="h-full w-full object-cover opacity-30 blur-sm scale-105"
+            className="h-full w-full object-cover opacity-80"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-white/75 via-white/88 to-[var(--theme-bg,#020205)] dark:from-[#020205]/70 dark:via-[#020205]/86 dark:to-[var(--theme-bg,#020205)]" />
-          <div className="pointer-events-none absolute -bottom-24 right-1/4 h-64 w-64 rounded-full bg-purple-600/15 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-20 left-1/4 h-56 w-56 rounded-full bg-pink-600/12 blur-3xl" />
-        </div>
+          <div className="absolute inset-0 bg-gradient-to-t from-[var(--theme-bg,#000000)] via-[var(--theme-bg,#000000)]/60 to-black/30" />
+          <div className="pointer-events-none absolute -bottom-24 right-1/4 h-64 w-64 rounded-full bg-purple-600/20 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-20 left-1/4 h-56 w-56 rounded-full bg-red-600/15 blur-3xl" />
 
-        <div className="relative z-10 mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="absolute inset-x-0 top-0 z-20 mx-auto flex max-w-7xl items-center justify-between px-4 pt-4 sm:px-6 sm:pt-6">
             <Link
               to="/animeworld-india"
-              className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-2 rounded-full px-4.5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0"
+              aria-label="Back to Anime"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/55 text-white backdrop-blur-md transition hover:border-white/40 hover:bg-black/75"
             >
-              <ArrowLeft className="h-4 w-4" />
-              <span>AnimeWorld India</span>
+              <ArrowLeft className="h-4.5 w-4.5" />
             </Link>
 
-            <span className="kuro-liquid-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
+            <span className="kuro-liquid-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold text-amber-300">
               <Server className="h-3.5 w-3.5" />
-              <span>AnimeWorld India Server</span>
+              <span>AnimeWorld India</span>
             </span>
           </div>
+        </div>
 
+        <div className="relative z-10 mx-auto -mt-20 sm:-mt-24 max-w-7xl px-4 pb-4 sm:px-6">
           <div className="flex flex-col gap-6 md:flex-row md:items-end">
-            <div className="kuro-card-glass-rim mx-auto w-44 sm:w-52 shrink-0 overflow-hidden rounded-3xl shadow-xl shadow-slate-900/20 dark:shadow-2xl dark:shadow-black/90 md:mx-0">
+            <div className="hidden md:block kuro-card-glass-rim w-48 shrink-0 overflow-hidden rounded-3xl shadow-2xl">
               <AnimeImage
                 src={series.poster}
                 fallbackSrc={buildAnimeWorldProxyImageUrl(series.poster, series.proxyPoster)}
@@ -216,63 +238,64 @@ export const AnimeWorldSeriesPage: React.FC = () => {
               />
             </div>
 
-            <div className="min-w-0 flex-1 space-y-4 text-center md:text-left">
-              <div className="space-y-2">
-                <h1 className="font-display text-2xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white text-balance">
-                  {series.title}
-                </h1>
+            <div className="min-w-0 flex-1 space-y-3.5">
+              <h1 className="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white text-balance">
+                {series.title}
+              </h1>
 
-                <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs sm:text-sm text-slate-700 dark:text-slate-300 md:justify-start tabular-nums">
-                  {series.year && (
-                    <span className="inline-flex items-center gap-1">
-                      <Calendar className="h-3.5 w-3.5 text-violet-600 dark:text-violet-300" />
-                      {series.year}
-                    </span>
-                  )}
-                  {series.rating && (
-                    <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-300 font-semibold">
-                      <Star className="h-3.5 w-3.5 fill-amber-500 dark:fill-amber-300" />
-                      {series.rating}
-                    </span>
-                  )}
-                  <span className="inline-flex items-center gap-1">
-                    <Layers className="h-3.5 w-3.5 text-violet-600 dark:text-violet-300" />
-                    {series.totalSeasons} {Number(series.totalSeasons) === 1 ? 'Season' : 'Seasons'}
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 tabular-nums">
+                {series.rating && (
+                  <span className="inline-flex items-center gap-1 text-amber-500 dark:text-amber-400">
+                    <Star className="h-3.5 w-3.5 fill-amber-500 dark:fill-amber-400" />
+                    {series.rating}
                   </span>
-                  {series.totalEpisodes && Number(series.totalEpisodes) > 0 && (
-                    <span>· {series.totalEpisodes} Episodes</span>
-                  )}
-                </div>
+                )}
+                {series.year && (
+                  <span className="inline-flex items-center gap-1">
+                    <Calendar className="h-3.5 w-3.5 text-purple-400" />
+                    {series.year}
+                  </span>
+                )}
+                <span className="inline-flex items-center gap-1">
+                  <Layers className="h-3.5 w-3.5 text-red-400" />
+                  {series.totalSeasons} {Number(series.totalSeasons) === 1 ? 'Season' : 'Seasons'}
+                </span>
+                {series.totalEpisodes && Number(series.totalEpisodes) > 0 && (
+                  <span>· {series.totalEpisodes} Episodes</span>
+                )}
               </div>
 
+              {(series.genres && series.genres.length > 0) && (
+                <div className="flex flex-wrap gap-1.5">
+                  {series.genres.slice(0, 6).map((g) => (
+                    <span
+                      key={g}
+                      className="kuro-glass-chip-dark rounded-lg px-2.5 py-1 text-[11px] font-semibold"
+                    >
+                      {g}
+                    </span>
+                  ))}
+                </div>
+              )}
+
               {series.description && (
-                <p className="max-w-3xl text-xs sm:text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+                <p className="max-w-3xl text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300 line-clamp-3">
                   {series.description}
                 </p>
               )}
 
-              {(series.languages?.length > 0 || (series.genres && series.genres.length > 0)) && (
-                <div className="space-y-1 text-xs text-slate-600 dark:text-slate-400">
-                  {series.languages?.length > 0 && (
-                    <p>
-                      <span className="font-semibold text-slate-900 dark:text-slate-200">Audio:</span>{' '}
-                      {series.languages.join(' · ')}
-                    </p>
-                  )}
-                  {series.genres && series.genres.length > 0 && (
-                    <p>
-                      <span className="font-semibold text-slate-900 dark:text-slate-200">Genres:</span>{' '}
-                      {series.genres.join(' · ')}
-                    </p>
-                  )}
-                </div>
+              {series.languages?.length > 0 && (
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <span className="font-semibold text-slate-800 dark:text-slate-200">Audio:</span>{' '}
+                  {series.languages.join(' · ')}
+                </p>
               )}
 
               {firstWatchUrl && (
                 <div className="pt-1">
                   <Link
                     to={firstWatchUrl}
-                    className="kuro-btn-primary inline-flex min-h-[46px] items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold"
+                    className="kuro-crimson-cta inline-flex min-h-[46px] items-center gap-2 rounded-full px-7 py-2.5 text-sm font-bold"
                   >
                     <Play className="h-4 w-4 fill-current" />
                     <span>Watch {activeSeason?.seasonName || 'Season'} · Ep 1</span>
@@ -304,8 +327,8 @@ export const AnimeWorldSeriesPage: React.FC = () => {
                     key={season.seasonId}
                     type="button"
                     onClick={() => setSelectedSeasonId(season.seasonId)}
-                    className={`min-h-[44px] rounded-full px-4.5 py-2 text-left text-xs sm:text-sm font-semibold transition-all ${
-                      isSelected ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-700 dark:text-slate-300'
+                    className={`min-h-[42px] rounded-full px-4.5 py-2 text-left text-xs sm:text-sm font-semibold transition-all ${
+                      isSelected ? 'kuro-crimson-pill' : 'kuro-glass-chip-dark'
                     }`}
                   >
                     <span>{season.seasonName}</span>
@@ -403,7 +426,7 @@ export const AnimeWorldSeriesPage: React.FC = () => {
                         className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                       />
                       <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-85 group-hover:bg-black/25 transition-colors">
-                        <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-black/65 text-white backdrop-blur-md shadow-md transition-all group-hover:scale-105">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-black/75 text-white shadow-md transition-all group-hover:scale-105">
                           <Play className="h-3.5 w-3.5 translate-x-0.5 fill-current" />
                         </span>
                       </div>

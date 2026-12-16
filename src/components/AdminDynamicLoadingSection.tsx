@@ -56,7 +56,7 @@ export const AdminDynamicLoadingSection: React.FC = () => {
       <div>
         <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white text-balance">Dynamic Loading Themes Management</h3>
         <p className="text-xs text-slate-600 dark:text-slate-400">
-          Configure default loading themes, animation duration, and enabled styles across KuroStream.
+          Configure default loading themes, animation duration, and enabled styles across CINEFLIX.
         </p>
       </div>
 

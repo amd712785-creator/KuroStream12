@@ -235,7 +235,7 @@ export const AdminNotificationsSection: React.FC = () => {
               <span>Notification Category Controls</span>
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              Globally enable or disable specific notification categories across KuroStream
+              Globally enable or disable specific notification categories across CINEFLIX
             </p>
           </div>
           {savingCategories && (
@@ -522,7 +522,7 @@ export const AdminNotificationsSection: React.FC = () => {
 
         {announcements.length === 0 ? (
           <p className="kuro-card-glass-rim rounded-2xl border-dashed py-8 text-center text-xs text-slate-500 dark:text-slate-400">
-            No announcements published yet. Create one above to notify KuroStream users.
+            No announcements published yet. Create one above to notify CINEFLIX users.
           </p>
         ) : (
           <div className="space-y-3">

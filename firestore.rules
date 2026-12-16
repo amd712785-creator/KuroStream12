@@ -312,7 +312,8 @@ service cloud.firestore {
             'equippedFrame', 'checkinStreak', 'lastCheckinDate', 'totalCheckins', 'coins',
             'loadingTheme', 'loadingAnimationsEnabled', 'loadingLightweightMode',
             'onboardingCompleted', 'onboardingCompletedAt', 'favoriteAnimeIds',
-            'kurostreamId', 'status', 'defaultQuality', 'themeColor', 'preferredLanguage', 'favoriteGenres'
+            'kurostreamId', 'status', 'defaultQuality', 'themeColor', 'preferredLanguage',
+            'favoriteGenres', 'notificationPreferences'
           ])
           && data.uid is string
           && data.uid == uId
@@ -366,6 +367,14 @@ service cloud.firestore {
           && (!('themeColor' in data) || data.themeColor in ['purple', 'red', 'blue', 'pink', 'gold', 'cyan', 'emerald'])
           && (!('preferredLanguage' in data) || data.preferredLanguage in ['sub', 'dub', 'hindi', 'bengali'])
           && (!('favoriteGenres' in data) || (data.favoriteGenres is list && data.favoriteGenres.size() <= 20 && (data.favoriteGenres.size() == 0 || data.favoriteGenres[0] is string)))
+          && (!('notificationPreferences' in data) || (
+            data.notificationPreferences is map
+            && data.notificationPreferences.size() <= 12
+            && data.notificationPreferences.keys().hasOnly([
+              'new_episode', 'new_release', 'new_movie', 'new_content',
+              'app_update', 'admin_announcement', 'maintenance', 'service_alert', 'account_alert'
+            ])
+          ))
           && (data.createdAt is timestamp || (data.createdAt is string && data.createdAt.size() <= 40))
           && data.updatedAt is timestamp;
       }
@@ -400,6 +409,40 @@ service cloud.firestore {
           && (!('episodes' in data) || (data.episodes is number && data.episodes >= 0))
           && (!('averageScore' in data) || (data.averageScore is number && data.averageScore >= 0 && data.averageScore <= 100))
           && data.addedAt is timestamp;
+      }
+
+      function isValidHistoryItem(data, uId) {
+        return data.keys().hasAll([
+            'ownerId', 'animeId', 'title', 'coverImage', 'episodeId',
+            'episodeNumber', 'progressSeconds', 'durationSeconds', 'audioMode', 'updatedAt'
+          ])
+          && data.keys().hasOnly([
+            'ownerId', 'animeId', 'title', 'coverImage', 'episodeId',
+            'episodeNumber', 'episodeTitle', 'serverName', 'progressSeconds', 'durationSeconds', 'audioMode', 'updatedAt'
+          ])
+          && data.ownerId is string
+          && data.ownerId == uId
+          && isValidId(data.ownerId)
+          && data.animeId is number
+          && data.animeId > 0
+          && data.title is string
+          && data.title.size() >= 1
+          && data.title.size() <= 240
+          && data.coverImage is string
+          && data.coverImage.size() <= 500
+          && data.episodeId is string
+          && data.episodeId.size() >= 1
+          && data.episodeId.size() <= 200
+          && data.episodeNumber is number
+          && data.episodeNumber >= 0
+          && (!('episodeTitle' in data) || (data.episodeTitle is string && data.episodeTitle.size() <= 240))
+          && (!('serverName' in data) || (data.serverName is string && data.serverName.size() <= 80))
+          && data.progressSeconds is number
+          && data.progressSeconds >= 0
+          && data.durationSeconds is number
+          && data.durationSeconds >= 0
+          && data.audioMode in ['sub', 'dub', 'hindi']
+          && data.updatedAt is timestamp;
       }
 
       allow get: if isAdmin() || (isValidId(userId) && isVerifiedOwner(userId));
@@ -452,7 +495,8 @@ service cloud.firestore {
               'equippedFrame', 'checkinStreak', 'lastCheckinDate', 'totalCheckins', 'coins',
               'loadingTheme', 'loadingAnimationsEnabled', 'loadingLightweightMode',
               'onboardingCompleted', 'onboardingCompletedAt', 'favoriteAnimeIds',
-              'kurostreamId', 'status', 'defaultQuality', 'themeColor', 'preferredLanguage', 'favoriteGenres'
+              'kurostreamId', 'status', 'defaultQuality', 'themeColor', 'preferredLanguage',
+              'favoriteGenres', 'notificationPreferences'
             ])
             && request.resource.data.diff(resource.data).changedKeys().hasOnly([
               'uid', 'displayName', 'email', 'photoURL', 'bannerURL', 'preferredAudio', 'autoNext',
@@ -466,7 +510,8 @@ service cloud.firestore {
               'equippedFrame', 'checkinStreak', 'lastCheckinDate', 'totalCheckins', 'coins',
               'loadingTheme', 'loadingAnimationsEnabled', 'loadingLightweightMode',
               'onboardingCompleted', 'onboardingCompletedAt', 'favoriteAnimeIds',
-              'kurostreamId', 'status', 'defaultQuality', 'themeColor', 'preferredLanguage', 'favoriteGenres'
+              'kurostreamId', 'status', 'defaultQuality', 'themeColor', 'preferredLanguage',
+              'favoriteGenres', 'notificationPreferences'
             ])
           )
         );
@@ -547,40 +592,6 @@ service cloud.firestore {
       }
 
       match /history/{animeId} {
-        function isValidHistoryItem(data, uId) {
-          return data.keys().hasAll([
-              'ownerId', 'animeId', 'title', 'coverImage', 'episodeId',
-              'episodeNumber', 'progressSeconds', 'durationSeconds', 'audioMode', 'updatedAt'
-            ])
-            && data.keys().hasOnly([
-              'ownerId', 'animeId', 'title', 'coverImage', 'episodeId',
-              'episodeNumber', 'episodeTitle', 'serverName', 'progressSeconds', 'durationSeconds', 'audioMode', 'updatedAt'
-            ])
-            && data.ownerId is string
-            && data.ownerId == uId
-            && isValidId(data.ownerId)
-            && data.animeId is number
-            && data.animeId > 0
-            && data.title is string
-            && data.title.size() >= 1
-            && data.title.size() <= 240
-            && data.coverImage is string
-            && data.coverImage.size() <= 500
-            && data.episodeId is string
-            && data.episodeId.size() >= 1
-            && data.episodeId.size() <= 200
-            && data.episodeNumber is number
-            && data.episodeNumber >= 0
-            && (!('episodeTitle' in data) || (data.episodeTitle is string && data.episodeTitle.size() <= 240))
-            && (!('serverName' in data) || (data.serverName is string && data.serverName.size() <= 80))
-            && data.progressSeconds is number
-            && data.progressSeconds >= 0
-            && data.durationSeconds is number
-            && data.durationSeconds >= 0
-            && data.audioMode in ['sub', 'dub', 'hindi']
-            && data.updatedAt is timestamp;
-        }
-
         allow get: if isAdmin() || (isValidId(userId) && isVerifiedOwner(userId));
         allow list: if isAdmin() || (isValidId(userId) && isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid);
         allow create: if isValidId(userId)
@@ -729,7 +740,10 @@ service cloud.firestore {
             && data.ownerId == uId
             && isValidId(data.ownerId)
             && data.category is string
-            && data.category in ['new_episode', 'new_release', 'app_update', 'admin_announcement', 'maintenance', 'service_alert']
+            && data.category in [
+              'new_episode', 'new_release', 'new_movie', 'new_content',
+              'app_update', 'admin_announcement', 'maintenance', 'service_alert', 'account_alert'
+            ]
             && data.title is string
             && data.title.size() >= 1
             && data.title.size() <= 160
@@ -825,6 +839,119 @@ service cloud.firestore {
         allow update: if false;
         allow delete: if isValidId(userId) && isValidId(entryId) && isVerifiedOwner(userId);
       }
+
+      match /profiles/{profileId} {
+        function isValidHouseholdProfile(data, uId, pId) {
+          return data.keys().hasAll(['id', 'ownerId', 'name', 'avatarUrl', 'isKids', 'createdAt', 'updatedAt'])
+            && data.keys().hasOnly(['id', 'ownerId', 'name', 'avatarUrl', 'isKids', 'createdAt', 'updatedAt'])
+            && data.id is string
+            && data.id == pId
+            && isValidId(data.id)
+            && data.ownerId is string
+            && data.ownerId == uId
+            && data.ownerId == request.auth.uid
+            && isValidId(data.ownerId)
+            && data.name is string
+            && data.name.size() >= 2
+            && data.name.size() <= 40
+            && data.avatarUrl is string
+            && data.avatarUrl.size() <= 500
+            && data.isKids is bool
+            && data.createdAt is timestamp
+            && data.updatedAt is timestamp;
+        }
+
+        allow get: if isAdmin() || (isValidId(userId) && isValidId(profileId) && isVerifiedOwner(userId));
+        allow list: if isAdmin() || (isValidId(userId) && isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid);
+        allow create: if isValidId(userId)
+          && isValidId(profileId)
+          && isVerifiedOwner(userId)
+          && isValidHouseholdProfile(request.resource.data, userId, profileId)
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(profileId)
+          && isVerifiedOwner(userId)
+          && isValidHouseholdProfile(request.resource.data, userId, profileId)
+          && request.resource.data.id == resource.data.id
+          && request.resource.data.ownerId == resource.data.ownerId
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'avatarUrl', 'isKids', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(profileId) && isVerifiedOwner(userId);
+
+        match /watchlist/{animeId} {
+          allow get: if isValidId(userId) && isValidId(profileId) && isValidId(animeId) && isVerifiedOwner(userId);
+          allow list: if isValidId(userId) && isValidId(profileId) && isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+          allow create: if isValidId(userId)
+            && isValidId(profileId)
+            && isValidId(animeId)
+            && isVerifiedOwner(userId)
+            && exists(/databases/$(database)/documents/users/$(userId)/profiles/$(profileId))
+            && isValidLibraryItem(request.resource.data, userId)
+            && request.resource.data.addedAt == request.time;
+          allow update: if isValidId(userId)
+            && isValidId(profileId)
+            && isValidId(animeId)
+            && isVerifiedOwner(userId)
+            && exists(/databases/$(database)/documents/users/$(userId)/profiles/$(profileId))
+            && isValidLibraryItem(request.resource.data, userId)
+            && request.resource.data.ownerId == resource.data.ownerId
+            && request.resource.data.animeId == resource.data.animeId
+            && request.resource.data.addedAt == resource.data.addedAt
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'coverImage', 'format', 'episodes', 'averageScore']);
+          allow delete: if isValidId(userId) && isValidId(profileId) && isValidId(animeId) && isVerifiedOwner(userId);
+        }
+
+        match /favorites/{animeId} {
+          allow get: if isValidId(userId) && isValidId(profileId) && isValidId(animeId) && isVerifiedOwner(userId);
+          allow list: if isValidId(userId) && isValidId(profileId) && isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+          allow create: if isValidId(userId)
+            && isValidId(profileId)
+            && isValidId(animeId)
+            && isVerifiedOwner(userId)
+            && exists(/databases/$(database)/documents/users/$(userId)/profiles/$(profileId))
+            && isValidLibraryItem(request.resource.data, userId)
+            && request.resource.data.addedAt == request.time;
+          allow update: if isValidId(userId)
+            && isValidId(profileId)
+            && isValidId(animeId)
+            && isVerifiedOwner(userId)
+            && exists(/databases/$(database)/documents/users/$(userId)/profiles/$(profileId))
+            && isValidLibraryItem(request.resource.data, userId)
+            && request.resource.data.ownerId == resource.data.ownerId
+            && request.resource.data.animeId == resource.data.animeId
+            && request.resource.data.addedAt == resource.data.addedAt
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'coverImage', 'format', 'episodes', 'averageScore']);
+          allow delete: if isValidId(userId) && isValidId(profileId) && isValidId(animeId) && isVerifiedOwner(userId);
+        }
+
+        match /history/{animeId} {
+          allow get: if isValidId(userId) && isValidId(profileId) && isValidId(animeId) && isVerifiedOwner(userId);
+          allow list: if isValidId(userId) && isValidId(profileId) && isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+          allow create: if isValidId(userId)
+            && isValidId(profileId)
+            && isValidId(animeId)
+            && isVerifiedOwner(userId)
+            && exists(/databases/$(database)/documents/users/$(userId)/profiles/$(profileId))
+            && isValidHistoryItem(request.resource.data, userId)
+            && request.resource.data.updatedAt == request.time;
+          allow update: if isValidId(userId)
+            && isValidId(profileId)
+            && isValidId(animeId)
+            && isVerifiedOwner(userId)
+            && exists(/databases/$(database)/documents/users/$(userId)/profiles/$(profileId))
+            && isValidHistoryItem(request.resource.data, userId)
+            && (!('ownerId' in resource.data) || request.resource.data.ownerId == resource.data.ownerId)
+            && (!('animeId' in resource.data) || request.resource.data.animeId == resource.data.animeId)
+            && request.resource.data.updatedAt == request.time
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'ownerId', 'animeId', 'title', 'coverImage', 'episodeId', 'episodeNumber',
+              'episodeTitle', 'serverName', 'progressSeconds', 'durationSeconds', 'audioMode', 'updatedAt'
+            ]);
+          allow delete: if isValidId(userId) && isValidId(profileId) && isValidId(animeId) && isVerifiedOwner(userId);
+        }
+      }
     }
 
     match /notifications/{notificationId} {
@@ -842,7 +969,10 @@ service cloud.firestore {
           && data.id == notifId
           && isValidId(data.id)
           && data.category is string
-          && data.category in ['new_episode', 'new_release', 'app_update', 'admin_announcement', 'maintenance', 'service_alert']
+          && data.category in [
+            'new_episode', 'new_release', 'new_movie', 'new_content',
+            'app_update', 'admin_announcement', 'maintenance', 'service_alert', 'account_alert'
+          ]
           && data.title is string
           && data.title.size() >= 1
           && data.title.size() <= 160
@@ -902,7 +1032,7 @@ service cloud.firestore {
         && request.resource.data.id == settingId
         && request.resource.data.id == 'global'
         && request.resource.data.enabledCategories is map
-        && request.resource.data.enabledCategories.size() <= 10
+        && request.resource.data.enabledCategories.size() <= 12
         && request.resource.data.updatedBy is string
         && isValidId(request.resource.data.updatedBy)
         && request.resource.data.updatedAt is timestamp

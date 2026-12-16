@@ -196,7 +196,7 @@ export const AvatarGalleryModal: React.FC<AvatarGalleryModalProps> = ({
     clearPendingUpload();
     setSelectedAvatar({
       url: ASSETS.defaultAvatar,
-      name: 'Default KuroStream Avatar',
+      name: 'Default CINEFLIX Avatar',
       series: 'Standard Profile Picture',
     });
     setSaveError(null);
@@ -448,7 +448,7 @@ export const AvatarGalleryModal: React.FC<AvatarGalleryModalProps> = ({
                         </div>
                         <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
                           <div
-                            className="h-full rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500 transition-all duration-150"
+                            className="h-full rounded-full bg-gradient-to-r from-purple-500 to-rose-500 transition-all duration-150"
                             style={{ width: `${uploadProgress}%` }}
                           />
                         </div>

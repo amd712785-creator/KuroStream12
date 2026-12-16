@@ -400,7 +400,7 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
           <div className="kuro-card-glass-rim rounded-3xl p-4">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-slate-600 dark:text-slate-400">Episodes &amp; Videos Watched</span>
-              <span className="kuro-liquid-pill flex h-8 w-8 items-center justify-center rounded-full border-pink-400/25 bg-pink-500/15 text-pink-600 dark:text-pink-300">
+              <span className="kuro-liquid-pill flex h-8 w-8 items-center justify-center rounded-full border-rose-400/25 bg-rose-500/15 text-rose-600 dark:text-rose-300">
                 <Tv className="h-4 w-4" />
               </span>
             </div>
@@ -589,7 +589,7 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
                     {durationSec > 0 && (
                       <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-white/[0.08]">
                         <div
-                          className="h-full rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500"
+                          className="h-full rounded-full bg-gradient-to-r from-purple-500 to-rose-500"
                           style={{ width: `${pct}%` }}
                         />
                       </div>
@@ -1179,7 +1179,7 @@ export const AdminWatchAnalyticsSection: React.FC<AdminWatchAnalyticsSectionProp
               </div>
               <div className="kuro-card-glass-rim rounded-2xl p-3 text-center">
                 <span className="text-[11px] text-slate-600 dark:text-slate-400 block">Monthly (30d)</span>
-                <span className="text-base font-black text-pink-600 dark:text-pink-300 tabular-nums block mt-1">
+                <span className="text-base font-black text-rose-600 dark:text-rose-300 tabular-nums block mt-1">
                   {formatDuration(selectedUser.monthlyWatchSeconds)}
                 </span>
               </div>

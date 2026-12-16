@@ -122,7 +122,7 @@ const ContinueWatchingCard: React.FC<ContinueCardProps> = ({ item }) => {
                 </div>
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-400"
+                    className="h-full rounded-full bg-gradient-to-r from-purple-500 to-rose-500"
                     style={{ width: `${Math.max(4, item.progressPercent)}%` }}
                   />
                 </div>
@@ -1237,7 +1237,7 @@ export const CollectionBoxPage: React.FC = () => {
               <div>
                 <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white sm:text-2xl">Popular Anime</h2>
                 <p className="mt-0.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-                  Fan-favorite series and films across KuroStream.
+                  Fan-favorite series and films across CINEFLIX.
                 </p>
               </div>
               <button

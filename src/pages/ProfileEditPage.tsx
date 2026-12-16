@@ -54,7 +54,7 @@ export const ProfileEditPage: React.FC = () => {
   const [selectedBannerUrl, setSelectedBannerUrl] = useState(
     preferences.bannerURL || CURATED_PROFILE_BANNERS[0].imageUrl
   );
-  const [displayNameInput, setDisplayNameInput] = useState(preferences.displayName || 'KuroStream User');
+  const [displayNameInput, setDisplayNameInput] = useState(preferences.displayName || 'CINEFLIX User');
   const [isEditingName, setIsEditingName] = useState(false);
 
   // Pending device upload files & preview object URLs
@@ -445,7 +445,7 @@ export const ProfileEditPage: React.FC = () => {
                 activeTab === 'avatars' ? 'kuro-btn-active' : 'kuro-btn-glass'
               }`}
             >
-              <Camera className="h-4 w-4 text-fuchsia-600 dark:text-fuchsia-300" />
+              <Camera className="h-4 w-4 text-rose-600 dark:text-rose-300" />
               <span>Change Avatar</span>
             </button>
           </div>
@@ -457,7 +457,7 @@ export const ProfileEditPage: React.FC = () => {
         <div className="relative -mt-20 sm:-mt-24 flex flex-col items-center text-center">
           {/* Avatar with glowing purple/pink neon border */}
           <div className="relative group">
-            <div className="relative h-32 w-32 sm:h-40 sm:w-40 overflow-hidden rounded-full border-4 border-purple-500 bg-slate-200 dark:bg-[#080910] shadow-[0_0_38px_rgba(168,85,247,0.45),0_0_24px_rgba(236,72,153,0.22)] dark:shadow-[0_0_38px_rgba(168,85,247,0.68),0_0_24px_rgba(236,72,153,0.3)] ring-4 ring-purple-500/20 transition-transform duration-200 group-hover:scale-105">
+            <div className="relative h-32 w-32 sm:h-40 sm:w-40 overflow-hidden rounded-full border-4 border-purple-500 bg-slate-200 dark:bg-[#080910] shadow-[0_0_38px_rgba(168,85,247,0.45),0_0_24px_rgba(225,29,72,0.24)] dark:shadow-[0_0_38px_rgba(168,85,247,0.68),0_0_24px_rgba(225,29,72,0.34)] ring-4 ring-purple-500/20 transition-transform duration-200 group-hover:scale-105">
               <AnimeImage
                 src={selectedPhotoUrl}
                 alt={displayNameInput}
@@ -469,7 +469,7 @@ export const ProfileEditPage: React.FC = () => {
               type="button"
               onClick={() => setActiveTab('avatars')}
               aria-label="Change Avatar"
-              className="absolute bottom-1 right-1 flex h-10 w-10 items-center justify-center rounded-full border-2 border-white dark:border-[#020205] bg-gradient-to-br from-purple-600 to-pink-600 text-white shadow-lg transition-transform hover:scale-110 active:scale-95"
+              className="absolute bottom-1 right-1 flex h-10 w-10 items-center justify-center rounded-full border-2 border-white dark:border-[#020205] bg-gradient-to-br from-purple-600 to-rose-600 text-white shadow-lg transition-transform hover:scale-110 active:scale-95"
             >
               <Camera className="h-5 w-5" />
             </button>
@@ -549,7 +549,7 @@ export const ProfileEditPage: React.FC = () => {
                 {uploadProgress !== null && (
                   <div className="h-1.5 w-48 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500 transition-all duration-150"
+                      className="h-full rounded-full bg-gradient-to-r from-purple-500 to-rose-500 transition-all duration-150"
                       style={{ width: `${uploadProgress}%` }}
                     />
                   </div>
@@ -560,7 +560,7 @@ export const ProfileEditPage: React.FC = () => {
                 <Lock className="h-3.5 w-3.5" /> {lockNotice}
               </span>
             ) : pendingAvatarFile || pendingBannerFile ? (
-              <span className="flex items-center gap-1.5 text-fuchsia-700 dark:text-fuchsia-300 font-medium">
+              <span className="flex items-center gap-1.5 text-rose-700 dark:text-rose-300 font-medium">
                 <Sparkles className="h-3.5 w-3.5" />
                 Preview ready. Tap &ldquo;Save Changes&rdquo; to upload and apply permanently.
               </span>
@@ -623,7 +623,7 @@ export const ProfileEditPage: React.FC = () => {
                     : 'kuro-segment-idle'
                 }`}
               >
-                <User className={`h-4 w-4 ${activeTab === 'avatars' ? 'text-fuchsia-200' : 'text-fuchsia-600 dark:text-fuchsia-300'}`} />
+                <User className={`h-4 w-4 ${activeTab === 'avatars' ? 'text-rose-200' : 'text-rose-600 dark:text-rose-300'}`} />
                 <span>Anime Avatars</span>
               </button>
             </div>
@@ -806,7 +806,7 @@ export const ProfileEditPage: React.FC = () => {
                             </span>
 
                             {!unlocked && (
-                              <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-950/75 px-2.5 py-0.5 text-[10px] font-bold text-amber-300 backdrop-blur-md">
+                              <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-950/90 px-2.5 py-0.5 text-[10px] font-bold text-amber-300">
                                 <Lock className="h-3 w-3" />
                                 <span>Locked</span>
                               </span>
@@ -906,7 +906,7 @@ export const ProfileEditPage: React.FC = () => {
                     type="button"
                     onClick={() => avatarFileInputRef.current?.click()}
                     disabled={saving}
-                    className="kuro-btn-glass w-full sm:w-auto min-h-[42px] inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-pink-700 hover:text-pink-900 dark:text-pink-300 dark:hover:text-white disabled:opacity-60 whitespace-nowrap"
+                    className="kuro-btn-glass w-full sm:w-auto min-h-[42px] inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-rose-700 hover:text-rose-900 dark:text-rose-300 dark:hover:text-white disabled:opacity-60 whitespace-nowrap"
                   >
                     <Upload className="h-4 w-4" />
                     <span>{pendingAvatarFile ? 'Change Selected Photo' : 'Upload Avatar'}</span>

@@ -12,8 +12,10 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { AnimeImage } from '@/src/components/AnimeImage';
+import { KidsModeRestrictedNotice } from '@/src/components/KidsModeRestrictedNotice';
 import { MovieSection } from '@/src/components/MovieSection';
 import { MovieSourceSelector } from '@/src/components/MovieSourceSelector';
+import { ProfileSwitcherModal } from '@/src/components/ProfileSwitcherModal';
 import { VideoPlayer } from '@/src/components/VideoPlayer';
 import { useAuth } from '@/src/context/AuthContext';
 import {
@@ -28,6 +30,7 @@ import {
   movieToWatchlistSummary,
 } from '@/src/services/movieStreamingApi';
 import { useAppFullscreen } from '@/src/services/fullscreenBridge';
+import { isKidsRestrictedMovie, isKidsRestrictedTitle } from '@/src/utils/kidsFilter';
 import type {
   MovieSourceHealthItem,
   MovieSourceOverview,
@@ -69,7 +72,8 @@ export const MovieWatchPage: React.FC = () => {
     (parsedTmdbId && parsedTmdbId > 0) || parsedImdbId || parsedAnilistId
   );
 
-  const { preferences, user, openAuthModal, isInWatchlist, toggleWatchlist } = useAuth();
+  const { preferences, user, openAuthModal, isInWatchlist, toggleWatchlist, isKidsProfile } = useAuth();
+  const [profileSwitcherOpen, setProfileSwitcherOpen] = useState(false);
   const appFullscreen = useAppFullscreen();
 
   const [movie, setMovie] = useState<TmdbMovieDetails | null>(null);
@@ -313,7 +317,7 @@ export const MovieWatchPage: React.FC = () => {
           </h1>
           <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
             {isAuth
-              ? 'Sign in with your KuroStream account to resolve verified IMDb metadata and stream on IMDbPlay.'
+              ? 'Sign in with your CINEFLIX account to resolve verified IMDb metadata and stream on IMDbPlay.'
               : metadataError.message}
           </p>
           <div className="pt-1">
@@ -339,6 +343,26 @@ export const MovieWatchPage: React.FC = () => {
           </div>
         </div>
       </div>
+    );
+  }
+
+  if (
+    isKidsProfile &&
+    ((movie && isKidsRestrictedMovie(movie)) || isKidsRestrictedTitle(resolvedTitle))
+  ) {
+    return (
+      <>
+        <KidsModeRestrictedNotice
+          title={movie?.title || resolvedTitle}
+          backTo="/movie"
+          backLabel="Back to Movies"
+          onSwitchProfile={() => setProfileSwitcherOpen(true)}
+        />
+        <ProfileSwitcherModal
+          isOpen={profileSwitcherOpen}
+          onClose={() => setProfileSwitcherOpen(false)}
+        />
+      </>
     );
   }
 
@@ -369,7 +393,7 @@ export const MovieWatchPage: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             to={backHref}
-            className="kuro-btn-glass inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold whitespace-nowrap"
+            className="kuro-glass-chip-dark inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold whitespace-nowrap"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>{backLabel}</span>
@@ -378,7 +402,7 @@ export const MovieWatchPage: React.FC = () => {
           <button
             type="button"
             onClick={() => void loadPlayback(true)}
-            className="kuro-btn-glass inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold whitespace-nowrap"
+            className="kuro-crimson-pill inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 text-xs font-bold whitespace-nowrap"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Reload Stream</span>
@@ -464,24 +488,26 @@ export const MovieWatchPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => void toggleWatchlist(movieToWatchlistSummary(movie))}
-                    className="kuro-btn-glass inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold"
+                    className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold ${
+                      inWatchlist ? 'kuro-crimson-pill' : 'kuro-glass-chip-dark'
+                    }`}
                   >
                     {inWatchlist ? (
                       <>
-                        <Check className="h-3.5 w-3.5 text-emerald-400" />
-                        <span>In Watchlist</span>
+                        <Check className="h-3.5 w-3.5" />
+                        <span>In My List</span>
                       </>
                     ) : (
                       <>
                         <Bookmark className="h-3.5 w-3.5" />
-                        <span>Add to Watchlist</span>
+                        <span>+ My List</span>
                       </>
                     )}
                   </button>
 
                   <Link
                     to={`/movie/${movie.id}`}
-                    className="kuro-btn-glass inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold"
+                    className="kuro-glass-chip-dark inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold"
                   >
                     <Info className="h-3.5 w-3.5" />
                     <span>Full Details</span>

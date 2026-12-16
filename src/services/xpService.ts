@@ -45,7 +45,7 @@ export const XP_RANK_TIERS: XpRankTier[] = [
   { minLevel: 10, title: 'Otaku', accentHex: '#a855f7', secondaryHex: '#e879f9', badgeText: 'Lv 10+' },
   { minLevel: 20, title: 'Anime Master', accentHex: '#f97316', secondaryHex: '#facc15', badgeText: 'Lv 20+' },
   { minLevel: 30, title: 'Anime Legend', accentHex: '#ec4899', secondaryHex: '#f43f5e', badgeText: 'Lv 30+' },
-  { minLevel: 50, title: 'KuroStream Elite', accentHex: '#22d3ee', secondaryHex: '#a855f7', badgeText: 'Lv 50+' },
+  { minLevel: 50, title: 'CINEFLIX Elite', accentHex: '#22d3ee', secondaryHex: '#a855f7', badgeText: 'Lv 50+' },
 ];
 
 export function xpRequiredForLevel(level: number): number {
@@ -76,7 +76,7 @@ export function computeLevelFromXp(xp: number, isAdmin = false): XpLevelInfo {
     const eliteFloor = xpRequiredForLevel(50);
     return {
       level: 50,
-      title: 'KuroStream Elite',
+      title: 'CINEFLIX Elite',
       totalXp: Math.max(eliteFloor, Math.floor(xp || 0)),
       currentLevelFloorXp: eliteFloor,
       nextLevelXp: eliteFloor,

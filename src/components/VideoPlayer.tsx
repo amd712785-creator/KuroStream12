@@ -24,7 +24,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { isNativeCapacitorRuntime, resolveApiUrl } from '@/src/config/env';
+import { ASSETS, isNativeCapacitorRuntime, resolveApiUrl } from '@/src/config/env';
 import { getFreshFirebaseIdToken, isBackendApiUrl } from '@/src/services/authorizedFetch';
 import {
   enterNativeAndroidImmersive,
@@ -1855,26 +1855,38 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           <DynamicLoadingScreen
             mode="embedded"
             backgroundImage={loadingArtwork}
-            message={loadingMessage || 'Connecting to AnimeWorld India...'}
+            message={loadingMessage || 'Connecting to CINEFLIX stream...'}
             subMessage={episodeTitle}
           />
         ) : streamError || mediaError ? (
-          <div className="flex h-full w-full flex-col items-center justify-center overflow-y-auto bg-gradient-to-br from-[#080912] via-[#120c1c] to-[#140a14] p-4 sm:p-6 text-center">
-            <div className="kuro-liquid-sheet flex w-full max-w-lg flex-col items-center rounded-[28px] p-5 sm:p-6">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-rose-500/30 bg-rose-500/15 text-rose-600 dark:text-rose-400">
-                <AlertTriangle className="h-6 w-6" />
+          <div className="flex h-full w-full flex-col items-center justify-center overflow-y-auto bg-[radial-gradient(circle_at_50%_20%,rgba(220,38,38,0.16),rgba(0,0,0,0.97)_68%,#000000_100%)] p-4 sm:p-6 text-center">
+            <div className="flex w-full max-w-lg flex-col items-center rounded-[28px] border border-red-500/25 bg-black/85 p-5 sm:p-6 shadow-[0_24px_60px_-16px_rgba(0,0,0,0.95),0_0_32px_-16px_rgba(239,68,68,0.4)] backdrop-blur-xl">
+              <div className="relative flex items-center gap-2.5">
+                <div className="h-11 w-11 shrink-0 overflow-hidden rounded-2xl border border-red-500/45 bg-black shadow-[0_0_20px_rgba(239,68,68,0.35)]">
+                  <img
+                    src={ASSETS.officialLogo}
+                    alt="CINEFLIX"
+                    className="h-full w-full object-cover object-center"
+                  />
+                </div>
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-red-500/35 bg-red-500/15 text-red-400">
+                  <AlertTriangle className="h-5 w-5" />
+                </div>
               </div>
-              <h3 className="font-display mt-3 text-base sm:text-lg font-bold text-slate-900 dark:text-white text-balance">
+              <p className="mt-3 font-display text-[10px] font-black uppercase tracking-[0.22em] text-white/85">
+                CINE<span className="text-red-500">FLIX</span> Player
+              </p>
+              <h3 className="font-display mt-1 text-base sm:text-lg font-bold text-white text-balance">
                 Stream Currently Unavailable
               </h3>
-              <p className="mt-1.5 max-w-md break-words text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+              <p className="mt-1.5 max-w-md break-words text-xs sm:text-sm text-slate-300">
                 {extractErrorMessage(
                   mediaError || streamError?.message || streamError,
-                  'Unable to load stream from AnimeWorld India.'
+                  'Unable to load stream right now.'
                 )}
               </p>
               {(streamError?.statusCode || streamError?.detail) && (
-                <p className="mt-2 max-w-full truncate rounded-full border border-rose-500/25 bg-rose-500/10 px-3 py-0.5 font-mono text-[11px] text-rose-700 dark:text-rose-300/90 tabular-nums">
+                <p className="mt-2 max-w-full truncate rounded-full border border-red-500/30 bg-red-500/10 px-3 py-0.5 font-mono text-[11px] text-red-300 tabular-nums">
                   {streamError?.statusCode ? `HTTP ${streamError.statusCode}` : ''}
                   {streamError?.statusCode && streamError?.detail ? ' · ' : ''}
                   {streamError?.detail ? extractErrorMessage(streamError.detail, '') : ''}
@@ -1890,7 +1902,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 <button
                   type="button"
                   onClick={onRetry}
-                  className="kuro-btn-primary inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap"
+                  className="kuro-crimson-cta inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap"
                 >
                   <RefreshCw className="h-4 w-4" />
                   <span>Retry Stream</span>
@@ -1938,16 +1950,21 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         ) : activeSource.type === 'embed' ? (
           <div className="relative h-full w-full bg-black">
             {showImdbPlayHostSandboxNotice ? (
-              <div className="flex h-full w-full flex-col items-center justify-center overflow-y-auto bg-gradient-to-br from-[#080912] via-[#120c1c] to-[#0a0b12] p-4 sm:p-6 text-center">
-                <div className="kuro-liquid-sheet flex w-full max-w-lg flex-col items-center rounded-[28px] p-5 sm:p-6">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-amber-400/35 bg-amber-400/15 text-amber-500 dark:text-amber-300">
-                    <AlertTriangle className="h-6 w-6" />
+              <div className="flex h-full w-full flex-col items-center justify-center overflow-y-auto bg-[radial-gradient(circle_at_50%_20%,rgba(220,38,38,0.14),rgba(0,0,0,0.97)_70%,#000000_100%)] p-4 sm:p-6 text-center">
+                <div className="flex w-full max-w-lg flex-col items-center rounded-[28px] border border-red-500/25 bg-black/85 p-5 sm:p-6 backdrop-blur-xl">
+                  <div className="flex items-center gap-2.5">
+                    <div className="h-11 w-11 shrink-0 overflow-hidden rounded-2xl border border-red-500/45 bg-black">
+                      <img src={ASSETS.officialLogo} alt="CINEFLIX" className="h-full w-full object-cover object-center" />
+                    </div>
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-amber-400/35 bg-amber-400/15 text-amber-300">
+                      <AlertTriangle className="h-5 w-5" />
+                    </div>
                   </div>
-                  <h3 className="font-display mt-3 text-base sm:text-lg font-bold text-slate-900 dark:text-white text-balance">
+                  <h3 className="font-display mt-3 text-base sm:text-lg font-bold text-white text-balance">
                     Open in a Full Browser Tab to Play on IMDbPlay
                   </h3>
                   <p className="mt-1.5 max-w-md text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                    KuroStream&apos;s IMDbPlay frame is not sandboxed, but this page is currently
+                    CINEFLIX&apos;s IMDbPlay frame is not sandboxed, but this page is currently
                     running inside a sandboxed outer preview frame. Because browsers apply outer
                     sandbox rules to nested players, IMDbPlay refuses playback until opened directly
                     in its own tab or in the Android app.
@@ -2045,11 +2062,31 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
               />
             )}
             {iframeLoading && !showImdbPlayHostSandboxNotice && (
-              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/55 px-4 text-center">
-                <Loader2 className="h-8 w-8 animate-spin text-violet-400" />
-                <p className="text-xs font-medium text-slate-200">
-                  {verifiedImdbPlayUrl ? 'Loading IMDbPlay player...' : 'Loading player mirror...'}
-                </p>
+              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/82 px-4 text-center backdrop-blur-sm">
+                <div className="relative flex h-16 w-16 items-center justify-center">
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 animate-spin rounded-2xl border-2 border-red-500/25 border-t-red-500 border-r-white/80"
+                  />
+                  <div className="relative h-11 w-11 overflow-hidden rounded-xl border border-red-500/50 bg-black shadow-[0_0_22px_rgba(239,68,68,0.45)]">
+                    <img
+                      src={ASSETS.officialLogo}
+                      alt="CINEFLIX"
+                      className="h-full w-full object-cover object-center"
+                    />
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  <p className="font-display text-[10px] font-black tracking-[0.22em] uppercase text-white">
+                    CINE<span className="text-red-500">FLIX</span>
+                  </p>
+                  <p className="text-xs sm:text-sm font-semibold text-white">
+                    {verifiedImdbPlayUrl ? 'Loading IMDbPlay player...' : 'Loading player mirror...'}
+                  </p>
+                </div>
+                <div className="relative h-1 w-36 overflow-hidden rounded-full bg-white/12">
+                  <div className="cineflix-indeterminate-bar h-full w-1/2 rounded-full bg-gradient-to-r from-transparent via-red-500 to-white" />
+                </div>
                 {iframeSlowWarning && (
                   <p className="text-[11px] text-amber-300">
                     Taking longer than usual — you can wait or retry below.
@@ -2309,21 +2346,28 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
               })}
             </video>
 
-            {/* Lightweight GPU-composited Buffering Ring */}
+            {/* Lightweight GPU-composited CINEFLIX Buffering Ring */}
             {isBuffering && (
-              <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-black/35">
-                <div className="relative flex h-14 w-14 items-center justify-center">
+              <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-black/45">
+                <div className="relative flex h-16 w-16 items-center justify-center">
                   <div
                     className="kuro-player-buffer-ring absolute inset-0 rounded-full"
                     style={{
                       background:
-                        'conic-gradient(from 0deg, transparent 15%, #8b5cf6 60%, #ec4899 100%)',
+                        'conic-gradient(from 0deg, transparent 12%, #ef4444 60%, #ffffff 100%)',
                     }}
                   />
-                  <div className="relative flex h-11 w-11 items-center justify-center rounded-full bg-[#04050a]/95">
-                    <div className="h-2.5 w-2.5 rounded-full bg-gradient-to-tr from-purple-400 to-pink-400" />
+                  <div className="relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-full border border-red-500/40 bg-black p-1.5 shadow-[0_0_18px_rgba(239,68,68,0.45)]">
+                    <img
+                      src={ASSETS.officialLogo}
+                      alt="Buffering"
+                      className="h-full w-full rounded-full object-cover object-center"
+                    />
                   </div>
                 </div>
+                <span className="rounded-full border border-white/15 bg-black/75 px-2.5 py-0.5 text-[10px] font-semibold tracking-wider uppercase text-white">
+                  Buffering
+                </span>
               </div>
             )}
 
@@ -2338,7 +2382,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 {seekFlash.direction === 'back' ? (
                   <RotateCcw className="h-5 w-5 text-violet-600 dark:text-violet-300" />
                 ) : (
-                  <RotateCw className="h-5 w-5 text-pink-600 dark:text-pink-300" />
+                  <RotateCw className="h-5 w-5 text-rose-600 dark:text-rose-300" />
                 )}
                 <span className="font-mono text-xs font-bold tabular-nums">
                   {seekFlash.direction === 'back' ? `-${seekFlash.amount}s` : `+${seekFlash.amount}s`}
@@ -2353,7 +2397,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                   showNormalHud ? 'opacity-100' : 'opacity-0'
                 }`}
               >
-                <div className="bg-gradient-to-b from-black/80 via-black/35 to-transparent px-3 pt-2.5 pb-6 sm:px-5 sm:pt-3.5">
+                <div className="bg-gradient-to-b from-black/85 via-black/35 to-transparent px-3 pt-2.5 pb-6 sm:px-5 sm:pt-3.5">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="font-display truncate text-xs sm:text-sm font-bold text-white drop-shadow-sm">
@@ -2364,13 +2408,50 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                           {resolvedEpisodeLabel}
                           {resolvedEpisodeLabel && activeServerLabel ? ' · ' : ''}
                           {activeServerLabel && (
-                            <span className="text-violet-300">
+                            <span className="text-purple-300">
                               {activeServerLabel}
                             </span>
                           )}
                         </p>
                       )}
                     </div>
+
+                    {activeSource && (
+                      <div
+                        className={`flex shrink-0 items-center gap-1.5 ${
+                          showNormalHud ? 'pointer-events-auto' : 'pointer-events-none'
+                        }`}
+                      >
+                        {(hlsLevels.length > 1 || sources.length > 1) && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setIsQualityMenuOpen(true);
+                            }}
+                            aria-label="Select video quality"
+                            className="inline-flex h-8 items-center rounded-lg border border-white/20 bg-black/55 px-2.5 font-mono text-[11px] font-bold text-white backdrop-blur-md hover:border-red-500/60"
+                          >
+                            {selectedHlsLevel === -1
+                              ? 'AUTO'
+                              : hlsLevels.find((l) => l.index === selectedHlsLevel)?.height
+                                ? `${hlsLevels.find((l) => l.index === selectedHlsLevel)?.height}P`
+                                : (sources[selectedSourceIndex]?.quality || 'HD').toUpperCase()}
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleFullscreen();
+                          }}
+                          aria-label={effectiveFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+                          className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/20 bg-black/55 text-white backdrop-blur-md hover:border-red-500/60"
+                        >
+                          <Maximize className="h-4 w-4" />
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -2759,7 +2840,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 aria-label="Forward 10 seconds"
                 className="kuro-player-control-chip flex h-10 min-w-[40px] shrink-0 items-center justify-center gap-0.5 rounded-full px-2.5 text-xs font-semibold text-slate-200"
               >
-                <RotateCw className="h-3.5 w-3.5 text-pink-300" />
+                <RotateCw className="h-3.5 w-3.5 text-rose-300" />
                 <span className="font-mono text-[10px] tabular-nums">10</span>
               </button>
 
@@ -2872,7 +2953,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
             {audioTracks.length > 1 && (
               <label className="kuro-player-control-chip inline-flex h-10 sm:h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-slate-100">
-                <Languages className="h-3.5 w-3.5 shrink-0 text-pink-300" />
+                <Languages className="h-3.5 w-3.5 shrink-0 text-rose-300" />
                 <select
                   value={selectedAudioTrackIndex}
                   onChange={(e) => {
@@ -2947,7 +3028,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             )}
 
             <label className="kuro-player-control-chip inline-flex h-10 sm:h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-slate-100">
-              <Gauge className="h-3.5 w-3.5 shrink-0 text-pink-300" />
+              <Gauge className="h-3.5 w-3.5 shrink-0 text-rose-300" />
               <select
                 value={playbackRate}
                 onChange={(e) => setPlaybackRate(Number(e.target.value))}
@@ -3091,7 +3172,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
               {sources.length > 1 && (
                 <label className="kuro-player-control-chip inline-flex h-10 sm:h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-slate-100">
-                  <SlidersHorizontal className="h-3.5 w-3.5 shrink-0 text-pink-300" />
+                  <SlidersHorizontal className="h-3.5 w-3.5 shrink-0 text-rose-300" />
                   <select
                     value={selectedSourceIndex}
                     onChange={(e) => setSelectedSourceIndex(Number(e.target.value))}
@@ -3278,7 +3359,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                         <p className="text-[10px] text-slate-400 font-normal">{src.language ? `${src.language} stream` : 'Streaming mirror'}</p>
                       </div>
                     </div>
-                    <span className="rounded-full bg-pink-500/20 px-2 py-0.5 text-[10px] font-mono text-pink-300 font-bold">SRC</span>
+                    <span className="rounded-full bg-rose-500/20 px-2 py-0.5 text-[10px] font-mono text-rose-300 font-bold">SRC</span>
                   </button>
                 );
               })}

@@ -7,17 +7,12 @@ import {
   Clock,
   Film,
   Flame,
-  History,
   LayoutGrid,
   List,
-  ListFilter,
   Loader2,
   Play,
   RotateCcw,
   Search,
-  Server,
-  Sparkles,
-  Trash2,
   Tv,
   X,
 } from 'lucide-react';
@@ -34,6 +29,7 @@ import {
   searchAnimeWorld,
   type AnimeWorldFeaturedEpisode,
 } from '@/src/services/animeWorldApi';
+import { filterKidsSafeCatalogItems } from '@/src/utils/kidsFilter';
 import type { AnimeWorldItem } from '@/src/types/anime';
 
 export type AnimeWorldCatalogTab = 'home' | 'series' | 'movies' | 'a2z' | 'search';
@@ -116,11 +112,11 @@ export const AnimeWorldMediaCard: React.FC<{
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#040409]/92 via-[#040409]/18 to-transparent opacity-80 transition-opacity duration-300 group-hover:opacity-95" />
         <div className="pointer-events-none absolute inset-0 rounded-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]" />
         {badgeText && (
-          <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-lg border border-white/15 bg-[#06070d]/72 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-slate-100 backdrop-blur-md tabular-nums">
+          <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-lg border border-white/15 bg-[#040409]/85 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-slate-100 tabular-nums">
             {badgeText}
           </span>
         )}
-        <div className="pointer-events-none absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-[#0b0c16]/75 text-white backdrop-blur-md shadow-[0_8px_20px_rgba(0,0,0,0.6)] opacity-85 sm:opacity-0 sm:translate-y-1 transition-all duration-200 group-hover:opacity-100 group-hover:translate-y-0 group-hover:scale-105 group-hover:border-pink-300/60 group-hover:bg-gradient-to-br group-hover:from-violet-600 group-hover:to-pink-600">
+        <div className="pointer-events-none absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-[#07080f]/85 text-white shadow-[0_8px_20px_rgba(0,0,0,0.65)] opacity-85 sm:opacity-0 sm:translate-y-1 transition-all duration-200 group-hover:opacity-100 group-hover:translate-y-0 group-hover:scale-105 group-hover:border-rose-400/60 group-hover:bg-gradient-to-br group-hover:from-purple-600 group-hover:to-rose-600">
           <Play className="h-4 w-4 translate-x-0.5 fill-current" />
         </div>
       </div>
@@ -195,9 +191,9 @@ export const AnimeWorldEpisodeCard: React.FC<{ entry: AnimeWorldFeaturedEpisode 
   return (
     <Link
       to={watchUrl}
-      className="group flex h-full flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400/70 rounded-2xl"
+      className="group flex h-full flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/70 rounded-2xl"
     >
-      <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-2xl bg-slate-100 dark:bg-[#0b0c14] ring-1 ring-slate-200/80 dark:ring-white/[0.08] shadow-[0_10px_24px_-12px_rgba(15,23,42,0.18)] dark:shadow-[0_14px_30px_-14px_rgba(0,0,0,0.9)] transition-[transform,box-shadow,ring-color] duration-300 ease-out group-hover:-translate-y-1 group-hover:ring-pink-400/55 group-hover:shadow-[0_18px_36px_-14px_rgba(236,72,153,0.28)] dark:group-hover:shadow-[0_20px_40px_-14px_rgba(0,0,0,0.95),0_0_24px_-10px_rgba(236,72,153,0.38)] group-active:scale-[0.98]">
+      <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-2xl bg-slate-100 dark:bg-[#07080e] ring-1 ring-slate-200/80 dark:ring-white/[0.08] shadow-[0_10px_24px_-12px_rgba(15,23,42,0.18)] dark:shadow-[0_14px_30px_-14px_rgba(0,0,0,0.9)] transition-[transform,box-shadow,ring-color] duration-300 ease-out group-hover:-translate-y-1 group-hover:ring-rose-400/55 group-hover:shadow-[0_18px_36px_-14px_rgba(225,29,72,0.28)] dark:group-hover:shadow-[0_20px_40px_-14px_rgba(0,0,0,0.95),0_0_24px_-10px_rgba(225,29,72,0.42)] group-active:scale-[0.98]">
         <AnimeImage
           src={entry.episode.image || entry.seriesPoster}
           fallbackSrc={buildAnimeWorldProxyImageUrl(
@@ -209,10 +205,10 @@ export const AnimeWorldEpisodeCard: React.FC<{ entry: AnimeWorldFeaturedEpisode 
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#040409]/92 via-[#040409]/22 to-transparent" />
         <div className="pointer-events-none absolute inset-0 rounded-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]" />
-        <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-lg border border-white/15 bg-[#06070d]/75 px-2 py-0.5 font-mono text-[10px] sm:text-[11px] font-bold text-pink-200 backdrop-blur-md tabular-nums">
+        <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-lg border border-white/15 bg-[#040409]/85 px-2 py-0.5 font-mono text-[10px] sm:text-[11px] font-bold text-rose-200 tabular-nums">
           {entry.episode.episodeNumber || `EP ${entry.epNum}`}
         </span>
-        <div className="pointer-events-none absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-[#0b0c16]/75 text-white backdrop-blur-md shadow-[0_8px_20px_rgba(0,0,0,0.6)] opacity-90 transition-all duration-200 group-hover:scale-110 group-hover:border-pink-300/60 group-hover:bg-gradient-to-br group-hover:from-violet-600 group-hover:to-pink-600">
+        <div className="pointer-events-none absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-[#07080f]/85 text-white shadow-[0_8px_20px_rgba(0,0,0,0.65)] opacity-90 transition-all duration-200 group-hover:scale-110 group-hover:border-rose-400/60 group-hover:bg-gradient-to-br group-hover:from-purple-600 group-hover:to-rose-600">
           <Play className="h-4 w-4 translate-x-0.5 fill-current" />
         </div>
       </div>
@@ -221,7 +217,7 @@ export const AnimeWorldEpisodeCard: React.FC<{ entry: AnimeWorldFeaturedEpisode 
         <p className="truncate text-[11px] sm:text-xs font-semibold text-violet-700 dark:text-violet-300/90">
           {entry.seriesTitle}
         </p>
-        <h3 className="line-clamp-2 text-[13px] sm:text-sm font-semibold leading-snug text-slate-900 dark:text-slate-100 group-hover:text-pink-600 dark:group-hover:text-pink-200 transition-colors">
+        <h3 className="line-clamp-2 text-[13px] sm:text-sm font-semibold leading-snug text-slate-900 dark:text-slate-100 group-hover:text-rose-600 dark:group-hover:text-rose-300 transition-colors">
           {entry.episode.title || `Episode ${entry.epNum}`}
         </h3>
       </div>
@@ -348,7 +344,7 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
   defaultTab = 'home',
   showBackHomeLink = false,
 }) => {
-  const { preferences } = useAuth();
+  const { preferences, isKidsProfile } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const rawTab = (searchParams.get('tab') || defaultTab).toLowerCase();
@@ -429,7 +425,10 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
       try {
         const res = await searchAnimeWorld(trimmed, 1, { signal: controller.signal });
         if (!active || controller.signal.aborted) return;
-        setLiveSuggestions((res.results || []).slice(0, 6));
+        const rawSuggestions = res.results || [];
+        setLiveSuggestions(
+          filterKidsSafeCatalogItems(rawSuggestions, isKidsProfile).slice(0, 6)
+        );
       } catch {
         if (active && !controller.signal.aborted) setLiveSuggestions([]);
       } finally {
@@ -442,7 +441,7 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
       controller.abort();
       window.clearTimeout(timer);
     };
-  }, [searchInput]);
+  }, [searchInput, isKidsProfile]);
 
   const recordRecentSearch = useCallback((term: string) => {
     const clean = term.trim();
@@ -457,6 +456,14 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
   const clearRecentSearches = () => {
     setRecentSearches([]);
     writeRecentSearches([]);
+  };
+
+  const removeRecentSearch = (termToRemove: string) => {
+    setRecentSearches((prev) => {
+      const next = prev.filter((item) => item !== termToRemove);
+      writeRecentSearches(next);
+      return next;
+    });
   };
 
   const updateRouteParams = useCallback(
@@ -702,103 +709,94 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
     return Array.from(new Set([...userGenres, ...GENRE_SHORTCUTS])).slice(0, 10);
   }, [preferences.favoriteGenres]);
 
-  const processedListItems = useMemo(
-    () => sortAndFilterItems(listItems, sortMode, activeTab === 'series' || activeTab === 'movies' ? 'all' : formatFilter),
-    [listItems, sortMode, formatFilter, activeTab]
-  );
+  const processedListItems = useMemo(() => {
+    const sorted = sortAndFilterItems(
+      listItems,
+      sortMode,
+      activeTab === 'series' || activeTab === 'movies' ? 'all' : formatFilter
+    );
+    return filterKidsSafeCatalogItems(sorted, isKidsProfile);
+  }, [listItems, sortMode, formatFilter, activeTab, isKidsProfile]);
 
-  const processedHomeSeries = useMemo(
-    () => sortAndFilterItems(latestSeries, sortMode, 'all'),
-    [latestSeries, sortMode]
-  );
+  const processedHomeSeries = useMemo(() => {
+    const sorted = sortAndFilterItems(latestSeries, sortMode, 'all');
+    return filterKidsSafeCatalogItems(sorted, isKidsProfile);
+  }, [latestSeries, sortMode, isKidsProfile]);
 
-  const processedHomeMovies = useMemo(
-    () => sortAndFilterItems(latestMovies, sortMode, 'all'),
-    [latestMovies, sortMode]
+  const processedHomeMovies = useMemo(() => {
+    const sorted = sortAndFilterItems(latestMovies, sortMode, 'all');
+    return filterKidsSafeCatalogItems(sorted, isKidsProfile);
+  }, [latestMovies, sortMode, isKidsProfile]);
+
+  const featuredHomeAnime = useMemo(
+    () => processedHomeSeries[0] || processedHomeMovies[0] || null,
+    [processedHomeSeries, processedHomeMovies]
   );
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-4 py-5 sm:px-6 sm:py-8">
-      {/* Discovery Header Panel */}
-      <section className="kuro-liquid-sheet relative overflow-visible rounded-[30px] p-5 sm:p-7">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-purple-600/20 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 left-8 h-56 w-56 rounded-full bg-pink-500/15 blur-3xl"
-        />
-
-        <div className="relative z-10 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="space-y-2 min-w-0">
-            <div className="flex flex-wrap items-center gap-2.5">
-              {showBackHomeLink && (
-                <Link
-                  to="/"
-                  className="kuro-btn-glass inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200"
-                >
-                  <ArrowLeft className="h-3.5 w-3.5" />
-                  <span>Home</span>
-                </Link>
-              )}
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-violet-700 dark:text-violet-300">
-                <Server className="h-3.5 w-3.5 text-pink-500 dark:text-pink-400" />
-                <span>AnimeWorld India · Hindi &amp; Multi-Audio</span>
-              </span>
-            </div>
-
-            <h1 className="font-display text-2xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white">
-              Discover{' '}
-              <span className="bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-600 dark:from-violet-400 dark:via-fuchsia-400 dark:to-pink-400 bg-clip-text text-transparent">
-                Anime
-              </span>
+    <div className="mx-auto max-w-7xl space-y-6 px-4 py-4 sm:px-6 sm:py-7">
+      {/* Compact Reference-Matched Header & Search Bar */}
+      {activeTab === 'search' ? (
+        <section className="space-y-4">
+          <div className="flex items-center justify-between gap-3">
+            <Link
+              to="/"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-slate-700 dark:text-white hover:bg-slate-200/70 dark:hover:bg-white/[0.08] transition-colors"
+              aria-label="Back to Home"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Link>
+            <h1 className="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+              Search
             </h1>
-            <p className="max-w-2xl text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              Instant search, trending series, feature films, A–Z index, and genre shortcuts.
-            </p>
+            <Link
+              to={activeQuery.trim() ? `/movie?q=${encodeURIComponent(activeQuery.trim())}` : '/movie'}
+              className="kuro-glass-chip-dark inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3 text-xs font-semibold hover:border-red-400/50 transition-colors"
+            >
+              <Film className="h-3.5 w-3.5 text-red-500" />
+              <span>Movies</span>
+            </Link>
           </div>
 
-          <div ref={searchBoxRef} className="relative w-full lg:w-[420px] shrink-0">
-            <form onSubmit={handleSearchSubmit} className="flex gap-2">
-              <div className="relative flex-1 min-w-0">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                <input
-                  type="search"
-                  value={searchInput}
-                  onChange={(e) => {
-                    setSearchInput(e.target.value);
-                    setShowSuggestions(true);
+          <div ref={searchBoxRef} className="relative mx-auto w-full max-w-2xl">
+            <form onSubmit={handleSearchSubmit} className="relative flex items-center">
+              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                type="search"
+                value={searchInput}
+                onChange={(e) => {
+                  setSearchInput(e.target.value);
+                  setShowSuggestions(true);
+                }}
+                onFocus={() => setShowSuggestions(true)}
+                placeholder="Search anime, movie..."
+                aria-label="Search anime, movie"
+                className="kuro-liquid-input h-12 w-full rounded-full pl-11 pr-20 text-sm"
+              />
+              {searchInput && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchInput('');
+                    setLiveSuggestions([]);
                   }}
-                  onFocus={() => setShowSuggestions(true)}
-                  placeholder="Search anime series or movies..."
-                  aria-label="Search anime series or movies"
-                  className="kuro-liquid-input h-11 w-full rounded-full pl-10 pr-8 text-sm"
-                />
-                {searchInput && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSearchInput('');
-                      setLiveSuggestions([]);
-                    }}
-                    aria-label="Clear search input"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                )}
-              </div>
+                  aria-label="Clear search input"
+                  className="absolute right-12 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
               <button
                 type="submit"
-                className="kuro-btn-primary min-h-[44px] shrink-0 rounded-full px-5 text-xs sm:text-sm font-semibold whitespace-nowrap"
+                aria-label="Submit search"
+                className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/[0.08] text-slate-700 dark:text-white hover:bg-red-500 hover:text-white transition-colors"
               >
-                Search
+                <ChevronRight className="h-4 w-4" />
               </button>
             </form>
 
             {showSuggestions && searchInput.trim().length >= 2 && (
-              <div className="kuro-liquid-sheet absolute left-0 right-0 top-13 z-50 overflow-hidden rounded-3xl">
+              <div className="kuro-liquid-sheet absolute left-0 right-0 top-14 z-50 overflow-hidden rounded-3xl">
                 {suggestionsLoading ? (
                   <div className="space-y-2 p-3">
                     {Array.from({ length: 3 }).map((_, idx) => (
@@ -843,92 +841,208 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
               </div>
             )}
           </div>
-        </div>
+        </section>
+      ) : (
+        <section className="space-y-4">
+          <div className="flex flex-col gap-3.5 md:flex-row md:items-center md:justify-between">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                {showBackHomeLink ? (
+                  <Link
+                    to="/"
+                    className="flex h-9 w-9 items-center justify-center rounded-full text-slate-700 dark:text-white hover:bg-slate-200/70 dark:hover:bg-white/[0.08] transition-colors"
+                    aria-label="Back to Home"
+                  >
+                    <ArrowLeft className="h-5 w-5" />
+                  </Link>
+                ) : (
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-500/15 text-purple-400 ring-1 ring-purple-500/30">
+                    <Tv className="h-5 w-5" />
+                  </span>
+                )}
+                <div>
+                  <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                    Anime
+                  </h1>
+                  <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400">
+                    Hindi, English &amp; Subbed · Instant Streaming
+                  </p>
+                </div>
+              </div>
 
-        {/* Category Tabs + View / Sort Controls */}
-        <div className="relative z-10 mt-5 flex flex-col gap-3 border-t border-slate-200 dark:border-white/[0.08] pt-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="kuro-segment-track inline-flex flex-wrap gap-1 rounded-2xl sm:rounded-full p-1">
+              <button
+                type="button"
+                onClick={() => updateRouteParams({ tab: 'search', p: 1 })}
+                aria-label="Open search"
+                className="flex h-10 w-10 items-center justify-center rounded-full text-slate-700 dark:text-white hover:bg-slate-200/70 dark:hover:bg-white/[0.08] md:hidden"
+              >
+                <Search className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div ref={searchBoxRef} className="relative hidden md:block w-full md:w-[380px] shrink-0">
+              <form onSubmit={handleSearchSubmit} className="flex gap-2">
+                <div className="relative flex-1 min-w-0">
+                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <input
+                    type="search"
+                    value={searchInput}
+                    onChange={(e) => {
+                      setSearchInput(e.target.value);
+                      setShowSuggestions(true);
+                    }}
+                    onFocus={() => setShowSuggestions(true)}
+                    placeholder="Search anime series or movies..."
+                    aria-label="Search anime series or movies"
+                    className="kuro-liquid-input h-10.5 w-full rounded-full pl-10 pr-8 text-sm"
+                  />
+                  {searchInput && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchInput('');
+                        setLiveSuggestions([]);
+                      }}
+                      aria-label="Clear search input"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+                <button
+                  type="submit"
+                  className="kuro-crimson-cta min-h-[42px] shrink-0 rounded-full px-5 text-xs font-bold whitespace-nowrap"
+                >
+                  Search
+                </button>
+              </form>
+
+              {showSuggestions && searchInput.trim().length >= 2 && (
+                <div className="kuro-liquid-sheet absolute left-0 right-0 top-12 z-50 overflow-hidden rounded-3xl">
+                  {suggestionsLoading ? (
+                    <div className="space-y-2 p-3">
+                      {Array.from({ length: 3 }).map((_, idx) => (
+                        <div key={idx} className="kuro-skeleton h-12 rounded-2xl" />
+                      ))}
+                    </div>
+                  ) : liveSuggestions.length === 0 ? (
+                    <div className="px-4 py-3 text-xs text-slate-600 dark:text-slate-400">
+                      Press Enter to search full catalog for &ldquo;{searchInput.trim()}&rdquo;
+                    </div>
+                  ) : (
+                    <ul className="divide-y divide-slate-200 dark:divide-white/[0.06]">
+                      {liveSuggestions.map((item) => (
+                        <li key={`sug-${item.seriesId || item.movieId || item.title}`}>
+                          <Link
+                            to={buildAnimeWorldItemRoute(item)}
+                            onClick={() => {
+                              recordRecentSearch(searchInput.trim());
+                              setShowSuggestions(false);
+                            }}
+                            className="flex items-center gap-3 px-3.5 py-2.5 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors"
+                          >
+                            <AnimeImage
+                              src={item.image}
+                              fallbackSrc={buildAnimeWorldProxyImageUrl(item.image, item.proxyImage)}
+                              alt={item.title}
+                              className="h-12 w-9 shrink-0 rounded-xl object-cover"
+                            />
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{item.title}</p>
+                              <p className="truncate text-xs text-slate-600 dark:text-slate-400 tabular-nums">
+                                {[item.seriesId ? 'Series' : 'Movie', item.year, item.rating ? `★ ${item.rating}` : null]
+                                  .filter(Boolean)
+                                  .join(' · ')}
+                              </p>
+                            </div>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Reference-Matched Genre & Category Pills (Solid Crimson active "All") */}
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
             <button
               type="button"
               onClick={() => updateRouteParams({ tab: 'home', p: 1 })}
-              className={`inline-flex min-h-[40px] items-center gap-2 rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap ${
-                activeTab === 'home' ? 'kuro-segment-active' : 'kuro-segment-idle'
+              className={`min-h-[36px] shrink-0 rounded-full px-4 text-xs sm:text-sm font-semibold whitespace-nowrap transition ${
+                activeTab === 'home' ? 'kuro-crimson-pill' : 'kuro-glass-chip-dark hover:border-white/25'
               }`}
             >
-              <Flame className={`h-4 w-4 ${activeTab === 'home' ? 'text-white' : 'text-pink-600 dark:text-pink-300'}`} />
-              <span>Latest</span>
+              All
             </button>
-
             <button
               type="button"
               onClick={() => updateRouteParams({ tab: 'series', p: 1 })}
-              className={`inline-flex min-h-[40px] items-center gap-2 rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap ${
-                activeTab === 'series' ? 'kuro-segment-active' : 'kuro-segment-idle'
+              className={`min-h-[36px] shrink-0 rounded-full px-4 text-xs sm:text-sm font-semibold whitespace-nowrap transition ${
+                activeTab === 'series' ? 'kuro-crimson-pill' : 'kuro-glass-chip-dark hover:border-white/25'
               }`}
             >
-              <Tv className={`h-4 w-4 ${activeTab === 'series' ? 'text-white' : 'text-violet-600 dark:text-violet-300'}`} />
-              <span>Series</span>
+              Series
             </button>
-
             <button
               type="button"
               onClick={() => updateRouteParams({ tab: 'movies', p: 1 })}
-              className={`inline-flex min-h-[40px] items-center gap-2 rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap ${
-                activeTab === 'movies' ? 'kuro-segment-active' : 'kuro-segment-idle'
+              className={`min-h-[36px] shrink-0 rounded-full px-4 text-xs sm:text-sm font-semibold whitespace-nowrap transition ${
+                activeTab === 'movies' ? 'kuro-crimson-pill' : 'kuro-glass-chip-dark hover:border-white/25'
               }`}
             >
-              <Film className={`h-4 w-4 ${activeTab === 'movies' ? 'text-white' : 'text-fuchsia-600 dark:text-fuchsia-300'}`} />
-              <span>Movies</span>
+              Movies
             </button>
-
             <button
               type="button"
               onClick={() => updateRouteParams({ tab: 'a2z', p: 1 })}
-              className={`inline-flex min-h-[40px] items-center gap-2 rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap ${
-                activeTab === 'a2z' ? 'kuro-segment-active' : 'kuro-segment-idle'
+              className={`min-h-[36px] shrink-0 rounded-full px-4 text-xs sm:text-sm font-semibold whitespace-nowrap transition ${
+                activeTab === 'a2z' ? 'kuro-crimson-pill' : 'kuro-glass-chip-dark hover:border-white/25'
               }`}
             >
-              <ListFilter className={`h-4 w-4 ${activeTab === 'a2z' ? 'text-white' : 'text-sky-600 dark:text-sky-300'}`} />
-              <span>A–Z Index</span>
+              A–Z
             </button>
-
-            <button
-              type="button"
-              onClick={() => updateRouteParams({ tab: 'search', p: 1 })}
-              className={`inline-flex min-h-[40px] items-center gap-2 rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap ${
-                activeTab === 'search' ? 'kuro-segment-active' : 'kuro-segment-idle'
-              }`}
-            >
-              <Search className={`h-4 w-4 ${activeTab === 'search' ? 'text-white' : 'text-emerald-600 dark:text-emerald-300'}`} />
-              <span>Search</span>
-            </button>
+            {prioritizedGenres.map((genre) => (
+              <button
+                key={genre}
+                type="button"
+                onClick={() => runSearchForTerm(genre)}
+                className="kuro-glass-chip-dark min-h-[36px] shrink-0 rounded-full px-3.5 text-xs sm:text-sm font-semibold whitespace-nowrap hover:border-white/25 transition"
+              >
+                {genre}
+              </button>
+            ))}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {(activeTab === 'a2z' || activeTab === 'search') && (
+          {/* Sort & View Controls */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {activeTab === 'a2z' && (
+                <select
+                  value={formatFilter}
+                  onChange={(e) => setFormatFilter(e.target.value as FormatFilter)}
+                  aria-label="Filter by format"
+                  className="kuro-liquid-input min-h-[38px] rounded-full px-3.5 py-1 text-xs font-semibold cursor-pointer"
+                >
+                  <option value="all" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">All Formats</option>
+                  <option value="series" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">Series Only</option>
+                  <option value="movie" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">Movies Only</option>
+                </select>
+              )}
               <select
-                value={formatFilter}
-                onChange={(e) => setFormatFilter(e.target.value as FormatFilter)}
-                aria-label="Filter by format"
-                className="kuro-liquid-input min-h-[42px] rounded-full px-4 py-1.5 text-xs font-semibold cursor-pointer"
+                value={sortMode}
+                onChange={(e) => setSortMode(e.target.value as SortMode)}
+                aria-label="Sort results"
+                className="kuro-liquid-input min-h-[38px] rounded-full px-3.5 py-1 text-xs font-semibold cursor-pointer"
               >
-                <option value="all" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">All Formats</option>
-                <option value="series" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">Series Only</option>
-                <option value="movie" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">Movies Only</option>
+                <option value="default" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">Sort: Default</option>
+                <option value="rating" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">Sort: Top Rated</option>
+                <option value="year" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">Sort: Newest Year</option>
+                <option value="title" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">Sort: Title A–Z</option>
               </select>
-            )}
-
-            <select
-              value={sortMode}
-              onChange={(e) => setSortMode(e.target.value as SortMode)}
-              aria-label="Sort results"
-              className="kuro-liquid-input min-h-[42px] rounded-full px-4 py-1.5 text-xs font-semibold cursor-pointer"
-            >
-              <option value="default" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">Sort: Default</option>
-              <option value="rating" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">Sort: Top Rated</option>
-              <option value="year" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">Sort: Newest Year</option>
-              <option value="title" className="bg-white text-slate-900 dark:bg-[#090a12] dark:text-slate-100">Sort: Title A–Z</option>
-            </select>
+            </div>
 
             <div className="kuro-segment-track inline-flex rounded-full p-1">
               <button
@@ -937,7 +1051,7 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
                 aria-label="Grid view"
                 aria-pressed={viewMode === 'grid'}
                 className={`flex h-8 w-8 items-center justify-center rounded-full ${
-                  viewMode === 'grid' ? 'kuro-segment-active' : 'kuro-segment-idle'
+                  viewMode === 'grid' ? 'kuro-crimson-pill' : 'kuro-segment-idle'
                 }`}
               >
                 <LayoutGrid className="h-3.5 w-3.5" />
@@ -948,38 +1062,15 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
                 aria-label="List view"
                 aria-pressed={viewMode === 'list'}
                 className={`flex h-8 w-8 items-center justify-center rounded-full ${
-                  viewMode === 'list' ? 'kuro-segment-active' : 'kuro-segment-idle'
+                  viewMode === 'list' ? 'kuro-crimson-pill' : 'kuro-segment-idle'
                 }`}
               >
                 <List className="h-3.5 w-3.5" />
               </button>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* Genre & Mood Discovery Strip */}
-      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-        <span className="inline-flex shrink-0 items-center gap-1.5 px-1 text-xs font-semibold text-slate-600 dark:text-slate-400">
-          <Sparkles className="h-3.5 w-3.5 text-pink-500 dark:text-pink-400" />
-          <span>Explore Genres:</span>
-        </span>
-        {prioritizedGenres.map((genre) => {
-          const selected = activeTab === 'search' && activeQuery.toLowerCase() === genre.toLowerCase();
-          return (
-            <button
-              key={genre}
-              type="button"
-              onClick={() => runSearchForTerm(genre)}
-              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap ${
-                selected ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-700 dark:text-slate-300'
-              }`}
-            >
-              {genre}
-            </button>
-          );
-        })}
-      </div>
+        </section>
+      )}
 
       {/* A-Z Letter Bar */}
       {activeTab === 'a2z' && (
@@ -994,7 +1085,7 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
                 type="button"
                 onClick={() => updateRouteParams({ tab: 'a2z', letter, p: 1 })}
                 className={`min-h-[40px] min-w-[40px] rounded-full px-2.5 text-xs font-bold ${
-                  activeLetter === letter ? 'kuro-btn-primary' : 'kuro-btn-glass text-slate-700 dark:text-slate-300'
+                  activeLetter === letter ? 'kuro-crimson-pill' : 'kuro-btn-glass text-slate-700 dark:text-slate-300'
                 }`}
               >
                 {letter}
@@ -1013,7 +1104,7 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
             <button
               type="button"
               onClick={loadTabContent}
-              className="kuro-btn-primary inline-flex min-h-[44px] items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold"
+              className="kuro-crimson-cta inline-flex min-h-[44px] items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold"
             >
               <RotateCcw className="h-4 w-4" />
               <span>Retry</span>
@@ -1023,23 +1114,65 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
       ) : loading ? (
         <CardGridSkeleton count={12} />
       ) : activeTab === 'home' ? (
-        <div className="space-y-10">
-          {/* Latest Series */}
+        <div className="space-y-9">
+          {/* Reference Featured Anime Hero Banner */}
+          {featuredHomeAnime && (
+            <section className="relative h-[220px] sm:h-[340px] w-full overflow-hidden rounded-3xl border border-white/[0.1] bg-[#040409] shadow-[0_20px_50px_-16px_rgba(0,0,0,0.9)]">
+              <AnimeImage
+                src={featuredHomeAnime.image}
+                fallbackSrc={buildAnimeWorldProxyImageUrl(featuredHomeAnime.image, featuredHomeAnime.proxyImage)}
+                alt={featuredHomeAnime.title}
+                variant="banner"
+                priority
+                className="h-full w-full object-cover object-center"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/15" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/92 via-black/50 to-transparent" />
+              <div className="relative z-10 flex h-full flex-col justify-end p-5 sm:p-8 max-w-xl">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-red-400">
+                  Featured Anime
+                </p>
+                <h2 className="font-display mt-1 text-2xl sm:text-4xl font-extrabold tracking-tight text-white line-clamp-2">
+                  {featuredHomeAnime.title}
+                </h2>
+                <p className="mt-1 text-xs sm:text-sm text-slate-300 tabular-nums">
+                  {[
+                    featuredHomeAnime.seriesId ? 'Anime Series' : 'Anime Movie',
+                    featuredHomeAnime.year,
+                    featuredHomeAnime.rating ? `★ ${featuredHomeAnime.rating}` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </p>
+                <div className="mt-3.5">
+                  <Link
+                    to={buildAnimeWorldItemRoute(featuredHomeAnime)}
+                    className="kuro-crimson-cta inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-5 text-xs sm:text-sm font-bold whitespace-nowrap"
+                  >
+                    <span>Watch Now</span>
+                    <ChevronRight className="h-4 w-4" />
+                  </Link>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* Popular Anime / Latest Series */}
           <section className="space-y-4">
             <div className="flex items-end justify-between gap-4">
-              <div>
-                <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-white text-balance">Latest Anime Series</h2>
-                <p className="mt-0.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-                  Freshly updated Hindi &amp; multi-audio episodic releases
-                </p>
+              <div className="flex items-center gap-2">
+                <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-white text-balance">
+                  Popular Anime
+                </h2>
+                <Flame className="h-5 w-5 text-amber-500" />
               </div>
               <button
                 type="button"
                 onClick={() => updateRouteParams({ tab: 'series', p: 1 })}
-                className="kuro-btn-glass inline-flex min-h-[40px] shrink-0 items-center gap-1 rounded-full px-4 py-1.5 text-xs font-semibold text-violet-700 dark:text-violet-200 whitespace-nowrap"
+                className="inline-flex min-h-[38px] shrink-0 items-center gap-0.5 rounded-full px-2 py-1 text-xs sm:text-sm font-semibold text-red-600 dark:text-red-500 hover:text-red-400 whitespace-nowrap"
               >
-                <span>All Series</span>
-                <ChevronRight className="h-3.5 w-3.5" />
+                <span>See All</span>
+                <ChevronRight className="h-4 w-4" />
               </button>
             </div>
 
@@ -1067,11 +1200,21 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
             <section className="space-y-4">
               <div className="flex items-end justify-between gap-4">
                 <div>
-                  <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-white text-balance">Latest Episodes</h2>
+                  <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-white text-balance">
+                    Latest Episodes
+                  </h2>
                   <p className="mt-0.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
                     Stream newly released episodes directly
                   </p>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => updateRouteParams({ tab: 'series', p: 1 })}
+                  className="inline-flex min-h-[38px] shrink-0 items-center gap-0.5 rounded-full px-2 py-1 text-xs sm:text-sm font-semibold text-red-600 dark:text-red-500 hover:text-red-400 whitespace-nowrap"
+                >
+                  <span>See All</span>
+                  <ChevronRight className="h-4 w-4" />
+                </button>
               </div>
 
               {loadingEpisodes ? (
@@ -1106,7 +1249,9 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
           <section className="space-y-4">
             <div className="flex items-end justify-between gap-4">
               <div>
-                <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-white text-balance">Latest Anime Movies</h2>
+                <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-white text-balance">
+                  Latest Anime Movies
+                </h2>
                 <p className="mt-0.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
                   Feature-length animated films ready to play
                 </p>
@@ -1114,10 +1259,10 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
               <button
                 type="button"
                 onClick={() => updateRouteParams({ tab: 'movies', p: 1 })}
-                className="kuro-btn-glass inline-flex min-h-[40px] shrink-0 items-center gap-1 rounded-full px-4 py-1.5 text-xs font-semibold text-violet-700 dark:text-violet-200 whitespace-nowrap"
+                className="inline-flex min-h-[38px] shrink-0 items-center gap-0.5 rounded-full px-2 py-1 text-xs sm:text-sm font-semibold text-red-600 dark:text-red-500 hover:text-red-400 whitespace-nowrap"
               >
-                <span>All Movies</span>
-                <ChevronRight className="h-3.5 w-3.5" />
+                <span>See All</span>
+                <ChevronRight className="h-4 w-4" />
               </button>
             </div>
 
@@ -1141,74 +1286,75 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
           </section>
         </div>
       ) : activeTab === 'search' && !activeQuery.trim() ? (
-        <div className="space-y-6">
-          {/* Recent Searches & Popular Discovery */}
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-            <div className="kuro-liquid-glass rounded-3xl p-5 sm:p-6 space-y-4">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <History className="h-4 w-4 text-violet-600 dark:text-violet-400" />
-                  <h2 className="text-base font-bold text-slate-900 dark:text-white">Recent Searches</h2>
-                </div>
-                {recentSearches.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={clearRecentSearches}
-                    className="kuro-btn-glass inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-semibold text-rose-600 hover:text-rose-700 dark:text-rose-300 dark:hover:text-rose-200"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    <span>Clear History</span>
-                  </button>
-                )}
-              </div>
+        <div className="mx-auto max-w-2xl space-y-6">
+          {/* Trending Searches Pill Cloud matching reference Search screen */}
+          <section className="space-y-3">
+            <div className="flex items-center gap-2">
+              <h2 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                Trending Searches
+              </h2>
+              <Flame className="h-4 w-4 text-amber-500" />
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {(popularTitles.length > 0 ? popularTitles : prioritizedGenres).map((title) => (
+                <button
+                  key={title}
+                  type="button"
+                  onClick={() => runSearchForTerm(title)}
+                  className="kuro-glass-chip-dark inline-flex min-h-[38px] max-w-full items-center gap-1.5 rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold hover:border-purple-400/50 transition-colors"
+                >
+                  <span className="truncate">{title}</span>
+                </button>
+              ))}
+            </div>
+          </section>
 
-              {recentSearches.length === 0 ? (
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-                  Your recent searches will appear here for quick one-tap replay.
-                </p>
-              ) : (
-                <div className="flex flex-wrap gap-2">
-                  {recentSearches.map((term) => (
+          {/* Recent Searches List with Clock Icon + Individual X Remove + Clear All */}
+          <section className="kuro-liquid-glass rounded-3xl p-4 sm:p-5 space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                Recent Searches
+              </h2>
+              {recentSearches.length > 0 && (
+                <button
+                  type="button"
+                  onClick={clearRecentSearches}
+                  className="text-xs sm:text-sm font-semibold text-red-600 dark:text-red-500 hover:text-red-400 transition-colors"
+                >
+                  Clear All
+                </button>
+              )}
+            </div>
+
+            {recentSearches.length === 0 ? (
+              <p className="py-3 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+                Your recent searches will appear here for quick one-tap replay.
+              </p>
+            ) : (
+              <ul className="divide-y divide-slate-200/70 dark:divide-white/[0.06]">
+                {recentSearches.map((term) => (
+                  <li key={term} className="flex items-center justify-between gap-2 py-2.5">
                     <button
-                      key={term}
                       type="button"
                       onClick={() => runSearchForTerm(term)}
-                      className="kuro-btn-glass inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:text-slate-950 dark:text-slate-200 dark:hover:text-white"
+                      className="flex min-w-0 flex-1 items-center gap-3 text-left text-sm font-medium text-slate-800 hover:text-slate-950 dark:text-slate-200 dark:hover:text-white transition-colors"
                     >
-                      <Clock className="h-3 w-3 text-violet-600 dark:text-violet-400" />
-                      <span>{term}</span>
+                      <Clock className="h-4 w-4 shrink-0 text-slate-400" />
+                      <span className="truncate">{term}</span>
                     </button>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <div className="kuro-liquid-glass rounded-3xl p-5 sm:p-6 space-y-4">
-              <div className="flex items-center gap-2">
-                <Flame className="h-4 w-4 text-pink-500 dark:text-pink-400" />
-                <h2 className="text-base font-bold text-slate-900 dark:text-white">Popular Right Now</h2>
-              </div>
-              {popularTitles.length === 0 ? (
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-                  Enter any anime title or pick a genre above to explore the catalog.
-                </p>
-              ) : (
-                <div className="flex flex-wrap gap-2">
-                  {popularTitles.map((title) => (
                     <button
-                      key={title}
                       type="button"
-                      onClick={() => runSearchForTerm(title)}
-                      className="kuro-btn-glass inline-flex min-h-[38px] max-w-full items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-violet-700 hover:text-violet-950 dark:text-violet-200 dark:hover:text-white"
+                      onClick={() => removeRecentSearch(term)}
+                      aria-label={`Remove ${term} from recent searches`}
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-400 hover:bg-white/[0.08] hover:text-slate-900 dark:hover:text-white transition-colors"
                     >
-                      <Sparkles className="h-3 w-3 shrink-0 text-pink-500 dark:text-pink-400" />
-                      <span className="truncate">{title}</span>
+                      <X className="h-4 w-4" />
                     </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
         </div>
       ) : processedListItems.length === 0 ? (
         <div className="kuro-liquid-glass rounded-3xl p-10 text-center space-y-3">

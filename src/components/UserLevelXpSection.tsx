@@ -164,7 +164,7 @@ export const UserLevelXpSection: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold tabular-nums">
           <span className="text-slate-800 dark:text-slate-200">
             {levelInfo.isUnlimitedAdmin
-              ? 'Level 50+ KuroStream Elite Progress'
+              ? 'Level 50+ CINEFLIX Elite Progress'
               : `Level ${levelInfo.level} → Level ${Math.min(99, levelInfo.level + 1)}`}
           </span>
           <span style={{ color: tier.accentHex }}>
@@ -257,7 +257,7 @@ export const UserLevelXpSection: React.FC = () => {
             </li>
             <li className="flex items-center justify-between">
               <span>Streak milestones (3d / 7d / 15d / 30d / 100d)</span>
-              <span className="font-bold text-pink-600 dark:text-pink-300">+25 to +500 XP</span>
+              <span className="font-bold text-rose-600 dark:text-rose-300">+25 to +500 XP</span>
             </li>
           </ul>
         </div>
@@ -269,7 +269,7 @@ export const UserLevelXpSection: React.FC = () => {
           </h3>
           {levelInfo.isUnlimitedAdmin && xpHistory.length === 0 ? (
             <p className="text-xs text-slate-600 dark:text-slate-400 py-3">
-              Admin Elite accounts permanently showcase Level 50+ KuroStream Elite with unlimited XP.
+              Admin Elite accounts permanently showcase Level 50+ CINEFLIX Elite with unlimited XP.
             </p>
           ) : xpHistory.length === 0 ? (
             <p className="text-xs text-slate-600 dark:text-slate-400 py-3">

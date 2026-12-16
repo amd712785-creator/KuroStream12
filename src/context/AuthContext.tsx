@@ -85,9 +85,12 @@ import type {
   EquipBadgeResult,
   LevelUpEventPayload,
   LibraryAnimeItem,
+  NotificationCategory,
   ThemeId,
   ThemeMode,
+  UserNotificationPreferences,
   UserPreferences,
+  UserProfileSlot,
   UserWatchStats,
   WatchHistoryItem,
   XpHistoryItem,
@@ -98,8 +101,75 @@ import type {
 } from '@/src/types/anime';
 import type { ProfileFrameId } from '@/src/types/frames';
 
+const NOTIFICATION_CATEGORY_KEYS: NotificationCategory[] = [
+  'new_episode',
+  'new_release',
+  'new_movie',
+  'new_content',
+  'app_update',
+  'admin_announcement',
+  'maintenance',
+  'service_alert',
+  'account_alert',
+];
+
+const VALID_NOTIFICATION_CATEGORY_SET = new Set<string>(NOTIFICATION_CATEGORY_KEYS);
+
+const DEFAULT_NOTIFICATION_PREFERENCES: UserNotificationPreferences = {
+  new_episode: true,
+  new_release: true,
+  new_movie: true,
+  new_content: true,
+  app_update: true,
+  admin_announcement: true,
+  maintenance: true,
+  service_alert: true,
+  account_alert: true,
+};
+
+function sanitizeNotificationPreferences(raw: unknown): Partial<UserNotificationPreferences> | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const result: Partial<UserNotificationPreferences> = {};
+  for (const [key, val] of Object.entries(raw as Record<string, unknown>)) {
+    if (VALID_NOTIFICATION_CATEGORY_SET.has(key) && typeof val === 'boolean') {
+      result[key as NotificationCategory] = val;
+    }
+  }
+  return result;
+}
+
+const ACTIVE_PROFILE_STORAGE_KEY_PREFIX = 'cineflix_active_profile_v1_';
+const MAX_SECONDARY_PROFILES = 4;
+
+function readStoredActiveProfileId(uid: string): string {
+  try {
+    const raw = localStorage.getItem(`${ACTIVE_PROFILE_STORAGE_KEY_PREFIX}${uid}`);
+    if (raw && /^[a-zA-Z0-9_-]{3,40}$/.test(raw)) {
+      return raw;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return 'primary';
+}
+
+function writeStoredActiveProfileId(uid: string, profileId: string): void {
+  try {
+    localStorage.setItem(`${ACTIVE_PROFILE_STORAGE_KEY_PREFIX}${uid}`, profileId);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function getProfileCollectionBasePath(uid: string, profileId: string): string {
+  if (!profileId || profileId === 'primary') {
+    return `users/${uid}`;
+  }
+  return `users/${uid}/profiles/${profileId}`;
+}
+
 const DEFAULT_SIGNED_OUT_PREFERENCES: UserPreferences = {
-  displayName: 'KuroStream',
+  displayName: 'CINEFLIX',
   photoURL: ASSETS.defaultAvatar,
   preferredAudio: 'sub',
   autoNext: true,
@@ -115,6 +185,7 @@ const DEFAULT_SIGNED_OUT_PREFERENCES: UserPreferences = {
   preferredLanguage: 'sub',
   favoriteGenres: ['Action', 'Romance', 'Fantasy'],
   favoriteAnimeIds: [],
+  notificationPreferences: { ...DEFAULT_NOTIFICATION_PREFERENCES },
 };
 
 const ALLOWED_PROFILE_KEYS = new Set([
@@ -168,6 +239,7 @@ const ALLOWED_PROFILE_KEYS = new Set([
   'themeColor',
   'preferredLanguage',
   'favoriteGenres',
+  'notificationPreferences',
 ]);
 
 const VALID_THEMES = new Set([
@@ -464,6 +536,23 @@ function buildUserProfileRepairPatch(
   ) {
     repairPayload.loadingLightweightMode = deleteField();
     needsRepair = true;
+  }
+  if ('notificationPreferences' in existingData) {
+    const cleaned = sanitizeNotificationPreferences(existingData.notificationPreferences);
+    if (!cleaned) {
+      repairPayload.notificationPreferences = deleteField();
+      needsRepair = true;
+    } else {
+      const rawEntries = Object.entries(existingData.notificationPreferences as Record<string, unknown>);
+      const cleanEntries = Object.entries(cleaned);
+      if (
+        rawEntries.length !== cleanEntries.length ||
+        cleanEntries.some(([k, v]) => (existingData.notificationPreferences as Record<string, unknown>)[k] !== v)
+      ) {
+        repairPayload.notificationPreferences = cleaned;
+        needsRepair = true;
+      }
+    }
   }
 
   if (
@@ -789,6 +878,16 @@ interface AuthContextValue {
   toggleEquipBadge: (badgeId: AchievementId) => Promise<EquipBadgeResult>;
   showLoginVpnNotice: boolean;
   dismissLoginVpnNotice: () => void;
+  profiles: UserProfileSlot[];
+  activeProfile: UserProfileSlot;
+  isKidsProfile: boolean;
+  switchProfile: (profileId: string) => void;
+  createProfile: (input: { name: string; avatarUrl?: string; isKids?: boolean }) => Promise<UserProfileSlot>;
+  updateProfileSlot: (
+    profileId: string,
+    patch: { name?: string; avatarUrl?: string; isKids?: boolean }
+  ) => Promise<void>;
+  deleteProfileSlot: (profileId: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -809,6 +908,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [cloudFavorites, setCloudFavorites] = useState<LibraryAnimeItem[]>([]);
   const [cloudFavoriteCharacters, setCloudFavoriteCharacters] = useState<FavoriteCharacterItem[]>([]);
   const [cloudHistory, setCloudHistory] = useState<WatchHistoryItem[]>([]);
+  const [secondaryProfiles, setSecondaryProfiles] = useState<UserProfileSlot[]>([]);
+  const [profilesLoaded, setProfilesLoaded] = useState(false);
+  const [activeProfileId, setActiveProfileId] = useState<string>('primary');
 
   const [cloudXp, setCloudXp] = useState<number>(0);
   const [xpHistory, setXpHistory] = useState<XpHistoryItem[]>([]);
@@ -1010,6 +1112,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setCloudWatchlist([]);
         setCloudFavorites([]);
         setCloudHistory([]);
+        setSecondaryProfiles([]);
+        setProfilesLoaded(false);
+        setActiveProfileId('primary');
         setCloudXp(0);
         setXpHistory([]);
         setLevelUpEvent(null);
@@ -1032,6 +1137,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (!firebaseUser.emailVerified) {
         hadUnauthenticatedStateRef.current = true;
       } else {
+        setActiveProfileId(readStoredActiveProfileId(firebaseUser.uid));
         const vpnNoticeKey = getVpnNoticeSessionKey(firebaseUser);
         activeVpnNoticeKeyRef.current = vpnNoticeKey;
         if (
@@ -1293,6 +1399,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             preferredLanguage: ['sub', 'dub', 'hindi', 'bengali'].includes(d.preferredLanguage as string) ? d.preferredLanguage : 'sub',
             favoriteGenres: Array.isArray(d.favoriteGenres) ? d.favoriteGenres : ['Action', 'Romance', 'Fantasy'],
             favoriteAnimeIds: Array.isArray(d.favoriteAnimeIds) ? d.favoriteAnimeIds : [],
+            notificationPreferences: {
+              ...DEFAULT_NOTIFICATION_PREFERENCES,
+              ...(sanitizeNotificationPreferences(d.notificationPreferences) || {}),
+            },
           });
 
           const { unlockedAchievements, achievementUnlockDates } = normalizeAchievementList(
@@ -1400,7 +1510,77 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     );
 
-    const wlPath = `users/${uid}/watchlist`;
+    const profilesPath = `users/${uid}/profiles`;
+    const unsubProfiles = onSnapshot(
+      query(collection(db, profilesPath), where('ownerId', '==', uid)),
+      (snap) => {
+        const list = snap.docs
+          .map((docSnap): UserProfileSlot => {
+            const d = docSnap.data();
+            return {
+              id: typeof d.id === 'string' && d.id ? d.id : docSnap.id,
+              ownerId: typeof d.ownerId === 'string' ? d.ownerId : uid,
+              name: typeof d.name === 'string' && d.name.trim() ? d.name.trim() : 'Profile',
+              avatarUrl:
+                typeof d.avatarUrl === 'string' && d.avatarUrl.trim()
+                  ? d.avatarUrl.trim()
+                  : ASSETS.defaultAvatar,
+              isKids: Boolean(d.isKids),
+              isPrimary: false,
+              createdAt: toMillis(d.createdAt),
+              updatedAt: toMillis(d.updatedAt),
+            };
+          })
+          .sort((a, b) => a.createdAt - b.createdAt);
+        setSecondaryProfiles(list);
+        setProfilesLoaded(true);
+      },
+      (error) => {
+        setProfilesLoaded(true);
+        logFirestoreError(error, OperationType.LIST, profilesPath);
+      }
+    );
+
+    const unsubXpHist = subscribeXpHistory(uid, (items) => {
+      setXpHistory(items);
+    });
+
+    const unsubCharFav = subscribeFavoriteCharacters(uid, (items) => {
+      setCloudFavoriteCharacters(items);
+    });
+
+    return () => {
+      unsubUser();
+      unsubActivity();
+      unsubProfiles();
+      unsubXpHist();
+      unsubCharFav();
+    };
+  }, [authReady, user, authSessionRevision]);
+
+  const effectiveActiveProfileId = useMemo(() => {
+    if (!user || !user.emailVerified) return 'primary';
+    if (activeProfileId === 'primary') return 'primary';
+    if (!profilesLoaded) return activeProfileId;
+    return secondaryProfiles.some((p) => p.id === activeProfileId) ? activeProfileId : 'primary';
+  }, [user, activeProfileId, profilesLoaded, secondaryProfiles]);
+
+  useEffect(() => {
+    if (!user || !user.emailVerified || !profilesLoaded) return;
+    if (activeProfileId !== 'primary' && !secondaryProfiles.some((p) => p.id === activeProfileId)) {
+      setActiveProfileId('primary');
+      writeStoredActiveProfileId(user.uid, 'primary');
+    }
+  }, [user, profilesLoaded, activeProfileId, secondaryProfiles]);
+
+  useEffect(() => {
+    if (!authReady || !user || !user.emailVerified || !db) return;
+
+    const uid = user.uid;
+    const basePath = getProfileCollectionBasePath(uid, effectiveActiveProfileId);
+    lastSavedProgressRef.current.clear();
+
+    const wlPath = `${basePath}/watchlist`;
     const unsubWl = onSnapshot(
       query(collection(db, wlPath), where('ownerId', '==', uid)),
       (snap) => {
@@ -1426,7 +1606,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     );
 
-    const favPath = `users/${uid}/favorites`;
+    const favPath = `${basePath}/favorites`;
     const unsubFav = onSnapshot(
       query(collection(db, favPath), where('ownerId', '==', uid)),
       (snap) => {
@@ -1452,7 +1632,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     );
 
-    const histPath = `users/${uid}/history`;
+    const histPath = `${basePath}/history`;
     const unsubHist = onSnapshot(
       query(collection(db, histPath), where('ownerId', '==', uid)),
       (snap) => {
@@ -1487,24 +1667,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     );
 
-    const unsubXpHist = subscribeXpHistory(uid, (items) => {
-      setXpHistory(items);
-    });
-
-    const unsubCharFav = subscribeFavoriteCharacters(uid, (items) => {
-      setCloudFavoriteCharacters(items);
-    });
-
     return () => {
-      unsubUser();
-      unsubActivity();
       unsubWl();
       unsubFav();
       unsubHist();
-      unsubXpHist();
-      unsubCharFav();
     };
-  }, [authReady, user, authSessionRevision]);
+  }, [authReady, user, authSessionRevision, effectiveActiveProfileId]);
 
   const clearAuthMessages = useCallback(() => {
     setAuthError(null);
@@ -1913,7 +2081,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const title = (getDisplayTitle(anime.title).trim() || 'Untitled').slice(0, 240);
       const coverImage = (anime.coverImage?.large || anime.coverImage?.extraLarge || '').slice(0, 500);
       const exists = watchlist.some((w) => w.animeId === anime.id);
-      const path = `users/${user.uid}/watchlist/${anime.id}`;
+      const path = `${getProfileCollectionBasePath(user.uid, effectiveActiveProfileId)}/watchlist/${anime.id}`;
 
       try {
         if (exists) {
@@ -1943,7 +2111,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         handleFirestoreError(err, exists ? OperationType.DELETE : OperationType.CREATE, path);
       }
     },
-    [user, watchlist]
+    [user, watchlist, effectiveActiveProfileId]
   );
 
   const toggleFavorite = useCallback(
@@ -1962,7 +2130,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const title = (getDisplayTitle(anime.title).trim() || 'Untitled').slice(0, 240);
       const coverImage = (anime.coverImage?.large || anime.coverImage?.extraLarge || '').slice(0, 500);
       const exists = favorites.some((f) => f.animeId === anime.id);
-      const path = `users/${user.uid}/favorites/${anime.id}`;
+      const path = `${getProfileCollectionBasePath(user.uid, effectiveActiveProfileId)}/favorites/${anime.id}`;
 
       try {
         if (exists) {
@@ -1992,7 +2160,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         handleFirestoreError(err, exists ? OperationType.DELETE : OperationType.CREATE, path);
       }
     },
-    [user, favorites]
+    [user, favorites, effectiveActiveProfileId]
   );
 
   const isFavoriteCharacter = useCallback(
@@ -2087,7 +2255,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         writtenAt: now,
       });
 
-      const path = `users/${user.uid}/history/${item.animeId}`;
+      const path = `${getProfileCollectionBasePath(user.uid, effectiveActiveProfileId)}/history/${item.animeId}`;
       try {
         const payload: Record<string, unknown> = {
           ownerId: user.uid,
@@ -2108,25 +2276,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         logFirestoreError(err, OperationType.WRITE, path);
       }
     },
-    [user]
+    [user, effectiveActiveProfileId]
   );
 
   const removeHistoryItem = useCallback(
     async (animeId: number) => {
       if (!user || !user.emailVerified || !db) return;
-      const path = `users/${user.uid}/history/${animeId}`;
+      const path = `${getProfileCollectionBasePath(user.uid, effectiveActiveProfileId)}/history/${animeId}`;
       try {
         await deleteDoc(doc(db, path));
       } catch (err) {
         handleFirestoreError(err, OperationType.DELETE, path);
       }
     },
-    [user]
+    [user, effectiveActiveProfileId]
   );
 
   const clearHistory = useCallback(async () => {
     if (!user || !user.emailVerified || !db || cloudHistory.length === 0) return;
-    const path = `users/${user.uid}/history`;
+    const path = `${getProfileCollectionBasePath(user.uid, effectiveActiveProfileId)}/history`;
     try {
       const batch = writeBatch(db);
       cloudHistory.slice(0, 500).forEach((h) => {
@@ -2136,7 +2304,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch (err) {
       handleFirestoreError(err, OperationType.DELETE, path);
     }
-  }, [user, cloudHistory]);
+  }, [user, cloudHistory, effectiveActiveProfileId]);
 
   const updatePreferences = useCallback(
     async (patch: Partial<UserPreferences>) => {
@@ -2302,6 +2470,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           if (validatedFavoriteAnimeIds !== undefined) {
             patchFields.favoriteAnimeIds = validatedFavoriteAnimeIds;
           }
+          if (patch.notificationPreferences !== undefined) {
+            const sanitizedNotif = sanitizeNotificationPreferences(patch.notificationPreferences);
+            if (sanitizedNotif) {
+              patchFields.notificationPreferences = {
+                ...DEFAULT_NOTIFICATION_PREFERENCES,
+                ...sanitizedNotif,
+              };
+            }
+          }
 
           const buildCreatePayload = (): Record<string, unknown> => {
             const createPayload: Record<string, unknown> = {
@@ -2430,6 +2607,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             ...(validatedFavoriteGenres !== undefined ? { favoriteGenres: validatedFavoriteGenres } : {}),
             ...(validatedFavoriteAnimeIds !== undefined
               ? { favoriteAnimeIds: validatedFavoriteAnimeIds }
+              : {}),
+            ...(patch.notificationPreferences !== undefined
+              ? {
+                  notificationPreferences: {
+                    ...DEFAULT_NOTIFICATION_PREFERENCES,
+                    ...(sanitizeNotificationPreferences(patch.notificationPreferences) || {}),
+                  },
+                }
               : {}),
           }));
         } catch (err) {
@@ -2956,6 +3141,150 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     [equipBadge, unequipBadge, isAdmin]
   );
 
+  const primaryProfile = useMemo<UserProfileSlot>(
+    () => ({
+      id: 'primary',
+      ownerId: user?.uid || 'guest',
+      name: preferences.displayName || 'CINEFLIX',
+      avatarUrl: preferences.photoURL || ASSETS.defaultAvatar,
+      isKids: false,
+      isPrimary: true,
+      createdAt: 0,
+      updatedAt: 0,
+    }),
+    [user?.uid, preferences.displayName, preferences.photoURL]
+  );
+
+  const profiles = useMemo<UserProfileSlot[]>(
+    () => [primaryProfile, ...secondaryProfiles],
+    [primaryProfile, secondaryProfiles]
+  );
+
+  const activeProfile = useMemo<UserProfileSlot>(
+    () => profiles.find((p) => p.id === effectiveActiveProfileId) || primaryProfile,
+    [profiles, effectiveActiveProfileId, primaryProfile]
+  );
+
+  const isKidsProfile = Boolean(activeProfile.isKids);
+
+  const switchProfile = useCallback(
+    (profileId: string) => {
+      const target =
+        profileId === 'primary' || secondaryProfiles.some((p) => p.id === profileId)
+          ? profileId
+          : 'primary';
+      setActiveProfileId(target);
+      if (user?.uid) {
+        writeStoredActiveProfileId(user.uid, target);
+      }
+    },
+    [secondaryProfiles, user?.uid]
+  );
+
+  const createProfile = useCallback(
+    async (input: { name: string; avatarUrl?: string; isKids?: boolean }): Promise<UserProfileSlot> => {
+      if (!user || !user.emailVerified || !db) {
+        setIsAuthModalOpen(true);
+        throw new Error('Sign in with a verified account to create a profile.');
+      }
+      if (secondaryProfiles.length >= MAX_SECONDARY_PROFILES) {
+        throw new Error('Maximum of 5 profiles allowed per account.');
+      }
+      const trimmedName = input.name.trim();
+      if (trimmedName.length < 2 || trimmedName.length > 40) {
+        throw new Error('Profile name must be between 2 and 40 characters.');
+      }
+      const safeAvatar = (input.avatarUrl || ASSETS.defaultAvatar).trim().slice(0, 500);
+      if (/^(data:|blob:|file:|content:)/i.test(safeAvatar)) {
+        throw new Error('Please choose a preset or uploaded avatar URL.');
+      }
+      const profileId = `prof_${Math.random().toString(36).slice(2, 10)}`;
+      const profilePath = `users/${user.uid}/profiles/${profileId}`;
+      const isKids = Boolean(input.isKids);
+      await setDoc(doc(db, profilePath), {
+        id: profileId,
+        ownerId: user.uid,
+        name: trimmedName,
+        avatarUrl: safeAvatar,
+        isKids,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+      const createdSlot: UserProfileSlot = {
+        id: profileId,
+        ownerId: user.uid,
+        name: trimmedName,
+        avatarUrl: safeAvatar,
+        isKids,
+        isPrimary: false,
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+      };
+      setActiveProfileId(profileId);
+      writeStoredActiveProfileId(user.uid, profileId);
+      return createdSlot;
+    },
+    [user, secondaryProfiles.length]
+  );
+
+  const updateProfileSlot = useCallback(
+    async (
+      profileId: string,
+      patch: { name?: string; avatarUrl?: string; isKids?: boolean }
+    ): Promise<void> => {
+      if (profileId === 'primary') {
+        const prefPatch: Partial<UserPreferences> = {};
+        if (patch.name !== undefined) prefPatch.displayName = patch.name;
+        if (patch.avatarUrl !== undefined) prefPatch.photoURL = patch.avatarUrl;
+        await updatePreferences(prefPatch);
+        return;
+      }
+      if (!user || !user.emailVerified || !db) {
+        throw new Error('Sign in with a verified account to update this profile.');
+      }
+      const profilePath = `users/${user.uid}/profiles/${profileId}`;
+      const updatePayload: Record<string, unknown> = {
+        updatedAt: serverTimestamp(),
+      };
+      if (patch.name !== undefined) {
+        const trimmedName = patch.name.trim();
+        if (trimmedName.length < 2 || trimmedName.length > 40) {
+          throw new Error('Profile name must be between 2 and 40 characters.');
+        }
+        updatePayload.name = trimmedName;
+      }
+      if (patch.avatarUrl !== undefined) {
+        const safeAvatar = patch.avatarUrl.trim().slice(0, 500);
+        if (!safeAvatar || /^(data:|blob:|file:|content:)/i.test(safeAvatar)) {
+          throw new Error('Please choose a valid avatar URL.');
+        }
+        updatePayload.avatarUrl = safeAvatar;
+      }
+      if (typeof patch.isKids === 'boolean') {
+        updatePayload.isKids = patch.isKids;
+      }
+      await updateDoc(doc(db, profilePath), updatePayload);
+    },
+    [user, updatePreferences]
+  );
+
+  const deleteProfileSlot = useCallback(
+    async (profileId: string): Promise<void> => {
+      if (profileId === 'primary') {
+        throw new Error('The primary profile cannot be deleted.');
+      }
+      if (!user || !user.emailVerified || !db) {
+        throw new Error('Sign in with a verified account to delete this profile.');
+      }
+      await deleteDoc(doc(db, `users/${user.uid}/profiles/${profileId}`));
+      if (activeProfileId === profileId) {
+        setActiveProfileId('primary');
+        writeStoredActiveProfileId(user.uid, 'primary');
+      }
+    },
+    [user, activeProfileId]
+  );
+
   const openAuthModal = useCallback(() => setIsAuthModalOpen(true), []);
   const closeAuthModal = useCallback(() => setIsAuthModalOpen(false), []);
 
@@ -3010,6 +3339,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       toggleEquipBadge,
       showLoginVpnNotice,
       dismissLoginVpnNotice,
+      profiles,
+      activeProfile,
+      isKidsProfile,
+      switchProfile,
+      createProfile,
+      updateProfileSlot,
+      deleteProfileSlot,
     }),
     [
       user,
@@ -3060,6 +3396,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       toggleEquipBadge,
       showLoginVpnNotice,
       dismissLoginVpnNotice,
+      profiles,
+      activeProfile,
+      isKidsProfile,
+      switchProfile,
+      createProfile,
+      updateProfileSlot,
+      deleteProfileSlot,
     ]
   );
 

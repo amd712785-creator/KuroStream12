@@ -10,20 +10,26 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
+  Heart,
   Keyboard,
   Languages,
+  LayoutGrid,
+  List,
   Loader2,
   Play,
   Search,
   X,
 } from 'lucide-react';
+import { KidsModeRestrictedNotice } from '@/src/components/KidsModeRestrictedNotice';
 import {
   MovieSourceSelector,
   type MovieSourceChoice,
 } from '@/src/components/MovieSourceSelector';
+import { ProfileSwitcherModal } from '@/src/components/ProfileSwitcherModal';
 import { VideoPlayer } from '@/src/components/VideoPlayer';
 import { useWatchSessionHeartbeat } from '@/src/hooks/useWatchSessionHeartbeat';
 import { useAppFullscreen } from '@/src/services/fullscreenBridge';
+import { isKidsRestrictedAnime } from '@/src/utils/kidsFilter';
 
 const DownloadManagerModal = lazy(() =>
   import('@/src/components/DownloadManagerModal').then((m) => ({
@@ -73,13 +79,17 @@ export const WatchPage: React.FC = () => {
 
   const {
     preferences,
+    isKidsProfile,
     updatePreferences,
     isInWatchlist,
+    isFavorite,
     toggleWatchlist,
+    toggleFavorite,
     getHistoryForAnime,
     saveWatchProgress,
     recordWatchPlayback,
   } = useAuth();
+  const [profileSwitcherOpen, setProfileSwitcherOpen] = useState(false);
 
   const [anime, setAnime] = useState<AnimeDetail | null>(null);
   const [animeLoadError, setAnimeLoadError] = useState<string | null>(null);
@@ -90,6 +100,8 @@ export const WatchPage: React.FC = () => {
   const [aniSkipData, setAniSkipData] = useState<AniSkipResponse | null>(null);
   const [audioMode, setAudioMode] = useState<'sub' | 'dub' | 'hindi'>(preferences.preferredAudio);
   const [autoNext, setAutoNext] = useState<boolean>(preferences.autoNext);
+  const [watchTab, setWatchTab] = useState<'episodes' | 'details'>('episodes');
+  const [epViewMode, setEpViewMode] = useState<'grid' | 'list'>('grid');
 
   const lastLoadRecordRef = useRef<{ targetKey: string; waitingForMeta: boolean } | null>(null);
   const lastScrolledEpRef = useRef<string>('');
@@ -667,6 +679,23 @@ export const WatchPage: React.FC = () => {
   const selectedTrackStatus = audioAvailability ? audioAvailability[audioMode] : undefined;
   const appFullscreen = useAppFullscreen();
 
+  if (isKidsProfile && anime && isKidsRestrictedAnime(anime)) {
+    return (
+      <>
+        <KidsModeRestrictedNotice
+          title={displayTitle}
+          backTo="/anime"
+          backLabel="Back to Anime"
+          onSwitchProfile={() => setProfileSwitcherOpen(true)}
+        />
+        <ProfileSwitcherModal
+          isOpen={profileSwitcherOpen}
+          onClose={() => setProfileSwitcherOpen(false)}
+        />
+      </>
+    );
+  }
+
   return (
     <div
       className={
@@ -799,76 +828,241 @@ export const WatchPage: React.FC = () => {
           />
           </div>
 
+          {/* Compact Reference Title + Favorite Heart + Download + Watchlist Bar */}
           {!appFullscreen && (
-            <div className="flex sm:hidden items-center justify-between gap-2 pt-0.5">
-              <Link
-                to={`/anime/${animeId}`}
-                className="kuro-btn-glass inline-flex min-h-[38px] min-w-0 items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold"
-              >
-                <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">{displayTitle}</span>
-              </Link>
+            <div className="space-y-3 pt-1">
+              <div className="flex items-start justify-between gap-3 px-0.5">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <Link
+                      to={`/anime/${animeId}`}
+                      aria-label="Back to Anime Details"
+                      className="inline-flex sm:hidden h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-slate-800 dark:text-white"
+                    >
+                      <ArrowLeft className="h-4 w-4" />
+                    </Link>
+                    <h1 className="font-display truncate text-base sm:text-xl font-extrabold text-slate-900 dark:text-white">
+                      {displayTitle} {isMovieEntry ? '' : `E${epNumber}`}
+                    </h1>
+                  </div>
+                  <p className="mt-0.5 truncate text-xs text-slate-600 dark:text-slate-400">
+                    {epTitle}
+                    {currentEpisode?.runtime ? ` · ${currentEpisode.runtime}m` : ''}
+                    {streamData?.hasHindiAudio ? ' · Hindi Audio' : ''}
+                  </p>
+                </div>
 
-              {anime && (
-                <button
-                  type="button"
-                  onClick={() => toggleWatchlist(anime)}
-                  className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold ${
-                    isInWatchlist(anime.id) ? 'kuro-btn-active' : 'kuro-btn-glass'
-                  }`}
-                >
-                  {isInWatchlist(anime.id) ? (
-                    <Check className="h-3.5 w-3.5" />
-                  ) : (
-                    <Bookmark className="h-3.5 w-3.5" />
+                <div className="flex shrink-0 items-center gap-1.5">
+                  {anime && (
+                    <button
+                      type="button"
+                      onClick={() => toggleFavorite(anime)}
+                      aria-label={isFavorite(anime.id) ? 'Remove Favorite' : 'Favorite'}
+                      className={`flex h-9 w-9 items-center justify-center rounded-full border transition ${
+                        isFavorite(anime.id)
+                          ? 'border-red-500/60 bg-red-600/20 text-red-500'
+                          : 'border-slate-300/60 dark:border-white/15 bg-white/5 text-slate-700 dark:text-slate-200 hover:border-red-500/40'
+                      }`}
+                    >
+                      <Heart className={`h-4 w-4 ${isFavorite(anime.id) ? 'fill-current' : ''}`} />
+                    </button>
                   )}
-                  <span>{isInWatchlist(anime.id) ? 'Saved' : 'Watchlist'}</span>
-                </button>
+
+                  <button
+                    type="button"
+                    onClick={handleDownloadCurrentEpisode}
+                    aria-label={downloadButtonLabel}
+                    title={downloadButtonLabel}
+                    className={`flex h-9 w-9 items-center justify-center rounded-full border transition ${
+                      currentDownload?.status === 'completed'
+                        ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-500'
+                        : 'border-slate-300/60 dark:border-white/15 bg-white/5 text-slate-700 dark:text-slate-200 hover:border-red-500/40'
+                    }`}
+                  >
+                    {currentDownload?.status === 'completed' ? (
+                      <CheckCircle2 className="h-4 w-4" />
+                    ) : currentDownload?.status === 'downloading' ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Download className="h-4 w-4" />
+                    )}
+                  </button>
+
+                  {anime && (
+                    <button
+                      type="button"
+                      onClick={() => toggleWatchlist(anime)}
+                      aria-label={isInWatchlist(anime.id) ? 'In My List' : 'Add to My List'}
+                      className={`flex h-9 w-9 items-center justify-center rounded-full border transition ${
+                        isInWatchlist(anime.id)
+                          ? 'border-red-500/60 bg-red-600/20 text-red-500'
+                          : 'border-slate-300/60 dark:border-white/15 bg-white/5 text-slate-700 dark:text-slate-200 hover:border-red-500/40'
+                      }`}
+                    >
+                      {isInWatchlist(anime.id) ? (
+                        <Check className="h-4 w-4" />
+                      ) : (
+                        <Bookmark className="h-4 w-4" />
+                      )}
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Crimson-Underlined Section Tabs: Episodes | Details */}
+              <div className="flex items-center justify-between border-b border-slate-200/70 dark:border-white/10">
+                <div className="flex items-center gap-6">
+                  <button
+                    type="button"
+                    onClick={() => setWatchTab('episodes')}
+                    className={`pb-2.5 text-xs sm:text-sm font-bold border-b-2 transition-colors ${
+                      watchTab === 'episodes'
+                        ? 'border-red-500 text-slate-900 dark:text-white'
+                        : 'border-transparent text-slate-500 dark:text-slate-400'
+                    }`}
+                  >
+                    Episodes
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setWatchTab('details')}
+                    className={`pb-2.5 text-xs sm:text-sm font-bold border-b-2 transition-colors ${
+                      watchTab === 'details'
+                        ? 'border-red-500 text-slate-900 dark:text-white'
+                        : 'border-transparent text-slate-500 dark:text-slate-400'
+                    }`}
+                  >
+                    Details
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-1.5 pb-1.5">
+                  <button
+                    type="button"
+                    disabled={!prevEpisode}
+                    onClick={() => prevEpisode && goToEpisode(prevEpisode)}
+                    aria-label="Previous episode"
+                    className="kuro-glass-chip-dark inline-flex h-8 items-center gap-0.5 rounded-full px-2.5 text-[11px] font-semibold disabled:opacity-35"
+                  >
+                    <ChevronLeft className="h-3.5 w-3.5" />
+                    <span>Prev</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!nextEpisode}
+                    onClick={() => nextEpisode && goToEpisode(nextEpisode)}
+                    aria-label="Next episode"
+                    className="kuro-crimson-pill inline-flex h-8 items-center gap-0.5 rounded-full px-2.5 text-[11px] font-bold disabled:opacity-35"
+                  >
+                    <span>Next</span>
+                    <ChevronRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Mobile / Inline Crimson Episode Tile Grid (shown under Episodes tab on < lg) */}
+              {watchTab === 'episodes' && (
+                <div className="lg:hidden space-y-2.5">
+                  {episodes.length > 0 && (
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+                        {episodes.length} episodes
+                      </span>
+                      <div className="inline-flex rounded-full border border-white/10 bg-white/5 p-0.5">
+                        <button
+                          type="button"
+                          onClick={() => setEpViewMode('grid')}
+                          aria-label="Tile grid"
+                          className={`flex h-7 w-7 items-center justify-center rounded-full text-xs ${
+                            epViewMode === 'grid' ? 'kuro-crimson-cta' : 'text-slate-400'
+                          }`}
+                        >
+                          <LayoutGrid className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEpViewMode('list')}
+                          aria-label="List view"
+                          className={`flex h-7 w-7 items-center justify-center rounded-full text-xs ${
+                            epViewMode === 'list' ? 'kuro-crimson-cta' : 'text-slate-400'
+                          }`}
+                        >
+                          <List className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {loadingEpisodes && episodes.length === 0 ? (
+                    <p className="py-4 text-center text-xs text-slate-500 dark:text-slate-400">
+                      Loading episodes...
+                    </p>
+                  ) : epViewMode === 'grid' ? (
+                    <div className="grid grid-cols-5 gap-2 sm:grid-cols-6 max-h-[240px] overflow-y-auto pr-0.5">
+                      {filteredEpisodes.map((ep) => {
+                        const active = ep.number === epNumber;
+                        return (
+                          <button
+                            key={ep.id}
+                            type="button"
+                            onClick={() => goToEpisode(ep)}
+                            className={`min-h-[42px] rounded-xl font-mono text-xs font-bold tabular-nums transition ${
+                              active ? 'kuro-crimson-cta' : 'kuro-glass-chip-dark'
+                            }`}
+                          >
+                            E{ep.number}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="space-y-1.5 max-h-[260px] overflow-y-auto pr-0.5">
+                      {filteredEpisodes.map((ep) => {
+                        const active = ep.number === epNumber;
+                        return (
+                          <button
+                            key={ep.id}
+                            type="button"
+                            onClick={() => goToEpisode(ep)}
+                            className={`flex w-full min-h-[44px] items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs ${
+                              active ? 'kuro-crimson-pill' : 'kuro-glass-chip-dark'
+                            }`}
+                          >
+                            <span className="font-mono font-bold">E{ep.number}</span>
+                            <span className="flex-1 truncate font-medium">{ep.title}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Episode Details Panel when Details tab is active */}
+              {watchTab === 'details' && (
+                <div className="kuro-liquid-glass rounded-3xl p-4 sm:p-5 space-y-2.5">
+                  <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-red-500 dark:text-red-400 tabular-nums">
+                    <span className="font-semibold">Episode {epNumber}</span>
+                    {currentEpisode?.airDate && (
+                      <span className="text-slate-500 dark:text-slate-400">· Aired {currentEpisode.airDate}</span>
+                    )}
+                    {currentEpisode?.runtime && (
+                      <span className="text-slate-500 dark:text-slate-400">· {currentEpisode.runtime}m</span>
+                    )}
+                    {aniSkipData?.found && (
+                      <span className="text-emerald-600 dark:text-emerald-400">· AniSkip Active</span>
+                    )}
+                  </div>
+                  <p className="text-sm font-bold text-slate-900 dark:text-white">{epTitle}</p>
+                  {currentEpisode?.description && (
+                    <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                      {currentEpisode.description}
+                    </p>
+                  )}
+                </div>
               )}
             </div>
           )}
-
-          {/* Facebook Community Section Banner */}
-          <div className="kuro-fb-banner relative overflow-hidden rounded-[26px] px-4 py-3.5 sm:px-5 sm:py-4">
-            <div
-              aria-hidden="true"
-              className="kuro-fb-banner-glow pointer-events-none absolute -inset-x-6 -inset-y-4"
-              style={{
-                background:
-                  'radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.28) 0%, rgba(37, 99, 235, 0.09) 45%, transparent 75%)',
-              }}
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-blue-400/50 to-transparent"
-            />
-            <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5">
-              <div className="flex items-center gap-3.5 min-w-0">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-blue-500/35 dark:border-blue-400/40 bg-blue-500/15 dark:bg-blue-600/20 text-blue-600 dark:text-blue-400 shadow-[0_0_20px_-3px_rgba(59,130,246,0.35)] dark:shadow-[0_0_20px_-3px_rgba(59,130,246,0.55)]">
-                  <svg className="h-6 w-6 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-                  </svg>
-                </div>
-                <div className="min-w-0 space-y-0.5">
-                  <h3 className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight">
-                    Join Our Facebook Group
-                  </h3>
-                  <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed line-clamp-2">
-                    Join the KuroStream community for updates, announcements and support.
-                  </p>
-                </div>
-              </div>
-              <a
-                href="https://facebook.com/groups/4577806405820098/"
-                target={isNativeCapacitorRuntime() ? undefined : '_blank'}
-                rel="noopener noreferrer"
-                className="kuro-btn-primary inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full px-5 py-2 text-xs font-semibold text-white shadow-lg shadow-blue-900/30"
-              >
-                <span>Join Group</span>
-                <ArrowUpRight className="h-4 w-4" />
-              </a>
-            </div>
-          </div>
 
           {/* Playback Troubleshooting Notice Banner (shown only on playback error/stall/timeout) */}
           {!loadingStream && (Boolean(streamError) || playerPlaybackIssue) && (
@@ -908,53 +1102,26 @@ export const WatchPage: React.FC = () => {
             </div>
           )}
 
-          {/* Episode Bar + Prev/Next + Auto Next */}
-          <div className="kuro-liquid-glass flex flex-col gap-4 rounded-3xl p-4 sm:p-5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="min-w-0 space-y-1">
-              <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-violet-700 dark:text-violet-300 tabular-nums">
-                <span className="font-semibold">Episode {epNumber}</span>
-                {currentEpisode?.airDate && (
-                  <span className="text-slate-500 dark:text-slate-400">· Aired {currentEpisode.airDate}</span>
-                )}
-                {currentEpisode?.runtime && (
-                  <span className="text-slate-500 dark:text-slate-400">· {currentEpisode.runtime}m</span>
-                )}
-                {aniSkipData?.found && (
-                  <span className="text-emerald-600 dark:text-emerald-400">· AniSkip Active</span>
-                )}
-                {streamData?.hasHindiAudio && (
-                  <span className="text-emerald-600 dark:text-emerald-400">· Hindi Audio Verified</span>
-                )}
-                {streamData && streamData.hasHindiAudio === false && audioMode === 'hindi' && (
-                  <span className="text-amber-600 dark:text-amber-400">· Hindi Dub Not Available</span>
-                )}
-              </div>
-              <h1 className="font-display truncate text-base sm:text-lg font-bold text-slate-900 dark:text-white text-balance">{epTitle}</h1>
-              {currentEpisode?.description && (
-                <p className="line-clamp-2 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                  {currentEpisode.description}
-                </p>
-              )}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {/* Quick Download, Queue & Auto Next Controls Strip */}
+          <div className="kuro-liquid-glass flex flex-wrap items-center justify-between gap-2.5 rounded-3xl px-4 py-3 sm:px-5">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={handleDownloadCurrentEpisode}
-                className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold ${
+                className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold ${
                   currentDownload?.status === 'completed'
                     ? 'kuro-btn-active text-emerald-700 dark:text-emerald-200'
                     : downloadButtonLabel === 'Download Not Supported'
                       ? 'kuro-btn-glass border-amber-500/40 dark:border-amber-400/35 text-amber-700 dark:text-amber-200'
-                      : 'kuro-btn-glass text-violet-700 dark:text-violet-200'
+                      : 'kuro-glass-chip-dark'
                 }`}
               >
                 {currentDownload?.status === 'completed' ? (
                   <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                 ) : currentDownload?.status === 'downloading' ? (
-                  <Loader2 className="h-4 w-4 animate-spin text-violet-600 dark:text-violet-300" />
+                  <Loader2 className="h-4 w-4 animate-spin text-purple-400" />
                 ) : downloadButtonLabel === 'Download Not Supported' ? (
-                  <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-300" />
+                  <AlertTriangle className="h-4 w-4 text-amber-500" />
                 ) : (
                   <Download className="h-4 w-4" />
                 )}
@@ -964,7 +1131,7 @@ export const WatchPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowDownloadManager(true)}
-                className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300"
+                className="kuro-glass-chip-dark inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold"
               >
                 <Play className="h-3.5 w-3.5" />
                 <span>Queue</span>
@@ -977,32 +1144,54 @@ export const WatchPage: React.FC = () => {
                   setAutoNext(next);
                   updatePreferences({ autoNext: next });
                 }}
-                className={`min-h-[44px] rounded-full px-4 py-2 text-xs font-semibold ${
-                  autoNext ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-700 dark:text-slate-300'
+                className={`min-h-[40px] rounded-full px-3.5 py-1.5 text-xs font-semibold ${
+                  autoNext ? 'kuro-crimson-pill' : 'kuro-glass-chip-dark'
                 }`}
               >
                 Auto Next: {autoNext ? 'On' : 'Off'}
               </button>
+            </div>
+          </div>
 
-              <button
-                type="button"
-                disabled={!prevEpisode}
-                onClick={() => prevEpisode && goToEpisode(prevEpisode)}
-                className="kuro-btn-glass inline-flex min-h-[44px] items-center gap-1 rounded-full px-4 py-2 text-xs font-semibold disabled:opacity-40 disabled:pointer-events-none"
+          {/* Facebook Community Section Banner */}
+          <div className="kuro-fb-banner relative overflow-hidden rounded-[26px] px-4 py-3.5 sm:px-5 sm:py-4">
+            <div
+              aria-hidden="true"
+              className="kuro-fb-banner-glow pointer-events-none absolute -inset-x-6 -inset-y-4"
+              style={{
+                background:
+                  'radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.28) 0%, rgba(37, 99, 235, 0.09) 45%, transparent 75%)',
+              }}
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-blue-400/50 to-transparent"
+            />
+            <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5">
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-blue-500/35 dark:border-blue-400/40 bg-blue-500/15 dark:bg-blue-600/20 text-blue-600 dark:text-blue-400 shadow-[0_0_20px_-3px_rgba(59,130,246,0.35)] dark:shadow-[0_0_20px_-3px_rgba(59,130,246,0.55)]">
+                  <svg className="h-6 w-6 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                  </svg>
+                </div>
+                <div className="min-w-0 space-y-0.5">
+                  <h3 className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight">
+                    Join Our Facebook Group
+                  </h3>
+                  <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed line-clamp-2">
+                    Join the CINEFLIX community for updates, announcements and support.
+                  </p>
+                </div>
+              </div>
+              <a
+                href="https://facebook.com/groups/4577806405820098/"
+                target={isNativeCapacitorRuntime() ? undefined : '_blank'}
+                rel="noopener noreferrer"
+                className="kuro-crimson-cta inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full px-5 py-2 text-xs font-bold text-white"
               >
-                <ChevronLeft className="h-4 w-4" />
-                <span>Prev</span>
-              </button>
-
-              <button
-                type="button"
-                disabled={!nextEpisode}
-                onClick={() => nextEpisode && goToEpisode(nextEpisode)}
-                className="kuro-btn-primary inline-flex min-h-[44px] items-center gap-1 rounded-full px-4 py-2 text-xs font-semibold disabled:opacity-40 disabled:pointer-events-none"
-              >
-                <span>Next</span>
-                <ChevronRight className="h-4 w-4" />
-              </button>
+                <span>Join Group</span>
+                <ArrowUpRight className="h-4 w-4" />
+              </a>
             </div>
           </div>
 
@@ -1169,13 +1358,37 @@ export const WatchPage: React.FC = () => {
           )}
         </div>
 
-        {/* Episode Selector Sidebar */}
-        <aside className="kuro-liquid-sheet rounded-[28px] p-4 sm:p-5 flex flex-col max-h-[680px]">
+        {/* Episode Selector Sidebar (Desktop lg+) */}
+        <aside className="hidden lg:flex kuro-liquid-sheet rounded-[28px] p-4 sm:p-5 flex-col max-h-[680px]">
           <div className="mb-3 flex items-center justify-between gap-2">
             <h2 className="font-display text-sm font-bold text-slate-900 dark:text-white">Episodes</h2>
-            <span className="font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-              {episodes.length} total
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                {episodes.length} total
+              </span>
+              <div className="inline-flex rounded-full border border-white/10 bg-white/5 p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setEpViewMode('grid')}
+                  aria-label="Episode grid view"
+                  className={`flex h-6 w-6 items-center justify-center rounded-full ${
+                    epViewMode === 'grid' ? 'kuro-crimson-cta' : 'text-slate-400'
+                  }`}
+                >
+                  <LayoutGrid className="h-3 w-3" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEpViewMode('list')}
+                  aria-label="Episode list view"
+                  className={`flex h-6 w-6 items-center justify-center rounded-full ${
+                    epViewMode === 'list' ? 'kuro-crimson-cta' : 'text-slate-400'
+                  }`}
+                >
+                  <List className="h-3 w-3" />
+                </button>
+              </div>
+            </div>
           </div>
 
           {episodes.length > 10 && (
@@ -1192,7 +1405,7 @@ export const WatchPage: React.FC = () => {
             </div>
           )}
 
-          <div className="flex-1 space-y-1.5 overflow-y-auto pr-1">
+          <div className="flex-1 overflow-y-auto pr-1">
             {loadingEpisodes && episodes.length === 0 ? (
               <p className="py-8 text-center text-xs text-slate-500 dark:text-slate-400">
                 Loading episode directory...
@@ -1205,32 +1418,52 @@ export const WatchPage: React.FC = () => {
               <p className="py-8 text-center text-xs text-slate-500 dark:text-slate-400">
                 No matching episodes.
               </p>
+            ) : epViewMode === 'grid' ? (
+              <div className="grid grid-cols-4 gap-2">
+                {filteredEpisodes.map((ep) => {
+                  const active = ep.number === epNumber;
+                  return (
+                    <button
+                      key={ep.id}
+                      type="button"
+                      onClick={() => goToEpisode(ep)}
+                      className={`min-h-[40px] rounded-xl font-mono text-xs font-bold tabular-nums transition ${
+                        active ? 'kuro-crimson-cta' : 'kuro-glass-chip-dark'
+                      }`}
+                    >
+                      E{ep.number}
+                    </button>
+                  );
+                })}
+              </div>
             ) : (
-              filteredEpisodes.map((ep) => {
-                const active = ep.number === epNumber;
-                return (
-                  <button
-                    key={ep.id}
-                    type="button"
-                    onClick={() => goToEpisode(ep)}
-                    className={`flex w-full min-h-[50px] items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-left ${
-                      active ? 'kuro-btn-active' : 'kuro-btn-glass text-slate-700 dark:text-slate-300'
-                    }`}
-                  >
-                    <div className="min-w-0">
-                      <span className="font-mono text-xs font-semibold text-violet-700 dark:text-violet-300 tabular-nums">
-                        EP {ep.number}
-                      </span>
-                      <p className="truncate text-xs font-medium mt-0.5">{ep.title}</p>
-                    </div>
-                    {active && (
-                      <span className="text-[11px] font-semibold text-violet-700 dark:text-violet-200 shrink-0">
-                        Playing
-                      </span>
-                    )}
-                  </button>
-                );
-              })
+              <div className="space-y-1.5">
+                {filteredEpisodes.map((ep) => {
+                  const active = ep.number === epNumber;
+                  return (
+                    <button
+                      key={ep.id}
+                      type="button"
+                      onClick={() => goToEpisode(ep)}
+                      className={`flex w-full min-h-[50px] items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-left ${
+                        active ? 'kuro-crimson-pill' : 'kuro-glass-chip-dark'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <span className="font-mono text-xs font-semibold tabular-nums">
+                          EP {ep.number}
+                        </span>
+                        <p className="truncate text-xs font-medium mt-0.5">{ep.title}</p>
+                      </div>
+                      {active && (
+                        <span className="text-[11px] font-semibold shrink-0">
+                          Playing
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             )}
           </div>
         </aside>

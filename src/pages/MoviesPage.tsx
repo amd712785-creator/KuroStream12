@@ -33,6 +33,7 @@ import {
   movieToWatchlistSummary,
   searchTmdbMovies,
 } from '@/src/services/movieStreamingApi';
+import { filterKidsSafeMovies, isKidsRestrictedMovie } from '@/src/utils/kidsFilter';
 import type {
   MovieDiscoverSort,
   MovieLanguageFilter,
@@ -90,7 +91,7 @@ const FeaturedMovieHero: React.FC<{ movie: TmdbMovie }> = ({ movie }) => {
   ].filter(Boolean);
 
   return (
-    <section className="kuro-card-glass-rim relative overflow-hidden rounded-[28px] sm:rounded-[32px] min-h-[340px] sm:min-h-[430px] flex items-end">
+    <section className="kuro-card-glass-rim relative overflow-hidden rounded-3xl sm:rounded-[30px] min-h-[260px] sm:min-h-[390px] flex items-end border border-white/[0.1]">
       <div className="absolute inset-0">
         <AnimeImage
           src={backdropSrc}
@@ -99,12 +100,14 @@ const FeaturedMovieHero: React.FC<{ movie: TmdbMovie }> = ({ movie }) => {
           priority
           className="h-full w-full object-cover object-center"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#05050a] via-[#05050a]/65 to-[#05050a]/20" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#05050a]/92 via-[#05050a]/45 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-[#040409]/65 to-[#040409]/15" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/92 via-[#040409]/50 to-transparent" />
+        <div className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-purple-600/20 blur-3xl" />
+        <div className="pointer-events-none absolute -top-20 right-12 h-56 w-56 rounded-full bg-rose-600/18 blur-3xl" />
       </div>
 
-      <div className="relative z-10 w-full max-w-2xl p-6 sm:p-10 space-y-3.5">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-300">
+      <div className="relative z-10 w-full max-w-2xl p-5 sm:p-9 space-y-2.5 sm:space-y-3.5">
+        <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em] text-red-400">
           {movie.hindi_audio_verified
             ? 'Featured · Hindi Dubbed'
             : movie.original_language === 'hi'
@@ -112,7 +115,7 @@ const FeaturedMovieHero: React.FC<{ movie: TmdbMovie }> = ({ movie }) => {
               : 'Featured Movie'}
         </p>
 
-        <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-[1.08] text-balance">
+        <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.08] text-balance line-clamp-2">
           {movie.title}
         </h2>
 
@@ -123,42 +126,42 @@ const FeaturedMovieHero: React.FC<{ movie: TmdbMovie }> = ({ movie }) => {
         )}
 
         {movie.overview && (
-          <p className="text-sm leading-relaxed text-slate-200/85 line-clamp-3 max-w-xl">
+          <p className="hidden sm:block text-sm leading-relaxed text-slate-200/85 line-clamp-2 max-w-xl">
             {movie.overview}
           </p>
         )}
 
-        <div className="flex flex-wrap items-center gap-2.5 pt-1.5">
+        <div className="flex flex-wrap items-center gap-2.5 pt-1">
           <Link
             to={`/movie/watch/${movie.id}`}
-            className="kuro-btn-primary inline-flex min-h-[44px] items-center gap-2 rounded-full px-6 text-sm font-semibold whitespace-nowrap"
+            className="kuro-crimson-cta inline-flex min-h-[40px] sm:min-h-[44px] items-center gap-2 rounded-full px-5 sm:px-6 text-xs sm:text-sm font-bold whitespace-nowrap"
           >
-            <Play className="h-4 w-4 fill-current" />
-            <span>Play Movie</span>
+            <span>Watch Now</span>
+            <ChevronRight className="h-4 w-4" />
           </Link>
 
           <Link
             to={`/movie/${movie.id}`}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/25 bg-black/45 px-5 text-sm font-semibold text-white backdrop-blur-md transition hover:bg-white/15 whitespace-nowrap"
+            className="inline-flex min-h-[40px] sm:min-h-[44px] items-center gap-1.5 rounded-full border border-white/25 bg-black/50 px-4 sm:px-5 text-xs sm:text-sm font-semibold text-white backdrop-blur-md transition hover:bg-white/15 whitespace-nowrap"
           >
-            <Info className="h-4 w-4" />
+            <Info className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             <span>Details</span>
           </Link>
 
           <button
             type="button"
             onClick={() => void toggleWatchlist(movieToWatchlistSummary(movie))}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/20 bg-black/40 px-4 text-sm font-semibold text-white backdrop-blur-md transition hover:bg-white/15 whitespace-nowrap"
+            className="inline-flex min-h-[40px] sm:min-h-[44px] items-center gap-1.5 rounded-full border border-white/20 bg-black/45 px-3.5 sm:px-4 text-xs sm:text-sm font-semibold text-white backdrop-blur-md transition hover:bg-white/15 whitespace-nowrap"
           >
             {inWatchlist ? (
               <>
                 <Check className="h-4 w-4 text-emerald-400" />
-                <span>In Watchlist</span>
+                <span className="hidden sm:inline">In Watchlist</span>
               </>
             ) : (
               <>
                 <Bookmark className="h-4 w-4" />
-                <span>Watchlist</span>
+                <span className="hidden sm:inline">My List</span>
               </>
             )}
           </button>
@@ -251,7 +254,7 @@ const CatalogPagination: React.FC<{
 
 export const MoviesPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { user, openAuthModal } = useAuth();
+  const { user, openAuthModal, isKidsProfile } = useAuth();
 
   const rawQuery = (searchParams.get('q') || '').trim();
   const rawSection = (searchParams.get('section') || '').trim().toLowerCase();
@@ -385,6 +388,31 @@ export const MoviesPage: React.FC = () => {
     viewMode,
   ]);
 
+  const safeFeatured = useMemo(() => {
+    if (!homeCatalog?.featured) return null;
+    if (isKidsProfile && isKidsRestrictedMovie(homeCatalog.featured)) {
+      const safeSections = homeCatalog.sections.flatMap((s) => filterKidsSafeMovies(s.items, true));
+      return safeSections[0] || null;
+    }
+    return homeCatalog.featured;
+  }, [homeCatalog, isKidsProfile]);
+
+  const safeSections = useMemo(() => {
+    if (!homeCatalog?.sections) return [];
+    if (!isKidsProfile) return homeCatalog.sections;
+    return homeCatalog.sections
+      .map((section) => ({
+        ...section,
+        items: filterKidsSafeMovies(section.items, true),
+      }))
+      .filter((section) => section.items.length > 0);
+  }, [homeCatalog, isKidsProfile]);
+
+  const safePageResults = useMemo(
+    () => filterKidsSafeMovies(pageData?.results || [], isKidsProfile),
+    [pageData?.results, isKidsProfile]
+  );
+
   const activeLanguageLabel = useMemo(
     () => MOVIE_LANGUAGE_FILTERS.find((l) => l.id === activeLang)?.label || 'Hindi',
     [activeLang]
@@ -488,7 +516,7 @@ export const MoviesPage: React.FC = () => {
             Sign in to browse movies
           </h2>
           <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-            Sign in with your KuroStream account to explore the Hindi-first movie catalog, save titles to your watchlist, and watch on IMDbPlay.
+            Sign in with your CINEFLIX account to explore the Hindi-first movie catalog, save titles to your watchlist, and watch on IMDbPlay.
           </p>
           <div className="pt-1">
             <button
@@ -556,19 +584,21 @@ export const MoviesPage: React.FC = () => {
   };
 
   return (
-    <div className="mx-auto max-w-7xl space-y-7 px-4 py-5 pb-28 sm:px-6 sm:py-8 md:pb-12">
+    <div className="mx-auto max-w-7xl space-y-6 px-4 py-4 pb-28 sm:px-6 sm:py-8 md:pb-12">
       {/* Header & Bilingual Movie Search */}
       <header className="space-y-4">
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div className="flex flex-col gap-3.5 md:flex-row md:items-end md:justify-between">
           <div className="space-y-1">
             <div className="flex items-center gap-2.5">
-              <Film className="h-6 w-6 text-violet-600 dark:text-violet-400 shrink-0" />
-              <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-red-500/15 text-red-500 ring-1 ring-red-500/30">
+                <Film className="h-5 w-5 shrink-0" />
+              </span>
+              <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
                 Movies
               </h1>
             </div>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-              Hindi cinema first — browse Bollywood, verified Hindi-dubbed titles, regional hits, and world cinema.
+              Hindi cinema first — Bollywood, verified Hindi-dubbed, South Indian &amp; Hollywood hits.
             </p>
           </div>
 
@@ -600,18 +630,18 @@ export const MoviesPage: React.FC = () => {
             </div>
             <button
               type="submit"
-              className="kuro-btn-primary inline-flex h-11 shrink-0 items-center justify-center rounded-full px-5 text-xs sm:text-sm font-semibold whitespace-nowrap"
+              className="kuro-crimson-cta inline-flex h-11 shrink-0 items-center justify-center rounded-full px-5 text-xs sm:text-sm font-bold whitespace-nowrap"
             >
               Search
             </button>
           </form>
         </div>
 
-        {/* 9-Language Filter Bar (Hindi selected by default) */}
+        {/* 9-Language Filter Pills (Crimson active pill matching reference) */}
         <div
           role="tablist"
           aria-label="Filter movies by language"
-          className="kuro-segment-track flex items-center gap-1.5 overflow-x-auto no-scrollbar rounded-full p-1.5"
+          className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"
         >
           {viewMode === 'search' && (
             <button
@@ -620,10 +650,10 @@ export const MoviesPage: React.FC = () => {
               aria-selected={explicitLang === null}
               onClick={handleClearSearchLanguage}
               className={`min-h-[38px] shrink-0 rounded-full px-4 text-xs sm:text-sm font-semibold transition whitespace-nowrap ${
-                explicitLang === null ? 'kuro-segment-active' : 'kuro-segment-idle'
+                explicitLang === null ? 'kuro-crimson-pill' : 'kuro-glass-chip-dark hover:border-white/25'
               }`}
             >
-              All Languages
+              All
             </button>
           )}
           {MOVIE_LANGUAGE_FILTERS.map((lang) => {
@@ -639,7 +669,7 @@ export const MoviesPage: React.FC = () => {
                 aria-selected={isSelected}
                 onClick={() => handleSelectLanguage(lang.id)}
                 className={`min-h-[38px] shrink-0 rounded-full px-4 text-xs sm:text-sm font-semibold transition whitespace-nowrap ${
-                  isSelected ? 'kuro-segment-active' : 'kuro-segment-idle'
+                  isSelected ? 'kuro-crimson-pill' : 'kuro-glass-chip-dark hover:border-white/25'
                 }`}
               >
                 {lang.label}
@@ -647,6 +677,36 @@ export const MoviesPage: React.FC = () => {
             );
           })}
         </div>
+
+        {/* Quick Genre Pills matching reference category strip */}
+        {genres.length > 0 && viewMode !== 'search' && (
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+            <button
+              type="button"
+              onClick={() => handleGenreChange('')}
+              className={`min-h-[34px] shrink-0 rounded-full px-3.5 text-xs font-semibold transition whitespace-nowrap ${
+                activeGenreId === null ? 'kuro-crimson-pill' : 'kuro-glass-chip-dark hover:border-white/25'
+              }`}
+            >
+              All Genres
+            </button>
+            {genres.slice(0, 10).map((g) => {
+              const selected = activeGenreId === g.id;
+              return (
+                <button
+                  key={g.id}
+                  type="button"
+                  onClick={() => handleGenreChange(selected ? '' : String(g.id))}
+                  className={`min-h-[34px] shrink-0 rounded-full px-3.5 text-xs font-semibold transition whitespace-nowrap ${
+                    selected ? 'kuro-crimson-pill' : 'kuro-glass-chip-dark hover:border-white/25'
+                  }`}
+                >
+                  {g.name}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </header>
 
       {/* Main Content */}
@@ -669,11 +729,11 @@ export const MoviesPage: React.FC = () => {
           </div>
         ) : homeCatalog ? (
           <div className="space-y-10">
-            {homeCatalog.featured && (
-              <FeaturedMovieHero movie={homeCatalog.featured} />
+            {safeFeatured && (
+              <FeaturedMovieHero movie={safeFeatured} />
             )}
 
-            {homeCatalog.sections.map((section, idx) => (
+            {safeSections.map((section, idx) => (
               <MovieSection
                 key={section.id}
                 title={section.title}
@@ -718,7 +778,7 @@ export const MoviesPage: React.FC = () => {
 
           {loading ? (
             renderGridSkeleton()
-          ) : !pageData || pageData.results.length === 0 ? (
+          ) : !pageData || safePageResults.length === 0 ? (
             <div className="kuro-liquid-glass rounded-3xl p-10 text-center space-y-2">
               <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
                 {pageData?.verified_dub_only
@@ -729,7 +789,7 @@ export const MoviesPage: React.FC = () => {
           ) : (
             <>
               <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 sm:gap-4">
-                {pageData.results.map((movie, idx) => (
+                {safePageResults.map((movie, idx) => (
                   <MovieCard key={movie.id} movie={movie} priorityImage={idx < 5} />
                 ))}
               </div>
@@ -773,7 +833,7 @@ export const MoviesPage: React.FC = () => {
 
           {loading ? (
             renderGridSkeleton()
-          ) : !pageData || pageData.results.length === 0 ? (
+          ) : !pageData || safePageResults.length === 0 ? (
             <div className="kuro-liquid-glass rounded-3xl p-10 text-center space-y-3">
               <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
                 No movies matched &ldquo;{rawQuery}&rdquo;
@@ -792,7 +852,7 @@ export const MoviesPage: React.FC = () => {
           ) : (
             <>
               <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 sm:gap-5">
-                {pageData.results.map((movie, idx) => (
+                {safePageResults.map((movie, idx) => (
                   <MovieCard
                     key={movie.id}
                     movie={movie}
@@ -862,7 +922,7 @@ export const MoviesPage: React.FC = () => {
 
           {loading ? (
             renderGridSkeleton()
-          ) : !pageData || pageData.results.length === 0 ? (
+          ) : !pageData || safePageResults.length === 0 ? (
             <div className="kuro-liquid-glass rounded-3xl p-10 text-center space-y-3">
               <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
                 No movies found for this filter combination.
@@ -880,7 +940,7 @@ export const MoviesPage: React.FC = () => {
           ) : (
             <>
               <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 sm:gap-4">
-                {pageData.results.map((movie, idx) => (
+                {safePageResults.map((movie, idx) => (
                   <MovieCard key={movie.id} movie={movie} priorityImage={idx < 5} />
                 ))}
               </div>

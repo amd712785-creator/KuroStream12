@@ -40,6 +40,9 @@ const AnimeWorldWatchPage = lazy(() =>
 const ProfilePage = lazy(() =>
   import('@/src/pages/ProfilePage').then((m) => ({ default: m.ProfilePage }))
 );
+const ProfileCustomizePage = lazy(() =>
+  import('@/src/pages/ProfileCustomizePage').then((m) => ({ default: m.ProfileCustomizePage }))
+);
 const ProfileEditPage = lazy(() =>
   import('@/src/pages/ProfileEditPage').then((m) => ({ default: m.ProfileEditPage }))
 );
@@ -88,7 +91,7 @@ function RouteLoadingFallback() {
       <DynamicLoadingScreen
         mode="embedded"
         backgroundImage={artwork}
-        message="Preparing KuroStream..."
+        message="Preparing CINEFLIX..."
         subMessage="Loading view & media assets"
       />
     </div>
@@ -210,10 +213,12 @@ function AnimatedRoutes() {
             <Route path="/characters" element={<CharacterDatabasePage />} />
             <Route path="/characters/:characterKey" element={<CharacterDetailPage />} />
             <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/profile/customize" element={<ProfileCustomizePage />} />
             <Route path="/profile/edit" element={<ProfileEditPage />} />
             <Route path="/community" element={<CommunityPage />} />
             <Route path="/notifications" element={<NotificationsPage />} />
             <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/about" element={<Navigate to="/settings?section=about" replace />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>
@@ -272,11 +277,11 @@ function AppShell() {
         appFullscreen ? 'bg-black' : 'bg-white dark:bg-[var(--theme-bg,#000000)]'
       }`}
     >
-      {/* Subtle ambient purple & neon pink spotlight behind viewport */}
+      {/* Subtle ambient neon purple & crimson red spotlight behind viewport */}
       {!appFullscreen && (
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-x-0 -top-44 h-[26rem] opacity-45 dark:opacity-100 bg-[radial-gradient(ellipse_60%_100%_at_35%_0%,rgba(124,58,237,0.12),transparent_68%),radial-gradient(ellipse_55%_90%_at_75%_0%,rgba(168,85,247,0.08),transparent_70%)] dark:bg-[radial-gradient(ellipse_60%_100%_at_35%_0%,rgba(168,85,247,0.16),transparent_68%),radial-gradient(ellipse_55%_90%_at_75%_0%,rgba(236,72,153,0.11),transparent_70%)]"
+          className="pointer-events-none fixed inset-x-0 -top-44 h-[26rem] opacity-45 dark:opacity-100 bg-[radial-gradient(ellipse_60%_100%_at_35%_0%,rgba(124,58,237,0.12),transparent_68%),radial-gradient(ellipse_55%_90%_at_75%_0%,rgba(225,29,72,0.08),transparent_70%)] dark:bg-[radial-gradient(ellipse_60%_100%_at_32%_0%,rgba(147,51,234,0.18),transparent_68%),radial-gradient(ellipse_55%_90%_at_76%_0%,rgba(225,29,72,0.13),transparent_70%)]"
         />
       )}
       {!appFullscreen && <Navbar />}
@@ -303,7 +308,7 @@ function AppShell() {
 
 export default function App() {
   return (
-    <ErrorBoundary fallbackTitle="KuroStream encountered an unexpected error">
+    <ErrorBoundary fallbackTitle="CINEFLIX encountered an unexpected error">
       <BrowserRouter>
         <AuthProvider>
           <NotificationProvider>

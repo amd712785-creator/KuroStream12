@@ -434,6 +434,18 @@ export interface UserPreferences {
   preferredLanguage?: 'sub' | 'dub' | 'hindi' | 'bengali';
   favoriteGenres?: string[];
   favoriteAnimeIds?: number[];
+  notificationPreferences?: Partial<UserNotificationPreferences>;
+}
+
+export interface UserProfileSlot {
+  id: string;
+  ownerId: string;
+  name: string;
+  avatarUrl: string;
+  isKids: boolean;
+  isPrimary?: boolean;
+  createdAt: number;
+  updatedAt: number;
 }
 
 export type CharacterRole = 'Main' | 'Supporting' | 'Villain' | 'Background';
@@ -602,10 +614,15 @@ export interface RegisteredUsersStats {
 export type NotificationCategory =
   | 'new_episode'
   | 'new_release'
+  | 'new_movie'
+  | 'new_content'
   | 'app_update'
   | 'admin_announcement'
   | 'maintenance'
-  | 'service_alert';
+  | 'service_alert'
+  | 'account_alert';
+
+export type UserNotificationPreferences = Record<NotificationCategory, boolean>;
 
 export type NotificationTargetType = 'all' | 'selected';
 

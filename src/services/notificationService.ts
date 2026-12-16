@@ -21,35 +21,49 @@ import type {
   NotificationCategorySettings,
   NotificationTargetType,
   UnifiedNotificationItem,
+  UserNotificationPreferences,
   UserNotificationStateRecord,
   UserPersonalNotification,
 } from '@/src/types/anime';
 
 export const NOTIFICATION_CATEGORY_LABELS: Record<NotificationCategory, string> = {
-  new_episode: 'New Anime Episode',
-  new_release: 'New Anime Release',
-  app_update: 'App Update Available',
-  admin_announcement: 'Admin Announcements',
-  maintenance: 'Maintenance Notifications',
-  service_alert: 'Important Service Alerts',
+  new_episode: 'New Episode',
+  new_release: 'New Release',
+  new_movie: 'New Movie',
+  new_content: 'New Content',
+  app_update: 'App Update',
+  admin_announcement: 'Admin Announcement',
+  maintenance: 'Maintenance',
+  service_alert: 'Service Alert',
+  account_alert: 'Account Alert',
 };
 
 export const ALL_NOTIFICATION_CATEGORIES: NotificationCategory[] = [
   'new_episode',
   'new_release',
+  'new_movie',
+  'new_content',
   'app_update',
   'admin_announcement',
   'maintenance',
   'service_alert',
+  'account_alert',
 ];
 
 export const DEFAULT_ENABLED_CATEGORIES: Record<NotificationCategory, boolean> = {
   new_episode: true,
   new_release: true,
+  new_movie: true,
+  new_content: true,
   app_update: true,
   admin_announcement: true,
   maintenance: true,
   service_alert: true,
+  account_alert: true,
+};
+
+export const DEFAULT_USER_NOTIFICATION_PREFERENCES: UserNotificationPreferences = {
+  ...DEFAULT_ENABLED_CATEGORIES,
 };
 
 function toMillis(val: unknown): number {
@@ -303,18 +317,31 @@ export function mergeUserNotifications(
   globalItems: GlobalNotificationRecord[],
   personalItems: UserPersonalNotification[],
   stateMap: Record<string, UserNotificationStateRecord>,
-  settings: NotificationCategorySettings | null
+  settings: NotificationCategorySettings | null,
+  userPreferences?: Partial<UserNotificationPreferences> | null
 ): UnifiedNotificationItem[] {
   const now = Date.now();
   const enabledCats = settings?.enabledCategories || DEFAULT_ENABLED_CATEGORIES;
   const merged: UnifiedNotificationItem[] = [];
+  const seenIds = new Set<string>();
+  const seenSemanticKeys = new Set<string>();
+
+  const pushUnique = (item: UnifiedNotificationItem) => {
+    if (seenIds.has(item.id)) return;
+    const semanticKey = `${item.category}:${item.title.trim().toLowerCase()}:${item.animeId ?? ''}:${item.episodeNumber ?? ''}`;
+    if (seenSemanticKeys.has(semanticKey)) return;
+    seenIds.add(item.id);
+    seenSemanticKeys.add(semanticKey);
+    merged.push(item);
+  };
 
   for (const g of globalItems) {
     if (!isNotificationScheduleActive(g, now)) continue;
     if (enabledCats[g.category] === false) continue;
+    if (userPreferences && userPreferences[g.category] === false) continue;
     const state = stateMap[g.id];
     if (state?.deleted) continue;
-    merged.push({
+    pushUnique({
       id: g.id,
       source: 'global',
       category: g.category,
@@ -330,7 +357,8 @@ export function mergeUserNotifications(
 
   for (const p of personalItems) {
     if (enabledCats[p.category] === false) continue;
-    merged.push({
+    if (userPreferences && userPreferences[p.category] === false) continue;
+    pushUnique({
       id: p.id,
       source: 'personal',
       category: p.category,
@@ -598,7 +626,7 @@ export async function ensureAppUpdatePersonalNotification(
       id: notifId,
       ownerId: uid,
       category: 'app_update',
-      title: (title || `KuroStream ${latestVersion} Available`).slice(0, 160),
+      title: (title || `CINEFLIX ${latestVersion} Available`).slice(0, 160),
       message: (description || `Version ${latestVersion} is ready to download.`).slice(0, 1200),
       read: false,
       actionUrl: '/settings',

@@ -16,16 +16,19 @@ import {
 } from 'lucide-react';
 import { AnimeImage } from '@/src/components/AnimeImage';
 import { NotificationBell } from '@/src/components/NotificationBell';
+import { ProfileSwitcherModal } from '@/src/components/ProfileSwitcherModal';
 import { handleTelegramSupportClick } from '@/src/components/TelegramSupportButton';
 import { ASSETS } from '@/src/config/env';
 import { useAuth } from '@/src/context/AuthContext';
 import { useNotifications } from '@/src/context/NotificationContext';
 import { searchAnimeWorld } from '@/src/services/animeWorldApi';
 import { useAppFullscreen } from '@/src/services/fullscreenBridge';
+import { filterKidsSafeCatalogItems } from '@/src/utils/kidsFilter';
 import type { AnimeWorldItem } from '@/src/types/anime';
 
 export const Navbar: React.FC = () => {
-  const { user, preferences, openAuthModal, signOut } = useAuth();
+  const { user, preferences, activeProfile, isKidsProfile, profiles, openAuthModal, signOut } = useAuth();
+  const [profileSwitcherOpen, setProfileSwitcherOpen] = useState(false);
   const { unreadCount } = useNotifications();
   const appFullscreen = useAppFullscreen();
   const navigate = useNavigate();
@@ -66,7 +69,10 @@ export const Navbar: React.FC = () => {
       try {
         const res = await searchAnimeWorld(trimmed, 1, { signal: controller.signal });
         if (!active || controller.signal.aborted) return;
-        setAwSuggestions((res.results || []).slice(0, 6));
+        const rawSuggestions = res.results || [];
+        setAwSuggestions(
+          filterKidsSafeCatalogItems(rawSuggestions, isKidsProfile).slice(0, 6)
+        );
       } catch (err) {
         if (!active || controller.signal.aborted || (err instanceof Error && err.name === 'AbortError')) {
           return;
@@ -82,7 +88,7 @@ export const Navbar: React.FC = () => {
       controller.abort();
       window.clearTimeout(timer);
     };
-  }, [query]);
+  }, [query, isKidsProfile]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -112,7 +118,7 @@ export const Navbar: React.FC = () => {
             aria-hidden="true"
             className={`pointer-events-none absolute inset-x-0 -bottom-[1px] h-[2px] rounded-full transition-all duration-200 ${
               isActive
-                ? 'opacity-100 scale-x-100 bg-gradient-to-r from-violet-600 via-purple-600 to-fuchsia-600 dark:from-violet-400 dark:via-fuchsia-400 dark:to-pink-400 shadow-[0_0_10px_rgba(124,58,237,0.45)] dark:shadow-[0_0_10px_rgba(168,85,247,0.85)]'
+                ? 'opacity-100 scale-x-100 bg-gradient-to-r from-purple-600 via-violet-500 to-rose-500 dark:from-purple-400 dark:via-violet-400 dark:to-rose-500 shadow-[0_0_10px_rgba(147,51,234,0.5)] dark:shadow-[0_0_12px_rgba(225,29,72,0.58)]'
                 : 'opacity-0 scale-x-50 bg-slate-900/30 dark:bg-white/40 group-hover:opacity-60 group-hover:scale-x-100'
             }`}
           />
@@ -121,52 +127,94 @@ export const Navbar: React.FC = () => {
     </NavLink>
   );
 
+  const effectiveAvatar = user ? activeProfile.avatarUrl : preferences.photoURL;
+  const effectiveName = user ? activeProfile.name : preferences.displayName;
   const hasCustomAvatar =
-    Boolean(preferences.photoURL) && preferences.photoURL !== ASSETS.defaultAvatar;
+    Boolean(effectiveAvatar) && effectiveAvatar !== ASSETS.defaultAvatar;
 
   if (appFullscreen) return null;
 
   return (
     <header
-      className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-white/[0.07] bg-white/85 dark:bg-[#020206]/78 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_8px_28px_-16px_rgba(15,23,42,0.14)] dark:shadow-[0_12px_36px_-18px_rgba(0,0,0,0.94)]"
+      className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-white/[0.08] bg-white/85 dark:bg-[#020205]/82 backdrop-blur-xl backdrop-saturate-150 shadow-[0_8px_28px_-16px_rgba(15,23,42,0.14)] dark:shadow-[0_14px_38px_-18px_rgba(0,0,0,0.96)]"
       style={{ paddingTop: 'env(safe-area-inset-top)' }}
     >
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-3 sm:h-16 sm:gap-5 sm:px-6 lg:gap-7">
-        {/* Brand Zone */}
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2.5 px-3 sm:h-16 sm:gap-5 sm:px-6 lg:gap-6">
+        {/* Left Zone on Mobile: Menu trigger; Desktop: Brand Logo */}
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+            className="flex h-10 w-10 items-center justify-center rounded-full text-slate-700 dark:text-white hover:bg-slate-200/70 dark:hover:bg-white/[0.08] lg:hidden shrink-0 transition-colors"
+          >
+            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+
+          <Link
+            to="/"
+            className="group hidden lg:flex items-center gap-3 whitespace-nowrap shrink-0 min-w-0 select-none"
+            aria-label="CINEFLIX Home"
+          >
+            <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl overflow-hidden border border-red-500/45 bg-black kuro-brand-logo group-hover:scale-105 transition-transform duration-300">
+              <img
+                src={ASSETS.officialLogo}
+                alt="CINEFLIX Logo"
+                className="h-full w-full object-cover object-center"
+              />
+            </div>
+            <span className="font-display text-[22px] font-black tracking-[-0.025em] leading-none">
+              <span className="text-slate-900 dark:text-white">CINE</span>
+              <span className="text-red-600 dark:text-red-500">FLIX</span>
+            </span>
+          </Link>
+        </div>
+
+        {/* Centered Mobile Brand Wordmark */}
         <Link
           to="/"
-          className="group flex items-center gap-2.5 sm:gap-3 whitespace-nowrap shrink-0 min-w-0 select-none"
-          aria-label="KuroStream Home"
+          className="flex lg:hidden items-center gap-2 whitespace-nowrap min-w-0 select-none"
+          aria-label="CINEFLIX Home"
         >
-          <div className="relative flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl overflow-hidden border border-violet-400/40 bg-slate-100 dark:bg-[#100e1c] kuro-brand-logo group-hover:scale-105 transition-transform duration-300">
+          <div className="relative flex h-7 w-7 max-[359px]:h-6 max-[359px]:w-6 shrink-0 items-center justify-center rounded-lg overflow-hidden border border-red-500/45 bg-black shadow-[0_0_12px_rgba(239,68,68,0.35)]">
             <img
               src={ASSETS.officialLogo}
-              alt="KuroStream Logo"
+              alt="CINEFLIX Logo"
               className="h-full w-full object-cover object-center"
             />
           </div>
-          <span className="font-display text-lg max-[359px]:text-base sm:text-[22px] font-extrabold tracking-[-0.025em] leading-none kuro-brand-text">
-            KuroStream
+          <span className="font-display text-lg max-[359px]:text-base font-black tracking-[-0.025em] leading-none">
+            <span className="text-slate-900 dark:text-white">CINE</span>
+            <span className="text-red-600 dark:text-red-500">FLIX</span>
           </span>
         </Link>
 
         {/* Desktop Nav Zone — Clean Editorial Typographic Links */}
         <nav
-          className="hidden lg:flex items-center gap-4 xl:gap-6 shrink-0"
+          className="hidden lg:flex items-center gap-3.5 xl:gap-5 shrink-0"
           aria-label="Main navigation"
         >
           {renderNavLink('/', 'Home', true)}
           {renderNavLink('/anime', 'Anime')}
-          {renderNavLink('/collection', 'Collection')}
-          {renderNavLink('/movies', 'Movies')}
+          {renderNavLink('/movie', 'Movies')}
+          {renderNavLink('/movies', 'Films')}
           {renderNavLink('/tv-series', 'Series')}
+          {renderNavLink('/collection', 'Collection')}
           {renderNavLink('/schedule', 'Schedule')}
           {renderNavLink('/characters', 'Characters')}
           {renderNavLink('/community', 'Community')}
         </nav>
 
-        {/* Search + Profile / Menu Action Zone */}
-        <div className="flex shrink-0 items-center justify-end gap-2 sm:gap-2.5 lg:flex-1 lg:min-w-0">
+        {/* Right Zone: Search Icon (Mobile) / Search Input (Desktop) + Notifications + Profile / Sign In */}
+        <div className="flex shrink-0 items-center justify-end gap-1.5 sm:gap-2.5 lg:flex-1 lg:min-w-0">
+          <Link
+            to="/search?tab=search"
+            aria-label="Search anime and movies"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-slate-700 dark:text-white hover:bg-slate-200/70 dark:hover:bg-white/[0.08] sm:hidden shrink-0 transition-colors"
+          >
+            <Search className="h-5 w-5" />
+          </Link>
+
           <div ref={searchContainerRef} className="relative w-full max-w-[200px] xl:max-w-[250px] hidden sm:block min-w-0">
             <form onSubmit={handleSubmit} className="relative">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
@@ -262,30 +310,56 @@ export const Navbar: React.FC = () => {
             )}
           </div>
 
-          {user && <NotificationBell />}
+          {user ? (
+            <NotificationBell />
+          ) : (
+            <Link
+              to="/notifications"
+              aria-label="Notifications"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-slate-700 dark:text-white hover:bg-slate-200/70 dark:hover:bg-white/[0.08] sm:hidden shrink-0 transition-colors"
+            >
+              <Bell className="h-5 w-5" />
+            </Link>
+          )}
 
           {user ? (
-            <Link
-              to="/profile"
-              aria-label="Open profile"
-              className="kuro-btn-glass flex h-10 w-10 max-[359px]:h-9 max-[359px]:w-9 sm:h-10 sm:w-auto sm:px-2.5 items-center justify-center gap-2 rounded-full text-sm font-semibold whitespace-nowrap shrink-0"
-            >
-              <AnimeImage
-                src={preferences.photoURL}
-                alt={preferences.displayName}
-                variant="avatar"
-                className="h-6 w-6 rounded-full object-cover object-top ring-1 ring-violet-400/60"
-              />
-              <span className="hidden lg:inline max-w-[104px] truncate">
-                {preferences.displayName}
-              </span>
-            </Link>
+            <div className="hidden sm:flex items-center gap-1.5 shrink-0">
+              <Link
+                to="/profile"
+                aria-label="Open profile"
+                className="kuro-btn-glass flex h-10 px-2.5 items-center justify-center gap-2 rounded-full text-sm font-semibold whitespace-nowrap shrink-0"
+              >
+                <AnimeImage
+                  src={effectiveAvatar}
+                  alt={effectiveName}
+                  variant="avatar"
+                  className="h-6 w-6 rounded-full object-cover object-top ring-1 ring-red-500/70"
+                />
+                <span className="hidden lg:inline max-w-[104px] truncate">
+                  {effectiveName}
+                </span>
+                {isKidsProfile && (
+                  <span className="rounded-full bg-red-600 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-white">
+                    KIDS
+                  </span>
+                )}
+              </Link>
+              <button
+                type="button"
+                onClick={() => setProfileSwitcherOpen(true)}
+                aria-label="Switch viewer profile"
+                title={`Switch profile (${profiles.length}/5)`}
+                className="kuro-btn-glass flex h-10 w-10 items-center justify-center rounded-full text-slate-700 dark:text-slate-200 hover:text-red-500 dark:hover:text-red-400 transition-colors"
+              >
+                <Users className="h-4 w-4" />
+              </button>
+            </div>
           ) : (
-            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div className="hidden sm:flex items-center gap-1.5 sm:gap-2 shrink-0">
               <Link
                 to="/profile"
                 aria-label="Profile avatar and library"
-                className="kuro-btn-glass inline-flex h-10 w-10 max-[359px]:h-9 max-[359px]:w-9 sm:h-10 sm:w-auto sm:px-2.5 items-center justify-center gap-2 rounded-full text-sm font-medium whitespace-nowrap shrink-0"
+                className="kuro-btn-glass inline-flex h-10 w-auto px-2.5 items-center justify-center gap-2 rounded-full text-sm font-medium whitespace-nowrap shrink-0"
               >
                 {hasCustomAvatar ? (
                   <AnimeImage
@@ -302,22 +376,12 @@ export const Navbar: React.FC = () => {
               <button
                 type="button"
                 onClick={openAuthModal}
-                className="kuro-btn-primary inline-flex h-10 max-[359px]:h-9 items-center gap-1.5 rounded-full px-3.5 max-[359px]:px-2.5 sm:px-4 text-xs max-[359px]:text-[11px] font-semibold whitespace-nowrap shrink-0 sm:text-sm"
+                className="kuro-crimson-cta inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-xs font-semibold whitespace-nowrap shrink-0 sm:text-sm"
               >
-                <LogIn className="h-3.5 w-3.5 max-[359px]:hidden sm:hidden" />
                 <span>Sign In</span>
               </button>
             </div>
           )}
-
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((v) => !v)}
-            aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-            className="kuro-btn-glass flex h-10 w-10 max-[359px]:h-9 max-[359px]:w-9 items-center justify-center rounded-full lg:hidden shrink-0"
-          >
-            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
         </div>
       </div>
 
@@ -339,17 +403,36 @@ export const Navbar: React.FC = () => {
           {/* User Account Card */}
           <div className="kuro-liquid-glass rounded-3xl p-4 flex items-center gap-3.5">
             <AnimeImage
-              src={preferences.photoURL}
-              alt={preferences.displayName}
+              src={effectiveAvatar}
+              alt={effectiveName}
               variant="avatar"
-              className="h-12 w-12 rounded-full object-cover ring-1 ring-violet-400/60"
+              className="h-12 w-12 rounded-full object-cover ring-1 ring-red-500/70"
             />
             <div className="min-w-0 flex-1">
-              <p className="font-display truncate text-sm font-bold text-slate-900 dark:text-white">{preferences.displayName}</p>
+              <div className="flex items-center gap-1.5">
+                <p className="font-display truncate text-sm font-bold text-slate-900 dark:text-white">{effectiveName}</p>
+                {isKidsProfile && (
+                  <span className="rounded-full bg-red-600 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-white shrink-0">
+                    KIDS
+                  </span>
+                )}
+              </div>
               <p className="truncate text-xs text-slate-600 dark:text-slate-400">
                 {user ? user.email : 'Signed out · Guest'}
               </p>
             </div>
+            {user && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setProfileSwitcherOpen(true);
+                }}
+                className="kuro-crimson-pill shrink-0 rounded-full px-3 py-1.5 text-[11px] font-bold"
+              >
+                Switch
+              </button>
+            )}
           </div>
 
           <nav className="grid grid-cols-1 gap-2" aria-label="Account menu">
@@ -366,7 +449,7 @@ export const Navbar: React.FC = () => {
               onClick={() => setMobileMenuOpen(false)}
               className="kuro-btn-glass flex min-h-[46px] items-center gap-3 rounded-2xl px-4 py-2.5 text-sm font-medium"
             >
-              <Calendar className="h-4 w-4 text-pink-600 dark:text-pink-300" />
+              <Calendar className="h-4 w-4 text-rose-600 dark:text-rose-400" />
               <span>Airing Schedule</span>
             </Link>
             <Link
@@ -387,7 +470,7 @@ export const Navbar: React.FC = () => {
                 <span>Notifications</span>
               </span>
               {unreadCount > 0 && (
-                <span className="rounded-full bg-gradient-to-r from-violet-500 to-pink-500 px-2 py-0.5 text-[11px] font-bold text-white tabular-nums">
+                <span className="rounded-full bg-gradient-to-r from-purple-600 to-rose-500 px-2 py-0.5 text-[11px] font-bold text-white tabular-nums">
                   {unreadCount > 99 ? '99+' : unreadCount}
                 </span>
               )}
@@ -450,6 +533,11 @@ export const Navbar: React.FC = () => {
           </nav>
         </div>
       )}
+
+      <ProfileSwitcherModal
+        isOpen={profileSwitcherOpen}
+        onClose={() => setProfileSwitcherOpen(false)}
+      />
     </header>
   );
 };

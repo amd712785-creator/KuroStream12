@@ -377,7 +377,7 @@ export const AdminDashboardSection: React.FC = () => {
           Restricted Administrator Area
         </h2>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-          You do not have permission to view KuroStream admin statistics or manage banners.
+          You do not have permission to view CINEFLIX admin statistics or manage banners.
         </p>
       </section>
     );
@@ -876,7 +876,7 @@ export const AdminDashboardSection: React.FC = () => {
           <div>
             <div className="kuro-liquid-pill inline-flex items-center gap-2 rounded-full border-purple-400/30 bg-purple-600/15 px-3 py-1 text-xs font-semibold text-purple-700 dark:text-purple-200">
               <ShieldCheck className="h-4 w-4 text-purple-600 dark:text-purple-400" />
-              <span>KuroStream Command Center</span>
+              <span>CINEFLIX Command Center</span>
             </div>
             <h1 className="font-display mt-2 text-xl sm:text-2xl font-black text-slate-900 dark:text-white text-balance">
               Admin Management Dashboard
@@ -910,7 +910,7 @@ export const AdminDashboardSection: React.FC = () => {
                 : 'kuro-segment-idle'
             }`}
           >
-            <ImageIcon className="h-4 w-4 text-pink-500 dark:text-pink-400" />
+            <ImageIcon className="h-4 w-4 text-rose-500 dark:text-rose-400" />
             <span>Profile Banners &amp; Avatars</span>
           </button>
           <button
@@ -1265,7 +1265,7 @@ export const AdminDashboardSection: React.FC = () => {
                         <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5 tabular-nums">
                           {pbSelectedFile
                             ? `${(pbSelectedFile.size / (1024 * 1024)).toFixed(2)} MB · JPG, PNG, WebP, or GIF (max 8 MB)`
-                            : 'No URL required. Uploaded directly to KuroStream server storage.'}
+                            : 'No URL required. Uploaded directly to CINEFLIX server storage.'}
                         </p>
                       </div>
 
@@ -1321,7 +1321,7 @@ export const AdminDashboardSection: React.FC = () => {
                             className={`h-full rounded-full transition-all duration-200 ${
                               pbUploadedImageUrl
                                 ? 'bg-gradient-to-r from-emerald-500 to-teal-400'
-                                : 'bg-gradient-to-r from-purple-600 to-pink-500'
+                                : 'bg-gradient-to-r from-purple-600 to-rose-500'
                             }`}
                             style={{ width: `${pbUploadProgress}%` }}
                           />
@@ -1657,7 +1657,7 @@ export const AdminDashboardSection: React.FC = () => {
           <section className="kuro-liquid-glass rounded-[28px] p-5 sm:p-6 space-y-4">
             <div>
               <h3 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2 text-balance">
-                <User className="h-5 w-5 text-pink-600 dark:text-pink-400" />
+                <User className="h-5 w-5 text-rose-600 dark:text-rose-400" />
                 <span>Anime Avatars Individual Unlock Management</span>
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400">
@@ -1777,7 +1777,7 @@ export const AdminDashboardSection: React.FC = () => {
               }
             />
             <StatKpiCard
-              icon={<UserCheck className="h-4.5 w-4.5 text-pink-600 dark:text-pink-300" />}
+              icon={<UserCheck className="h-4.5 w-4.5 text-rose-600 dark:text-rose-300" />}
               label="Total Active Users"
               value={registeredStats ? String(registeredStats.totalActiveRegisteredUsers || 0) : '—'}
               subtext={
@@ -1832,7 +1832,7 @@ export const AdminDashboardSection: React.FC = () => {
                     Visits
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-pink-400" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-rose-400" />
                     Active Users
                   </span>
                 </div>
@@ -1868,7 +1868,7 @@ export const AdminDashboardSection: React.FC = () => {
                               title={`${point.date}: ${point.visits} visits`}
                             />
                             <div
-                              className="w-1/2 rounded-t-md bg-gradient-to-t from-pink-700 to-pink-400 transition-all duration-300"
+                              className="w-1/2 rounded-t-md bg-gradient-to-t from-rose-700 to-rose-400 transition-all duration-300"
                               style={{ height: `${Math.max(point.activeUsers > 0 ? 8 : 2, activePct)}%` }}
                               title={`${point.date}: ${point.activeUsers} active users`}
                             />
@@ -1918,7 +1918,7 @@ export const AdminDashboardSection: React.FC = () => {
                   </div>
                   <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-white/[0.08]">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-purple-600 to-pink-500 transition-all duration-300"
+                      className="h-full rounded-full bg-gradient-to-r from-purple-600 to-rose-500 transition-all duration-300"
                       style={{ width: `${activeRetentionPct}%` }}
                     />
                   </div>
@@ -1952,7 +1952,7 @@ export const AdminDashboardSection: React.FC = () => {
         <section className="kuro-liquid-glass rounded-[28px] p-5 sm:p-6 space-y-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <div className="kuro-liquid-pill inline-flex items-center gap-2 rounded-full border-pink-400/35 bg-pink-500/10 px-3 py-1 text-[11px] font-semibold text-pink-700 dark:text-pink-200">
+              <div className="kuro-liquid-pill inline-flex items-center gap-2 rounded-full border-rose-400/35 bg-rose-500/10 px-3 py-1 text-[11px] font-semibold text-rose-700 dark:text-rose-200">
                 <Megaphone className="h-3.5 w-3.5" />
                 <span>Popup Banner System</span>
               </div>
