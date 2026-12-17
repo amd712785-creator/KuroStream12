@@ -1,6 +1,6 @@
 {
-  "name": "KuroStream",
-  "description": "A nocturnal anime streaming platform powered by AniList metadata, HLS.js adaptive playback, and cloud-synced watchlists.",
+  "name": "CINEFLIX",
+  "description": "CINEFLIX — Movies • Anime • Series streaming platform powered by TMDB, AniList metadata, and cloud-synced watchlists.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
