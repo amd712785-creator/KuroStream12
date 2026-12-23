@@ -25,6 +25,7 @@ import {
 } from '@/src/services/adminService';
 
 import { PopupBannerModal } from '@/src/components/PopupBannerModal';
+import { initPushNotifications } from '@/src/services/pushNotificationsClient';
 const AnimeDetailPage = lazy(() =>
   import('@/src/pages/AnimeDetailPage').then((m) => ({ default: m.AnimeDetailPage }))
 );
@@ -228,7 +229,8 @@ function AnimatedRoutes() {
 }
 
 function AppShell() {
-  const { user, authReady, showLoginVpnNotice, dismissLoginVpnNotice } = useAuth();
+  const { user, authReady, showLoginVpnNotice, dismissLoginVpnNotice, toggleWatchlist, preferences } =
+    useAuth();
   const appFullscreen = useAppFullscreen();
   const navigate = useNavigate();
   const location = useLocation();
@@ -239,6 +241,21 @@ function AppShell() {
 
   useEffect(() => {
     if (!authReady) return;
+    if (isAuthenticated) {
+      void initPushNotifications({
+        onNavigate: (url) => navigate(url),
+        sound: preferences.notificationSchedule?.sound,
+        snoozeMinutes: preferences.notificationSchedule?.snoozeMinutes,
+        onAddAnimeToWatchlist: async ({ animeId, title, posterUrl, episodeNumber }) => {
+          await toggleWatchlist({
+            id: animeId,
+            title: { english: title, romaji: title },
+            coverImage: { large: posterUrl || ASSETS.officialLogo, medium: posterUrl || ASSETS.officialLogo },
+            episodes: episodeNumber,
+          });
+        },
+      });
+    }
     if (!isAuthenticated || !user) {
       prevUidRef.current = null;
       wasUnauthenticatedRef.current = true;
@@ -252,7 +269,98 @@ function AppShell() {
         navigate('/', { replace: true });
       }
     }
-  }, [authReady, isAuthenticated, user, location.pathname, navigate]);
+  }, [authReady, isAuthenticated, user, location.pathname, navigate, toggleWatchlist, preferences.notificationSchedule?.sound, preferences.notificationSchedule?.snoozeMinutes]);
+
+  // Listen for native Android notification quick actions forwarded from CineflixMessagingService
+  useEffect(() => {
+    if (!authReady) return;
+    const processNativeAction = (detail: Record<string, unknown> | undefined) => {
+      if (!detail) return;
+      const actionId = String(detail.actionId || 'tap');
+      const rawAnimeId = Number(detail.animeId);
+      const animeId = Number.isFinite(rawAnimeId) && rawAnimeId > 0 ? Math.round(rawAnimeId) : undefined;
+      const rawEp = Number(detail.episodeNumber);
+      const episodeNumber = Number.isFinite(rawEp) && rawEp >= 0 ? Math.round(rawEp) : undefined;
+      const movieId = typeof detail.movieId === 'string' && detail.movieId.trim() ? detail.movieId.trim() : undefined;
+      const actionUrl = typeof detail.actionUrl === 'string' && detail.actionUrl.trim() ? detail.actionUrl.trim() : undefined;
+      const title = typeof detail.title === 'string' && detail.title.trim() ? detail.title.trim() : 'CINEFLIX';
+      const message = typeof detail.message === 'string' ? detail.message : '';
+      const posterUrl = typeof detail.posterUrl === 'string' && detail.posterUrl.trim() ? detail.posterUrl.trim() : undefined;
+      const contentType = typeof detail.contentType === 'string' ? detail.contentType : undefined;
+      const notifId = typeof detail.notificationId === 'string' && detail.notificationId.trim()
+        ? detail.notificationId.trim()
+        : `native_${Date.now()}`;
+
+      if (actionId === 'add_watchlist' && animeId && isAuthenticated) {
+        void toggleWatchlist({
+          id: animeId,
+          title: { english: title, romaji: title },
+          coverImage: { large: posterUrl || ASSETS.officialLogo, medium: posterUrl || ASSETS.officialLogo },
+          episodes: episodeNumber,
+        }).catch(() => {});
+      }
+
+      if (actionId === 'remind_later' && user && user.emailVerified) {
+        const snoozeMin = preferences.notificationSchedule?.snoozeMinutes || 60;
+        void import('@/src/services/notificationService').then((mod) =>
+          mod.scheduleNotificationReminder(
+            user.uid,
+            {
+              id: notifId,
+              title,
+              message,
+              posterUrl,
+              contentType: contentType as 'anime' | 'movie' | 'episode' | 'series' | 'announcement' | undefined,
+              animeId,
+              movieId,
+              episodeNumber,
+              actionUrl,
+            },
+            Date.now() + snoozeMin * 60_000
+          )
+        ).catch(() => {});
+        navigate('/notifications');
+        return;
+      }
+
+      if (actionId === 'watch_now' || actionId === 'open_episode') {
+        if (movieId) {
+          navigate(`/movie/watch/${encodeURIComponent(movieId)}`);
+        } else if (animeId) {
+          navigate(episodeNumber ? `/anime/${animeId}?ep=${episodeNumber}` : `/anime/${animeId}`);
+        } else if (actionUrl) {
+          navigate(actionUrl);
+        } else {
+          navigate('/notifications');
+        }
+        return;
+      }
+
+      if (actionUrl) {
+        navigate(actionUrl);
+      } else if (movieId) {
+        navigate(`/movie/${encodeURIComponent(movieId)}`);
+      } else if (animeId) {
+        navigate(`/anime/${animeId}`);
+      } else {
+        navigate('/notifications');
+      }
+    };
+
+    const handler = (ev: Event) => {
+      processNativeAction((ev as CustomEvent<Record<string, unknown>>).detail);
+    };
+
+    window.addEventListener('cineflix:native-notification-action', handler);
+    const pending = (window as unknown as { __CINEFLIX_PENDING_NOTIF__?: Record<string, unknown> })
+      .__CINEFLIX_PENDING_NOTIF__;
+    if (pending) {
+      delete (window as unknown as { __CINEFLIX_PENDING_NOTIF__?: Record<string, unknown> })
+        .__CINEFLIX_PENDING_NOTIF__;
+      processNativeAction(pending);
+    }
+    return () => window.removeEventListener('cineflix:native-notification-action', handler);
+  }, [authReady, isAuthenticated, user, navigate, toggleWatchlist, preferences.notificationSchedule?.snoozeMinutes]);
 
   if (!authReady) {
     return (

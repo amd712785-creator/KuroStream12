@@ -435,6 +435,7 @@ export interface UserPreferences {
   favoriteGenres?: string[];
   favoriteAnimeIds?: number[];
   notificationPreferences?: Partial<UserNotificationPreferences>;
+  notificationSchedule?: Partial<NotificationSchedulePreferences>;
 }
 
 export interface UserProfileSlot {
@@ -626,6 +627,32 @@ export type UserNotificationPreferences = Record<NotificationCategory, boolean>;
 
 export type NotificationTargetType = 'all' | 'selected';
 
+export type NotificationContentType = 'anime' | 'movie' | 'episode' | 'series' | 'announcement';
+
+export type NotificationDigestFrequency = 'off' | 'daily' | 'weekly';
+
+export type NotificationSoundOption =
+  | 'cineflix_pulse'
+  | 'cinematic_chime'
+  | 'subtle_ping'
+  | 'default'
+  | 'silent';
+
+export interface NotificationSchedulePreferences {
+  enabled: boolean;
+  quietHoursEnabled: boolean;
+  quietHoursStart: string;
+  quietHoursEnd: string;
+  sound: NotificationSoundOption;
+  posterNotificationsEnabled: boolean;
+  digestFrequency: NotificationDigestFrequency;
+  dailyDigestTime: string;
+  weeklyDigestDay: number;
+  remindBeforeEpisode: boolean;
+  reminderLeadMinutes: number;
+  snoozeMinutes: number;
+}
+
 export interface GlobalNotificationRecord {
   id: string;
   category: NotificationCategory;
@@ -635,6 +662,12 @@ export interface GlobalNotificationRecord {
   targetUserIds: string[];
   actionUrl?: string;
   animeId?: number;
+  movieId?: string;
+  episodeNumber?: number;
+  posterUrl?: string;
+  contentType?: NotificationContentType;
+  contentId?: string;
+  groupKey?: string;
   enabled: boolean;
   startAt?: string;
   expiresAt?: string;
@@ -659,7 +692,12 @@ export interface UserPersonalNotification {
   read: boolean;
   actionUrl?: string;
   animeId?: number;
+  movieId?: string;
   episodeNumber?: number;
+  posterUrl?: string;
+  contentType?: NotificationContentType;
+  contentId?: string;
+  groupKey?: string;
   createdAt: number;
   updatedAt: number;
 }
@@ -682,7 +720,30 @@ export interface UnifiedNotificationItem {
   read: boolean;
   actionUrl?: string;
   animeId?: number;
+  movieId?: string;
   episodeNumber?: number;
+  posterUrl?: string;
+  contentType?: NotificationContentType;
+  contentId?: string;
+  groupKey?: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface NotificationReminderRecord {
+  id: string;
+  ownerId: string;
+  notificationId: string;
+  title: string;
+  message: string;
+  posterUrl?: string;
+  contentType?: NotificationContentType;
+  animeId?: number;
+  movieId?: string;
+  episodeNumber?: number;
+  actionUrl?: string;
+  remindAt: number;
+  status: 'pending' | 'triggered' | 'dismissed';
   createdAt: number;
   updatedAt: number;
 }

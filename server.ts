@@ -5261,6 +5261,208 @@ export function createExpressApp() {
   app.get('/api/anime/proxy', handleProxyRequest);
   app.head('/api/anime/proxy', handleProxyRequest);
 
+  // Push Notification token registration (client also persists per-user tokens in Firestore under users/{uid}/fcmTokens)
+  app.post('/api/notifications/register-token', requireFirebaseAuth, async (req: Request, res: Response) => {
+    try {
+      const authUser = (req as AuthenticatedRequest).firebaseUser;
+      const uid = authUser?.uid;
+      const { token, platform, sound } = req.body || {};
+      if (!uid || typeof token !== 'string' || token.trim().length < 16 || token.trim().length > 512) {
+        res.status(400).json({ success: false, error: 'User UID and valid FCM token are required.' });
+        return;
+      }
+      const safePlatform = platform === 'ios' || platform === 'web' ? platform : 'android';
+      res.json({
+        success: true,
+        platform: safePlatform,
+        sound: typeof sound === 'string' ? sound : 'cineflix_pulse',
+        message: 'FCM token acknowledged.',
+      });
+    } catch (err) {
+      res.status(500).json({ success: false, error: err instanceof Error ? err.message : 'Failed to register token.' });
+    }
+  });
+
+  // Admin Notification Send & Broadcast (real FCM dispatch when FIREBASE_SERVICE_ACCOUNT_JSON is configured)
+  app.post('/api/notifications/send', async (req: Request, res: Response) => {
+    try {
+      const adminCheck = await verifyAdminRequest(req);
+      if (!adminCheck.ok) {
+        res.status(adminCheck.status).json({ success: false, error: adminCheck.error });
+        return;
+      }
+
+      const {
+        notificationId,
+        category = 'admin_announcement',
+        title,
+        message,
+        targetType = 'all',
+        targetUserIds = [],
+        actionUrl = '',
+        posterUrl = '',
+        contentType = 'announcement',
+        contentId = '',
+        animeId,
+        movieId = '',
+        episodeNumber,
+      } = req.body || {};
+
+      if (!title || typeof title !== 'string' || !title.trim()) {
+        res.status(400).json({ success: false, error: 'Notification title is required.' });
+        return;
+      }
+      if (!message || typeof message !== 'string' || !message.trim()) {
+        res.status(400).json({ success: false, error: 'Notification message is required.' });
+        return;
+      }
+
+      const notifId =
+        typeof notificationId === 'string' && notificationId.trim()
+          ? notificationId.trim()
+          : `notif_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+
+      if (!hasServiceAccountCredentials()) {
+        res.json({
+          success: true,
+          notificationId: notifId,
+          pushDispatched: false,
+          deliveredCount: 0,
+          failureCount: 0,
+          reason:
+            'In-app Smart Inbox notification is live. Configure FIREBASE_SERVICE_ACCOUNT_JSON on the server to enable background FCM device push delivery.',
+        });
+        return;
+      }
+
+      const saRaw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+      const sa = JSON.parse(saRaw!) as { project_id?: string };
+      const projectId = sa.project_id || process.env.FIREBASE_PROJECT_ID || 'gen-lang-client-0646027883';
+
+      const [{ cert, getApps, initializeApp: initAdminApp }, { getMessaging }, { getFirestore }] =
+        await Promise.all([
+          import('firebase-admin/app'),
+          import('firebase-admin/messaging'),
+          import('firebase-admin/firestore'),
+        ]);
+
+      const appName = `kurostream-fcm-${projectId}`;
+      let adminApp = getApps().find((a) => a.name === appName);
+      if (!adminApp) {
+        adminApp = initAdminApp(
+          {
+            credential: cert(sa as Parameters<typeof cert>[0]),
+            projectId,
+          },
+          appName
+        );
+      }
+
+      const firestore = getFirestore(adminApp);
+      const tokenSet = new Set<string>();
+      const safeTargetIds: string[] =
+        targetType === 'selected' && Array.isArray(targetUserIds)
+          ? targetUserIds.filter((id): id is string => typeof id === 'string' && id.trim().length > 0).slice(0, 100)
+          : [];
+
+      if (safeTargetIds.length > 0) {
+        for (const uid of safeTargetIds) {
+          const snap = await firestore.collection(`users/${uid}/fcmTokens`).where('enabled', '==', true).get();
+          snap.forEach((docSnap) => {
+            const tok = docSnap.get('token');
+            if (typeof tok === 'string' && tok.length >= 16) tokenSet.add(tok);
+          });
+        }
+      } else {
+        const snap = await firestore.collectionGroup('fcmTokens').where('enabled', '==', true).limit(1000).get();
+        snap.forEach((docSnap) => {
+          const tok = docSnap.get('token');
+          if (typeof tok === 'string' && tok.length >= 16) tokenSet.add(tok);
+        });
+      }
+
+      const tokens = Array.from(tokenSet);
+      if (tokens.length === 0) {
+        res.json({
+          success: true,
+          notificationId: notifId,
+          pushDispatched: false,
+          deliveredCount: 0,
+          failureCount: 0,
+          reason: 'No active Android/device FCM tokens registered yet.',
+        });
+        return;
+      }
+
+      const cleanPoster =
+        typeof posterUrl === 'string' && /^https:\/\//i.test(posterUrl.trim())
+          ? posterUrl.trim().slice(0, 500)
+          : '';
+
+      const dataPayload: Record<string, string> = {
+        notificationId: notifId,
+        category: String(category),
+        title: title.trim().slice(0, 160),
+        message: message.trim().slice(0, 1200),
+        contentType: String(contentType || 'announcement'),
+        channelId: 'cineflix_streaming_channel',
+        showPoster: cleanPoster ? 'true' : 'false',
+      };
+      if (cleanPoster) dataPayload.posterUrl = cleanPoster;
+      if (typeof actionUrl === 'string' && actionUrl.trim()) dataPayload.actionUrl = actionUrl.trim().slice(0, 500);
+      if (typeof contentId === 'string' && contentId.trim()) dataPayload.contentId = contentId.trim().slice(0, 128);
+      if (typeof animeId === 'number' && Number.isFinite(animeId) && animeId > 0) {
+        dataPayload.animeId = String(Math.round(animeId));
+      }
+      if (typeof movieId === 'string' && movieId.trim()) dataPayload.movieId = movieId.trim().slice(0, 64);
+      if (typeof episodeNumber === 'number' && Number.isFinite(episodeNumber) && episodeNumber >= 0) {
+        dataPayload.episodeNumber = String(Math.round(episodeNumber));
+      }
+
+      const messaging = getMessaging(adminApp);
+      let deliveredCount = 0;
+      let failureCount = 0;
+      const chunkSize = 450;
+
+      for (let i = 0; i < tokens.length; i += chunkSize) {
+        const batchTokens = tokens.slice(i, i + chunkSize);
+        const result = await messaging.sendEachForMulticast({
+          tokens: batchTokens,
+          data: dataPayload,
+          android: {
+            priority: 'high',
+            notification: {
+              title: dataPayload.title,
+              body: dataPayload.message,
+              channelId: 'cineflix_streaming_channel',
+              color: '#EF4444',
+              ...(cleanPoster ? { imageUrl: cleanPoster } : {}),
+            },
+          },
+        });
+        deliveredCount += result.successCount;
+        failureCount += result.failureCount;
+      }
+
+      res.json({
+        success: true,
+        notificationId: notifId,
+        pushDispatched: deliveredCount > 0,
+        deliveredCount,
+        failureCount,
+        reason: deliveredCount > 0 ? undefined : 'FCM accepted request but delivered 0 messages.',
+      });
+    } catch (err) {
+      res.status(500).json({
+        success: false,
+        pushDispatched: false,
+        deliveredCount: 0,
+        failureCount: 0,
+        error: err instanceof Error ? err.message : 'Failed to send notification.',
+      });
+    }
+  });
+
   // Ensure unknown /api/* paths always return structured JSON (never HTML)
   app.all('/api/*', (req: Request, res: Response) => {
     res.status(404).json({

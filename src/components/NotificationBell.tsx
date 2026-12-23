@@ -18,7 +18,10 @@ import {
 } from 'lucide-react';
 import { ASSETS } from '@/src/config/env';
 import { useNotifications } from '@/src/context/NotificationContext';
-import { NOTIFICATION_CATEGORY_LABELS } from '@/src/services/notificationService';
+import {
+  NOTIFICATION_CATEGORY_LABELS,
+  resolveNotificationRoute,
+} from '@/src/services/notificationService';
 import type { NotificationCategory, UnifiedNotificationItem } from '@/src/types/anime';
 
 export function getNotificationCategoryMeta(category: NotificationCategory): {
@@ -110,8 +113,15 @@ export function formatRelativeNotificationTime(ms: number): string {
 
 export const NotificationBell: React.FC = () => {
   const navigate = useNavigate();
-  const { notifications, unreadCount, loading, markRead, markAllRead, removeNotification } =
-    useNotifications();
+  const {
+    notifications,
+    unreadCount,
+    loading,
+    scheduleSettings,
+    markRead,
+    markAllRead,
+    removeNotification,
+  } = useNotifications();
 
   const [open, setOpen] = useState(false);
   const [busyAll, setBusyAll] = useState(false);
@@ -141,16 +151,11 @@ export const NotificationBell: React.FC = () => {
       await markRead(item).catch(() => {});
     }
     setOpen(false);
-    if (item.actionUrl) {
-      if (/^https?:\/\//i.test(item.actionUrl)) {
-        window.location.assign(item.actionUrl);
-      } else {
-        navigate(item.actionUrl);
-      }
-    } else if (item.animeId) {
-      navigate(`/anime/${item.animeId}`);
+    const route = resolveNotificationRoute(item);
+    if (/^https?:\/\//i.test(route)) {
+      window.location.assign(route);
     } else {
-      navigate('/notifications');
+      navigate(route);
     }
   };
 
@@ -245,11 +250,21 @@ export const NotificationBell: React.FC = () => {
                       onClick={() => void handleItemOpen(item)}
                       className="flex min-w-0 flex-1 items-start gap-3 text-left"
                     >
-                      <span
-                        className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border ${meta.badgeClass}`}
-                      >
-                        <Icon className="h-4 w-4" />
-                      </span>
+                      {scheduleSettings.posterNotificationsEnabled && item.posterUrl ? (
+                        <img
+                          src={item.posterUrl}
+                          alt={item.title}
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                          className="mt-0.5 h-12 w-9 shrink-0 rounded-lg object-cover bg-neutral-900"
+                        />
+                      ) : (
+                        <span
+                          className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border ${meta.badgeClass}`}
+                        >
+                          <Icon className="h-4 w-4" />
+                        </span>
+                      )}
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
                           <span className="truncate text-[11px] font-medium text-slate-600 dark:text-slate-400">

@@ -313,7 +313,7 @@ service cloud.firestore {
             'loadingTheme', 'loadingAnimationsEnabled', 'loadingLightweightMode',
             'onboardingCompleted', 'onboardingCompletedAt', 'favoriteAnimeIds',
             'kurostreamId', 'status', 'defaultQuality', 'themeColor', 'preferredLanguage',
-            'favoriteGenres', 'notificationPreferences'
+            'favoriteGenres', 'notificationPreferences', 'notificationSchedule'
           ])
           && data.uid is string
           && data.uid == uId
@@ -374,6 +374,28 @@ service cloud.firestore {
               'new_episode', 'new_release', 'new_movie', 'new_content',
               'app_update', 'admin_announcement', 'maintenance', 'service_alert', 'account_alert'
             ])
+          ))
+          && (!('notificationSchedule' in data) || (
+            data.notificationSchedule is map
+            && data.notificationSchedule.size() <= 12
+            && data.notificationSchedule.keys().hasOnly([
+              'enabled', 'quietHoursEnabled', 'quietHoursStart', 'quietHoursEnd',
+              'sound', 'posterNotificationsEnabled', 'digestFrequency',
+              'dailyDigestTime', 'weeklyDigestDay', 'remindBeforeEpisode',
+              'reminderLeadMinutes', 'snoozeMinutes'
+            ])
+            && (!('enabled' in data.notificationSchedule) || data.notificationSchedule.enabled is bool)
+            && (!('quietHoursEnabled' in data.notificationSchedule) || data.notificationSchedule.quietHoursEnabled is bool)
+            && (!('quietHoursStart' in data.notificationSchedule) || (data.notificationSchedule.quietHoursStart is string && data.notificationSchedule.quietHoursStart.matches('^[0-2][0-9]:[0-5][0-9]$')))
+            && (!('quietHoursEnd' in data.notificationSchedule) || (data.notificationSchedule.quietHoursEnd is string && data.notificationSchedule.quietHoursEnd.matches('^[0-2][0-9]:[0-5][0-9]$')))
+            && (!('sound' in data.notificationSchedule) || data.notificationSchedule.sound in ['cineflix_pulse', 'cinematic_chime', 'subtle_ping', 'default', 'silent'])
+            && (!('posterNotificationsEnabled' in data.notificationSchedule) || data.notificationSchedule.posterNotificationsEnabled is bool)
+            && (!('digestFrequency' in data.notificationSchedule) || data.notificationSchedule.digestFrequency in ['off', 'daily', 'weekly'])
+            && (!('dailyDigestTime' in data.notificationSchedule) || (data.notificationSchedule.dailyDigestTime is string && data.notificationSchedule.dailyDigestTime.matches('^[0-2][0-9]:[0-5][0-9]$')))
+            && (!('weeklyDigestDay' in data.notificationSchedule) || (data.notificationSchedule.weeklyDigestDay is number && data.notificationSchedule.weeklyDigestDay >= 0 && data.notificationSchedule.weeklyDigestDay <= 6))
+            && (!('remindBeforeEpisode' in data.notificationSchedule) || data.notificationSchedule.remindBeforeEpisode is bool)
+            && (!('reminderLeadMinutes' in data.notificationSchedule) || (data.notificationSchedule.reminderLeadMinutes is number && data.notificationSchedule.reminderLeadMinutes >= 0 && data.notificationSchedule.reminderLeadMinutes <= 1440))
+            && (!('snoozeMinutes' in data.notificationSchedule) || (data.notificationSchedule.snoozeMinutes is number && data.notificationSchedule.snoozeMinutes >= 5 && data.notificationSchedule.snoozeMinutes <= 1440))
           ))
           && (data.createdAt is timestamp || (data.createdAt is string && data.createdAt.size() <= 40))
           && data.updatedAt is timestamp;
@@ -496,7 +518,7 @@ service cloud.firestore {
               'loadingTheme', 'loadingAnimationsEnabled', 'loadingLightweightMode',
               'onboardingCompleted', 'onboardingCompletedAt', 'favoriteAnimeIds',
               'kurostreamId', 'status', 'defaultQuality', 'themeColor', 'preferredLanguage',
-              'favoriteGenres', 'notificationPreferences'
+              'favoriteGenres', 'notificationPreferences', 'notificationSchedule'
             ])
             && request.resource.data.diff(resource.data).changedKeys().hasOnly([
               'uid', 'displayName', 'email', 'photoURL', 'bannerURL', 'preferredAudio', 'autoNext',
@@ -511,7 +533,7 @@ service cloud.firestore {
               'loadingTheme', 'loadingAnimationsEnabled', 'loadingLightweightMode',
               'onboardingCompleted', 'onboardingCompletedAt', 'favoriteAnimeIds',
               'kurostreamId', 'status', 'defaultQuality', 'themeColor', 'preferredLanguage',
-              'favoriteGenres', 'notificationPreferences'
+              'favoriteGenres', 'notificationPreferences', 'notificationSchedule'
             ])
           )
         );
@@ -731,7 +753,8 @@ service cloud.firestore {
           return data.keys().hasAll(['id', 'ownerId', 'category', 'title', 'message', 'read', 'createdAt', 'updatedAt'])
             && data.keys().hasOnly([
               'id', 'ownerId', 'category', 'title', 'message', 'read',
-              'actionUrl', 'animeId', 'episodeNumber', 'createdAt', 'updatedAt'
+              'actionUrl', 'animeId', 'movieId', 'episodeNumber', 'posterUrl',
+              'contentType', 'contentId', 'groupKey', 'createdAt', 'updatedAt'
             ])
             && data.id is string
             && data.id == nId
@@ -753,7 +776,12 @@ service cloud.firestore {
             && data.read is bool
             && (!('actionUrl' in data) || (data.actionUrl is string && data.actionUrl.size() <= 500))
             && (!('animeId' in data) || (data.animeId is number && data.animeId >= 0))
+            && (!('movieId' in data) || (data.movieId is string && data.movieId.size() <= 64))
             && (!('episodeNumber' in data) || (data.episodeNumber is number && data.episodeNumber >= 0))
+            && (!('posterUrl' in data) || (data.posterUrl is string && data.posterUrl.size() <= 500))
+            && (!('contentType' in data) || data.contentType in ['anime', 'movie', 'episode', 'series', 'announcement'])
+            && (!('contentId' in data) || (data.contentId is string && data.contentId.size() <= 128))
+            && (!('groupKey' in data) || (data.groupKey is string && data.groupKey.size() <= 160))
             && data.createdAt is timestamp
             && data.updatedAt is timestamp;
         }
@@ -799,6 +827,87 @@ service cloud.firestore {
           && request.resource.data.updatedAt is timestamp
           && request.resource.data.updatedAt == request.time;
         allow delete: if isValidId(userId) && isValidId(notificationId) && isVerifiedOwner(userId);
+      }
+
+      match /fcmTokens/{tokenId} {
+        allow get: if isAdmin() || (isValidId(userId) && isValidId(tokenId) && isVerifiedOwner(userId));
+        allow list: if isAdmin() || (isValidId(userId) && isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid);
+        allow create, update: if isValidId(userId)
+          && isValidId(tokenId)
+          && isVerifiedOwner(userId)
+          && request.resource.data.keys().hasAll(['id', 'ownerId', 'token', 'platform', 'enabled', 'updatedAt'])
+          && request.resource.data.keys().hasOnly(['id', 'ownerId', 'token', 'platform', 'sound', 'enabled', 'updatedAt'])
+          && request.resource.data.id is string
+          && request.resource.data.id == tokenId
+          && isValidId(request.resource.data.id)
+          && request.resource.data.ownerId is string
+          && request.resource.data.ownerId == userId
+          && isValidId(request.resource.data.ownerId)
+          && request.resource.data.token is string
+          && request.resource.data.token.size() >= 16
+          && request.resource.data.token.size() <= 512
+          && request.resource.data.platform in ['android', 'ios', 'web']
+          && (!('sound' in request.resource.data) || request.resource.data.sound in ['cineflix_pulse', 'cinematic_chime', 'subtle_ping', 'default', 'silent'])
+          && request.resource.data.enabled is bool
+          && request.resource.data.updatedAt is timestamp
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if isValidId(userId) && isValidId(tokenId) && (isVerifiedOwner(userId) || isAdmin());
+      }
+
+      match /notificationReminders/{reminderId} {
+        function isValidNotificationReminder(data, uId, rId) {
+          return data.keys().hasAll(['id', 'ownerId', 'notificationId', 'title', 'message', 'remindAt', 'status', 'createdAt', 'updatedAt'])
+            && data.keys().hasOnly([
+              'id', 'ownerId', 'notificationId', 'title', 'message', 'posterUrl',
+              'contentType', 'animeId', 'movieId', 'episodeNumber', 'actionUrl',
+              'remindAt', 'status', 'createdAt', 'updatedAt'
+            ])
+            && data.id is string
+            && data.id == rId
+            && isValidId(data.id)
+            && data.ownerId is string
+            && data.ownerId == uId
+            && isValidId(data.ownerId)
+            && data.notificationId is string
+            && data.notificationId.size() >= 1
+            && data.notificationId.size() <= 128
+            && data.title is string
+            && data.title.size() >= 1
+            && data.title.size() <= 160
+            && data.message is string
+            && data.message.size() >= 1
+            && data.message.size() <= 1200
+            && (!('posterUrl' in data) || (data.posterUrl is string && data.posterUrl.size() <= 500))
+            && (!('contentType' in data) || data.contentType in ['anime', 'movie', 'episode', 'series', 'announcement'])
+            && (!('animeId' in data) || (data.animeId is number && data.animeId >= 0))
+            && (!('movieId' in data) || (data.movieId is string && data.movieId.size() <= 64))
+            && (!('episodeNumber' in data) || (data.episodeNumber is number && data.episodeNumber >= 0))
+            && (!('actionUrl' in data) || (data.actionUrl is string && data.actionUrl.size() <= 500))
+            && data.remindAt is number
+            && data.remindAt >= 0
+            && data.status in ['pending', 'triggered', 'dismissed']
+            && data.createdAt is timestamp
+            && data.updatedAt is timestamp;
+        }
+
+        allow get: if isValidId(userId) && isValidId(reminderId) && isVerifiedOwner(userId);
+        allow list: if isValidId(userId) && isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(reminderId)
+          && isVerifiedOwner(userId)
+          && isValidNotificationReminder(request.resource.data, userId, reminderId)
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(reminderId)
+          && isVerifiedOwner(userId)
+          && isValidNotificationReminder(request.resource.data, userId, reminderId)
+          && (!('id' in resource.data) || request.resource.data.id == resource.data.id)
+          && (!('ownerId' in resource.data) || request.resource.data.ownerId == resource.data.ownerId)
+          && (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt)
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['remindAt', 'status', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(reminderId) && isVerifiedOwner(userId);
       }
 
       match /xpHistory/{entryId} {
@@ -962,7 +1071,8 @@ service cloud.firestore {
           ])
           && data.keys().hasOnly([
             'id', 'category', 'title', 'message', 'targetType', 'targetUserIds',
-            'actionUrl', 'animeId', 'enabled', 'startAt', 'expiresAt',
+            'actionUrl', 'animeId', 'movieId', 'episodeNumber', 'posterUrl',
+            'contentType', 'contentId', 'groupKey', 'enabled', 'startAt', 'expiresAt',
             'createdBy', 'createdAt', 'updatedAt'
           ])
           && data.id is string
@@ -984,6 +1094,12 @@ service cloud.firestore {
           && data.targetUserIds.size() <= 100
           && (!('actionUrl' in data) || data.actionUrl == null || (data.actionUrl is string && data.actionUrl.size() <= 500))
           && (!('animeId' in data) || data.animeId == null || (data.animeId is number && data.animeId >= 0))
+          && (!('movieId' in data) || data.movieId == null || (data.movieId is string && data.movieId.size() <= 64))
+          && (!('episodeNumber' in data) || data.episodeNumber == null || (data.episodeNumber is number && data.episodeNumber >= 0))
+          && (!('posterUrl' in data) || data.posterUrl == null || (data.posterUrl is string && data.posterUrl.size() <= 500))
+          && (!('contentType' in data) || data.contentType == null || data.contentType in ['anime', 'movie', 'episode', 'series', 'announcement'])
+          && (!('contentId' in data) || data.contentId == null || (data.contentId is string && data.contentId.size() <= 128))
+          && (!('groupKey' in data) || data.groupKey == null || (data.groupKey is string && data.groupKey.size() <= 160))
           && data.enabled is bool
           && (!('startAt' in data) || data.startAt == null || (data.startAt is string && data.startAt.size() <= 40))
           && (!('expiresAt' in data) || data.expiresAt == null || (data.expiresAt is string && data.expiresAt.size() <= 40))
@@ -1015,7 +1131,8 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'category', 'title', 'message', 'targetType', 'targetUserIds',
-          'actionUrl', 'animeId', 'enabled', 'startAt', 'expiresAt', 'updatedAt'
+          'actionUrl', 'animeId', 'movieId', 'episodeNumber', 'posterUrl',
+          'contentType', 'contentId', 'groupKey', 'enabled', 'startAt', 'expiresAt', 'updatedAt'
         ]);
       allow delete: if isValidId(notificationId) && isAdmin();
     }

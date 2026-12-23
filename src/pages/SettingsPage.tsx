@@ -37,17 +37,14 @@ import {
   formatDownloadBytes,
   formatDownloadSpeed,
 } from '@/src/components/DownloadManagerModal';
+import { NotificationScheduleSection } from '@/src/components/NotificationScheduleSection';
 import { OfflinePlayerModal } from '@/src/components/OfflinePlayerModal';
 import { ProfileSwitcherModal } from '@/src/components/ProfileSwitcherModal';
 import { ThemeModeSelector, ThemeSelector } from '@/src/components/ThemeSelector';
 import { ASSETS } from '@/src/config/env';
 import { LOADING_STYLE_DEFINITIONS } from '@/src/services/dynamicLoadingService';
 import { useAuth } from '@/src/context/AuthContext';
-import {
-  ALL_NOTIFICATION_CATEGORIES,
-  DEFAULT_USER_NOTIFICATION_PREFERENCES,
-  NOTIFICATION_CATEGORY_LABELS,
-} from '@/src/services/notificationService';
+import { ALL_NOTIFICATION_CATEGORIES } from '@/src/services/notificationService';
 import { APP_VERSION_NAME, CURRENT_CLIENT_VERSION_CODE } from '@/src/services/updateService';
 import {
   cancelOrDeleteDownload,
@@ -57,7 +54,6 @@ import {
   retryDownload,
   type DownloadItem,
 } from '@/src/services/downloadService';
-import type { NotificationCategory } from '@/src/types/anime';
 
 type SettingsSectionId =
   | 'overview'
@@ -934,113 +930,10 @@ export const SettingsPage: React.FC = () => {
       )}
 
       {activeSection === 'notifications' && (
-        <div className="space-y-6">
-          <section className="kuro-liquid-glass rounded-[28px] p-5 sm:p-6 space-y-5">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">
-                  Notification Preferences
-                </h2>
-                <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-                  Choose which CINEFLIX alerts appear in your Notification Center.
-                </p>
-              </div>
-              <Link
-                to="/notifications"
-                className="kuro-btn-glass inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold whitespace-nowrap self-start sm:self-auto"
-              >
-                <Bell className="h-3.5 w-3.5 text-red-500" />
-                <span>Open Notification Center</span>
-              </Link>
-            </div>
-
-            {browserNotifPermission !== 'unsupported' && (
-              <div className="flex flex-col gap-3 rounded-2xl border border-red-500/25 bg-black/40 p-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <p className="text-sm font-bold text-white">Device Alert Popups</p>
-                  <p className="text-xs text-slate-300">
-                    {browserNotifPermission === 'granted'
-                      ? 'System notification alerts are active for newly received CINEFLIX updates.'
-                      : browserNotifPermission === 'denied'
-                        ? 'System alert permissions were blocked in your browser or device settings.'
-                        : 'Allow device alerts when new episodes or announcements arrive.'}
-                  </p>
-                </div>
-                {browserNotifPermission === 'default' ? (
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      if (typeof window === 'undefined' || !('Notification' in window)) return;
-                      try {
-                        const result = await window.Notification.requestPermission();
-                        setBrowserNotifPermission(result);
-                      } catch {
-                        // ignore unsupported permission prompt
-                      }
-                    }}
-                    className="kuro-crimson-cta inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-full px-4 text-xs font-bold"
-                  >
-                    <Bell className="h-3.5 w-3.5" />
-                    <span>Enable Alerts</span>
-                  </button>
-                ) : (
-                  <span
-                    className={`inline-flex shrink-0 items-center rounded-full border px-3 py-1 text-[11px] font-bold ${
-                      browserNotifPermission === 'granted'
-                        ? 'border-emerald-400/35 bg-emerald-500/15 text-emerald-300'
-                        : 'border-white/15 bg-white/5 text-slate-300'
-                    }`}
-                  >
-                    {browserNotifPermission === 'granted' ? 'Granted' : 'Blocked'}
-                  </span>
-                )}
-              </div>
-            )}
-
-            <div className="divide-y divide-slate-200/70 dark:divide-white/[0.08] overflow-hidden rounded-2xl border border-slate-200/80 dark:border-white/[0.08]">
-              {ALL_NOTIFICATION_CATEGORIES.map((cat: NotificationCategory) => {
-                const currentPrefs = {
-                  ...DEFAULT_USER_NOTIFICATION_PREFERENCES,
-                  ...(preferences.notificationPreferences || {}),
-                };
-                const enabled = currentPrefs[cat] !== false;
-                return (
-                  <div
-                    key={cat}
-                    className="flex items-center justify-between gap-4 px-4 py-3.5 bg-white/50 dark:bg-black/35"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                        {NOTIFICATION_CATEGORY_LABELS[cat]}
-                      </p>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                        {enabled ? 'Showing in Notification Center' : 'Hidden for your account'}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={enabled}
-                      onClick={() =>
-                        void updatePreferences({
-                          notificationPreferences: {
-                            ...currentPrefs,
-                            [cat]: !enabled,
-                          },
-                        })
-                      }
-                      className={`min-h-[38px] min-w-[82px] shrink-0 rounded-full px-3.5 text-xs font-bold transition-colors ${
-                        enabled ? 'kuro-crimson-cta' : 'kuro-btn-glass text-slate-400'
-                      }`}
-                    >
-                      {enabled ? 'On' : 'Off'}
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        </div>
+        <NotificationScheduleSection
+          browserNotifPermission={browserNotifPermission}
+          onBrowserPermissionChange={setBrowserNotifPermission}
+        />
       )}
 
       {activeSection === 'about' && (

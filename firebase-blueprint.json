@@ -229,6 +229,23 @@
           "type": "object",
           "additionalProperties": { "type": "boolean" }
         },
+        "notificationSchedule": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "quietHoursEnabled": { "type": "boolean" },
+            "quietHoursStart": { "type": "string", "pattern": "^[0-2][0-9]:[0-5][0-9]$" },
+            "quietHoursEnd": { "type": "string", "pattern": "^[0-2][0-9]:[0-5][0-9]$" },
+            "sound": { "type": "string", "enum": ["cineflix_pulse", "cinematic_chime", "subtle_ping", "default", "silent"] },
+            "posterNotificationsEnabled": { "type": "boolean" },
+            "digestFrequency": { "type": "string", "enum": ["off", "daily", "weekly"] },
+            "dailyDigestTime": { "type": "string", "pattern": "^[0-2][0-9]:[0-5][0-9]$" },
+            "weeklyDigestDay": { "type": "number", "minimum": 0, "maximum": 6 },
+            "remindBeforeEpisode": { "type": "boolean" },
+            "reminderLeadMinutes": { "type": "number", "minimum": 0, "maximum": 1440 },
+            "snoozeMinutes": { "type": "number", "minimum": 5, "maximum": 1440 }
+          }
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time"
@@ -780,6 +797,12 @@
         "targetUserIds": { "type": "array", "items": { "type": "string", "maxLength": 128 }, "maxItems": 100 },
         "actionUrl": { "type": "string", "maxLength": 500 },
         "animeId": { "type": "number" },
+        "movieId": { "type": "string", "maxLength": 64 },
+        "episodeNumber": { "type": "number", "minimum": 0 },
+        "posterUrl": { "type": "string", "maxLength": 500 },
+        "contentType": { "type": "string", "enum": ["anime", "movie", "episode", "series", "announcement"] },
+        "contentId": { "type": "string", "maxLength": 128 },
+        "groupKey": { "type": "string", "maxLength": 160 },
         "enabled": { "type": "boolean" },
         "startAt": { "type": "string", "maxLength": 40 },
         "expiresAt": { "type": "string", "maxLength": 40 },
@@ -820,7 +843,12 @@
         "read": { "type": "boolean" },
         "actionUrl": { "type": "string", "maxLength": 500 },
         "animeId": { "type": "number" },
+        "movieId": { "type": "string", "maxLength": 64 },
         "episodeNumber": { "type": "number" },
+        "posterUrl": { "type": "string", "maxLength": 500 },
+        "contentType": { "type": "string", "enum": ["anime", "movie", "episode", "series", "announcement"] },
+        "contentId": { "type": "string", "maxLength": 128 },
+        "groupKey": { "type": "string", "maxLength": 160 },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
@@ -839,6 +867,44 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "ownerId", "notificationId", "read", "deleted", "updatedAt"]
+    },
+    "UserFcmToken": {
+      "title": "UserFcmToken",
+      "description": "Registered FCM push device token scoped to a user account.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "token": { "type": "string", "minLength": 16, "maxLength": 512 },
+        "platform": { "type": "string", "enum": ["android", "ios", "web"] },
+        "sound": { "type": "string", "enum": ["cineflix_pulse", "cinematic_chime", "subtle_ping", "default", "silent"] },
+        "enabled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "token", "platform", "enabled", "updatedAt"]
+    },
+    "NotificationReminder": {
+      "title": "NotificationReminder",
+      "description": "Scheduled Remind Me Later notification entry persisted per user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "notificationId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "posterUrl": { "type": "string", "maxLength": 500 },
+        "contentType": { "type": "string", "enum": ["anime", "movie", "episode", "series", "announcement"] },
+        "animeId": { "type": "number", "minimum": 0 },
+        "movieId": { "type": "string", "maxLength": 64 },
+        "episodeNumber": { "type": "number", "minimum": 0 },
+        "actionUrl": { "type": "string", "maxLength": 500 },
+        "remindAt": { "type": "number", "minimum": 0 },
+        "status": { "type": "string", "enum": ["pending", "triggered", "dismissed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "notificationId", "title", "message", "remindAt", "status", "createdAt", "updatedAt"]
     },
     "XpHistoryEntry": {
       "title": "XpHistoryEntry",
@@ -1060,6 +1126,14 @@
     "/users/{userId}/notificationStates/{notificationId}": {
       "schema": { "$ref": "#/entities/UserNotificationState" },
       "description": "Per-user read/deleted state for global notifications."
+    },
+    "/users/{userId}/fcmTokens/{tokenId}": {
+      "schema": { "$ref": "#/entities/UserFcmToken" },
+      "description": "Per-user registered FCM device tokens for push delivery."
+    },
+    "/users/{userId}/notificationReminders/{reminderId}": {
+      "schema": { "$ref": "#/entities/NotificationReminder" },
+      "description": "Per-user scheduled Remind Me Later notification reminders."
     },
     "/users/{userId}/xpHistory/{entryId}": {
       "schema": { "$ref": "#/entities/XpHistoryEntry" },

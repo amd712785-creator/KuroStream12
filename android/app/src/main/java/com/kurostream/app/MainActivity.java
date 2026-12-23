@@ -228,6 +228,49 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
                 }
             }
         });
+
+        handleNotificationIntent(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleNotificationIntent(intent);
+    }
+
+    private void handleNotificationIntent(Intent intent) {
+        if (intent == null || !intent.getBooleanExtra(CineflixMessagingService.EXTRA_FROM_NOTIFICATION, false)) {
+            return;
+        }
+        WebView webView = getBridge() != null ? getBridge().getWebView() : null;
+        if (webView == null) return;
+
+        try {
+            org.json.JSONObject payload = new org.json.JSONObject();
+            payload.put("actionId", nonNullStr(intent.getStringExtra(CineflixMessagingService.EXTRA_ACTION_ID)));
+            payload.put("notificationId", nonNullStr(intent.getStringExtra(CineflixMessagingService.EXTRA_NOTIFICATION_ID)));
+            payload.put("title", nonNullStr(intent.getStringExtra(CineflixMessagingService.EXTRA_TITLE)));
+            payload.put("message", nonNullStr(intent.getStringExtra(CineflixMessagingService.EXTRA_MESSAGE)));
+            payload.put("actionUrl", nonNullStr(intent.getStringExtra(CineflixMessagingService.EXTRA_ACTION_URL)));
+            payload.put("posterUrl", nonNullStr(intent.getStringExtra(CineflixMessagingService.EXTRA_POSTER_URL)));
+            payload.put("contentType", nonNullStr(intent.getStringExtra(CineflixMessagingService.EXTRA_CONTENT_TYPE)));
+            payload.put("contentId", nonNullStr(intent.getStringExtra(CineflixMessagingService.EXTRA_CONTENT_ID)));
+            payload.put("animeId", nonNullStr(intent.getStringExtra(CineflixMessagingService.EXTRA_ANIME_ID)));
+            payload.put("movieId", nonNullStr(intent.getStringExtra(CineflixMessagingService.EXTRA_MOVIE_ID)));
+            payload.put("episodeNumber", nonNullStr(intent.getStringExtra(CineflixMessagingService.EXTRA_EPISODE_NUMBER)));
+
+            final String js = "window.__CINEFLIX_PENDING_NOTIF__=" + payload.toString()
+                    + ";window.dispatchEvent(new CustomEvent('cineflix:native-notification-action',{detail:"
+                    + payload.toString() + "}));";
+            webView.postDelayed(() -> webView.evaluateJavascript(js, null), 350);
+            intent.removeExtra(CineflixMessagingService.EXTRA_FROM_NOTIFICATION);
+        } catch (Exception ignored) {
+        }
+    }
+
+    private static String nonNullStr(String value) {
+        return value != null ? value : "";
     }
 
     @Override

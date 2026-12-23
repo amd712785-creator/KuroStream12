@@ -11,17 +11,31 @@ import { ASSETS } from '@/src/config/env';
 import { useAuth } from '@/src/context/AuthContext';
 import {
   DEFAULT_ENABLED_CATEGORIES,
+  DEFAULT_NOTIFICATION_SCHEDULE,
+  clearAllUserNotifications,
   deleteSingleNotification,
+  dismissNotificationReminder,
   ensureAppUpdatePersonalNotification,
+  isWithinQuietHours,
   markAllNotificationsAsRead,
   markNotificationAsRead,
+  markNotificationAsUnread,
+  markReminderTriggered,
   mergeUserNotifications,
+  resolveNotificationSchedule,
+  scheduleNotificationReminder,
   subscribeGlobalNotificationsForUser,
   subscribeNotificationCategorySettings,
+  subscribeNotificationReminders,
   subscribeUserNotificationStates,
   subscribeUserPersonalNotifications,
   syncFollowedAnimeEpisodeNotifications,
 } from '@/src/services/notificationService';
+import { playNotificationSound } from '@/src/services/notificationSoundService';
+import {
+  syncPushTokenSoundPreference,
+  updatePushClientHandlers,
+} from '@/src/services/pushNotificationsClient';
 import {
   CURRENT_CLIENT_VERSION_CODE,
   subscribeAppUpdateConfig,
@@ -30,6 +44,8 @@ import type {
   GlobalNotificationRecord,
   MergedCalendarEvent,
   NotificationCategorySettings,
+  NotificationReminderRecord,
+  NotificationSchedulePreferences,
   UnifiedNotificationItem,
   UserNotificationStateRecord,
   UserPersonalNotification,
@@ -37,12 +53,19 @@ import type {
 
 interface NotificationContextValue {
   notifications: UnifiedNotificationItem[];
+  reminders: NotificationReminderRecord[];
   unreadCount: number;
   loading: boolean;
   categorySettings: NotificationCategorySettings;
+  scheduleSettings: NotificationSchedulePreferences;
+  isQuietHoursActive: boolean;
   markRead: (item: UnifiedNotificationItem) => Promise<void>;
+  markUnread: (item: UnifiedNotificationItem) => Promise<void>;
   markAllRead: () => Promise<void>;
   removeNotification: (item: UnifiedNotificationItem) => Promise<void>;
+  clearAllNotifications: () => Promise<void>;
+  scheduleReminder: (item: UnifiedNotificationItem, remindAtMs: number) => Promise<string>;
+  dismissReminder: (reminderId: string) => Promise<void>;
   syncCalendarAlerts: (events: MergedCalendarEvent[]) => Promise<void>;
 }
 
@@ -56,21 +79,60 @@ const DEFAULT_SETTINGS: NotificationCategorySettings = {
 const NotificationContext = createContext<NotificationContextValue | null>(null);
 
 export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { user, authReady, watchlist, preferences } = useAuth();
+  const { user, authReady, watchlist, preferences, toggleWatchlist } = useAuth();
   const verifiedUid = authReady && user && user.emailVerified ? user.uid : '';
 
   const [categorySettings, setCategorySettings] =
     useState<NotificationCategorySettings>(DEFAULT_SETTINGS);
   const [globalItems, setGlobalItems] = useState<GlobalNotificationRecord[]>([]);
   const [personalItems, setPersonalItems] = useState<UserPersonalNotification[]>([]);
+  const [reminders, setReminders] = useState<NotificationReminderRecord[]>([]);
   const [stateMap, setStateMap] = useState<Record<string, UserNotificationStateRecord>>({});
   const [loading, setLoading] = useState<boolean>(true);
   const [personalLoaded, setPersonalLoaded] = useState<boolean>(false);
+  const [quietClockTick, setQuietClockTick] = useState<number>(() => Date.now());
 
   const syncedUpdateVersionsRef = useRef<Set<string>>(new Set());
   const syncedCalendarKeysRef = useRef<Set<string>>(new Set());
   const initializedNotifIdsRef = useRef<boolean>(false);
   const alertedNotifIdsRef = useRef<Set<string>>(new Set());
+  const firingReminderIdsRef = useRef<Set<string>>(new Set());
+
+  const scheduleSettings = useMemo<NotificationSchedulePreferences>(() => {
+    return resolveNotificationSchedule(preferences.notificationSchedule);
+  }, [preferences.notificationSchedule]);
+
+  const isQuietHoursActive = useMemo(() => {
+    return isWithinQuietHours(scheduleSettings, new Date(quietClockTick));
+  }, [scheduleSettings, quietClockTick]);
+
+  // Keep quiet-hours status accurate across minute boundaries
+  useEffect(() => {
+    const id = window.setInterval(() => setQuietClockTick(Date.now()), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  // Wire push client quick action callbacks with real AuthContext actions
+  useEffect(() => {
+    updatePushClientHandlers({
+      snoozeMinutes: scheduleSettings.snoozeMinutes,
+      onAddAnimeToWatchlist: async ({ animeId, title, posterUrl, episodeNumber }) => {
+        if (!animeId) return;
+        await toggleWatchlist({
+          id: animeId,
+          title: { english: title, romaji: title },
+          coverImage: { large: posterUrl || ASSETS.officialLogo, medium: posterUrl || ASSETS.officialLogo },
+          episodes: episodeNumber,
+        });
+      },
+    });
+  }, [scheduleSettings.snoozeMinutes, toggleWatchlist]);
+
+  // Sync preferred sound to user's saved FCM token doc when changed
+  useEffect(() => {
+    if (!verifiedUid) return;
+    void syncPushTokenSoundPreference(verifiedUid, scheduleSettings.sound);
+  }, [verifiedUid, scheduleSettings.sound]);
 
   // Reset per-user local caches on uid change
   useEffect(() => {
@@ -78,6 +140,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     syncedCalendarKeysRef.current.clear();
     initializedNotifIdsRef.current = false;
     alertedNotifIdsRef.current.clear();
+    firingReminderIdsRef.current.clear();
     if (verifiedUid) {
       try {
         const stored = localStorage.getItem(`cineflix_alerted_notifs_${verifiedUid}`);
@@ -96,6 +159,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     if (!verifiedUid) {
       setGlobalItems([]);
       setPersonalItems([]);
+      setReminders([]);
       setStateMap({});
       setPersonalLoaded(false);
       setLoading(false);
@@ -105,7 +169,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     setPersonalLoaded(false);
   }, [verifiedUid]);
 
-  // Global notification settings subscription (always available to verified users)
+  // Global notification settings subscription
   useEffect(() => {
     if (!verifiedUid) {
       setCategorySettings(DEFAULT_SETTINGS);
@@ -117,7 +181,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     return () => unsub();
   }, [verifiedUid]);
 
-  // Real-time global announcements, personal notifications & per-user state subscriptions
+  // Real-time global announcements, personal notifications, states & reminders
   useEffect(() => {
     if (!verifiedUid) return;
 
@@ -150,6 +214,10 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       markReadyIfAllLoaded();
     });
 
+    const unsubReminders = subscribeNotificationReminders(verifiedUid, (list) => {
+      setReminders(list);
+    });
+
     const fallbackTimer = window.setTimeout(() => {
       setLoading(false);
     }, 2500);
@@ -159,8 +227,26 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       unsubGlobal();
       unsubPersonal();
       unsubStates();
+      unsubReminders();
     };
   }, [verifiedUid]);
+
+  // Trigger due pending "Remind Me Later" reminders
+  useEffect(() => {
+    if (!verifiedUid || reminders.length === 0) return;
+    const now = Date.now();
+    const due = reminders.filter(
+      (r) => r.status === 'pending' && r.remindAt <= now && !firingReminderIdsRef.current.has(r.id)
+    );
+    if (due.length === 0) return;
+
+    due.forEach((rem) => {
+      firingReminderIdsRef.current.add(rem.id);
+      void markReminderTriggered(verifiedUid, rem).catch(() => {
+        firingReminderIdsRef.current.delete(rem.id);
+      });
+    });
+  }, [verifiedUid, reminders, quietClockTick]);
 
   const personalIdSet = useMemo(() => {
     return new Set(personalItems.map((p) => p.id));
@@ -210,6 +296,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
   ]);
 
   // Trigger optional native browser notification ONLY for genuinely new unread notifications
+  // while respecting master toggle, quiet hours, poster setting, and sound choice.
   useEffect(() => {
     if (!verifiedUid || loading) return;
     if (!initializedNotifIdsRef.current) {
@@ -231,6 +318,13 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       // ignore storage errors
     }
 
+    if (!scheduleSettings.enabled) return;
+    if (isWithinQuietHours(scheduleSettings)) return;
+
+    if (scheduleSettings.sound !== 'silent') {
+      playNotificationSound(scheduleSettings.sound);
+    }
+
     if (
       typeof window !== 'undefined' &&
       'Notification' in window &&
@@ -238,17 +332,21 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     ) {
       newlyArrived.slice(0, 2).forEach((item) => {
         try {
-          new window.Notification(`CINEFLIX · ${item.title}`, {
+          const opts: NotificationOptions & { image?: string } = {
             body: item.message.slice(0, 140),
             icon: ASSETS.officialLogo,
             tag: `cineflix-${item.id}`,
-          });
+          };
+          if (scheduleSettings.posterNotificationsEnabled && item.posterUrl) {
+            opts.image = item.posterUrl;
+          }
+          new window.Notification(`CINEFLIX · ${item.title}`, opts);
         } catch {
           // Notification constructor may be unavailable in some Android WebViews
         }
       });
     }
-  }, [verifiedUid, loading, notifications]);
+  }, [verifiedUid, loading, notifications, scheduleSettings]);
 
   const unreadCount = useMemo(() => {
     return notifications.reduce((count, item) => (item.read ? count : count + 1), 0);
@@ -258,6 +356,14 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     async (item: UnifiedNotificationItem) => {
       if (!verifiedUid || item.read) return;
       await markNotificationAsRead(verifiedUid, item);
+    },
+    [verifiedUid]
+  );
+
+  const markUnread = useCallback(
+    async (item: UnifiedNotificationItem) => {
+      if (!verifiedUid || !item.read) return;
+      await markNotificationAsUnread(verifiedUid, item);
     },
     [verifiedUid]
   );
@@ -275,12 +381,37 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     [verifiedUid]
   );
 
+  const clearAllNotifications = useCallback(async () => {
+    if (!verifiedUid) return;
+    await clearAllUserNotifications(verifiedUid, notifications);
+  }, [verifiedUid, notifications]);
+
+  const scheduleReminder = useCallback(
+    async (item: UnifiedNotificationItem, remindAtMs: number): Promise<string> => {
+      if (!verifiedUid) throw new Error('Sign in to schedule reminders.');
+      return scheduleNotificationReminder(verifiedUid, item, remindAtMs);
+    },
+    [verifiedUid]
+  );
+
+  const dismissReminder = useCallback(
+    async (reminderId: string) => {
+      if (!verifiedUid) return;
+      await dismissNotificationReminder(verifiedUid, reminderId);
+    },
+    [verifiedUid]
+  );
+
   const syncCalendarAlerts = useCallback(
     async (events: MergedCalendarEvent[]) => {
       if (!verifiedUid || !personalLoaded || events.length === 0 || watchlist.length === 0) {
         return;
       }
+      if (!scheduleSettings.enabled) return;
       if (categorySettings.enabledCategories.new_episode === false) {
+        return;
+      }
+      if (preferences.notificationPreferences?.new_episode === false) {
         return;
       }
 
@@ -303,28 +434,50 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
         unseenIds
       );
     },
-    [verifiedUid, personalLoaded, watchlist, personalIdSet, categorySettings.enabledCategories.new_episode]
+    [
+      verifiedUid,
+      personalLoaded,
+      watchlist,
+      personalIdSet,
+      categorySettings.enabledCategories.new_episode,
+      preferences.notificationPreferences?.new_episode,
+      scheduleSettings.enabled,
+    ]
   );
 
   const value = useMemo<NotificationContextValue>(
     () => ({
       notifications,
+      reminders,
       unreadCount,
       loading,
       categorySettings,
+      scheduleSettings: scheduleSettings || DEFAULT_NOTIFICATION_SCHEDULE,
+      isQuietHoursActive,
       markRead,
+      markUnread,
       markAllRead,
       removeNotification,
+      clearAllNotifications,
+      scheduleReminder,
+      dismissReminder,
       syncCalendarAlerts,
     }),
     [
       notifications,
+      reminders,
       unreadCount,
       loading,
       categorySettings,
+      scheduleSettings,
+      isQuietHoursActive,
       markRead,
+      markUnread,
       markAllRead,
       removeNotification,
+      clearAllNotifications,
+      scheduleReminder,
+      dismissReminder,
       syncCalendarAlerts,
     ]
   );

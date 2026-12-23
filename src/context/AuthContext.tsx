@@ -138,6 +138,66 @@ function sanitizeNotificationPreferences(raw: unknown): Partial<UserNotification
   return result;
 }
 
+const VALID_SCHEDULE_SOUNDS = new Set(['cineflix_pulse', 'cinematic_chime', 'subtle_ping', 'default', 'silent']);
+const VALID_SCHEDULE_DIGESTS = new Set(['off', 'daily', 'weekly']);
+const SCHEDULE_TIME_RE = /^[0-2][0-9]:[0-5][0-9]$/;
+const DEFAULT_NOTIFICATION_SCHEDULE = {
+  enabled: true,
+  quietHoursEnabled: false,
+  quietHoursStart: '23:00',
+  quietHoursEnd: '07:00',
+  sound: 'cineflix_pulse' as const,
+  posterNotificationsEnabled: true,
+  digestFrequency: 'off' as const,
+  dailyDigestTime: '20:00',
+  weeklyDigestDay: 5,
+  remindBeforeEpisode: true,
+  reminderLeadMinutes: 30,
+  snoozeMinutes: 60,
+};
+
+function sanitizeNotificationSchedule(
+  raw: unknown
+): UserPreferences['notificationSchedule'] | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const r = raw as Record<string, unknown>;
+  const out: NonNullable<UserPreferences['notificationSchedule']> = {};
+  if (typeof r.enabled === 'boolean') out.enabled = r.enabled;
+  if (typeof r.quietHoursEnabled === 'boolean') out.quietHoursEnabled = r.quietHoursEnabled;
+  if (typeof r.quietHoursStart === 'string' && SCHEDULE_TIME_RE.test(r.quietHoursStart)) {
+    out.quietHoursStart = r.quietHoursStart;
+  }
+  if (typeof r.quietHoursEnd === 'string' && SCHEDULE_TIME_RE.test(r.quietHoursEnd)) {
+    out.quietHoursEnd = r.quietHoursEnd;
+  }
+  if (typeof r.sound === 'string' && VALID_SCHEDULE_SOUNDS.has(r.sound)) {
+    out.sound = r.sound as NonNullable<UserPreferences['notificationSchedule']>['sound'];
+  }
+  if (typeof r.posterNotificationsEnabled === 'boolean') {
+    out.posterNotificationsEnabled = r.posterNotificationsEnabled;
+  }
+  if (typeof r.digestFrequency === 'string' && VALID_SCHEDULE_DIGESTS.has(r.digestFrequency)) {
+    out.digestFrequency = r.digestFrequency as NonNullable<UserPreferences['notificationSchedule']>['digestFrequency'];
+  }
+  if (typeof r.dailyDigestTime === 'string' && SCHEDULE_TIME_RE.test(r.dailyDigestTime)) {
+    out.dailyDigestTime = r.dailyDigestTime;
+  }
+  if (typeof r.weeklyDigestDay === 'number' && Number.isFinite(r.weeklyDigestDay)) {
+    const day = Math.round(r.weeklyDigestDay);
+    if (day >= 0 && day <= 6) out.weeklyDigestDay = day;
+  }
+  if (typeof r.remindBeforeEpisode === 'boolean') {
+    out.remindBeforeEpisode = r.remindBeforeEpisode;
+  }
+  if (typeof r.reminderLeadMinutes === 'number' && Number.isFinite(r.reminderLeadMinutes)) {
+    out.reminderLeadMinutes = Math.max(0, Math.min(1440, Math.round(r.reminderLeadMinutes)));
+  }
+  if (typeof r.snoozeMinutes === 'number' && Number.isFinite(r.snoozeMinutes)) {
+    out.snoozeMinutes = Math.max(5, Math.min(1440, Math.round(r.snoozeMinutes)));
+  }
+  return out;
+}
+
 const ACTIVE_PROFILE_STORAGE_KEY_PREFIX = 'cineflix_active_profile_v1_';
 const MAX_SECONDARY_PROFILES = 4;
 
@@ -186,6 +246,7 @@ const DEFAULT_SIGNED_OUT_PREFERENCES: UserPreferences = {
   favoriteGenres: ['Action', 'Romance', 'Fantasy'],
   favoriteAnimeIds: [],
   notificationPreferences: { ...DEFAULT_NOTIFICATION_PREFERENCES },
+  notificationSchedule: { ...DEFAULT_NOTIFICATION_SCHEDULE },
 };
 
 const ALLOWED_PROFILE_KEYS = new Set([
@@ -240,6 +301,7 @@ const ALLOWED_PROFILE_KEYS = new Set([
   'preferredLanguage',
   'favoriteGenres',
   'notificationPreferences',
+  'notificationSchedule',
 ]);
 
 const VALID_THEMES = new Set([
@@ -550,6 +612,25 @@ function buildUserProfileRepairPatch(
         cleanEntries.some(([k, v]) => (existingData.notificationPreferences as Record<string, unknown>)[k] !== v)
       ) {
         repairPayload.notificationPreferences = cleaned;
+        needsRepair = true;
+      }
+    }
+  }
+  if ('notificationSchedule' in existingData) {
+    const cleanedSchedule = sanitizeNotificationSchedule(existingData.notificationSchedule);
+    if (!cleanedSchedule) {
+      repairPayload.notificationSchedule = deleteField();
+      needsRepair = true;
+    } else {
+      const rawEntries = Object.entries(existingData.notificationSchedule as Record<string, unknown>);
+      const cleanEntries = Object.entries(cleanedSchedule);
+      if (
+        rawEntries.length !== cleanEntries.length ||
+        cleanEntries.some(
+          ([k, v]) => (existingData.notificationSchedule as Record<string, unknown>)[k] !== v
+        )
+      ) {
+        repairPayload.notificationSchedule = cleanedSchedule;
         needsRepair = true;
       }
     }
@@ -1403,6 +1484,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               ...DEFAULT_NOTIFICATION_PREFERENCES,
               ...(sanitizeNotificationPreferences(d.notificationPreferences) || {}),
             },
+            notificationSchedule: {
+              ...DEFAULT_NOTIFICATION_SCHEDULE,
+              ...(sanitizeNotificationSchedule(d.notificationSchedule) || {}),
+            },
           });
 
           const { unlockedAchievements, achievementUnlockDates } = normalizeAchievementList(
@@ -1910,6 +1995,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     hadUnauthenticatedStateRef.current = true;
     pendingFreshLoginRef.current = false;
     if (auth && user) {
+      try {
+        const pushMod = await import('@/src/services/pushNotificationsClient');
+        await pushMod.unregisterPushNotifications(user.uid);
+      } catch {
+        // Non-fatal cleanup
+      }
       await firebaseSignOut(auth);
       setIsAdmin(false);
     }
@@ -2479,6 +2570,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               };
             }
           }
+          if (patch.notificationSchedule !== undefined) {
+            const sanitizedSched = sanitizeNotificationSchedule(patch.notificationSchedule);
+            if (sanitizedSched) {
+              patchFields.notificationSchedule = {
+                ...DEFAULT_NOTIFICATION_SCHEDULE,
+                ...cloudPrefs.notificationSchedule,
+                ...sanitizedSched,
+              };
+            }
+          }
 
           const buildCreatePayload = (): Record<string, unknown> => {
             const createPayload: Record<string, unknown> = {
@@ -2616,6 +2717,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                   },
                 }
               : {}),
+            ...(patch.notificationSchedule !== undefined
+              ? {
+                  notificationSchedule: {
+                    ...DEFAULT_NOTIFICATION_SCHEDULE,
+                    ...prev.notificationSchedule,
+                    ...(sanitizeNotificationSchedule(patch.notificationSchedule) || {}),
+                  },
+                }
+              : {}),
           }));
         } catch (err) {
           logFirestoreError(err, OperationType.UPDATE, path);
@@ -2645,7 +2755,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         ...patch,
       }));
     },
-    [user]
+    [user, cloudPrefs.notificationSchedule]
   );
 
   const recordWatchPlayback = useCallback(

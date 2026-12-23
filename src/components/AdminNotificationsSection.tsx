@@ -21,15 +21,21 @@ import {
   NOTIFICATION_CATEGORY_LABELS,
   createAnnouncementNotification,
   deleteAnnouncementNotification,
+  dispatchAdminPushBroadcast,
   fetchUsersForNotificationTargeting,
   isNotificationScheduleActive,
+  sendPersonalTestNotification,
   subscribeAllGlobalNotificationsForAdmin,
   updateAnnouncementNotification,
   updateNotificationCategorySettings,
   type AdminAnnouncementInput,
   type TargetableUserOption,
 } from '@/src/services/notificationService';
-import type { GlobalNotificationRecord, NotificationCategory } from '@/src/types/anime';
+import type {
+  GlobalNotificationRecord,
+  NotificationCategory,
+  NotificationContentType,
+} from '@/src/types/anime';
 
 const EMPTY_FORM: AdminAnnouncementInput = {
   category: 'admin_announcement',
@@ -38,13 +44,19 @@ const EMPTY_FORM: AdminAnnouncementInput = {
   targetType: 'all',
   targetUserIds: [],
   actionUrl: '',
+  posterUrl: '',
+  contentType: 'announcement',
+  contentId: '',
+  animeId: undefined,
+  movieId: '',
+  episodeNumber: undefined,
   enabled: true,
   startAt: '',
   expiresAt: '',
 };
 
 export const AdminNotificationsSection: React.FC = () => {
-  const { user, authReady, isAdmin } = useAuth();
+  const { user, authReady, isAdmin, getIdToken } = useAuth();
   const { categorySettings } = useNotifications();
 
   const [announcements, setAnnouncements] = useState<GlobalNotificationRecord[]>([]);
@@ -53,6 +65,7 @@ export const AdminNotificationsSection: React.FC = () => {
   const [form, setForm] = useState<AdminAnnouncementInput>(EMPTY_FORM);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [sendingTest, setSendingTest] = useState(false);
   const [savingCategories, setSavingCategories] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -141,16 +154,64 @@ export const AdminNotificationsSection: React.FC = () => {
         await updateAnnouncementNotification(editingId, form);
         setNotice('Notification announcement updated.');
       } else {
-        await createAnnouncementNotification(user.uid, form);
-        setNotice('Notification published successfully.');
+        const createdId = await createAnnouncementNotification(user.uid, form);
+        if (form.enabled && !form.startAt) {
+          const idToken = await getIdToken().catch(() => null);
+          const pushResult = await dispatchAdminPushBroadcast(idToken, {
+            ...form,
+            notificationId: createdId,
+          });
+          if (pushResult.pushDispatched) {
+            setNotice(
+              `Published to Smart Inbox & pushed to ${pushResult.deliveredCount} device(s).`
+            );
+          } else {
+            setNotice(
+              `Published to Smart Inbox. ${pushResult.reason || 'Push dispatch requires server FCM credentials.'}`
+            );
+          }
+        } else {
+          setNotice('Notification scheduled successfully.');
+        }
       }
       setForm(EMPTY_FORM);
       setEditingId(null);
-      window.setTimeout(() => setNotice(null), 3500);
+      window.setTimeout(() => setNotice(null), 5000);
     } catch (err) {
       setError(formatFirestoreUiError(err, 'Failed to save notification.'));
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleSendTest = async () => {
+    if (!user) return;
+    setError(null);
+    setNotice(null);
+    if (!form.title.trim() || !form.message.trim()) {
+      setError('Enter a title and message before sending a test notification.');
+      return;
+    }
+    setSendingTest(true);
+    try {
+      await sendPersonalTestNotification(user.uid, {
+        category: form.category,
+        title: form.title,
+        message: form.message,
+        posterUrl: form.posterUrl,
+        contentType: form.contentType,
+        contentId: form.contentId,
+        animeId: form.animeId,
+        movieId: form.movieId,
+        episodeNumber: form.episodeNumber,
+        actionUrl: form.actionUrl,
+      });
+      setNotice('Test notification sent to your personal Smart Inbox.');
+      window.setTimeout(() => setNotice(null), 4000);
+    } catch (err) {
+      setError(formatFirestoreUiError(err, 'Failed to send test notification.'));
+    } finally {
+      setSendingTest(false);
     }
   };
 
@@ -163,7 +224,12 @@ export const AdminNotificationsSection: React.FC = () => {
       targetType: item.targetType,
       targetUserIds: item.targetUserIds,
       actionUrl: item.actionUrl || '',
+      posterUrl: item.posterUrl || '',
+      contentType: item.contentType || 'announcement',
+      contentId: item.contentId || '',
       animeId: item.animeId,
+      movieId: item.movieId || '',
+      episodeNumber: item.episodeNumber,
       enabled: item.enabled,
       startAt: item.startAt || '',
       expiresAt: item.expiresAt || '',
@@ -442,6 +508,132 @@ export const AdminNotificationsSection: React.FC = () => {
             />
           </div>
 
+          {/* Rich Poster & Deep-Link Content Metadata */}
+          <div className="rounded-2xl border border-red-500/20 bg-black/10 p-4 dark:bg-black/40 space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-bold text-slate-900 dark:text-white">
+                  Rich Poster &amp; Quick Action Metadata (Optional)
+                </p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Attaches poster artwork and enables Watch Now / Open Episode / Add to Watchlist quick actions.
+                </p>
+              </div>
+              {form.posterUrl && /^https?:\/\//i.test(form.posterUrl.trim()) && (
+                <img
+                  src={form.posterUrl.trim()}
+                  alt="Poster preview"
+                  referrerPolicy="no-referrer"
+                  className="h-14 w-10 shrink-0 rounded-lg object-cover border border-white/15 bg-black"
+                />
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Poster Image URL (HTTPS)
+                </label>
+                <input
+                  type="url"
+                  maxLength={500}
+                  value={form.posterUrl || ''}
+                  onChange={(e) => setForm((p) => ({ ...p, posterUrl: e.target.value }))}
+                  placeholder="https://image.tmdb.org/t/p/w500/..."
+                  className="kuro-liquid-input h-10 w-full rounded-2xl px-3 text-xs"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Content Type
+                </label>
+                <select
+                  value={form.contentType || 'announcement'}
+                  onChange={(e) =>
+                    setForm((p) => ({
+                      ...p,
+                      contentType: e.target.value as NotificationContentType,
+                    }))
+                  }
+                  className="kuro-liquid-input h-10 w-full rounded-2xl px-3 text-xs"
+                >
+                  <option value="announcement" className="bg-white text-slate-900 dark:bg-[#080910] dark:text-white">Announcement</option>
+                  <option value="anime" className="bg-white text-slate-900 dark:bg-[#080910] dark:text-white">Anime</option>
+                  <option value="episode" className="bg-white text-slate-900 dark:bg-[#080910] dark:text-white">Episode</option>
+                  <option value="movie" className="bg-white text-slate-900 dark:bg-[#080910] dark:text-white">Movie</option>
+                  <option value="series" className="bg-white text-slate-900 dark:bg-[#080910] dark:text-white">Series</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Content ID (Optional)
+                </label>
+                <input
+                  type="text"
+                  maxLength={128}
+                  value={form.contentId || ''}
+                  onChange={(e) => setForm((p) => ({ ...p, contentId: e.target.value }))}
+                  placeholder="Series slug or ID"
+                  className="kuro-liquid-input h-10 w-full rounded-2xl px-3 text-xs"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  AniList Anime ID
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={form.animeId ?? ''}
+                  onChange={(e) =>
+                    setForm((p) => ({
+                      ...p,
+                      animeId: e.target.value === '' ? undefined : Number(e.target.value),
+                    }))
+                  }
+                  placeholder="e.g. 21"
+                  className="kuro-liquid-input h-10 w-full rounded-2xl px-3 text-xs tabular-nums"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  TMDB Movie ID
+                </label>
+                <input
+                  type="text"
+                  maxLength={64}
+                  value={form.movieId || ''}
+                  onChange={(e) => setForm((p) => ({ ...p, movieId: e.target.value }))}
+                  placeholder="e.g. 550"
+                  className="kuro-liquid-input h-10 w-full rounded-2xl px-3 text-xs tabular-nums"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Episode Number
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={form.episodeNumber ?? ''}
+                  onChange={(e) =>
+                    setForm((p) => ({
+                      ...p,
+                      episodeNumber: e.target.value === '' ? undefined : Number(e.target.value),
+                    }))
+                  }
+                  placeholder="e.g. 12"
+                  className="kuro-liquid-input h-10 w-full rounded-2xl px-3 text-xs tabular-nums"
+                />
+              </div>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5 flex items-center gap-1.5">
@@ -482,10 +674,23 @@ export const AdminNotificationsSection: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex justify-end pt-1">
+          <div className="flex flex-wrap justify-end gap-2.5 pt-1">
+            <button
+              type="button"
+              disabled={sendingTest || saving}
+              onClick={() => void handleSendTest()}
+              className="kuro-btn-glass inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold disabled:opacity-60"
+            >
+              {sendingTest ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Bell className="h-4 w-4 text-red-500" />
+              )}
+              <span>Send Test to Me</span>
+            </button>
             <button
               type="submit"
-              disabled={saving}
+              disabled={saving || sendingTest}
               className="kuro-btn-primary inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-full px-6 py-2.5 text-xs sm:text-sm font-semibold text-white"
             >
               {saving ? (
