@@ -10,8 +10,13 @@ import {
 } from 'firebase/auth';
 import {
   doc,
+  enableNetwork,
   getDocFromServer,
   getFirestore,
+  initializeFirestore,
+  memoryLocalCache,
+  persistentLocalCache,
+  persistentMultipleTabManager,
   type Firestore,
 } from 'firebase/firestore';
 import { isNativeCapacitorRuntime } from '../config/env';
@@ -202,13 +207,37 @@ if (isFirebaseConfigured) {
   }
 
   app = initializeApp(sdkOptions);
+  const dbId = resolvedFirebaseConfig.firestoreDatabaseId || undefined;
   try {
-    db = resolvedFirebaseConfig.firestoreDatabaseId
-      ? getFirestore(app, resolvedFirebaseConfig.firestoreDatabaseId)
-      : getFirestore(app);
-  } catch (dbErr) {
-    console.warn('[KuroStream Firebase] getFirestore fallback error:', dbErr);
-    db = getFirestore(app);
+    db = initializeFirestore(
+      app,
+      {
+        experimentalForceLongPolling: true,
+        experimentalLongPollingOptions: { timeoutSeconds: 25 },
+        ignoreUndefinedProperties: true,
+        localCache: persistentLocalCache({
+          tabManager: persistentMultipleTabManager(),
+        }),
+      },
+      dbId
+    );
+  } catch (persistentErr) {
+    console.warn('[KuroStream Firebase] persistent Firestore init fallback:', persistentErr);
+    try {
+      db = initializeFirestore(
+        app,
+        {
+          experimentalForceLongPolling: true,
+          experimentalLongPollingOptions: { timeoutSeconds: 25 },
+          ignoreUndefinedProperties: true,
+          localCache: memoryLocalCache(),
+        },
+        dbId
+      );
+    } catch (memErr) {
+      console.warn('[KuroStream Firebase] getFirestore fallback error:', memErr);
+      db = dbId ? getFirestore(app, dbId) : getFirestore(app);
+    }
   }
 
   try {
@@ -309,13 +338,44 @@ export function formatFirestoreUiError(
 
 export async function testConnection(): Promise<boolean> {
   if (!db) return false;
-  try {
-    await getDocFromServer(doc(db, 'test', 'connection'));
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return false;
+  }
+
+  const probe = async (): Promise<boolean> => {
+    await getDocFromServer(doc(db!, 'test', 'connection'));
     return true;
+  };
+
+  try {
+    return await probe();
   } catch (error) {
-    if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.error('Please check your Firebase configuration.');
-      return false;
+    const code = (error as { code?: string } | null)?.code || '';
+    const msg = error instanceof Error ? error.message.toLowerCase() : String(error || '').toLowerCase();
+    const isOffline =
+      code === 'unavailable' ||
+      msg.includes('the client is offline') ||
+      msg.includes('could not reach cloud firestore');
+
+    if (isOffline) {
+      try {
+        await enableNetwork(db);
+        await new Promise((resolve) => setTimeout(resolve, 1200));
+        return await probe();
+      } catch (retryError) {
+        const retryMsg =
+          retryError instanceof Error
+            ? retryError.message.toLowerCase()
+            : String(retryError || '').toLowerCase();
+        if (
+          retryMsg.includes('the client is offline') &&
+          (typeof navigator === 'undefined' || navigator.onLine !== false)
+        ) {
+          console.error('Please check your Firebase configuration.');
+          return false;
+        }
+        return true;
+      }
     }
     return true;
   }

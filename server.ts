@@ -2461,6 +2461,43 @@ export function createExpressApp() {
     });
   });
 
+  app.get('/api/network/ping', (_req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    res.json({ ok: true, serverTime: Date.now() });
+  });
+
+  // Safe capped binary payload (64 KB – 4 MB) for real client download speed measurement
+  const SPEEDTEST_MAX_BYTES = 4 * 1024 * 1024;
+  const SPEEDTEST_CHUNK = Buffer.alloc(65536, 0x5a);
+  app.get('/api/network/speedtest', (req: Request, res: Response) => {
+    const requested = Number(req.query.bytes || 1048576);
+    const totalBytes = Number.isFinite(requested)
+      ? Math.max(65536, Math.min(SPEEDTEST_MAX_BYTES, Math.floor(requested)))
+      : 1048576;
+    res.setHeader('Content-Type', 'application/octet-stream');
+    res.setHeader('Content-Length', String(totalBytes));
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+
+    let remaining = totalBytes;
+    const writeNext = () => {
+      while (remaining > 0) {
+        const size = Math.min(remaining, SPEEDTEST_CHUNK.byteLength);
+        const slice = size === SPEEDTEST_CHUNK.byteLength ? SPEEDTEST_CHUNK : SPEEDTEST_CHUNK.subarray(0, size);
+        remaining -= size;
+        if (!res.write(slice)) {
+          res.once('drain', writeNext);
+          return;
+        }
+      }
+      res.end();
+    };
+    req.on('close', () => {
+      remaining = 0;
+    });
+    writeNext();
+  });
+
   // Short-lived HttpOnly stream session cookie for native <video src> MP4 / Safari HLS playback
   app.post('/api/anime/stream-session', async (req: Request, res: Response) => {
     const authCheck = await verifyFirebaseUserRequest(req);
@@ -5280,6 +5317,127 @@ export function createExpressApp() {
       });
     } catch (err) {
       res.status(500).json({ success: false, error: err instanceof Error ? err.message : 'Failed to register token.' });
+    }
+  });
+
+  // Honest push delivery configuration status for the signed-in user
+  app.get('/api/notifications/status', requireFirebaseAuth, (_req: Request, res: Response) => {
+    const fcmServerConfigured = hasServiceAccountCredentials();
+    res.json({
+      success: true,
+      fcmServerConfigured,
+      reason: fcmServerConfigured
+        ? 'Server FCM push credentials are configured.'
+        : 'FIREBASE_SERVICE_ACCOUNT_JSON is not configured on this server. In-app notifications work, while background FCM push delivery is unavailable until configured.',
+    });
+  });
+
+  // Self-test push notification for the signed-in user's own registered FCM tokens
+  app.post('/api/notifications/test', requireFirebaseAuth, async (req: Request, res: Response) => {
+    try {
+      const authUser = (req as AuthenticatedRequest).firebaseUser;
+      const uid = authUser?.uid;
+      if (!uid) {
+        res.status(401).json({ success: false, error: 'Authentication required.' });
+        return;
+      }
+
+      if (!hasServiceAccountCredentials()) {
+        res.json({
+          success: true,
+          pushDispatched: false,
+          deliveredCount: 0,
+          failureCount: 0,
+          reason:
+            'In-app test notification saved to your inbox. Background FCM device push requires FIREBASE_SERVICE_ACCOUNT_JSON on the server.',
+        });
+        return;
+      }
+
+      const saRaw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+      const sa = JSON.parse(saRaw!) as { project_id?: string };
+      const projectId =
+        sa.project_id || process.env.FIREBASE_PROJECT_ID || 'gen-lang-client-0646027883';
+
+      const [{ cert, getApps, initializeApp: initAdminApp }, { getMessaging }, { getFirestore }] =
+        await Promise.all([
+          import('firebase-admin/app'),
+          import('firebase-admin/messaging'),
+          import('firebase-admin/firestore'),
+        ]);
+
+      const appName = `kurostream-fcm-${projectId}`;
+      let adminApp = getApps().find((a) => a.name === appName);
+      if (!adminApp) {
+        adminApp = initAdminApp(
+          {
+            credential: cert(sa as Parameters<typeof cert>[0]),
+            projectId,
+          },
+          appName
+        );
+      }
+
+      const firestore = getFirestore(adminApp);
+      const tokenSnap = await firestore
+        .collection(`users/${uid}/fcmTokens`)
+        .where('enabled', '==', true)
+        .limit(20)
+        .get();
+      const tokens: string[] = [];
+      tokenSnap.forEach((d) => {
+        const t = d.get('token');
+        if (typeof t === 'string' && t.length >= 16) tokens.push(t);
+      });
+
+      if (tokens.length === 0) {
+        res.json({
+          success: true,
+          pushDispatched: false,
+          deliveredCount: 0,
+          failureCount: 0,
+          reason:
+            'No active FCM device token is registered for your account yet. Grant push permission on the Android app to receive background push.',
+        });
+        return;
+      }
+
+      const messaging = getMessaging(adminApp);
+      const sendRes = await messaging.sendEachForMulticast({
+        tokens,
+        notification: {
+          title: 'CINEFLIX Test Notification',
+          body: 'Push delivery is connected and working on this device.',
+        },
+        data: {
+          contentType: 'announcement',
+          actionUrl: '/settings?section=notification-delivery',
+          title: 'CINEFLIX Test Notification',
+          message: 'Push delivery is connected and working on this device.',
+        },
+        android: {
+          priority: 'high',
+          notification: {
+            channelId: 'cineflix_streaming_channel',
+          },
+        },
+      });
+
+      res.json({
+        success: true,
+        pushDispatched: sendRes.successCount > 0,
+        deliveredCount: sendRes.successCount,
+        failureCount: sendRes.failureCount,
+        reason:
+          sendRes.successCount > 0
+            ? `FCM push delivered to ${sendRes.successCount} of ${tokens.length} registered device(s).`
+            : `FCM rejected delivery for all ${tokens.length} token(s).`,
+      });
+    } catch (err) {
+      res.status(500).json({
+        success: false,
+        error: err instanceof Error ? err.message : 'Failed to dispatch test push notification.',
+      });
     }
   });
 

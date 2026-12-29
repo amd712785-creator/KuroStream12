@@ -35,6 +35,11 @@ import {
 } from '@/src/services/animeWorldApi';
 import { fetchTmdbHomeCatalog } from '@/src/services/movieStreamingApi';
 import {
+  ADVANCED_SETTINGS_EVENT,
+  getAdvancedSettings,
+  type AdvancedSettingsState,
+} from '@/src/services/advancedSettingsService';
+import {
   filterKidsSafeCatalogItems,
   filterKidsSafeMovies,
 } from '@/src/utils/kidsFilter';
@@ -419,6 +424,16 @@ export const HomePage: React.FC = () => {
   const [awEpisodes, setAwEpisodes] = useState<AnimeWorldFeaturedEpisode[]>([]);
   const [awEpisodesLoading, setAwEpisodesLoading] = useState(false);
   const [tmdbHome, setTmdbHome] = useState<TmdbHomeCatalogResponse | null>(null);
+  const [advSettings, setAdvSettings] = useState<AdvancedSettingsState>(() =>
+    getAdvancedSettings()
+  );
+  const lastRefreshAtRef = React.useRef<number>(Date.now());
+
+  useEffect(() => {
+    const sync = () => setAdvSettings(getAdvancedSettings());
+    window.addEventListener(ADVANCED_SETTINGS_EVENT, sync);
+    return () => window.removeEventListener(ADVANCED_SETTINGS_EVENT, sync);
+  }, []);
 
   const scrollEpisodesRail = (direction: 'left' | 'right') => {
     const el = episodesScrollerRef.current;
@@ -530,6 +545,7 @@ export const HomePage: React.FC = () => {
   useEffect(() => {
     let active = true;
     const checkActive = () => active;
+    lastRefreshAtRef.current = Date.now();
 
     loadAnimeWorldContent(checkActive);
 
@@ -546,19 +562,77 @@ export const HomePage: React.FC = () => {
     };
   }, [loadAnimeWorldContent]);
 
+  useEffect(() => {
+    if (!advSettings.behavior.autoRefreshHome) return;
+    let active = true;
+    const maybeRefresh = (force = false) => {
+      const staleMs = Date.now() - lastRefreshAtRef.current;
+      if (!force && staleMs < 5 * 60_000) return;
+      lastRefreshAtRef.current = Date.now();
+      void loadAnimeWorldContent(() => active);
+      void fetchTmdbHomeCatalog()
+        .then((catalog) => {
+          if (active) setTmdbHome(catalog);
+        })
+        .catch(() => {});
+    };
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        maybeRefresh(true);
+      }
+    }, 15 * 60_000);
+    const onVis = () => {
+      if (document.visibilityState === 'visible') {
+        maybeRefresh(false);
+      }
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      active = false;
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', onVis);
+    };
+  }, [advSettings.behavior.autoRefreshHome, loadAnimeWorldContent]);
+
+  const watchedTitleSet = useMemo(
+    () => new Set(history.map((h) => h.title.toLowerCase().trim()).filter(Boolean)),
+    [history]
+  );
+
+  const applyBehaviorFilters = useCallback(
+    (items: AnimeWorldItem[]) => {
+      let next = filterKidsSafeCatalogItems(items, isKidsProfile);
+      if (advSettings.behavior.hideUnavailableContent) {
+        next = next.filter(
+          (item) => Boolean(item.image) && Boolean(item.seriesId || item.movieId)
+        );
+      }
+      if (advSettings.behavior.hideWatchedContent && watchedTitleSet.size > 0) {
+        next = next.filter((item) => !watchedTitleSet.has(item.title.toLowerCase().trim()));
+      }
+      return next;
+    },
+    [
+      isKidsProfile,
+      advSettings.behavior.hideUnavailableContent,
+      advSettings.behavior.hideWatchedContent,
+      watchedTitleSet,
+    ]
+  );
+
   const safeLatestSeries = useMemo(
-    () => filterKidsSafeCatalogItems(awLatestSeries, isKidsProfile),
-    [awLatestSeries, isKidsProfile]
+    () => applyBehaviorFilters(awLatestSeries),
+    [awLatestSeries, applyBehaviorFilters]
   );
 
   const safeLatestMovies = useMemo(
-    () => filterKidsSafeCatalogItems(awLatestMovies, isKidsProfile),
-    [awLatestMovies, isKidsProfile]
+    () => applyBehaviorFilters(awLatestMovies),
+    [awLatestMovies, applyBehaviorFilters]
   );
 
   const safeSeriesCatalog = useMemo(
-    () => filterKidsSafeCatalogItems(awSeriesCatalog, isKidsProfile),
-    [awSeriesCatalog, isKidsProfile]
+    () => applyBehaviorFilters(awSeriesCatalog),
+    [awSeriesCatalog, applyBehaviorFilters]
   );
 
   const safeAwEpisodes = useMemo(
@@ -599,36 +673,53 @@ export const HomePage: React.FC = () => {
   // Genuine personalized "Recommended For You" ranking built from live catalog + user profile/history
   const recommendedItems = useMemo(() => {
     if (awRankedPopular.length === 0) return [];
+    const usePersonalized = advSettings.privacy.personalizedRecommendations;
+    const recMode = advSettings.content.recommendationMode;
     const userTokens = new Set<string>();
-    (preferences.favoriteGenres || []).forEach((g) => {
-      userTokens.add(g.toLowerCase().trim());
-    });
-    favorites.slice(0, 8).forEach((f) => {
-      f.title
-        .toLowerCase()
-        .split(/\s+/)
-        .filter((w) => w.length > 3)
-        .forEach((w) => userTokens.add(w));
-    });
-    watchlist.slice(0, 8).forEach((w) => {
-      w.title
-        .toLowerCase()
-        .split(/\s+/)
-        .filter((word) => word.length > 3)
-        .forEach((word) => userTokens.add(word));
-    });
-    const watchedTitles = new Set(history.map((h) => h.title.toLowerCase().trim()));
+    if (usePersonalized) {
+      (preferences.favoriteGenres || []).forEach((g) => {
+        userTokens.add(g.toLowerCase().trim());
+      });
+      (advSettings.content.preferredAnimeCategories || []).forEach((c) => {
+        userTokens.add(c.toLowerCase().trim());
+      });
+      favorites.slice(0, 8).forEach((f) => {
+        f.title
+          .toLowerCase()
+          .split(/\s+/)
+          .filter((w) => w.length > 3)
+          .forEach((w) => userTokens.add(w));
+      });
+      watchlist.slice(0, 8).forEach((w) => {
+        w.title
+          .toLowerCase()
+          .split(/\s+/)
+          .filter((word) => word.length > 3)
+          .forEach((word) => userTokens.add(word));
+      });
+    }
 
     const scored = awRankedPopular
-      .filter((item) => !watchedTitles.has(item.title.toLowerCase().trim()))
+      .filter((item) => !watchedTitleSet.has(item.title.toLowerCase().trim()))
       .map((item, idx) => {
         const titleLower = item.title.toLowerCase();
         let affinity = 0;
         userTokens.forEach((token) => {
-          if (titleLower.includes(token)) affinity += 24;
+          if (titleLower.includes(token)) {
+            affinity += recMode === 'genre-match' ? 40 : 24;
+          }
         });
+        if (recMode === 'hindi-first' && (titleLower.includes('hindi') || item.seriesId?.toLowerCase().includes('hindi'))) {
+          affinity += 32;
+        }
         const ratingNum = item.rating ? Number.parseFloat(item.rating) : 0;
-        const score = affinity + (Number.isFinite(ratingNum) ? ratingNum * 6 : 0) + Math.max(0, 20 - idx);
+        const yearNum = item.year ? Number.parseInt(String(item.year), 10) : 0;
+        const recencyBoost =
+          recMode === 'recent' && Number.isFinite(yearNum) && yearNum >= 2020
+            ? (yearNum - 2018) * 10
+            : 0;
+        const trendingBoost = recMode === 'trending' ? Math.max(0, 40 - idx * 3) : Math.max(0, 20 - idx);
+        const score = affinity + (Number.isFinite(ratingNum) ? ratingNum * 6 : 0) + trendingBoost + recencyBoost;
         return { item, score };
       })
       .sort((a, b) => b.score - a.score)
@@ -636,7 +727,16 @@ export const HomePage: React.FC = () => {
       .map((entry) => entry.item);
 
     return scored;
-  }, [awRankedPopular, preferences.favoriteGenres, favorites, watchlist, history]);
+  }, [
+    awRankedPopular,
+    advSettings.privacy.personalizedRecommendations,
+    advSettings.content.recommendationMode,
+    advSettings.content.preferredAnimeCategories,
+    preferences.favoriteGenres,
+    favorites,
+    watchlist,
+    watchedTitleSet,
+  ]);
 
   const awRemainingSeries = useMemo(() => {
     const merged: AnimeWorldItem[] = [];

@@ -23,6 +23,7 @@ import { useAuth } from '@/src/context/AuthContext';
 import { useNotifications } from '@/src/context/NotificationContext';
 import { searchAnimeWorld } from '@/src/services/animeWorldApi';
 import { useAppFullscreen } from '@/src/services/fullscreenBridge';
+import { useAppLocale } from '@/src/services/i18nService';
 import { filterKidsSafeCatalogItems } from '@/src/utils/kidsFilter';
 import type { AnimeWorldItem } from '@/src/types/anime';
 
@@ -31,6 +32,7 @@ export const Navbar: React.FC = () => {
   const [profileSwitcherOpen, setProfileSwitcherOpen] = useState(false);
   const { unreadCount } = useNotifications();
   const appFullscreen = useAppFullscreen();
+  const { t } = useAppLocale();
   const navigate = useNavigate();
 
   const [query, setQuery] = useState('');
@@ -194,15 +196,15 @@ export const Navbar: React.FC = () => {
           className="hidden lg:flex items-center gap-3.5 xl:gap-5 shrink-0"
           aria-label="Main navigation"
         >
-          {renderNavLink('/', 'Home', true)}
-          {renderNavLink('/anime', 'Anime')}
-          {renderNavLink('/movie', 'Movies')}
-          {renderNavLink('/movies', 'Films')}
-          {renderNavLink('/tv-series', 'Series')}
-          {renderNavLink('/collection', 'Collection')}
-          {renderNavLink('/schedule', 'Schedule')}
-          {renderNavLink('/characters', 'Characters')}
-          {renderNavLink('/community', 'Community')}
+          {renderNavLink('/', t('nav.home'), true)}
+          {renderNavLink('/anime', t('nav.anime'))}
+          {renderNavLink('/movie', t('nav.movies'))}
+          {renderNavLink('/movies', t('nav.films'))}
+          {renderNavLink('/tv-series', t('nav.series'))}
+          {renderNavLink('/collection', t('nav.collection'))}
+          {renderNavLink('/schedule', t('nav.schedule'))}
+          {renderNavLink('/characters', t('nav.characters'))}
+          {renderNavLink('/community', t('nav.community'))}
         </nav>
 
         {/* Right Zone: Search Icon (Mobile) / Search Input (Desktop) + Notifications + Profile / Sign In */}
@@ -226,8 +228,8 @@ export const Navbar: React.FC = () => {
                   setShowDropdown(true);
                 }}
                 onFocus={() => setShowDropdown(true)}
-                placeholder="Search anime..."
-                aria-label="Search anime titles"
+                placeholder={t('nav.searchPlaceholder')}
+                aria-label={t('nav.search')}
                 className="kuro-liquid-input h-9.5 w-full rounded-full pl-9.5 pr-8 text-[13px]"
               />
               {query && (
@@ -378,7 +380,7 @@ export const Navbar: React.FC = () => {
                 onClick={openAuthModal}
                 className="kuro-crimson-cta inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-xs font-semibold whitespace-nowrap shrink-0 sm:text-sm"
               >
-                <span>Sign In</span>
+                <span>{t('common.signIn')}</span>
               </button>
             </div>
           )}
@@ -394,8 +396,8 @@ export const Navbar: React.FC = () => {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search anime titles..."
-              aria-label="Search anime titles"
+              placeholder={t('nav.searchPlaceholder')}
+              aria-label={t('nav.search')}
               className="kuro-liquid-input h-11 w-full rounded-full pl-10 pr-4 text-sm"
             />
           </form>
@@ -458,7 +460,7 @@ export const Navbar: React.FC = () => {
               className="kuro-btn-glass flex min-h-[46px] items-center gap-3 rounded-2xl px-4 py-2.5 text-sm font-medium text-violet-700 dark:text-violet-300"
             >
               <Settings2 className="h-4 w-4" />
-              <span>Settings</span>
+              <span>{t('settings.title')}</span>
             </Link>
             <Link
               to="/notifications"

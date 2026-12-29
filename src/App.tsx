@@ -25,6 +25,17 @@ import {
 } from '@/src/services/adminService';
 
 import { PopupBannerModal } from '@/src/components/PopupBannerModal';
+import {
+  ADVANCED_SETTINGS_EVENT,
+  getAdvancedSettings,
+  getLastVisitedRoute,
+  loadAdvancedSettingsFromCloud,
+  recordLastVisitedRoute,
+} from '@/src/services/advancedSettingsService';
+import {
+  registerOrHeartbeatCurrentDevice,
+  subscribeToCurrentDeviceRevocation,
+} from '@/src/services/deviceSessionService';
 import { initPushNotifications } from '@/src/services/pushNotificationsClient';
 const AnimeDetailPage = lazy(() =>
   import('@/src/pages/AnimeDetailPage').then((m) => ({ default: m.AnimeDetailPage }))
@@ -105,18 +116,21 @@ function PresenceTracker() {
   useEffect(() => {
     if (!authReady) return;
     const uid = user?.uid || null;
+    const isPrivate = () => getAdvancedSettings().privacy.profilePrivate;
     const visitTimer = window.setTimeout(() => {
-      recordSiteVisit(uid);
+      if (!isPrivate()) {
+        recordSiteVisit(uid);
+      }
     }, 1500);
 
     const heartbeatTimer = window.setInterval(() => {
-      if (document.visibilityState === 'visible') {
+      if (document.visibilityState === 'visible' && !isPrivate()) {
         sendPresenceHeartbeat(uid);
       }
     }, 25_000);
 
     const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
+      if (document.visibilityState === 'visible' && !isPrivate()) {
         sendPresenceHeartbeat(uid);
       }
     };
@@ -125,9 +139,18 @@ function PresenceTracker() {
       sendPresenceOfflineBeacon();
     };
 
+    const handleSettingsChange = () => {
+      if (isPrivate()) {
+        sendPresenceOfflineBeacon();
+      } else if (document.visibilityState === 'visible') {
+        sendPresenceHeartbeat(uid);
+      }
+    };
+
     document.addEventListener('visibilitychange', handleVisibilityChange);
     window.addEventListener('pagehide', handlePageHide);
     window.addEventListener('beforeunload', handlePageHide);
+    window.addEventListener(ADVANCED_SETTINGS_EVENT, handleSettingsChange);
 
     return () => {
       window.clearTimeout(visitTimer);
@@ -135,6 +158,7 @@ function PresenceTracker() {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('pagehide', handlePageHide);
       window.removeEventListener('beforeunload', handlePageHide);
+      window.removeEventListener(ADVANCED_SETTINGS_EVENT, handleSettingsChange);
     };
   }, [authReady, user?.uid]);
 
@@ -229,13 +253,23 @@ function AnimatedRoutes() {
 }
 
 function AppShell() {
-  const { user, authReady, showLoginVpnNotice, dismissLoginVpnNotice, toggleWatchlist, preferences } =
-    useAuth();
+  const {
+    user,
+    authReady,
+    showLoginVpnNotice,
+    dismissLoginVpnNotice,
+    toggleWatchlist,
+    preferences,
+    history,
+    signOut,
+  } = useAuth();
   const appFullscreen = useAppFullscreen();
   const navigate = useNavigate();
   const location = useLocation();
   const prevUidRef = useRef<string | null>(null);
   const wasUnauthenticatedRef = useRef(false);
+  const hasAppliedStartupRouteRef = useRef(false);
+  const [sessionRevokedNotice, setSessionRevokedNotice] = useState(false);
 
   const isAuthenticated = Boolean(user && user.emailVerified);
 
@@ -265,11 +299,77 @@ function AppShell() {
     prevUidRef.current = user.uid;
     if (wasUnauthenticatedRef.current || switchedAccount) {
       wasUnauthenticatedRef.current = false;
+      hasAppliedStartupRouteRef.current = false;
       if (location.pathname !== '/') {
         navigate('/', { replace: true });
       }
     }
   }, [authReady, isAuthenticated, user, location.pathname, navigate, toggleWatchlist, preferences.notificationSchedule?.sound, preferences.notificationSchedule?.snoozeMinutes]);
+
+  // Hydrate cloud advanced settings & register/monitor current device session
+  useEffect(() => {
+    if (!authReady || !isAuthenticated || !user) return;
+    const uid = user.uid;
+    void loadAdvancedSettingsFromCloud(uid);
+    void registerOrHeartbeatCurrentDevice(uid);
+
+    const heartbeat = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void registerOrHeartbeatCurrentDevice(uid);
+      }
+    }, 5 * 60_000);
+
+    const unsubRevocation = subscribeToCurrentDeviceRevocation(uid, () => {
+      setSessionRevokedNotice(true);
+      void signOut();
+    });
+
+    return () => {
+      window.clearInterval(heartbeat);
+      unsubRevocation();
+    };
+  }, [authReady, isAuthenticated, user, signOut]);
+
+  // Record last visited tab for Smart App Behavior
+  useEffect(() => {
+    if (!authReady || !isAuthenticated) return;
+    recordLastVisitedRoute(location.pathname);
+  }, [authReady, isAuthenticated, location.pathname]);
+
+  // Apply cold-start Smart App Behavior navigation once per authenticated session
+  useEffect(() => {
+    if (!authReady || !isAuthenticated || hasAppliedStartupRouteRef.current) return;
+    if (location.pathname !== '/') {
+      hasAppliedStartupRouteRef.current = true;
+      return;
+    }
+    const { behavior } = getAdvancedSettings();
+    if (behavior.autoResumeLastSession && history.length > 0) {
+      hasAppliedStartupRouteRef.current = true;
+      const latest = history[0];
+      if (latest?.animeId && latest?.episodeId) {
+        navigate(
+          `/watch/${latest.animeId}/${encodeURIComponent(latest.episodeId)}?ep=${latest.episodeNumber || 1}`,
+          { replace: true }
+        );
+        return;
+      }
+    }
+    if (behavior.rememberLastTab) {
+      const saved = getLastVisitedRoute();
+      if (saved && saved !== '/') {
+        hasAppliedStartupRouteRef.current = true;
+        navigate(saved, { replace: true });
+        return;
+      }
+    }
+    if (behavior.defaultStartupPage && behavior.defaultStartupPage !== '/') {
+      hasAppliedStartupRouteRef.current = true;
+      navigate(behavior.defaultStartupPage, { replace: true });
+      return;
+    }
+    hasAppliedStartupRouteRef.current = true;
+  }, [authReady, isAuthenticated, location.pathname, history, navigate]);
 
   // Listen for native Android notification quick actions forwarded from CineflixMessagingService
   useEffect(() => {
@@ -373,6 +473,18 @@ function AppShell() {
   if (!isAuthenticated) {
     return (
       <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-white text-slate-900 dark:bg-black dark:text-slate-100">
+        {sessionRevokedNotice && (
+          <div className="fixed top-4 left-1/2 z-[120] w-[min(92vw,420px)] -translate-x-1/2 rounded-2xl border border-red-500/45 bg-black/95 px-4 py-3 text-center text-xs font-semibold text-white shadow-2xl">
+            This device session was signed out remotely from another device.
+            <button
+              type="button"
+              onClick={() => setSessionRevokedNotice(false)}
+              className="ml-3 text-red-400 underline hover:text-red-300"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
         <AuthModal mandatory />
         <StartupSplashIntro />
       </div>

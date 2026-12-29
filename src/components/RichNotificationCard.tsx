@@ -22,6 +22,7 @@ import {
   resolveNotificationWatchRoute,
   type NotificationGroupBucket,
 } from '@/src/services/notificationService';
+import { useAppLocale } from '@/src/services/i18nService';
 import type { UnifiedNotificationItem } from '@/src/types/anime';
 
 interface RichNotificationCardProps {
@@ -84,6 +85,7 @@ export const RichNotificationCard: React.FC<RichNotificationCardProps> = ({
   onMarkUnread,
   onDelete,
 }) => {
+  const { formatDateTime } = useAppLocale();
   const [posterFailed, setPosterFailed] = useState(false);
   const [remindOpen, setRemindOpen] = useState(false);
   const [reminderFeedback, setReminderFeedback] = useState<string | null>(null);
@@ -134,12 +136,7 @@ export const RichNotificationCard: React.FC<RichNotificationCardProps> = ({
     }
   };
 
-  const fullTimestamp = new Date(item.createdAt).toLocaleString(undefined, {
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  const fullTimestamp = formatDateTime(item.createdAt);
 
   return (
     <article

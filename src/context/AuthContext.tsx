@@ -46,6 +46,7 @@ import {
   testFirestoreConnection,
 } from '@/src/lib/firebase';
 import { getDisplayTitle } from '@/src/services/anilistApi';
+import { getAdvancedSettings } from '@/src/services/advancedSettingsService';
 import { SESSION_EXPIRED_EVENT } from '@/src/services/authorizedFetch';
 import {
   ACHIEVEMENT_BADGES,
@@ -1120,10 +1121,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     if (!isFirebaseConfigured) return;
-    const timer = window.setTimeout(() => {
-      testFirestoreConnection();
-    }, 2500);
-    return () => window.clearTimeout(timer);
+    const runProbe = () => {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      void testFirestoreConnection();
+    };
+    const timer = window.setTimeout(runProbe, 2500);
+    window.addEventListener('online', runProbe);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('online', runProbe);
+    };
   }, []);
 
   useEffect(() => {
@@ -1306,7 +1313,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const userRef = doc(db, 'users', firebaseUser.uid);
         const todayKey = getTodayUtcKey();
 
+        const isOfflineError = (error: unknown): boolean => {
+          const code = (error as { code?: string } | null)?.code || '';
+          const msg = (error instanceof Error ? error.message : String(error || '')).toLowerCase();
+          return (
+            code === 'unavailable' ||
+            msg.includes('the client is offline') ||
+            msg.includes('could not reach cloud firestore') ||
+            msg.includes("backend didn't respond")
+          );
+        };
+
         const ensureProfile = async (isRetry = false): Promise<void> => {
+          let phase: OperationType = OperationType.GET;
           try {
             const tokenRes = await firebaseUser.getIdTokenResult().catch(() => null);
             if (tokenRes && tokenRes.claims?.email_verified !== true) {
@@ -1319,14 +1338,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             try {
               snap = await getDocFromServer(userRef);
               resolvedFromServer = true;
-            } catch {
-              snap = await getDoc(userRef);
+            } catch (serverErr) {
+              try {
+                snap = await getDoc(userRef);
+              } catch (cacheErr) {
+                if (isOfflineError(serverErr) || isOfflineError(cacheErr)) {
+                  console.warn(
+                    `[AuthContext] Firestore offline while loading users/${firebaseUser.uid}; deferring profile sync until reconnected.`
+                  );
+                  return;
+                }
+                throw cacheErr;
+              }
             }
 
             if (!snap.exists()) {
               if (!resolvedFromServer) {
                 return;
               }
+              phase = OperationType.WRITE;
               const safeName = (firebaseUser.displayName?.trim() || 'Anime Fan').slice(0, 80);
               const kurostreamId = generateKuroStreamId(firebaseUser.uid);
               const payload: Record<string, unknown> = {
@@ -1385,6 +1415,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               }
 
               if (shouldPing || needsRepair) {
+                phase = OperationType.WRITE;
                 const updatePayload: Record<string, unknown> = {
                   ...repairPayload,
                   updatedAt: serverTimestamp(),
@@ -1415,7 +1446,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               await firebaseUser.getIdToken(true).catch(() => {});
               return ensureProfile(true);
             }
-            logFirestoreError(err, OperationType.WRITE, `users/${firebaseUser.uid}`);
+            if (isOfflineError(err)) {
+              console.warn(
+                `[AuthContext] Firestore temporarily offline during ${phase} on users/${firebaseUser.uid}.`
+              );
+              return;
+            }
+            logFirestoreError(err, phase, `users/${firebaseUser.uid}`);
           }
         };
         profileReadyPromiseRef.current = ensureProfile();
@@ -2761,6 +2798,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const recordWatchPlayback = useCallback(
     async (input: PlaybackRecordInput) => {
       if (!user || !user.emailVerified || !db) return;
+      if (!getAdvancedSettings().privacy.trackPlaybackActivity) return;
 
       const task = async () => {
         await profileReadyPromiseRef.current.catch(() => {});

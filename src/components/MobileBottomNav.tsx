@@ -3,25 +3,27 @@ import { Link, useLocation } from 'react-router-dom';
 import { motion, MotionConfig } from 'motion/react';
 import { Clapperboard, Film, Home, Search, User } from 'lucide-react';
 import { useAppFullscreen } from '@/src/services/fullscreenBridge';
+import { useAppLocale, type TranslationKey } from '@/src/services/i18nService';
 
 interface NavTabItem {
   id: 'home' | 'anime' | 'movie' | 'search' | 'profile';
-  label: string;
+  labelKey: TranslationKey;
   to: string;
   icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
 }
 
 const MOBILE_TABS: NavTabItem[] = [
-  { id: 'home', label: 'Home', to: '/', icon: Home },
-  { id: 'anime', label: 'Anime', to: '/anime', icon: Film },
-  { id: 'movie', label: 'Movie', to: '/movie', icon: Clapperboard },
-  { id: 'search', label: 'Search', to: '/search', icon: Search },
-  { id: 'profile', label: 'Profile', to: '/profile', icon: User },
+  { id: 'home', labelKey: 'nav.home', to: '/', icon: Home },
+  { id: 'anime', labelKey: 'nav.anime', to: '/anime', icon: Film },
+  { id: 'movie', labelKey: 'nav.movies', to: '/movie', icon: Clapperboard },
+  { id: 'search', labelKey: 'nav.search', to: '/search', icon: Search },
+  { id: 'profile', labelKey: 'nav.profile', to: '/profile', icon: User },
 ];
 
 export const MobileBottomNav: React.FC = () => {
   const location = useLocation();
   const isFullscreen = useAppFullscreen();
+  const { t } = useAppLocale();
 
   if (isFullscreen) return null;
 
@@ -67,7 +69,7 @@ export const MobileBottomNav: React.FC = () => {
                 key={tab.id}
                 to={tab.to}
                 aria-current={active ? 'page' : undefined}
-                aria-label={tab.label}
+                aria-label={t(tab.labelKey)}
                 className="group relative flex min-h-[44px] min-w-0 flex-col items-center justify-center gap-1 py-0.5 select-none focus-visible:outline-none [@media(max-height:480px)]:gap-0.5"
               >
                 <span className="relative flex h-9 w-9 max-[359px]:h-8 max-[359px]:w-8 sm:h-10 sm:w-10 [@media(max-height:480px)]:h-8 [@media(max-height:480px)]:w-8 items-center justify-center rounded-full transition-transform duration-150 ease-out group-active:scale-[0.91] group-focus-visible:ring-2 group-focus-visible:ring-purple-400">
@@ -107,7 +109,7 @@ export const MobileBottomNav: React.FC = () => {
                       : 'font-medium text-slate-600 dark:text-slate-400 group-hover:text-slate-950 dark:group-hover:text-slate-200'
                   }`}
                 >
-                  {tab.label}
+                  {t(tab.labelKey)}
                 </span>
               </Link>
             );

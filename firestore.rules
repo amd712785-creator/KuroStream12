@@ -910,6 +910,98 @@ service cloud.firestore {
         allow delete: if isValidId(userId) && isValidId(reminderId) && isVerifiedOwner(userId);
       }
 
+      match /settings/{settingId} {
+        function isValidAdvancedSettings(data, uId, sId) {
+          return data.keys().hasAll([
+              'id', 'ownerId', 'privacy', 'accessibility', 'behavior',
+              'subtitles', 'content', 'network', 'updatedAt'
+            ])
+            && data.keys().hasOnly([
+              'id', 'ownerId', 'privacy', 'accessibility', 'behavior',
+              'subtitles', 'content', 'network', 'locale', 'labs', 'updatedAt'
+            ])
+            && data.id is string && data.id == sId && data.id == 'advanced'
+            && data.ownerId is string && data.ownerId == uId && isValidId(data.ownerId)
+            && data.privacy is map && data.privacy.size() <= 8
+            && data.privacy.keys().hasOnly(['saveSearchHistory', 'trackPlaybackActivity', 'profilePrivate', 'personalizedRecommendations'])
+            && data.accessibility is map && data.accessibility.size() <= 10
+            && data.accessibility.keys().hasOnly(['reduceMotion', 'highContrast', 'textScale', 'screenReaderEnhanced', 'hapticFeedback', 'largerTouchTargets', 'enhancedFocus'])
+            && data.behavior is map && data.behavior.size() <= 12
+            && data.behavior.keys().hasOnly(['defaultStartupPage', 'rememberLastTab', 'autoRefreshHome', 'hideWatchedContent', 'hideUnavailableContent', 'autoResumeLastSession', 'backgroundPlayback', 'confirmBeforeExitPlayer'])
+            && data.subtitles is map && data.subtitles.size() <= 10
+            && data.subtitles.keys().hasOnly(['fontSize', 'fontFamily', 'textColor', 'backgroundColor', 'backgroundOpacity', 'position', 'delaySeconds'])
+            && data.content is map && data.content.size() <= 8
+            && data.content.keys().hasOnly(['preferredSubtitleLanguage', 'preferredContentCountry', 'preferredAnimeCategories', 'preferredMovieIndustries', 'recommendationMode'])
+            && data.network is map && data.network.size() <= 4
+            && data.network.keys().hasOnly(['autoOptimizeNetwork', 'dataSaverMode'])
+            && (!('locale' in data) || (
+              data.locale is map && data.locale.size() <= 6
+              && data.locale.keys().hasOnly(['appLanguage', 'dateFormat', 'timeFormat', 'regionalContentFilter'])
+            ))
+            && (!('labs' in data) || (
+              data.labs is map && data.labs.size() <= 10
+              && data.labs.keys().hasOnly([
+                'playerStatsHud', 'playerExtendedSkip', 'playerLowLatency',
+                'uiCompactCards', 'uiAmbientGlow', 'betaEnrolled', 'betaEnrolledAt'
+              ])
+            ))
+            && data.updatedAt is timestamp;
+        }
+
+        allow get: if isValidId(userId) && isValidId(settingId) && isVerifiedOwner(userId);
+        allow list: if isValidId(userId) && isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create, update: if isValidId(userId)
+          && isValidId(settingId)
+          && settingId == 'advanced'
+          && isVerifiedOwner(userId)
+          && isValidAdvancedSettings(request.resource.data, userId, settingId)
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if isValidId(userId) && isValidId(settingId) && isVerifiedOwner(userId);
+      }
+
+      match /devices/{deviceId} {
+        function isValidDeviceSession(data, uId, dId) {
+          return data.keys().hasAll([
+              'id', 'ownerId', 'deviceName', 'deviceModel', 'platform',
+              'trusted', 'revoked', 'lastActiveAt', 'createdAt', 'updatedAt'
+            ])
+            && data.keys().hasOnly([
+              'id', 'ownerId', 'deviceName', 'deviceModel', 'platform',
+              'trusted', 'revoked', 'lastActiveAt', 'createdAt', 'updatedAt'
+            ])
+            && data.id is string && data.id == dId && isValidId(data.id)
+            && data.ownerId is string && data.ownerId == uId && isValidId(data.ownerId)
+            && data.deviceName is string && data.deviceName.size() >= 1 && data.deviceName.size() <= 80
+            && data.deviceModel is string && data.deviceModel.size() >= 1 && data.deviceModel.size() <= 100
+            && data.platform in ['web', 'android', 'ios']
+            && data.trusted is bool
+            && data.revoked is bool
+            && data.lastActiveAt is timestamp
+            && data.createdAt is timestamp
+            && data.updatedAt is timestamp;
+        }
+
+        allow get: if isAdmin() || (isValidId(userId) && isValidId(deviceId) && isVerifiedOwner(userId));
+        allow list: if isAdmin() || (isValidId(userId) && isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid);
+        allow create: if isValidId(userId)
+          && isValidId(deviceId)
+          && isVerifiedOwner(userId)
+          && isValidDeviceSession(request.resource.data, userId, deviceId)
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.lastActiveAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(deviceId)
+          && isVerifiedOwner(userId)
+          && isValidDeviceSession(request.resource.data, userId, deviceId)
+          && (!('id' in resource.data) || request.resource.data.id == resource.data.id)
+          && (!('ownerId' in resource.data) || request.resource.data.ownerId == resource.data.ownerId)
+          && (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt)
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deviceName', 'deviceModel', 'platform', 'trusted', 'revoked', 'lastActiveAt', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(deviceId) && isVerifiedOwner(userId);
+      }
+
       match /xpHistory/{entryId} {
         allow get: if isAdmin() || (isValidId(userId) && isValidId(entryId) && isVerifiedOwner(userId));
         allow list: if isAdmin() || (isValidId(userId) && isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid);
@@ -1412,6 +1504,124 @@ service cloud.firestore {
         && request.resource.data.updatedBy == request.auth.uid
         && request.resource.data.updatedAt == request.time;
       allow delete: if false;
+    }
+
+    match /support_tickets/{ticketId} {
+      function isValidSupportTicket(data, tId) {
+        return data.keys().hasAll([
+            'id', 'ownerId', 'type', 'category', 'subject', 'message',
+            'status', 'appVersion', 'versionCode', 'platform', 'createdAt', 'updatedAt'
+          ])
+          && data.keys().hasOnly([
+            'id', 'ownerId', 'userEmail', 'userName', 'type', 'category',
+            'severity', 'subject', 'message', 'stepsToReproduce',
+            'contentType', 'contentId', 'contentTitle', 'serverName', 'episodeNumber',
+            'issueKind', 'diagnostics', 'status', 'adminResponse', 'respondedBy',
+            'respondedAt', 'appVersion', 'versionCode', 'platform', 'createdAt', 'updatedAt'
+          ])
+          && data.id is string && data.id == tId && isValidId(data.id)
+          && data.ownerId is string && isValidId(data.ownerId)
+          && (!('userEmail' in data) || (data.userEmail is string && data.userEmail.size() <= 160))
+          && (!('userName' in data) || (data.userName is string && data.userName.size() <= 120))
+          && data.type in ['general', 'bug', 'playback']
+          && data.category is string && data.category.size() >= 1 && data.category.size() <= 60
+          && (!('severity' in data) || data.severity in ['low', 'medium', 'high'])
+          && data.subject is string && data.subject.size() >= 3 && data.subject.size() <= 160
+          && data.message is string && data.message.size() >= 5 && data.message.size() <= 3000
+          && (!('stepsToReproduce' in data) || (data.stepsToReproduce is string && data.stepsToReproduce.size() <= 2000))
+          && (!('contentType' in data) || data.contentType in ['anime', 'movie', 'series'])
+          && (!('contentId' in data) || (data.contentId is string && data.contentId.size() <= 120))
+          && (!('contentTitle' in data) || (data.contentTitle is string && data.contentTitle.size() <= 240))
+          && (!('serverName' in data) || (data.serverName is string && data.serverName.size() <= 120))
+          && (!('episodeNumber' in data) || (data.episodeNumber is number && data.episodeNumber >= 0 && data.episodeNumber <= 10000))
+          && (!('issueKind' in data) || data.issueKind in ['buffering', 'no_audio', 'wrong_subtitles', 'broken_link', 'crash', 'other'])
+          && (!('diagnostics' in data) || (data.diagnostics is string && data.diagnostics.size() <= 2500))
+          && data.status in ['open', 'in_progress', 'resolved', 'closed']
+          && (!('adminResponse' in data) || (data.adminResponse is string && data.adminResponse.size() <= 3000))
+          && (!('respondedBy' in data) || (data.respondedBy is string && data.respondedBy.size() <= 128))
+          && (!('respondedAt' in data) || data.respondedAt is timestamp)
+          && data.appVersion is string && data.appVersion.size() >= 1 && data.appVersion.size() <= 40
+          && data.versionCode is number && data.versionCode >= 1
+          && data.platform in ['web', 'android', 'ios']
+          && data.createdAt is timestamp
+          && data.updatedAt is timestamp;
+      }
+
+      allow get: if isValidId(ticketId) && (isAdmin() || (isSignedIn() && isVerifiedEmail() && resource.data.ownerId == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && isVerifiedEmail() && resource.data.ownerId == request.auth.uid);
+      allow create: if isValidId(ticketId)
+        && isVerifiedOwner(request.resource.data.ownerId)
+        && isValidSupportTicket(request.resource.data, ticketId)
+        && request.resource.data.status == 'open'
+        && !('adminResponse' in request.resource.data)
+        && !('respondedBy' in request.resource.data)
+        && !('respondedAt' in request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isValidId(ticketId)
+        && isAdmin()
+        && isValidSupportTicket(request.resource.data, ticketId)
+        && (!('id' in resource.data) || request.resource.data.id == resource.data.id)
+        && (!('ownerId' in resource.data) || request.resource.data.ownerId == resource.data.ownerId)
+        && (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt)
+        && (!('type' in resource.data) || request.resource.data.type == resource.data.type)
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'adminResponse', 'respondedBy', 'respondedAt', 'updatedAt'
+        ]);
+      allow delete: if isValidId(ticketId) && isAdmin();
+    }
+
+    match /beta_feedback/{feedbackId} {
+      function isValidBetaFeedback(data, fId) {
+        return data.keys().hasAll([
+            'id', 'ownerId', 'area', 'rating', 'message',
+            'betaEnrolled', 'status', 'appVersion', 'platform', 'createdAt', 'updatedAt'
+          ])
+          && data.keys().hasOnly([
+            'id', 'ownerId', 'userEmail', 'userName', 'area', 'rating',
+            'message', 'betaEnrolled', 'enabledFlags', 'status', 'adminNote',
+            'respondedAt', 'appVersion', 'platform', 'createdAt', 'updatedAt'
+          ])
+          && data.id is string && data.id == fId && isValidId(data.id)
+          && data.ownerId is string && isValidId(data.ownerId)
+          && (!('userEmail' in data) || (data.userEmail is string && data.userEmail.size() <= 160))
+          && (!('userName' in data) || (data.userName is string && data.userName.size() <= 120))
+          && data.area in ['player', 'ui_preview', 'performance', 'feature_idea', 'other']
+          && data.rating is number && data.rating >= 1 && data.rating <= 5
+          && data.message is string && data.message.size() >= 5 && data.message.size() <= 2500
+          && data.betaEnrolled is bool
+          && (!('enabledFlags' in data) || (data.enabledFlags is list && data.enabledFlags.size() <= 12))
+          && data.status in ['new', 'reviewed', 'planned', 'closed']
+          && (!('adminNote' in data) || (data.adminNote is string && data.adminNote.size() <= 2000))
+          && (!('respondedAt' in data) || data.respondedAt is timestamp)
+          && data.appVersion is string && data.appVersion.size() >= 1 && data.appVersion.size() <= 40
+          && data.platform in ['web', 'android', 'ios']
+          && data.createdAt is timestamp
+          && data.updatedAt is timestamp;
+      }
+
+      allow get: if isValidId(feedbackId) && (isAdmin() || (isSignedIn() && isVerifiedEmail() && resource.data.ownerId == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && isVerifiedEmail() && resource.data.ownerId == request.auth.uid);
+      allow create: if isValidId(feedbackId)
+        && isVerifiedOwner(request.resource.data.ownerId)
+        && isValidBetaFeedback(request.resource.data, feedbackId)
+        && request.resource.data.status == 'new'
+        && !('adminNote' in request.resource.data)
+        && !('respondedAt' in request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isValidId(feedbackId)
+        && isAdmin()
+        && isValidBetaFeedback(request.resource.data, feedbackId)
+        && (!('id' in resource.data) || request.resource.data.id == resource.data.id)
+        && (!('ownerId' in resource.data) || request.resource.data.ownerId == resource.data.ownerId)
+        && (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt)
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'adminNote', 'respondedAt', 'updatedAt'
+        ]);
+      allow delete: if isValidId(feedbackId) && isAdmin();
     }
   }
 }

@@ -42,6 +42,22 @@ import type {
   StreamSource,
 } from '@/src/types/anime';
 import {
+  ADVANCED_SETTINGS_EVENT,
+  PLAYER_DIAGNOSTICS_EVENT,
+  getAdvancedSettings,
+  getLatestPlayerDiagnostics,
+  getSubtitleCssFontFamily,
+  getSubtitleCssFontSize,
+  hexToRgba,
+  reportPlayerDiagnostics,
+  type AdvancedSettingsState,
+  type LivePlayerDiagnostics,
+} from '@/src/services/advancedSettingsService';
+import {
+  getRecommendedQualityForConnection,
+  readNetworkConnectionSnapshot,
+} from '@/src/services/networkIntelligenceService';
+import {
   type VideoQualityPreference,
   saveStoredVideoQuality,
 } from '@/src/utils/videoQuality';
@@ -419,6 +435,32 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const [iframeSlowWarning, setIframeSlowWarning] = useState(false);
   const [allowSandboxedImdbPlay, setAllowSandboxedImdbPlay] = useState(false);
   const [isQualityMenuOpen, setIsQualityMenuOpen] = useState(false);
+  const [advSettings, setAdvSettings] = useState<AdvancedSettingsState>(() =>
+    getAdvancedSettings()
+  );
+  const origCueTimesRef = useRef(new WeakMap<VTTCue, { start: number; end: number }>());
+  const stallCountRef = useRef(0);
+  const lastFragLatencyRef = useRef<number | null>(null);
+
+  const [labsStats, setLabsStats] = useState<LivePlayerDiagnostics | null>(() =>
+    getLatestPlayerDiagnostics()
+  );
+
+  useEffect(() => {
+    const sync = () => setAdvSettings(getAdvancedSettings());
+    window.addEventListener(ADVANCED_SETTINGS_EVENT, sync);
+    return () => window.removeEventListener(ADVANCED_SETTINGS_EVENT, sync);
+  }, []);
+
+  useEffect(() => {
+    if (!advSettings.labs.playerStatsHud) return;
+    setLabsStats(getLatestPlayerDiagnostics());
+    const onDiag = () => setLabsStats(getLatestPlayerDiagnostics());
+    window.addEventListener(PLAYER_DIAGNOSTICS_EVENT, onDiag);
+    return () => window.removeEventListener(PLAYER_DIAGNOSTICS_EVENT, onDiag);
+  }, [advSettings.labs.playerStatsHud]);
+
+  const skipStep = advSettings.labs.playerExtendedSkip ? 15 : 10;
 
   const effectiveFullscreen = isFullscreen || cssFullscreen;
 
@@ -602,9 +644,11 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     };
   }, [episodeKey, effectiveLogicalKey, flushPlaybackTime, setSelectedSourceIndex, setMediaError]);
 
-  // Preserve subtitle choice across stream reloads on the same episode
+  // Preserve subtitle choice across stream reloads, falling back to preferred subtitle language
   useEffect(() => {
-    const pref = preferredSubtitleLangRef.current;
+    const pref =
+      preferredSubtitleLangRef.current ??
+      advSettings.content.preferredSubtitleLanguage;
     if (pref === 'off') {
       setSelectedSubtitleIndex(-1);
       return;
@@ -620,15 +664,184 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       return;
     }
     setSelectedSubtitleIndex(0);
-  }, [subtitles]);
+  }, [subtitles, advSettings.content.preferredSubtitleLanguage]);
 
+  // Apply subtitle track visibility, lossless timing delay, and cue position
   useEffect(() => {
     const v = videoRef.current;
     if (!v || !v.textTracks) return;
-    Array.from(v.textTracks).forEach((track, tIdx) => {
+    const delay = advSettings.subtitles.delaySeconds;
+    const posLineMap: Record<string, number | 'auto'> = {
+      bottom: 'auto',
+      lower: 82,
+      middle: 50,
+      top: 10,
+    };
+    const targetLine = posLineMap[advSettings.subtitles.position] ?? 'auto';
+
+    const applyToTrack = (track: TextTrack) => {
+      if (!track.cues) return;
+      for (let i = 0; i < track.cues.length; i++) {
+        const cue = track.cues[i] as VTTCue;
+        if (!cue || typeof cue.startTime !== 'number') continue;
+        let orig = origCueTimesRef.current.get(cue);
+        if (!orig) {
+          orig = { start: cue.startTime, end: cue.endTime };
+          origCueTimesRef.current.set(cue, orig);
+        }
+        const shiftedStart = Math.max(0, orig.start + delay);
+        const shiftedEnd = Math.max(shiftedStart + 0.2, orig.end + delay);
+        if (Math.abs(cue.startTime - shiftedStart) > 0.01) cue.startTime = shiftedStart;
+        if (Math.abs(cue.endTime - shiftedEnd) > 0.01) cue.endTime = shiftedEnd;
+        try {
+          if (cue.line !== targetLine) cue.line = targetLine;
+        } catch {
+          // Some engines treat cue.line as read-only for certain cue formats
+        }
+      }
+    };
+
+    const tracks = Array.from(v.textTracks);
+    tracks.forEach((track, tIdx) => {
       track.mode = tIdx === selectedSubtitleIndex ? 'showing' : 'disabled';
+      applyToTrack(track);
     });
-  }, [selectedSubtitleIndex, subtitles]);
+
+    const handleCueLoad = () => {
+      Array.from(v.textTracks).forEach((track, tIdx) => {
+        if (tIdx === selectedSubtitleIndex) applyToTrack(track);
+      });
+    };
+    const trackEls = Array.from(v.querySelectorAll('track'));
+    trackEls.forEach((el) => el.addEventListener('load', handleCueLoad));
+    const timer = window.setTimeout(handleCueLoad, 450);
+
+    return () => {
+      trackEls.forEach((el) => el.removeEventListener('load', handleCueLoad));
+      window.clearTimeout(timer);
+    };
+  }, [
+    selectedSubtitleIndex,
+    subtitles,
+    advSettings.subtitles.delaySeconds,
+    advSettings.subtitles.position,
+  ]);
+
+  // Report real player buffering & video loading diagnostics for Network Intelligence
+  useEffect(() => {
+    const emitDiagnostics = () => {
+      const v = videoRef.current;
+      const hls = hlsRef.current;
+      const bufferedAheadSec =
+        v && v.buffered && v.buffered.length > 0
+          ? (() => {
+              const cur = v.currentTime || 0;
+              for (let i = 0; i < v.buffered.length; i++) {
+                if (v.buffered.start(i) <= cur + 0.5 && v.buffered.end(i) >= cur) {
+                  return Math.max(0, v.buffered.end(i) - cur);
+                }
+              }
+              return Math.max(0, v.buffered.end(v.buffered.length - 1) - cur);
+            })()
+          : 0;
+      const quality =
+        v && typeof v.getVideoPlaybackQuality === 'function'
+          ? v.getVideoPlaybackQuality()
+          : null;
+      const resolution =
+        v && v.videoWidth > 0 && v.videoHeight > 0
+          ? `${v.videoWidth}×${v.videoHeight}`
+          : '—';
+      const activeLvl =
+        hls && hls.currentLevel >= 0 && hls.levels?.[hls.currentLevel]
+          ? hls.levels[hls.currentLevel]
+          : null;
+      const qualityLabel =
+        activeSourceType === 'embed'
+          ? 'Embedded Player'
+          : activeLvl?.height
+            ? `${activeLvl.height}p`
+            : hls && hls.autoLevelEnabled
+              ? 'Auto'
+              : activeSourceType === 'mp4'
+                ? 'Direct MP4'
+                : '—';
+      const bwEstimateMbps =
+        hls && Number.isFinite(hls.bandwidthEstimate) && hls.bandwidthEstimate > 0
+          ? Math.round((hls.bandwidthEstimate / 1_000_000) * 100) / 100
+          : null;
+
+      reportPlayerDiagnostics({
+        streamType:
+          activeSourceType === 'hls' || activeSourceType === 'mp4' || activeSourceType === 'embed'
+            ? activeSourceType
+            : 'none',
+        qualityLabel,
+        resolution,
+        bufferedAheadSec: Math.round(bufferedAheadSec * 10) / 10,
+        estimatedBandwidthMbps: bwEstimateMbps,
+        lastFragLatencyMs: lastFragLatencyRef.current,
+        droppedFrames: quality ? quality.droppedVideoFrames : null,
+        totalFrames: quality ? quality.totalVideoFrames : null,
+        stallCount: stallCountRef.current,
+        subtitleTracksCount: subtitles.length,
+        updatedAt: Date.now(),
+      });
+    };
+
+    emitDiagnostics();
+    const id = window.setInterval(emitDiagnostics, 2500);
+    return () => window.clearInterval(id);
+  }, [activeSourceType, subtitles.length]);
+
+  // Configure Media Session API for background playback metadata where supported
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
+    if (!advSettings.behavior.backgroundPlayback) return;
+    try {
+      const ms = navigator.mediaSession;
+      ms.metadata = new MediaMetadata({
+        title: episodeTitle || animeTitle || 'CINEFLIX Playback',
+        artist: animeTitle || 'CINEFLIX',
+        album: episodeSubtitle || 'Movies • Anime • Series',
+        artwork: loadingArtwork
+          ? [{ src: loadingArtwork, sizes: '512x512', type: 'image/jpeg' }]
+          : [{ src: ASSETS.officialLogo, sizes: '512x512', type: 'image/png' }],
+      });
+      ms.setActionHandler('play', () => {
+        videoRef.current?.play().catch(() => {});
+      });
+      ms.setActionHandler('pause', () => {
+        videoRef.current?.pause();
+      });
+      ms.setActionHandler('seekbackward', () => {
+        if (videoRef.current) videoRef.current.currentTime = Math.max(0, videoRef.current.currentTime - skipStep);
+      });
+      ms.setActionHandler('seekforward', () => {
+        if (videoRef.current) videoRef.current.currentTime += skipStep;
+      });
+    } catch {
+      // Unsupported Media Session environment
+    }
+  }, [
+    advSettings.behavior.backgroundPlayback,
+    skipStep,
+    animeTitle,
+    episodeTitle,
+    episodeSubtitle,
+    loadingArtwork,
+  ]);
+
+  // Confirm before accidentally leaving an active player tab/window
+  useEffect(() => {
+    if (!advSettings.behavior.confirmBeforeExitPlayer || !isPlaying) return;
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [advSettings.behavior.confirmBeforeExitPlayer, isPlaying]);
 
   useEffect(() => {
     setAutoNextCountdown(null);
@@ -1091,13 +1304,24 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             }
             return reqUrl.includes('/api/anime/proxy');
           };
+          const netSnap = readNetworkConnectionSnapshot();
+          const netSettings = getAdvancedSettings().network;
+          const isDataSaver = Boolean(netSettings.dataSaverMode || netSnap.saveData);
+          const isConstrained =
+            isDataSaver ||
+            netSnap.effectiveType === 'slow-2g' ||
+            netSnap.effectiveType === '2g' ||
+            netSnap.effectiveType === '3g';
+          const labsSettings = getAdvancedSettings().labs;
           const hls = new Hls({
             enableWorker: !isNativeWebView,
-            lowLatencyMode: false,
-            startFragPrefetch: true,
-            backBufferLength: isNativeWebView ? 15 : 25,
-            maxBufferLength: isNativeWebView ? 20 : 30,
-            maxMaxBufferLength: isNativeWebView ? 40 : 60,
+            lowLatencyMode: Boolean(labsSettings.playerLowLatency),
+            startFragPrefetch: !isDataSaver,
+            capLevelToPlayerSize: netSettings.autoOptimizeNetwork || isDataSaver,
+            startLevel: isDataSaver ? 0 : -1,
+            backBufferLength: isDataSaver ? 10 : isNativeWebView ? 15 : 25,
+            maxBufferLength: labsSettings.playerLowLatency ? 12 : isConstrained ? 15 : isNativeWebView ? 20 : 30,
+            maxMaxBufferLength: isDataSaver ? 20 : labsSettings.playerLowLatency ? 24 : isNativeWebView ? 40 : 60,
             maxBufferHole: 0.5,
             nudgeMaxRetry: 5,
             manifestLoadingTimeOut: 10000,
@@ -1146,8 +1370,33 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 }
               }
             }
+            if (parsedLevels.length > 1 && (netSettings.dataSaverMode || netSettings.autoOptimizeNetwork)) {
+              const recLabel = getRecommendedQualityForConnection(
+                netSnap.downlinkMbps,
+                netSnap.effectiveType,
+                isDataSaver
+              );
+              const recHeight =
+                recLabel === 'auto' ? 0 : Number.parseInt(recLabel, 10);
+              if (recHeight > 0 && isDataSaver) {
+                const capLevel =
+                  parsedLevels.find((l) => l.height <= recHeight) ||
+                  parsedLevels[parsedLevels.length - 1];
+                if (capLevel) {
+                  hls.autoLevelCapping = capLevel.index;
+                }
+              }
+            }
             hls.currentLevel = -1;
             setSelectedHlsLevel(-1);
+          });
+          hls.on(Hls.Events.FRAG_LOADED, (_, data) => {
+            const stats = (data as { frag?: { stats?: { loading?: { start?: number; end?: number } } } })?.frag?.stats;
+            const start = stats?.loading?.start;
+            const end = stats?.loading?.end;
+            if (typeof start === 'number' && typeof end === 'number' && end >= start) {
+              lastFragLatencyRef.current = Math.round(end - start);
+            }
           });
           hls.on(Hls.Events.FRAG_BUFFERED, () => {
             consecutiveFragErrorRef.current = 0;
@@ -1642,13 +1891,13 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         case 'arrowright':
           if (video) {
             e.preventDefault();
-            seekBySeconds(10);
+            seekBySeconds(skipStep);
           }
           break;
         case 'arrowleft':
           if (video) {
             e.preventDefault();
-            seekBySeconds(-10);
+            seekBySeconds(-skipStep);
           }
           break;
         case 'n':
@@ -1674,6 +1923,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     exitFullscreenMode,
     revealFullscreenControls,
     seekBySeconds,
+    skipStep,
     effectiveFullscreen,
     hasNextEpisode,
     onNextEpisode,
@@ -2231,6 +2481,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 );
               }}
               onStalled={() => {
+                stallCountRef.current += 1;
                 isBufferingRef.current = true;
                 setIsBuffering(true);
               }}
@@ -2321,7 +2572,18 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                   );
                 }
               }}
-              className="h-full w-full cursor-pointer bg-black object-contain"
+              className="cineflix-sub-styled h-full w-full cursor-pointer bg-black object-contain"
+              style={
+                {
+                  '--cineflix-sub-size': getSubtitleCssFontSize(advSettings.subtitles.fontSize),
+                  '--cineflix-sub-font': getSubtitleCssFontFamily(advSettings.subtitles.fontFamily),
+                  '--cineflix-sub-color': advSettings.subtitles.textColor,
+                  '--cineflix-sub-bg': hexToRgba(
+                    advSettings.subtitles.backgroundColor,
+                    advSettings.subtitles.backgroundOpacity
+                  ),
+                } as React.CSSProperties
+              }
             >
               {subtitles.map((sub, idx) => {
                 const rawSubUrl = sub.url;
@@ -2345,6 +2607,38 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 );
               })}
             </video>
+
+            {/* CINEFLIX Labs: Live Real-Time Player Stats HUD */}
+            {advSettings.labs.playerStatsHud && labsStats && (
+              <div
+                aria-live="off"
+                className="pointer-events-none absolute left-3 top-3 z-20 rounded-xl border border-white/15 bg-black/75 px-3 py-2 font-mono text-[10px] leading-relaxed text-slate-100 backdrop-blur-md shadow-lg tabular-nums"
+              >
+                <div className="mb-0.5 flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-wider text-red-400">
+                  <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
+                  <span>Labs Stats</span>
+                </div>
+                <p>
+                  {labsStats.streamType.toUpperCase()} · {labsStats.qualityLabel || 'auto'} ·{' '}
+                  {labsStats.resolution || '—'}
+                </p>
+                <p>
+                  Buf: {labsStats.bufferedAheadSec.toFixed(1)}s · Stalls: {labsStats.stallCount}
+                </p>
+                <p>
+                  BW:{' '}
+                  {labsStats.estimatedBandwidthMbps !== null
+                    ? `${labsStats.estimatedBandwidthMbps.toFixed(2)} Mbps`
+                    : '—'}{' '}
+                  · Frag:{' '}
+                  {labsStats.lastFragLatencyMs !== null ? `${labsStats.lastFragLatencyMs}ms` : '—'}
+                </p>
+                <p>
+                  Dropped: {labsStats.droppedFrames ?? '—'}/{labsStats.totalFrames ?? '—'}
+                  {advSettings.labs.playerLowLatency ? ' · LL-HLS' : ''}
+                </p>
+              </div>
+            )}
 
             {/* Lightweight GPU-composited CINEFLIX Buffering Ring */}
             {isBuffering && (
@@ -2479,15 +2773,15 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      seekBySeconds(-10);
+                      seekBySeconds(-skipStep);
                     }}
-                    aria-label="Rewind 10 seconds"
-                    title="Rewind 10s (←)"
+                    aria-label={`Rewind ${skipStep} seconds`}
+                    title={`Rewind ${skipStep}s (←)`}
                     className="kuro-player-orb-btn relative flex h-11 w-11 sm:h-12 sm:w-12 flex-col items-center justify-center rounded-full text-white"
                   >
                     <RotateCcw className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
                     <span className="mt-0.5 font-mono text-[9px] font-bold leading-none tabular-nums">
-                      10
+                      {skipStep}
                     </span>
                   </button>
 
@@ -2514,15 +2808,15 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      seekBySeconds(10);
+                      seekBySeconds(skipStep);
                     }}
-                    aria-label="Forward 10 seconds"
-                    title="Forward 10s (→)"
+                    aria-label={`Forward ${skipStep} seconds`}
+                    title={`Forward ${skipStep}s (→)`}
                     className="kuro-player-orb-btn relative flex h-11 w-11 sm:h-12 sm:w-12 flex-col items-center justify-center rounded-full text-white"
                   >
                     <RotateCw className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
                     <span className="mt-0.5 font-mono text-[9px] font-bold leading-none tabular-nums">
-                      10
+                      {skipStep}
                     </span>
                   </button>
 
@@ -2671,13 +2965,13 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
                       <button
                         type="button"
-                        onClick={() => seekBySeconds(-10)}
-                        aria-label="Rewind 10 seconds"
+                        onClick={() => seekBySeconds(-skipStep)}
+                        aria-label={`Rewind ${skipStep} seconds`}
                         className="kuro-player-orb-btn flex h-12 w-12 sm:h-13 sm:w-13 flex-col items-center justify-center rounded-full text-white"
                       >
                         <RotateCcw className="h-5 w-5" />
                         <span className="mt-0.5 font-mono text-[10px] font-bold leading-none tabular-nums">
-                          10
+                          {skipStep}
                         </span>
                       </button>
 
@@ -2701,13 +2995,13 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
                       <button
                         type="button"
-                        onClick={() => seekBySeconds(10)}
-                        aria-label="Forward 10 seconds"
+                        onClick={() => seekBySeconds(skipStep)}
+                        aria-label={`Forward ${skipStep} seconds`}
                         className="kuro-player-orb-btn flex h-12 w-12 sm:h-13 sm:w-13 flex-col items-center justify-center rounded-full text-white"
                       >
                         <RotateCw className="h-5 w-5" />
                         <span className="mt-0.5 font-mono text-[10px] font-bold leading-none tabular-nums">
-                          10
+                          {skipStep}
                         </span>
                       </button>
 
@@ -2826,22 +3120,22 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
               <button
                 type="button"
-                onClick={() => seekBySeconds(-10)}
-                aria-label="Rewind 10 seconds"
+                onClick={() => seekBySeconds(-skipStep)}
+                aria-label={`Rewind ${skipStep} seconds`}
                 className="kuro-player-control-chip flex h-10 min-w-[40px] shrink-0 items-center justify-center gap-0.5 rounded-full px-2.5 text-xs font-semibold text-slate-200"
               >
                 <RotateCcw className="h-3.5 w-3.5 text-violet-300" />
-                <span className="font-mono text-[10px] tabular-nums">10</span>
+                <span className="font-mono text-[10px] tabular-nums">{skipStep}</span>
               </button>
 
               <button
                 type="button"
-                onClick={() => seekBySeconds(10)}
-                aria-label="Forward 10 seconds"
+                onClick={() => seekBySeconds(skipStep)}
+                aria-label={`Forward ${skipStep} seconds`}
                 className="kuro-player-control-chip flex h-10 min-w-[40px] shrink-0 items-center justify-center gap-0.5 rounded-full px-2.5 text-xs font-semibold text-slate-200"
               >
                 <RotateCw className="h-3.5 w-3.5 text-rose-300" />
-                <span className="font-mono text-[10px] tabular-nums">10</span>
+                <span className="font-mono text-[10px] tabular-nums">{skipStep}</span>
               </button>
 
               <button

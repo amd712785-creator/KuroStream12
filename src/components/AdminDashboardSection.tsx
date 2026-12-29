@@ -18,6 +18,7 @@ import {
   Loader2,
   Lock,
   Megaphone,
+  MessageSquare,
   Plus,
   Power,
   RefreshCw,
@@ -41,6 +42,7 @@ import { AdminNotificationsSection } from '@/src/components/AdminNotificationsSe
 import { AdminWatchAnalyticsSection } from '@/src/components/AdminWatchAnalyticsSection';
 import { AdminCharacterManagementSection } from '@/src/components/AdminCharacterManagementSection';
 import { AdminDynamicLoadingSection } from '@/src/components/AdminDynamicLoadingSection';
+import { AdminSupportLabsSection } from '@/src/components/AdminSupportLabsSection';
 import { useAuth } from '@/src/context/AuthContext';
 import { formatFirestoreUiError } from '@/src/lib/firebase';
 import {
@@ -140,6 +142,7 @@ export const AdminDashboardSection: React.FC = () => {
     | 'updates'
     | 'characters'
     | 'loading-themes'
+    | 'support-labs'
   >('watch-analytics');
 
   // App Update Manager State
@@ -997,6 +1000,18 @@ export const AdminDashboardSection: React.FC = () => {
             <Sparkles className="h-4 w-4 text-purple-500 dark:text-purple-400" />
             <span>Loading Themes</span>
           </button>
+          <button
+            type="button"
+            onClick={() => setAdminActiveTab('support-labs')}
+            className={`shrink-0 whitespace-nowrap flex items-center gap-2 rounded-full px-4 py-2 min-h-[40px] text-xs font-bold transition-all ${
+              adminActiveTab === 'support-labs'
+                ? 'kuro-segment-active'
+                : 'kuro-segment-idle'
+            }`}
+          >
+            <MessageSquare className="h-4 w-4 text-red-500 dark:text-red-400" />
+            <span>Support &amp; Beta</span>
+          </button>
         </div>
       </div>
 
@@ -1019,6 +1034,7 @@ export const AdminDashboardSection: React.FC = () => {
 
       {adminActiveTab === 'characters' && <AdminCharacterManagementSection />}
       {adminActiveTab === 'loading-themes' && <AdminDynamicLoadingSection />}
+      {adminActiveTab === 'support-labs' && <AdminSupportLabsSection />}
 
       {/* ========================================================
           TAB 1: PROFILE BANNERS & AVATARS MANAGEMENT (REQUESTED)

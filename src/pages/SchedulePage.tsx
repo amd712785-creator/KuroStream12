@@ -21,6 +21,7 @@ import {
 import { AnimeImage } from '@/src/components/AnimeImage';
 import { useAuth } from '@/src/context/AuthContext';
 import { useNotifications } from '@/src/context/NotificationContext';
+import { useAppLocale } from '@/src/services/i18nService';
 import { slugifyTitle } from '@/src/services/anilistApi';
 import {
   deleteCalendarEntry,
@@ -92,6 +93,7 @@ interface AdminModalFormState {
 export const SchedulePage: React.FC = () => {
   const { user, isAdmin, isInWatchlist } = useAuth();
   const { syncCalendarAlerts } = useNotifications();
+  const { formatDate: formatScheduleDate, formatTime: formatScheduleTime } = useAppLocale();
 
   const [viewMode, setViewMode] = useState<ViewMode>('weekly');
   const [anchorDate, setAnchorDate] = useState<Date>(() => new Date());
@@ -706,11 +708,7 @@ export const SchedulePage: React.FC = () => {
             <h2 className="font-display text-balance text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <CalendarIcon className="h-4 w-4 text-violet-600 dark:text-violet-400" />
               <span>
-                {selectedDayDate.toLocaleDateString(undefined, {
-                  weekday: 'long',
-                  month: 'long',
-                  day: 'numeric',
-                })}
+                {formatScheduleDate(selectedDayDate)}
               </span>
             </h2>
             <span className="text-xs text-slate-600 dark:text-slate-400 tabular-nums">
@@ -731,10 +729,7 @@ export const SchedulePage: React.FC = () => {
           ) : (
             <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
               {selectedDayEvents.map((ev) => {
-                const airTime = new Date(ev.releaseAtMs).toLocaleTimeString(undefined, {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                });
+                const airTime = formatScheduleTime(ev.releaseAtMs);
                 const statusBadge = getStatusBadge(ev.status);
                 const followed = ev.animeId ? isInWatchlist(ev.animeId) : false;
                 const epSlug = `${slugifyTitle(ev.title) || `anime-${ev.animeId || 0}`}-episode-${ev.episodeNumber}`;

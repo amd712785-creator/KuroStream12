@@ -906,6 +906,41 @@
       },
       "required": ["id", "ownerId", "notificationId", "title", "message", "remindAt", "status", "createdAt", "updatedAt"]
     },
+    "UserAdvancedSettings": {
+      "title": "UserAdvancedSettings",
+      "description": "Cloud-synced Advanced Settings covering Data & Privacy, Accessibility, Smart App Behavior, Subtitles, Content Preferences, and Network Intelligence.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "enum": ["advanced"] },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "privacy": { "type": "object" },
+        "accessibility": { "type": "object" },
+        "behavior": { "type": "object" },
+        "subtitles": { "type": "object" },
+        "content": { "type": "object" },
+        "network": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "privacy", "accessibility", "behavior", "subtitles", "content", "network", "updatedAt"]
+    },
+    "UserDeviceSession": {
+      "title": "UserDeviceSession",
+      "description": "Authenticated device session record for Device Management, trusted status, and real-time remote session revocation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "deviceName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "deviceModel": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "platform": { "type": "string", "enum": ["web", "android", "ios"] },
+        "trusted": { "type": "boolean" },
+        "revoked": { "type": "boolean" },
+        "lastActiveAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "deviceName", "deviceModel", "platform", "trusted", "revoked", "lastActiveAt", "createdAt", "updatedAt"]
+    },
     "XpHistoryEntry": {
       "title": "XpHistoryEntry",
       "description": "Verified XP reward ledger entry for user leveling.",
@@ -1064,6 +1099,64 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "globalEnabled", "defaultStyle", "durationMs", "enabledStyles", "updatedBy", "updatedAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "User-submitted general support tickets, bug reports, and playback issue reports with admin response tracking.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userEmail": { "type": "string", "maxLength": 160 },
+        "userName": { "type": "string", "maxLength": 120 },
+        "type": { "type": "string", "enum": ["general", "bug", "playback"] },
+        "category": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "severity": { "type": "string", "enum": ["low", "medium", "high"] },
+        "subject": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 3000 },
+        "stepsToReproduce": { "type": "string", "maxLength": 2000 },
+        "contentType": { "type": "string", "enum": ["anime", "movie", "series"] },
+        "contentId": { "type": "string", "maxLength": 120 },
+        "contentTitle": { "type": "string", "maxLength": 240 },
+        "serverName": { "type": "string", "maxLength": 120 },
+        "episodeNumber": { "type": "number", "minimum": 0, "maximum": 10000 },
+        "issueKind": { "type": "string", "enum": ["buffering", "no_audio", "wrong_subtitles", "broken_link", "crash", "other"] },
+        "diagnostics": { "type": "string", "maxLength": 2500 },
+        "status": { "type": "string", "enum": ["open", "in_progress", "resolved", "closed"] },
+        "adminResponse": { "type": "string", "maxLength": 3000 },
+        "respondedBy": { "type": "string", "maxLength": 128 },
+        "respondedAt": { "type": "string", "format": "date-time" },
+        "appVersion": { "type": "string", "maxLength": 40 },
+        "versionCode": { "type": "number", "minimum": 1 },
+        "platform": { "type": "string", "enum": ["web", "android", "ios"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "type", "category", "subject", "message", "status", "appVersion", "versionCode", "platform", "createdAt", "updatedAt"]
+    },
+    "BetaFeedback": {
+      "title": "BetaFeedback",
+      "description": "CINEFLIX Labs beta feedback submissions accessible to admins.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userEmail": { "type": "string", "maxLength": 160 },
+        "userName": { "type": "string", "maxLength": 120 },
+        "area": { "type": "string", "enum": ["player", "ui_preview", "performance", "feature_idea", "other"] },
+        "rating": { "type": "number", "minimum": 1, "maximum": 5 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 2500 },
+        "betaEnrolled": { "type": "boolean" },
+        "enabledFlags": { "type": "array", "items": { "type": "string" }, "maxItems": 12 },
+        "status": { "type": "string", "enum": ["new", "reviewed", "planned", "closed"] },
+        "adminNote": { "type": "string", "maxLength": 2000 },
+        "respondedAt": { "type": "string", "format": "date-time" },
+        "appVersion": { "type": "string", "maxLength": 40 },
+        "platform": { "type": "string", "enum": ["web", "android", "ios"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "area", "rating", "message", "betaEnrolled", "status", "appVersion", "platform", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -1135,6 +1228,14 @@
       "schema": { "$ref": "#/entities/NotificationReminder" },
       "description": "Per-user scheduled Remind Me Later notification reminders."
     },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/UserAdvancedSettings" },
+      "description": "Per-user cloud-synced Advanced Settings document."
+    },
+    "/users/{userId}/devices/{deviceId}": {
+      "schema": { "$ref": "#/entities/UserDeviceSession" },
+      "description": "Per-user active device sessions with trust state and remote revocation."
+    },
     "/users/{userId}/xpHistory/{entryId}": {
       "schema": { "$ref": "#/entities/XpHistoryEntry" },
       "description": "Verified XP earning history subcollection."
@@ -1178,6 +1279,14 @@
     "/community_posts/{postId}/comments/{commentId}": {
       "schema": { "$ref": "#/entities/CommunityComment" },
       "description": "User reply comments on community discussion posts."
+    },
+    "/support_tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "User support tickets, bug reports, and playback reports with admin responses."
+    },
+    "/beta_feedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/BetaFeedback" },
+      "description": "CINEFLIX Labs beta feature feedback submissions reviewed by admins."
     }
   }
 }

@@ -33,6 +33,11 @@ import {
   movieToWatchlistSummary,
   searchTmdbMovies,
 } from '@/src/services/movieStreamingApi';
+import {
+  ADVANCED_SETTINGS_EVENT,
+  getAdvancedSettings,
+  type AdvancedSettingsState,
+} from '@/src/services/advancedSettingsService';
 import { filterKidsSafeMovies, isKidsRestrictedMovie } from '@/src/utils/kidsFilter';
 import type {
   MovieDiscoverSort,
@@ -254,7 +259,16 @@ const CatalogPagination: React.FC<{
 
 export const MoviesPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { user, openAuthModal, isKidsProfile } = useAuth();
+  const { user, openAuthModal, isKidsProfile, history } = useAuth();
+  const [advSettings, setAdvSettings] = useState<AdvancedSettingsState>(() =>
+    getAdvancedSettings()
+  );
+
+  useEffect(() => {
+    const sync = () => setAdvSettings(getAdvancedSettings());
+    window.addEventListener(ADVANCED_SETTINGS_EVENT, sync);
+    return () => window.removeEventListener(ADVANCED_SETTINGS_EVENT, sync);
+  }, []);
 
   const rawQuery = (searchParams.get('q') || '').trim();
   const rawSection = (searchParams.get('section') || '').trim().toLowerCase();
@@ -388,29 +402,118 @@ export const MoviesPage: React.FC = () => {
     viewMode,
   ]);
 
+  const watchedTitleSet = useMemo(
+    () => new Set(history.map((h) => h.title.toLowerCase().trim()).filter(Boolean)),
+    [history]
+  );
+
+  const preferredLangPriority = useMemo(() => {
+    const langs = new Set<string>();
+    const countryMap: Record<string, string[]> = {
+      IN: ['hi', 'ta', 'te', 'ml', 'kn'],
+      US: ['en'],
+      GB: ['en'],
+      JP: ['ja'],
+      KR: ['ko'],
+      CN: ['zh'],
+    };
+    const country = advSettings.content.preferredContentCountry;
+    if (country && country !== 'all' && countryMap[country]) {
+      countryMap[country].forEach((l) => langs.add(l));
+    }
+    const industryMap: Record<string, string[]> = {
+      hollywood: ['en'],
+      bollywood: ['hi'],
+      'south-indian': ['ta', 'te', 'ml', 'kn'],
+      korean: ['ko'],
+      'anime-films': ['ja'],
+      japanese: ['ja'],
+    };
+    (advSettings.content.preferredMovieIndustries || []).forEach((ind) => {
+      (industryMap[ind] || []).forEach((l) => langs.add(l));
+    });
+    return langs;
+  }, [advSettings.content.preferredContentCountry, advSettings.content.preferredMovieIndustries]);
+
+  const filterAndRankMovies = useCallback(
+    (items: TmdbMovie[]): TmdbMovie[] => {
+      let next = filterKidsSafeMovies(items, isKidsProfile);
+      if (advSettings.behavior.hideUnavailableContent) {
+        next = next.filter((m) => Boolean(m.poster_url || m.poster_path));
+      }
+      if (advSettings.behavior.hideWatchedContent && watchedTitleSet.size > 0) {
+        next = next.filter((m) => !watchedTitleSet.has(m.title.toLowerCase().trim()));
+      }
+      const regionalMode = advSettings.locale.regionalContentFilter;
+      const hasExplicitIndustries = (advSettings.content.preferredMovieIndustries || []).length > 0;
+      const matchesPreferred = (m: TmdbMovie) =>
+        preferredLangPriority.has((m.original_language || '').toLowerCase()) ||
+        (preferredLangPriority.has('hi') && Boolean(m.hindi_audio_verified));
+
+      if (preferredLangPriority.size > 0 && (regionalMode !== 'global' || hasExplicitIndustries)) {
+        if (regionalMode === 'strict') {
+          const strictMatches = next.filter(matchesPreferred);
+          if (strictMatches.length > 0) {
+            next = strictMatches;
+          }
+        } else {
+          next = [...next].sort((a, b) => (matchesPreferred(b) ? 1 : 0) - (matchesPreferred(a) ? 1 : 0));
+        }
+      }
+      return next;
+    },
+    [
+      isKidsProfile,
+      advSettings.behavior.hideUnavailableContent,
+      advSettings.behavior.hideWatchedContent,
+      advSettings.locale.regionalContentFilter,
+      advSettings.content.preferredMovieIndustries,
+      watchedTitleSet,
+      preferredLangPriority,
+    ]
+  );
+
   const safeFeatured = useMemo(() => {
     if (!homeCatalog?.featured) return null;
     if (isKidsProfile && isKidsRestrictedMovie(homeCatalog.featured)) {
-      const safeSections = homeCatalog.sections.flatMap((s) => filterKidsSafeMovies(s.items, true));
+      const safeSections = homeCatalog.sections.flatMap((s) => filterAndRankMovies(s.items));
       return safeSections[0] || null;
     }
     return homeCatalog.featured;
-  }, [homeCatalog, isKidsProfile]);
+  }, [homeCatalog, isKidsProfile, filterAndRankMovies]);
 
   const safeSections = useMemo(() => {
     if (!homeCatalog?.sections) return [];
-    if (!isKidsProfile) return homeCatalog.sections;
-    return homeCatalog.sections
+    const mapped = homeCatalog.sections
       .map((section) => ({
         ...section,
-        items: filterKidsSafeMovies(section.items, true),
+        items: filterAndRankMovies(section.items),
       }))
       .filter((section) => section.items.length > 0);
-  }, [homeCatalog, isKidsProfile]);
+    if (preferredLangPriority.size === 0) return mapped;
+    return [...mapped].sort((a, b) => {
+      const score = (sec: typeof a) => {
+        const id = sec.id.toLowerCase();
+        let s = 0;
+        if (preferredLangPriority.has('hi') && id.includes('hindi')) s += 2;
+        if (preferredLangPriority.has('en') && id.includes('hollywood')) s += 2;
+        if (preferredLangPriority.has('ja') && id.includes('anime')) s += 2;
+        if (preferredLangPriority.has('ko') && id.includes('korean')) s += 2;
+        if (
+          (preferredLangPriority.has('ta') || preferredLangPriority.has('te')) &&
+          id.includes('south')
+        ) {
+          s += 2;
+        }
+        return s;
+      };
+      return score(b) - score(a);
+    });
+  }, [homeCatalog, filterAndRankMovies, preferredLangPriority]);
 
   const safePageResults = useMemo(
-    () => filterKidsSafeMovies(pageData?.results || [], isKidsProfile),
-    [pageData?.results, isKidsProfile]
+    () => filterAndRankMovies(pageData?.results || []),
+    [pageData?.results, filterAndRankMovies]
   );
 
   const activeLanguageLabel = useMemo(

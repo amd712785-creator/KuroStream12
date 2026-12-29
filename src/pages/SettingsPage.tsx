@@ -10,9 +10,14 @@ import {
   Clock,
   Download,
   ExternalLink,
+  Eye,
+  FlaskConical,
+  Globe,
   HardDrive,
   Heart,
+  HelpCircle,
   Info,
+  Laptop,
   Loader2,
   Moon,
   Pause,
@@ -20,16 +25,29 @@ import {
   RefreshCw,
   Send,
   Settings2,
+  Shield,
   ShieldCheck,
   Sliders,
+  SlidersHorizontal,
   Sparkles,
+  Subtitles,
   Trash2,
   User,
   Users,
   Volume2,
+  Wifi,
   WifiOff,
 } from 'lucide-react';
 import { AdminDashboardSection } from '@/src/components/AdminDashboardSection';
+import {
+  AdvancedSettingsSection,
+  type AdvancedSettingsCategory,
+} from '@/src/components/AdvancedSettingsSection';
+import {
+  ExtendedSettingsSection,
+  type ExtendedSettingsCategory,
+} from '@/src/components/ExtendedSettingsSection';
+import { useAppLocale } from '@/src/services/i18nService';
 import { AnimeImage } from '@/src/components/AnimeImage';
 import { AvatarGalleryModal } from '@/src/components/AvatarGalleryModal';
 import {
@@ -55,6 +73,29 @@ import {
   type DownloadItem,
 } from '@/src/services/downloadService';
 
+import {
+  ADVANCED_SETTINGS_EVENT,
+  getAdvancedSettings,
+  type AdvancedSettingsState,
+} from '@/src/services/advancedSettingsService';
+
+const ADVANCED_SECTIONS = new Set<AdvancedSettingsCategory>([
+  'privacy',
+  'accessibility',
+  'behavior',
+  'devices',
+  'subtitles',
+  'content',
+  'network',
+]);
+
+const EXTENDED_SECTIONS = new Set<ExtendedSettingsCategory>([
+  'language-region',
+  'notification-delivery',
+  'labs',
+  'support',
+]);
+
 type SettingsSectionId =
   | 'overview'
   | 'continue'
@@ -65,7 +106,9 @@ type SettingsSectionId =
   | 'notifications'
   | 'general-settings'
   | 'about'
-  | 'admin';
+  | 'admin'
+  | AdvancedSettingsCategory
+  | ExtendedSettingsCategory;
 
 export const SettingsPage: React.FC = () => {
   const {
@@ -86,6 +129,7 @@ export const SettingsPage: React.FC = () => {
   } = useAuth();
 
   const navigate = useNavigate();
+  const { t } = useAppLocale();
   const [searchParams, setSearchParams] = useSearchParams();
   const activeSection = (searchParams.get('section') as SettingsSectionId) || 'overview';
 
@@ -102,6 +146,15 @@ export const SettingsPage: React.FC = () => {
   const [savedToast, setSavedToast] = useState(false);
   const [showDownloadManager, setShowDownloadManager] = useState(false);
   const [offlinePlayerItem, setOfflinePlayerItem] = useState<DownloadItem | null>(null);
+  const [advSettings, setAdvSettings] = useState<AdvancedSettingsState>(() =>
+    getAdvancedSettings()
+  );
+
+  useEffect(() => {
+    const syncAdv = () => setAdvSettings(getAdvancedSettings());
+    window.addEventListener(ADVANCED_SETTINGS_EVENT, syncAdv);
+    return () => window.removeEventListener(ADVANCED_SETTINGS_EVENT, syncAdv);
+  }, []);
 
   useEffect(() => {
     const sync = () => setDownloads(getStoredDownloads());
@@ -197,11 +250,19 @@ export const SettingsPage: React.FC = () => {
           </button>
           <div>
             <h1 className="font-display text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
-              Settings
+              {t('settings.title')}
             </h1>
             {activeSection !== 'overview' && (
               <p className="text-xs text-slate-500 dark:text-slate-400 capitalize">
-                {activeSection.replace('-', ' ')}
+                {activeSection === 'language-region'
+                  ? t('cat.languageRegion')
+                  : activeSection === 'notification-delivery'
+                    ? t('cat.notificationDelivery')
+                    : activeSection === 'labs'
+                      ? t('cat.labs')
+                      : activeSection === 'support'
+                        ? t('cat.helpSupport')
+                        : activeSection.replace('-', ' ')}
               </p>
             )}
           </div>
@@ -291,32 +352,125 @@ export const SettingsPage: React.FC = () => {
           {/* My Library Grouped List */}
           <section className="space-y-2.5">
             <h2 className="font-display px-2 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              My Library
+              {t('settings.myLibrary')}
             </h2>
             <div className="kuro-liquid-glass overflow-hidden rounded-[26px] divide-y divide-slate-200/70 dark:divide-white/[0.08]">
               <SettingsMenuRow
                 icon={Play}
-                title="Continue Watching"
+                title={t('settings.continueWatching')}
                 value={`${history.length}`}
                 onClick={() => setSection('continue')}
               />
               <SettingsMenuRow
                 icon={Bookmark}
-                title="Watchlist"
+                title={t('settings.watchlist')}
                 value={`${watchlist.length}`}
                 onClick={() => setSection('watchlist')}
               />
               <SettingsMenuRow
                 icon={Heart}
-                title="Favorites"
+                title={t('settings.favorites')}
                 value={`${favorites.length}`}
                 onClick={() => setSection('favorites')}
               />
               <SettingsMenuRow
                 icon={Clock}
-                title="Watch History"
+                title={t('settings.watchHistory')}
                 value={`${history.length}`}
                 onClick={() => setSection('history')}
+              />
+            </div>
+          </section>
+
+          {/* Advanced Settings Grouped List */}
+          <section className="space-y-2.5">
+            <h2 className="font-display px-2 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              {t('settings.advanced')}
+            </h2>
+            <div className="kuro-liquid-glass overflow-hidden rounded-[26px] divide-y divide-slate-200/70 dark:divide-white/[0.08]">
+              <SettingsMenuRow
+                icon={Shield}
+                title="Data & Privacy"
+                value={advSettings.privacy.profilePrivate ? 'Private' : 'Standard'}
+                onClick={() => setSection('privacy')}
+              />
+              <SettingsMenuRow
+                icon={Eye}
+                title="Accessibility"
+                value={
+                  advSettings.accessibility.highContrast
+                    ? 'High Contrast'
+                    : advSettings.accessibility.textScale !== 'default'
+                      ? `Text ${advSettings.accessibility.textScale}`
+                      : 'Default'
+                }
+                onClick={() => setSection('accessibility')}
+              />
+              <SettingsMenuRow
+                icon={Sparkles}
+                title="Smart App Behavior"
+                value={
+                  advSettings.behavior.autoResumeLastSession
+                    ? 'Auto Resume'
+                    : advSettings.behavior.rememberLastTab
+                      ? 'Last Tab'
+                      : 'Home'
+                }
+                onClick={() => setSection('behavior')}
+              />
+              <SettingsMenuRow
+                icon={Laptop}
+                title="Device Management"
+                value={user ? 'Active Sessions' : 'Sign in'}
+                onClick={() => setSection('devices')}
+              />
+              <SettingsMenuRow
+                icon={Subtitles}
+                title="Subtitle Customization"
+                value={`${advSettings.subtitles.fontSize.toUpperCase()} · ${advSettings.subtitles.position}`}
+                onClick={() => setSection('subtitles')}
+              />
+              <SettingsMenuRow
+                icon={SlidersHorizontal}
+                title="Content Preferences"
+                value={advSettings.content.preferredSubtitleLanguage.toUpperCase()}
+                onClick={() => setSection('content')}
+              />
+              <SettingsMenuRow
+                icon={Wifi}
+                title="Network Intelligence"
+                value={
+                  advSettings.network.dataSaverMode
+                    ? 'Data Saver'
+                    : advSettings.network.autoOptimizeNetwork
+                      ? 'Auto Optimize'
+                      : 'Manual'
+                }
+                onClick={() => setSection('network')}
+              />
+              <SettingsMenuRow
+                icon={Globe}
+                title={t('cat.languageRegion')}
+                value={`${advSettings.locale.appLanguage.toUpperCase()} · ${advSettings.content.preferredContentCountry === 'all' ? 'Global' : advSettings.content.preferredContentCountry}`}
+                onClick={() => setSection('language-region')}
+              />
+              <SettingsMenuRow
+                icon={Bell}
+                title={t('cat.notificationDelivery')}
+                value={browserNotifPermission === 'granted' ? 'Active' : 'Check Status'}
+                onClick={() => setSection('notification-delivery')}
+              />
+              <SettingsMenuRow
+                icon={FlaskConical}
+                title={t('cat.labs')}
+                value={advSettings.labs.betaEnrolled ? 'Beta On' : 'Standard'}
+                onClick={() => setSection('labs')}
+              />
+              <SettingsMenuRow
+                icon={HelpCircle}
+                title={t('cat.helpSupport')}
+                value="Tickets · FAQ"
+                onClick={() => setSection('support')}
               />
             </div>
           </section>
@@ -936,6 +1090,10 @@ export const SettingsPage: React.FC = () => {
         />
       )}
 
+      {ADVANCED_SECTIONS.has(activeSection as AdvancedSettingsCategory) && (
+        <AdvancedSettingsSection category={activeSection as AdvancedSettingsCategory} />
+      )}
+
       {activeSection === 'about' && (
         <div className="space-y-6">
           <section className="kuro-liquid-sheet relative overflow-hidden rounded-[28px] border border-red-500/25 p-6 sm:p-8">
@@ -1050,6 +1208,10 @@ export const SettingsPage: React.FC = () => {
             </div>
           </section>
         </div>
+      )}
+
+      {EXTENDED_SECTIONS.has(activeSection as ExtendedSettingsCategory) && (
+        <ExtendedSettingsSection category={activeSection as ExtendedSettingsCategory} />
       )}
 
       {activeSection === 'admin' && isAdmin && (

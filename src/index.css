@@ -1797,4 +1797,86 @@ body.kuro-immersive-fullscreen {
   }
 }
 
+/* =========================================================================
+   CINEFLIX Advanced Settings: Accessibility & Subtitle Styling
+   ========================================================================= */
+
+html[data-reduce-motion="true"] *,
+html[data-reduce-motion="true"] *::before,
+html[data-reduce-motion="true"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-text-scale="small"] {
+  font-size: 90%;
+}
+
+html[data-text-scale="large"] {
+  font-size: 112%;
+}
+
+html[data-text-scale="xlarge"] {
+  font-size: 124%;
+}
+
+html[data-high-contrast="true"] {
+  filter: contrast(1.16) saturate(1.06);
+}
+
+html[data-high-contrast="true"] .kuro-liquid-glass,
+html[data-high-contrast="true"] .kuro-liquid-sheet,
+html[data-high-contrast="true"] .kuro-card-glass-rim {
+  border-color: rgba(255, 255, 255, 0.42) !important;
+}
+
+html[data-large-targets="true"] button,
+html[data-large-targets="true"] [role="button"],
+html[data-large-targets="true"] a.kuro-btn-glass,
+html[data-large-targets="true"] a.kuro-crimson-cta,
+html[data-large-targets="true"] select,
+html[data-large-targets="true"] input[type="checkbox"],
+html[data-large-targets="true"] input[type="radio"] {
+  min-height: 48px;
+}
+
+html[data-focus-ring="true"] :focus-visible {
+  outline: 3px solid #ef4444 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 5px rgba(239, 68, 68, 0.28) !important;
+}
+
+video.cineflix-sub-styled::cue {
+  font-size: var(--cineflix-sub-size, 1.12rem);
+  font-family: var(--cineflix-sub-font, "Plus Jakarta Sans", system-ui, sans-serif);
+  color: var(--cineflix-sub-color, #ffffff);
+  background-color: var(--cineflix-sub-bg, rgba(0, 0, 0, 0.7));
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  line-height: 1.4;
+}
+
+/* =========================================================================
+   CINEFLIX Labs: Real UI Feature Flag Previews
+   ========================================================================= */
+
+html[data-labs-compact="true"] .kuro-card-glass-rim {
+  border-radius: 1rem;
+}
+
+html[data-labs-compact="true"] .kuro-liquid-glass {
+  padding: 0.9rem;
+}
+
+html[data-labs-ambient="true"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 65% 40% at 20% 0%, rgba(220, 38, 38, 0.16), transparent 65%),
+    radial-gradient(ellipse 55% 35% at 85% 10%, rgba(239, 68, 68, 0.12), transparent 60%);
+}
 

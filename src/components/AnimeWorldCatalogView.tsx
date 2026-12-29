@@ -29,6 +29,7 @@ import {
   searchAnimeWorld,
   type AnimeWorldFeaturedEpisode,
 } from '@/src/services/animeWorldApi';
+import { getAdvancedSettings, SEARCH_HISTORY_EVENT } from '@/src/services/advancedSettingsService';
 import { filterKidsSafeCatalogItems } from '@/src/utils/kidsFilter';
 import type { AnimeWorldItem } from '@/src/types/anime';
 
@@ -443,7 +444,14 @@ export const AnimeWorldCatalogView: React.FC<AnimeWorldCatalogViewProps> = ({
     };
   }, [searchInput, isKidsProfile]);
 
+  useEffect(() => {
+    const syncHistory = () => setRecentSearches(readRecentSearches());
+    window.addEventListener(SEARCH_HISTORY_EVENT, syncHistory);
+    return () => window.removeEventListener(SEARCH_HISTORY_EVENT, syncHistory);
+  }, []);
+
   const recordRecentSearch = useCallback((term: string) => {
+    if (!getAdvancedSettings().privacy.saveSearchHistory) return;
     const clean = term.trim();
     if (!clean) return;
     setRecentSearches((prev) => {
