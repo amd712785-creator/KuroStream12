@@ -1,7 +1,8 @@
-import React, { useRef } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { MovieCard } from '@/src/components/MovieCard';
+import { useCarouselMomentum } from '@/src/hooks/useCarouselMomentum';
 import type { TmdbMovie } from '@/src/types/anime';
 
 interface MovieSectionProps {
@@ -24,7 +25,7 @@ export const MovieSection: React.FC<MovieSectionProps> = React.memo(
     verifiedDubOnly = false,
     priorityFirstItems = false,
   }) => {
-    const scrollerRef = useRef<HTMLDivElement>(null);
+    const { ref: scrollerRef, momentumHandlers } = useCarouselMomentum<HTMLDivElement>();
 
     const scrollCarousel = (direction: 'left' | 'right') => {
       const el = scrollerRef.current;
@@ -106,7 +107,8 @@ export const MovieSection: React.FC<MovieSectionProps> = React.memo(
         ) : (
           <div
             ref={scrollerRef}
-            className="flex gap-3.5 sm:gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-2"
+            {...momentumHandlers}
+            className="flex gap-3.5 sm:gap-4 overflow-x-auto snap-x snap-mandatory overscroll-x-contain no-scrollbar pb-2"
           >
             {items.map((movie, index) => (
               <div

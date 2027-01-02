@@ -1880,3 +1880,131 @@ html[data-labs-ambient="true"] body::before {
     radial-gradient(ellipse 55% 35% at 85% 10%, rgba(239, 68, 68, 0.12), transparent 60%);
 }
 
+/* =========================================================================
+   Shared LiquidGlass Surface (single source of truth for floating chrome)
+   ========================================================================= */
+
+.lg-surface {
+  position: relative;
+  box-shadow:
+    0 18px 44px -14px rgba(0, 0, 0, 0.42),
+    0 2px 8px -2px rgba(0, 0, 0, 0.22);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
+}
+
+.lg-surface-light {
+  box-shadow:
+    0 16px 38px -16px rgba(15, 23, 42, 0.18),
+    0 2px 8px -2px rgba(15, 23, 42, 0.08);
+}
+
+.lg-surface-solid {
+  box-shadow:
+    0 10px 26px -12px rgba(0, 0, 0, 0.35),
+    0 1px 2px rgba(0, 0, 0, 0.14);
+}
+
+.lg-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    var(--lg-edge-angle, 135deg),
+    var(--lg-edge-top, rgba(255, 255, 255, 0.45)) 0%,
+    var(--lg-edge-mid, rgba(255, 255, 255, 0.08)) 42%,
+    var(--lg-edge-bottom, rgba(255, 255, 255, 0.12)) 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .lg-surface,
+  .kuro-glass,
+  .kuro-liquid-glass,
+  .kuro-glass-elevated,
+  .kuro-liquid-sheet,
+  .kuro-dock-pill,
+  .kuro-btn-glass {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .lg-surface-dark,
+  html.dark .kuro-glass,
+  html.dark .kuro-liquid-glass,
+  html.dark .kuro-glass-elevated,
+  html.dark .kuro-liquid-sheet,
+  html.dark .kuro-dock-pill,
+  html.dark .kuro-btn-glass {
+    background: rgb(14, 15, 22) !important;
+    background-color: rgb(14, 15, 22) !important;
+  }
+
+  .lg-surface-light,
+  html.light .kuro-glass,
+  html.light .kuro-liquid-glass,
+  html.light .kuro-glass-elevated,
+  html.light .kuro-liquid-sheet,
+  html.light .kuro-dock-pill,
+  html.light .kuro-btn-glass {
+    background: rgb(248, 250, 252) !important;
+    background-color: rgb(248, 250, 252) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-surface {
+    transition: opacity 150ms ease !important;
+  }
+}
+
+/* =========================================================================
+   Item #2: Progressive Blur Header (5 stacked gradient-masked layers, 0→20px)
+   No hard bottom seam; degrades gracefully to soft fade when reduced transparency.
+   ========================================================================= */
+
+.lg-progressive-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+.lg-progressive-blur-stack {
+  pointer-events: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: -26px;
+  z-index: -1;
+}
+
+.lg-progressive-blur-layer {
+  position: absolute;
+  inset: 0;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .lg-progressive-blur-layer {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: transparent !important;
+  }
+  html.dark .lg-progressive-blur-stack {
+    background: rgb(4, 4, 8) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  html.light .lg-progressive-blur-stack {
+    background: rgb(255, 255, 255) !important;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.12);
+  }
+}
+
+
+

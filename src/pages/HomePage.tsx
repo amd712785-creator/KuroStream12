@@ -25,6 +25,7 @@ import { FeaturedCharactersSection } from '@/src/components/FeaturedCharactersSe
 import { MovieSection } from '@/src/components/MovieSection';
 import { ProfileSwitcherModal } from '@/src/components/ProfileSwitcherModal';
 import { useAuth } from '@/src/context/AuthContext';
+import { useCarouselMomentum } from '@/src/hooks/useCarouselMomentum';
 import {
   buildAnimeWorldProxyImageUrl,
   fetchAnimeWorldHome,
@@ -51,6 +52,128 @@ const AnimeWorldHeroSpotlight: React.FC<{
 }> = ({ items, loading }) => {
   const featured = items.slice(0, 6);
   const [index, setIndex] = useState(0);
+  const [pullOffset, setPullOffset] = useState(0);
+  const pullStateRef = React.useRef<{
+    active: boolean;
+    pointerId: number;
+    startX: number;
+    startY: number;
+    basePull: number;
+    currentPull: number;
+    axisLocked: 'none' | 'vertical' | 'horizontal';
+  }>({
+    active: false,
+    pointerId: -1,
+    startX: 0,
+    startY: 0,
+    basePull: 0,
+    currentPull: 0,
+    axisLocked: 'none',
+  });
+  const springRafRef = React.useRef<number>(0);
+
+  const stopPullSpring = useCallback(() => {
+    if (springRafRef.current) {
+      window.cancelAnimationFrame(springRafRef.current);
+      springRafRef.current = 0;
+    }
+  }, []);
+
+  useEffect(() => () => stopPullSpring(), [stopPullSpring]);
+
+  const springPullBack = useCallback(
+    (fromPull: number) => {
+      stopPullSpring();
+      const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+      if (reduceMotion || fromPull <= 0.5) {
+        pullStateRef.current.currentPull = 0;
+        setPullOffset(0);
+        return;
+      }
+      // ~400 ms critically damped spring back to rest
+      let x = fromPull;
+      let v = 0;
+      const stiffness = 240;
+      const damping = 30;
+      let last = performance.now();
+      const step = (now: number) => {
+        const dt = Math.min(0.032, (now - last) / 1000);
+        last = now;
+        const acc = -stiffness * x - damping * v;
+        v += acc * dt;
+        x += v * dt;
+        if (Math.abs(x) < 0.35 && Math.abs(v) < 6) {
+          pullStateRef.current.currentPull = 0;
+          setPullOffset(0);
+          springRafRef.current = 0;
+          return;
+        }
+        const clamped = Math.max(0, x);
+        pullStateRef.current.currentPull = clamped;
+        setPullOffset(clamped);
+        springRafRef.current = window.requestAnimationFrame(step);
+      };
+      springRafRef.current = window.requestAnimationFrame(step);
+    },
+    [stopPullSpring]
+  );
+
+  const handleHeroPointerDown = (e: React.PointerEvent<HTMLElement>) => {
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('a, button')) return;
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    if (window.scrollY > 2) return;
+    // Catch mid-spring cleanly so the photo resumes right under the finger
+    const wasSpringing = springRafRef.current !== 0;
+    stopPullSpring();
+    pullStateRef.current = {
+      active: true,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      basePull: wasSpringing ? pullStateRef.current.currentPull : 0,
+      currentPull: pullStateRef.current.currentPull,
+      axisLocked: wasSpringing ? 'vertical' : 'none',
+    };
+  };
+
+  const handleHeroPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    const p = pullStateRef.current;
+    if (!p.active || p.pointerId !== e.pointerId) return;
+    const dx = e.clientX - p.startX;
+    const dy = e.clientY - p.startY;
+    if (p.axisLocked === 'none') {
+      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+        p.axisLocked = 'horizontal';
+        return;
+      }
+      if (dy > 6 && window.scrollY <= 2) {
+        p.axisLocked = 'vertical';
+      } else if (dy < -6) {
+        p.active = false;
+        return;
+      } else {
+        return;
+      }
+    }
+    if (p.axisLocked !== 'vertical') return;
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    if (reduceMotion) return;
+    const raw = Math.max(0, p.basePull * 2 + dy);
+    // Damped resistance: ~0.5x finger distance at first, gently stiffening as you pull further
+    const damped = (raw * 0.5) / (1 + raw / 260);
+    p.currentPull = damped;
+    setPullOffset(damped);
+  };
+
+  const handleHeroPointerEnd = (e: React.PointerEvent<HTMLElement>) => {
+    const p = pullStateRef.current;
+    if (!p.active || p.pointerId !== e.pointerId) return;
+    p.active = false;
+    if (p.currentPull > 0.5) {
+      springPullBack(p.currentPull);
+    }
+  };
 
   useEffect(() => {
     setIndex(0);
@@ -89,21 +212,46 @@ const AnimeWorldHeroSpotlight: React.FC<{
     .filter(Boolean)
     .join(' · ');
 
+  const imageScaleY = 1.02 + Math.min(0.28, pullOffset / 240);
+  const imageScaleX = 1.02 + Math.min(0.08, pullOffset / 900);
+
   return (
     <section
       aria-label="Featured Anime Spotlight"
-      className="relative w-full px-3 pt-3 sm:px-0 sm:pt-0"
+      onPointerDown={handleHeroPointerDown}
+      onPointerMove={handleHeroPointerMove}
+      onPointerUp={handleHeroPointerEnd}
+      onPointerCancel={handleHeroPointerEnd}
+      className="relative w-full px-3 pt-3 sm:px-0 sm:pt-0 touch-pan-y"
     >
-      <div className="relative h-[235px] max-[359px]:h-[215px] w-full overflow-hidden rounded-3xl border border-white/[0.12] bg-[#020205] shadow-[0_18px_46px_-16px_rgba(0,0,0,0.92)] sm:h-[460px] sm:rounded-none sm:border-0 lg:h-[580px] xl:h-[620px]">
-        <AnimeImage
-          key={`${current.seriesId || current.movieId || current.title}-${index}`}
-          src={current.image}
-          fallbackSrc={buildAnimeWorldProxyImageUrl(current.image, current.proxyImage)}
-          alt={current.title}
-          variant="banner"
-          priority
-          className="h-full w-full scale-[1.02] object-cover object-center transition-opacity duration-700"
-        />
+      <div
+        className="relative h-[235px] max-[359px]:h-[215px] w-full overflow-hidden rounded-3xl border border-white/[0.12] bg-[#020205] shadow-[0_18px_46px_-16px_rgba(0,0,0,0.92)] sm:h-[460px] sm:rounded-none sm:border-0 lg:h-[580px] xl:h-[620px]"
+        style={
+          pullOffset > 0.2
+            ? { transform: `translate3d(0, ${Math.round(pullOffset * 0.45 * 10) / 10}px, 0)` }
+            : undefined
+        }
+      >
+        <div
+          className="h-full w-full will-change-transform"
+          style={{
+            transform:
+              pullOffset > 0.2
+                ? `scale3d(${imageScaleX.toFixed(4)}, ${imageScaleY.toFixed(4)}, 1)`
+                : 'scale3d(1.02, 1.02, 1)',
+            transformOrigin: 'top center',
+          }}
+        >
+          <AnimeImage
+            key={`${current.seriesId || current.movieId || current.title}-${index}`}
+            src={current.image}
+            fallbackSrc={buildAnimeWorldProxyImageUrl(current.image, current.proxyImage)}
+            alt={current.title}
+            variant="banner"
+            priority
+            className="h-full w-full object-cover object-center transition-opacity duration-700"
+          />
+        </div>
 
         {/* Cinema-grade multi-directional dark vignettes */}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black via-[#020205]/55 to-[#020205]/15" />
@@ -241,7 +389,7 @@ const AnimeWorldSectionGrid: React.FC<AnimeWorldSectionGridProps> = ({
   layout = 'carousel',
   badgeResolver,
 }) => {
-  const scrollerRef = React.useRef<HTMLDivElement>(null);
+  const { ref: scrollerRef, momentumHandlers } = useCarouselMomentum<HTMLDivElement>();
 
   const scrollRail = (direction: 'left' | 'right') => {
     const el = scrollerRef.current;
@@ -328,7 +476,8 @@ const AnimeWorldSectionGrid: React.FC<AnimeWorldSectionGridProps> = ({
       ) : layout === 'carousel' ? (
         <div
           ref={scrollerRef}
-          className="flex gap-3.5 sm:gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-2"
+          {...momentumHandlers}
+          className="flex gap-3.5 sm:gap-4 overflow-x-auto snap-x snap-mandatory overscroll-x-contain no-scrollbar pb-2"
         >
           {items.map((item, idx) => (
             <div
@@ -406,7 +555,8 @@ function rankPopularAnimeWorldItems(
 export const HomePage: React.FC = () => {
   const { history, favorites, watchlist, preferences, isKidsProfile, activeProfile } = useAuth();
   const [profileSwitcherOpen, setProfileSwitcherOpen] = useState(false);
-  const episodesScrollerRef = React.useRef<HTMLDivElement>(null);
+  const { ref: episodesScrollerRef, momentumHandlers: episodesMomentumHandlers } =
+    useCarouselMomentum<HTMLDivElement>();
 
   const [initialAwSnapshot] = useState(() => peekAnimeWorldHomeSnapshot());
 
@@ -1013,7 +1163,8 @@ export const HomePage: React.FC = () => {
                 ) : (
                   <div
                     ref={episodesScrollerRef}
-                    className="flex gap-3.5 sm:gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-2"
+                    {...episodesMomentumHandlers}
+                    className="flex gap-3.5 sm:gap-4 overflow-x-auto snap-x snap-mandatory overscroll-x-contain no-scrollbar pb-2"
                   >
                     {safeAwEpisodes.map((entry) => (
                       <div
@@ -1063,7 +1214,10 @@ export const HomePage: React.FC = () => {
 
 const ContinueWatchingSection: React.FC<{
   history: ReturnType<typeof useAuth>['history'];
-}> = ({ history }) => (
+}> = ({ history }) => {
+  const { ref: continueScrollerRef, momentumHandlers: continueMomentumHandlers } =
+    useCarouselMomentum<HTMLDivElement>();
+  return (
   <section className="space-y-5">
     <div className="flex items-end justify-between gap-4">
       <div>
@@ -1086,7 +1240,11 @@ const ContinueWatchingSection: React.FC<{
       </Link>
     </div>
 
-    <div className="flex gap-3.5 sm:gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-2">
+    <div
+      ref={continueScrollerRef}
+      {...continueMomentumHandlers}
+      className="flex gap-3.5 sm:gap-4 overflow-x-auto snap-x snap-mandatory overscroll-x-contain no-scrollbar pb-2"
+    >
       {history.slice(0, 6).map((item) => {
         const pct =
           item.durationSeconds > 0
@@ -1129,4 +1287,5 @@ const ContinueWatchingSection: React.FC<{
       })}
     </div>
   </section>
-);
+  );
+};

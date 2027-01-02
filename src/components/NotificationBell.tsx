@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   AlertTriangle,
   Bell,
@@ -126,6 +127,9 @@ export const NotificationBell: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [busyAll, setBusyAll] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const prefersReduced = useReducedMotion();
 
   useEffect(() => {
     const onOutside = (e: MouseEvent) => {
@@ -134,7 +138,11 @@ export const NotificationBell: React.FC = () => {
       }
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape' && open) {
+        e.preventDefault();
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
     };
     document.addEventListener('mousedown', onOutside);
     document.addEventListener('keydown', onKey);
@@ -142,7 +150,30 @@ export const NotificationBell: React.FC = () => {
       document.removeEventListener('mousedown', onOutside);
       document.removeEventListener('keydown', onKey);
     };
-  }, []);
+  }, [open]);
+
+  const handleMenuKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const menuEl = menuRef.current;
+    if (!menuEl) return;
+    const focusables = Array.from(
+      menuEl.querySelectorAll<HTMLElement>('button:not([disabled]), a[href]')
+    );
+    if (focusables.length === 0) return;
+    const idx = focusables.indexOf(document.activeElement as HTMLElement);
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      focusables[(idx + 1 + focusables.length) % focusables.length]?.focus();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      focusables[(idx - 1 + focusables.length) % focusables.length]?.focus();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      focusables[0]?.focus();
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      focusables[focusables.length - 1]?.focus();
+    }
+  };
 
   const recentItems = notifications.slice(0, 6);
 
@@ -171,10 +202,12 @@ export const NotificationBell: React.FC = () => {
   return (
     <div ref={containerRef} className="relative shrink-0">
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-label={`Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ''}`}
         aria-expanded={open}
+        aria-haspopup="menu"
         className="kuro-btn-glass relative flex h-10 w-10 items-center justify-center rounded-full transition-colors"
       >
         <Bell className="h-[18px] w-[18px]" />
@@ -185,8 +218,28 @@ export const NotificationBell: React.FC = () => {
         )}
       </button>
 
+      <AnimatePresence>
       {open && (
-        <div className="kuro-liquid-sheet fixed sm:absolute right-3 sm:right-0 top-[62px] sm:top-12 z-50 w-[calc(100vw-1.5rem)] sm:w-[390px] overflow-hidden rounded-[28px] border border-red-500/20">
+        <motion.div
+          ref={menuRef}
+          role="menu"
+          onKeyDown={handleMenuKeyDown}
+          initial={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.78, y: -8 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.82, y: -6 }}
+          transition={
+            prefersReduced
+              ? { duration: 0.14 }
+              : { type: 'spring', stiffness: 420, damping: 30, mass: 0.72 }
+          }
+          style={{ transformOrigin: 'top right' }}
+          className="kuro-liquid-sheet fixed sm:absolute right-3 sm:right-0 top-[62px] sm:top-12 z-50 w-[min(390px,calc(100vw-1.5rem))] overflow-hidden rounded-[28px] border border-red-500/20"
+        >
+          <motion.div
+            initial={prefersReduced ? { opacity: 1 } : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: prefersReduced ? 0 : 0.1, duration: 0.14 }}
+          >
           <div className="flex items-center justify-between gap-2 border-b border-slate-200 dark:border-white/[0.08] px-4 py-3.5">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="h-6 w-6 shrink-0 overflow-hidden rounded-lg border border-red-500/45 bg-black">
@@ -334,8 +387,10 @@ export const NotificationBell: React.FC = () => {
               <Settings2 className="h-4 w-4" />
             </Link>
           </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </div>
   );
 };

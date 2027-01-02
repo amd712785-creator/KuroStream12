@@ -27,6 +27,7 @@ import {
   Wrench,
   XCircle,
 } from 'lucide-react';
+import { LiquidToggle } from '@/src/components/LiquidToggle';
 import { useAuth } from '@/src/context/AuthContext';
 import { useNotifications } from '@/src/context/NotificationContext';
 import {
@@ -153,24 +154,12 @@ const GlassToggleRow: React.FC<{
         {description}
       </p>
     </div>
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
+    <LiquidToggle
+      checked={checked}
       disabled={disabled}
-      onClick={() => onChange(!checked)}
-      className={`relative mt-0.5 inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 disabled:opacity-50 ${
-        checked
-          ? 'border-red-500/70 bg-red-600'
-          : 'border-slate-300 bg-slate-200 dark:border-white/15 dark:bg-white/10'
-      }`}
-    >
-      <span
-        className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${
-          checked ? 'translate-x-6' : 'translate-x-1'
-        }`}
-      />
-    </button>
+      label={title}
+      onChange={onChange}
+    />
   </div>
 );
 

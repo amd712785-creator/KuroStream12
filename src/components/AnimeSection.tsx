@@ -1,7 +1,8 @@
-import React, { useRef } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { AnimeCard } from '@/src/components/AnimeCard';
+import { useCarouselMomentum } from '@/src/hooks/useCarouselMomentum';
 import type { AnimeSummary } from '@/src/types/anime';
 
 interface AnimeSectionProps {
@@ -21,7 +22,7 @@ export const AnimeSection: React.FC<AnimeSectionProps> = React.memo(({
   loading = false,
   badgeResolver,
 }) => {
-  const scrollerRef = useRef<HTMLDivElement>(null);
+  const { ref: scrollerRef, momentumHandlers } = useCarouselMomentum<HTMLDivElement>();
 
   const scrollCarousel = (direction: 'left' | 'right') => {
     const el = scrollerRef.current;
@@ -95,7 +96,8 @@ export const AnimeSection: React.FC<AnimeSectionProps> = React.memo(({
       ) : (
         <div
           ref={scrollerRef}
-          className="flex gap-3.5 sm:gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-2"
+          {...momentumHandlers}
+          className="flex gap-3.5 sm:gap-4 overflow-x-auto snap-x snap-mandatory overscroll-x-contain no-scrollbar pb-2"
         >
           {items.map((anime, index) => (
             <div

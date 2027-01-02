@@ -28,6 +28,8 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
+import { HoldToConfirmButton } from '@/src/components/HoldToConfirmButton';
+import { LiquidToggle } from '@/src/components/LiquidToggle';
 import { useAuth } from '@/src/context/AuthContext';
 import {
   ADVANCED_SETTINGS_EVENT,
@@ -168,25 +170,12 @@ const SwitchRow: React.FC<{
         {description}
       </p>
     </div>
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={title}
+    <LiquidToggle
+      checked={checked}
       disabled={disabled}
-      onClick={() => onChange(!checked)}
-      className={`relative mt-0.5 inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border transition-colors ${
-        checked
-          ? 'border-red-400/70 bg-red-600'
-          : 'border-slate-300 bg-slate-200 dark:border-white/20 dark:bg-white/[0.1]'
-      } ${disabled ? 'cursor-not-allowed opacity-50' : ''}`}
-    >
-      <span
-        className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${
-          checked ? 'translate-x-6' : 'translate-x-1'
-        }`}
-      />
-    </button>
+      label={title}
+      onChange={onChange}
+    />
   </div>
 );
 
@@ -597,15 +586,20 @@ export const AdvancedSettingsSection: React.FC<{
                 for this account.
               </p>
               <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
+                <HoldToConfirmButton
+                  label="Hold to Clear History"
+                  holdingLabel="Keep holding to clear…"
+                  confirmKeyboardLabel="Confirm Clear History"
                   disabled={busyKey === 'clear-watch'}
-                  onClick={() => void handleClearWatchHistory()}
-                  className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-500 disabled:opacity-60"
-                >
-                  {busyKey === 'clear-watch' && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                  Confirm Clear History
-                </button>
+                  onConfirm={handleClearWatchHistory}
+                  icon={
+                    busyKey === 'clear-watch' ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Trash2 className="h-3.5 w-3.5" />
+                    )
+                  }
+                />
                 <button
                   type="button"
                   onClick={() => setConfirmClearWatch(false)}
@@ -1053,15 +1047,20 @@ export const AdvancedSettingsSection: React.FC<{
               signed out immediately on next sync.
             </p>
             <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
+              <HoldToConfirmButton
+                label="Hold to Sign Out Others"
+                holdingLabel="Keep holding to revoke…"
+                confirmKeyboardLabel="Confirm Sign Out Others"
                 disabled={busyKey === 'revoke-all'}
-                onClick={() => void handleRevokeAllOthers()}
-                className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-500"
-              >
-                {busyKey === 'revoke-all' && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                Confirm Sign Out Others
-              </button>
+                onConfirm={handleRevokeAllOthers}
+                icon={
+                  busyKey === 'revoke-all' ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <LogOut className="h-3.5 w-3.5" />
+                  )
+                }
+              />
               <button
                 type="button"
                 onClick={() => setConfirmRevokeAll(false)}

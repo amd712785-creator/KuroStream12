@@ -14,6 +14,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { AnimeImage } from '@/src/components/AnimeImage';
 import { NotificationBell } from '@/src/components/NotificationBell';
 import { ProfileSwitcherModal } from '@/src/components/ProfileSwitcherModal';
@@ -21,6 +22,7 @@ import { handleTelegramSupportClick } from '@/src/components/TelegramSupportButt
 import { ASSETS } from '@/src/config/env';
 import { useAuth } from '@/src/context/AuthContext';
 import { useNotifications } from '@/src/context/NotificationContext';
+import { useSpecularTracking } from '@/src/hooks/useSpecularTracking';
 import { searchAnimeWorld } from '@/src/services/animeWorldApi';
 import { useAppFullscreen } from '@/src/services/fullscreenBridge';
 import { useAppLocale } from '@/src/services/i18nService';
@@ -42,6 +44,9 @@ export const Navbar: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const searchContainerRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+  const prefersReduced = useReducedMotion();
+  useSpecularTracking(headerRef, { enabled: !appFullscreen });
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -138,10 +143,61 @@ export const Navbar: React.FC = () => {
 
   return (
     <header
-      className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-white/[0.08] bg-white/85 dark:bg-[#020205]/82 backdrop-blur-xl backdrop-saturate-150 shadow-[0_8px_28px_-16px_rgba(15,23,42,0.14)] dark:shadow-[0_14px_38px_-18px_rgba(0,0,0,0.96)]"
+      ref={headerRef}
+      className="lg-progressive-header"
       style={{ paddingTop: 'env(safe-area-inset-top)' }}
     >
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2.5 px-3 sm:h-16 sm:gap-5 sm:px-6 lg:gap-6">
+      {/* Item #2: 5 stacked gradient-masked progressive blur layers (0px bottom → 20px top, no hard seam) */}
+      <div aria-hidden="true" className="lg-progressive-blur-stack">
+        <div
+          className="lg-progressive-blur-layer"
+          style={{
+            backdropFilter: 'blur(2px)',
+            WebkitBackdropFilter: 'blur(2px)',
+            maskImage: 'linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%)',
+            WebkitMaskImage: 'linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%)',
+          }}
+        />
+        <div
+          className="lg-progressive-blur-layer"
+          style={{
+            backdropFilter: 'blur(5px)',
+            WebkitBackdropFilter: 'blur(5px)',
+            maskImage: 'linear-gradient(to bottom, #000 0%, #000 58%, transparent 88%)',
+            WebkitMaskImage: 'linear-gradient(to bottom, #000 0%, #000 58%, transparent 88%)',
+          }}
+        />
+        <div
+          className="lg-progressive-blur-layer"
+          style={{
+            backdropFilter: 'blur(10px)',
+            WebkitBackdropFilter: 'blur(10px)',
+            maskImage: 'linear-gradient(to bottom, #000 0%, #000 42%, transparent 74%)',
+            WebkitMaskImage: 'linear-gradient(to bottom, #000 0%, #000 42%, transparent 74%)',
+          }}
+        />
+        <div
+          className="lg-progressive-blur-layer"
+          style={{
+            backdropFilter: 'blur(15px)',
+            WebkitBackdropFilter: 'blur(15px)',
+            maskImage: 'linear-gradient(to bottom, #000 0%, #000 28%, transparent 58%)',
+            WebkitMaskImage: 'linear-gradient(to bottom, #000 0%, #000 28%, transparent 58%)',
+          }}
+        />
+        <div
+          className="lg-progressive-blur-layer"
+          style={{
+            backdropFilter: 'blur(20px) saturate(160%)',
+            WebkitBackdropFilter: 'blur(20px) saturate(160%)',
+            maskImage: 'linear-gradient(to bottom, #000 0%, #000 18%, transparent 45%)',
+            WebkitMaskImage: 'linear-gradient(to bottom, #000 0%, #000 18%, transparent 45%)',
+          }}
+        />
+        {/* Readability tint scrim (top opaque → transparent bottom, no hard line) */}
+        <div className="lg-progressive-blur-layer bg-gradient-to-b from-white/92 via-white/75 to-transparent dark:from-[#020205]/92 dark:via-[#020205]/74 dark:to-transparent" />
+      </div>
+      <div className="relative z-10 mx-auto flex h-14 max-w-7xl items-center justify-between gap-2.5 px-3 sm:h-16 sm:gap-5 sm:px-6 lg:gap-6">
         {/* Left Zone on Mobile: Menu trigger; Desktop: Brand Logo */}
         <div className="flex items-center gap-2 shrink-0">
           <button
@@ -247,8 +303,30 @@ export const Navbar: React.FC = () => {
               )}
             </form>
 
+            <AnimatePresence>
             {showDropdown && query.trim().length >= 2 && (
-              <div className="kuro-liquid-sheet absolute left-0 right-0 top-12 z-50 overflow-hidden rounded-[26px]">
+              <motion.div
+                initial={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.9, y: -6 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.92, y: -4 }}
+                transition={
+                  prefersReduced
+                    ? { duration: 0.14 }
+                    : { type: 'spring', stiffness: 420, damping: 30, mass: 0.7 }
+                }
+                style={{ transformOrigin: 'top right' }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') {
+                    setShowDropdown(false);
+                  }
+                }}
+                className="kuro-liquid-sheet absolute right-0 top-12 z-50 w-[min(320px,calc(100vw-1.5rem))] overflow-hidden rounded-[26px]"
+              >
+                <motion.div
+                  initial={prefersReduced ? { opacity: 1 } : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: prefersReduced ? 0 : 0.09, duration: 0.14 }}
+                >
                 {searching ? (
                   <div className="space-y-2 p-3">
                     {Array.from({ length: 3 }).map((_, idx) => (
@@ -308,8 +386,10 @@ export const Navbar: React.FC = () => {
                     </li>
                   </ul>
                 )}
-              </div>
+                </motion.div>
+              </motion.div>
             )}
+            </AnimatePresence>
           </div>
 
           {user ? (

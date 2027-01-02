@@ -15,6 +15,8 @@ import {
   X,
 } from 'lucide-react';
 import { AnimeImage } from '@/src/components/AnimeImage';
+import { HoldToConfirmButton } from '@/src/components/HoldToConfirmButton';
+import { LiquidToggle } from '@/src/components/LiquidToggle';
 import { ASSETS } from '@/src/config/env';
 import { useAuth } from '@/src/context/AuthContext';
 import type { UserProfileSlot } from '@/src/types/anime';
@@ -465,21 +467,11 @@ export const ProfileSwitcherModal: React.FC<ProfileSwitcherModalProps> = ({
                             </p>
                           </div>
                         </div>
-                        <button
-                          type="button"
-                          role="switch"
-                          aria-checked={isKidsInput}
-                          onClick={() => setIsKidsInput((v) => !v)}
-                          className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${
-                            isKidsInput ? 'bg-red-600' : 'bg-white/15'
-                          }`}
-                        >
-                          <span
-                            className={`absolute top-1 left-1 h-5 w-5 rounded-full bg-white transition-transform ${
-                              isKidsInput ? 'translate-x-5' : 'translate-x-0'
-                            }`}
-                          />
-                        </button>
+                        <LiquidToggle
+                          checked={isKidsInput}
+                          label="Kids Profile"
+                          onChange={setIsKidsInput}
+                        />
                       </div>
                     )}
 
@@ -488,15 +480,14 @@ export const ProfileSwitcherModal: React.FC<ProfileSwitcherModalProps> = ({
                       {mode === 'edit' && editingProfile && !editingProfile.isPrimary ? (
                         confirmDeleteId === editingProfile.id ? (
                           <div className="flex items-center gap-2">
-                            <button
-                              type="button"
+                            <HoldToConfirmButton
+                              label="Hold to Delete"
+                              holdingLabel="Keep holding…"
+                              confirmKeyboardLabel="Confirm Delete"
                               disabled={busy}
-                              onClick={() => void handleDelete(editingProfile.id)}
-                              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-red-600 px-3.5 text-xs font-bold text-white hover:bg-red-500"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                              <span>Confirm Delete</span>
-                            </button>
+                              onConfirm={() => handleDelete(editingProfile.id)}
+                              icon={<Trash2 className="h-3.5 w-3.5" />}
+                            />
                             <button
                               type="button"
                               disabled={busy}

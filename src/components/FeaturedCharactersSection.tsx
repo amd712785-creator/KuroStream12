@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useCarouselMomentum } from '@/src/hooks/useCarouselMomentum';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Users } from 'lucide-react';
 import { AnimeImage } from '@/src/components/AnimeImage';
@@ -11,7 +12,7 @@ export const FeaturedCharactersSection: React.FC = () => {
   const { user, authReady } = useAuth();
   const [characters, setCharacters] = useState<CharacterProfile[]>([]);
   const [loading, setLoading] = useState(true);
-  const scrollerRef = useRef<HTMLDivElement>(null);
+  const { ref: scrollerRef, momentumHandlers } = useCarouselMomentum<HTMLDivElement>();
 
   const scrollRail = (direction: 'left' | 'right') => {
     const el = scrollerRef.current;
@@ -128,7 +129,8 @@ export const FeaturedCharactersSection: React.FC = () => {
       ) : (
         <div
           ref={scrollerRef}
-          className="flex gap-3.5 sm:gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-2"
+          {...momentumHandlers}
+          className="flex gap-3.5 sm:gap-4 overflow-x-auto snap-x snap-mandatory overscroll-x-contain no-scrollbar pb-2"
         >
           {characters.map((ch) => (
             <Link

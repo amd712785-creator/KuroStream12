@@ -94,6 +94,9 @@ const MovieDetailPage = lazy(() =>
 const MovieWatchPage = lazy(() =>
   import('@/src/pages/MovieWatchPage').then((m) => ({ default: m.MovieWatchPage }))
 );
+const GlassLabPage = lazy(() =>
+  import('@/src/pages/GlassLabPage').then((m) => ({ default: m.GlassLabPage }))
+);
 
 function RouteLoadingFallback() {
   const location = useLocation();
@@ -243,6 +246,7 @@ function AnimatedRoutes() {
             <Route path="/community" element={<CommunityPage />} />
             <Route path="/notifications" element={<NotificationsPage />} />
             <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/glass-lab" element={<GlassLabPage />} />
             <Route path="/about" element={<Navigate to="/settings?section=about" replace />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

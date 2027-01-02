@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Bookmark, Check, ChevronRight, Play } from 'lucide-react';
 import { AnimeImage } from '@/src/components/AnimeImage';
 import { useAuth } from '@/src/context/AuthContext';
+import { useCarouselMomentum } from '@/src/hooks/useCarouselMomentum';
 import { getDisplayTitle, stripHtml } from '@/src/services/anilistApi';
 import { isHindiDubbedAnime } from '@/src/services/hindiAnime';
 import type { AnimeSummary } from '@/src/types/anime';
@@ -17,6 +18,7 @@ export const FeaturedAnimeSection: React.FC<FeaturedAnimeSectionProps> = ({
   loading = false,
 }) => {
   const { isInWatchlist, toggleWatchlist } = useAuth();
+  const { ref: scrollerRef, momentumHandlers } = useCarouselMomentum<HTMLDivElement>();
 
   return (
     <section aria-label="Featured Anime" className="space-y-4">
@@ -50,7 +52,11 @@ export const FeaturedAnimeSection: React.FC<FeaturedAnimeSectionProps> = ({
           ))}
         </div>
       ) : items.length === 0 ? null : (
-        <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-2 sm:grid sm:grid-cols-3 sm:gap-6 sm:overflow-visible">
+        <div
+          ref={scrollerRef}
+          {...momentumHandlers}
+          className="flex gap-4 overflow-x-auto snap-x snap-mandatory overscroll-x-contain no-scrollbar pb-2 sm:grid sm:grid-cols-3 sm:gap-6 sm:overflow-visible"
+        >
           {items.map((anime) => {
             const title = getDisplayTitle(anime.title);
             const description = stripHtml(anime.description);
