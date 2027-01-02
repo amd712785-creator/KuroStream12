@@ -32,7 +32,7 @@ import {
   notifyAppFullscreen,
   subscribeNativeExitFullscreen,
 } from '@/src/services/fullscreenBridge';
-import { extractErrorMessage } from '@/src/utils/errorUtils';
+import { extractErrorMessage } from '@/src/utils/responseHelpers';
 import { DynamicLoadingScreen } from '@/src/components/DynamicLoadingScreen';
 import type { HeartbeatOptions } from '@/src/hooks/useWatchSessionHeartbeat';
 import type {

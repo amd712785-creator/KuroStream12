@@ -7,7 +7,7 @@ import {
   extractErrorMessage,
   isPlayableStreamUrl,
   parseSafeJsonResponse,
-} from '@/src/utils/errorUtils';
+} from '@/src/utils/responseHelpers';
 import type {
   AnimeWorldEpisode,
   AnimeWorldItem,

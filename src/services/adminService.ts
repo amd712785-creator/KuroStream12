@@ -14,7 +14,7 @@ import {
 import { resolveApiUrl } from '@/src/config/env';
 import { db, handleFirestoreError, OperationType } from '@/src/lib/firebase';
 import { getTodayDateKey } from '@/src/services/achievementService';
-import { extractErrorMessage, parseSafeJsonResponse } from '@/src/utils/errorUtils';
+import { extractErrorMessage, parseSafeJsonResponse } from '@/src/utils/responseHelpers';
 import type {
   AdminServerStats,
   BannerFrequency,

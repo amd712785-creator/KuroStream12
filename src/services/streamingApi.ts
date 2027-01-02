@@ -5,7 +5,7 @@ import { fetchAniZipMetadata } from '@/src/services/extensionsApi';
 import {
   extractErrorDetails,
   parseSafeJsonResponse,
-} from '@/src/utils/errorUtils';
+} from '@/src/utils/responseHelpers';
 import { classifyStreamType } from '@/src/utils/streamClassification';
 import type {
   AnimeDetail,

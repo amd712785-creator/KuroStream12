@@ -5,7 +5,7 @@ import {
   resolveApiUrl,
 } from '@/src/config/env';
 import { authorizedApiFetch } from '@/src/services/authorizedFetch';
-import { parseSafeJsonResponse } from '@/src/utils/errorUtils';
+import { parseSafeJsonResponse } from '@/src/utils/responseHelpers';
 import { classifyStreamType } from '@/src/utils/streamClassification';
 import type {
   AnimeSummary,
